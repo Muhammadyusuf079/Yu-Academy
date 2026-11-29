@@ -267,97 +267,108 @@ export default function Navbar({
 
   return (
     <>
-      {/* ================= ULTRA-CLEAN, PROFESSIONAL & FLAT STICKY HEADER ================= */}
-      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/90 dark:bg-slate-950/90 border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-colors duration-200">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 gap-3 sm:gap-6 flex-nowrap whitespace-nowrap">
+      {/* ================= BALANCED, PROPORTIONATE & FLAT STICKY HEADER ================= */}
+      <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-white/95 dark:bg-slate-900/95 border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-colors duration-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 sm:h-18 gap-4 lg:gap-8 flex-nowrap whitespace-nowrap">
             
-            {/* 1. LEFT ZONE: Clean Brand Logo */}
-            <div className="flex items-center gap-3 shrink-0">
+            {/* 1. LEFT ZONE: Prominent Brand Logo + Primary Study Navigation (Balanced Visual Weight) */}
+            <div className="flex items-center gap-3 sm:gap-4 xl:gap-6 shrink-0 min-w-0">
+              
+              {/* Brand Logo & Title */}
               <Link 
                 href="/" 
                 onClick={handleNavClick}
                 className="flex items-center focus:outline-none shrink-0 cursor-pointer"
-                title="YU Academy Asosiy Sahifa"
+                title="YU Academy 2026 Asosiy Sahifa"
               >
                 <YuLogo size="md" />
               </Link>
+
+              {/* Vertical divider */}
+              <div className="h-6 w-px bg-slate-200 dark:bg-slate-800 hidden xl:block shrink-0" />
+
+              {/* Core Learning Navigation Tabs (Directly on the left with the brand) */}
+              <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 p-1 rounded-2xl bg-slate-100/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800/60 shrink-0">
+                
+                {/* Asosiy */}
+                <Link
+                  href="/"
+                  onClick={handleNavClick}
+                  className={`h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center justify-center text-xs xl:text-sm font-semibold transition-all ${
+                    pathname === '/'
+                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  Asosiy
+                </Link>
+
+                {/* Mock Testlar */}
+                <Link
+                  href="/tests"
+                  onClick={handleNavClick}
+                  className={`h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold transition-all ${
+                    pathname === '/tests'
+                      ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 font-bold shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Award className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+                  <span>Mock Testlar</span>
+                </Link>
+
+                {/* IELTS Hub */}
+                <button
+                  onClick={scrollToIelts}
+                  className="h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
+                >
+                  <Headphones className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <span>IELTS Hub</span>
+                </button>
+
+                {/* Savollar Bazasi */}
+                <Link
+                  href="/questions"
+                  onClick={handleNavClick}
+                  className={`h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold transition-all ${
+                    pathname === '/questions'
+                      ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 font-bold shadow-sm'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <BookOpen className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
+                  <span>Savollar</span>
+                </Link>
+
+                {/* Lug'at */}
+                <button
+                  onClick={handleOpenDictionary}
+                  className="h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-300 transition-all cursor-pointer"
+                  title="10,000+ Lug'at (CEFR A1–C2)"
+                >
+                  <BookA className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                  <span>Lug&apos;at</span>
+                  <span className="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
+                    10k+
+                  </span>
+                </button>
+
+              </nav>
+
             </div>
 
-            {/* 2. CENTER ZONE: Flat, Straight, Symmetrical Navigation Bar (Desktop) */}
-            <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 p-1 rounded-2xl bg-slate-100/70 dark:bg-slate-900/70 border border-slate-200/60 dark:border-slate-800/60 shrink-0">
+            {/* 2. RIGHT ZONE: Tools + Pricing + Streak + Theme + User Profile (Equal & Balanced Visual Weight) */}
+            <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 flex-nowrap shrink-0">
               
-              {/* Asosiy */}
-              <Link
-                href="/"
-                onClick={handleNavClick}
-                className={`h-8 px-3 rounded-xl inline-flex items-center justify-center text-xs xl:text-sm font-semibold transition-all ${
-                  pathname === '/'
-                    ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-bold shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                Asosiy
-              </Link>
-
-              {/* Mock Testlar */}
-              <Link
-                href="/tests"
-                onClick={handleNavClick}
-                className={`h-8 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold transition-all ${
-                  pathname === '/tests'
-                    ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 font-bold shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <Award className="w-3.5 h-3.5 text-sky-500 shrink-0" />
-                <span>Mock Testlar</span>
-              </Link>
-
-              {/* IELTS Hub */}
-              <button
-                onClick={scrollToIelts}
-                className="h-8 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
-              >
-                <Headphones className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span>IELTS Hub</span>
-              </button>
-
-              {/* Savollar Bazasi */}
-              <Link
-                href="/questions"
-                onClick={handleNavClick}
-                className={`h-8 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold transition-all ${
-                  pathname === '/questions'
-                    ? 'bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 font-bold shadow-sm'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <BookOpen className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
-                <span>Savollar</span>
-              </Link>
-
-              {/* Lug'at */}
-              <button
-                onClick={handleOpenDictionary}
-                className="h-8 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-amber-600 dark:hover:text-amber-300 transition-all cursor-pointer"
-                title="10,000+ Lug'at (CEFR A1–C2)"
-              >
-                <BookA className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span>Lug&apos;at</span>
-                <span className="px-1.5 py-0.2 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold">
-                  10k
-                </span>
-              </button>
-
-              {/* Vositalar Dropdown */}
-              <div className="relative shrink-0" ref={toolsDropdownRef}>
+              {/* Vositalar Dropdown (Desktop) */}
+              <div className="hidden lg:block relative shrink-0" ref={toolsDropdownRef}>
                 <button
                   onClick={() => { sound.playClick(); setToolsDropdownOpen(!toolsDropdownOpen); }}
-                  className={`h-8 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold transition-all cursor-pointer ${
+                  className={`h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold border transition-all cursor-pointer ${
                     toolsDropdownOpen
-                      ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                      ? 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white shadow-sm'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                   }`}
                   aria-expanded={toolsDropdownOpen}
                 >
@@ -366,9 +377,9 @@ export default function Navbar({
                   <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${toolsDropdownOpen ? 'rotate-180 text-cyan-500' : 'text-slate-400'}`} />
                 </button>
 
-                {/* Vositalar Dropdown Menu (Professional & Categorized) */}
+                {/* Vositalar Dropdown Menu (Categorized & Easy to use) */}
                 {toolsDropdownOpen && (
-                  <div className="absolute left-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-2.5 space-y-1.5 animate-in fade-in slide-in-from-top-2 z-50">
+                  <div className="absolute right-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-2.5 space-y-1.5 animate-in fade-in slide-in-from-top-2 z-50">
                     
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 block">
                       AI &amp; IELTS Mashqlar
@@ -460,21 +471,16 @@ export default function Navbar({
                 )}
               </div>
 
-              {/* Tariflar */}
+              {/* Tariflar (Desktop) */}
               <button
                 onClick={scrollToPricing}
-                className="h-8 px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-300 transition-all cursor-pointer"
+                className="hidden lg:inline-flex h-9 px-2.5 xl:px-3 rounded-xl items-center gap-1.5 text-xs xl:text-sm font-semibold border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-300 hover:bg-purple-500/10 transition-all cursor-pointer shrink-0"
               >
                 <Gem className="w-3.5 h-3.5 text-purple-500 shrink-0" />
                 <span>Tariflar</span>
               </button>
 
-            </nav>
-
-            {/* 3. RIGHT ZONE: Streak, Theme Toggle & User Account (Flat Baseline Alignment) */}
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-nowrap shrink-0">
-              
-              {/* Daily Streak + XP Pill (Clean & Flat) */}
+              {/* Daily Streak + XP Pill */}
               <button
                 onClick={() => {
                   sound.playClick();
@@ -492,7 +498,7 @@ export default function Navbar({
                 </span>
               </button>
 
-              {/* Theme Toggle Button (Exact h-9 w-9, flat border) */}
+              {/* Theme Toggle Button */}
               <button
                 onClick={handleThemeToggle}
                 title={theme === 'dark' ? "Yorug' rejim (Light Mode)" : "Tungi rejim (Dark Mode)"}

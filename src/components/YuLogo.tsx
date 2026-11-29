@@ -18,7 +18,7 @@ export default function YuLogo({
 }: YuLogoProps) {
   const iconDimensions = {
     sm: { width: 32, height: 32, box: 'w-8 h-8', text: 'text-sm', sub: 'text-[10px]' },
-    md: { width: 40, height: 40, box: 'w-10 h-10', text: 'text-base sm:text-lg xl:text-xl', sub: 'text-[11px]' },
+    md: { width: 44, height: 44, box: 'w-10 h-10 sm:w-11 sm:h-11', text: 'text-base sm:text-lg xl:text-xl font-black', sub: 'text-[11px]' },
     lg: { width: 56, height: 56, box: 'w-14 h-14', text: 'text-2xl', sub: 'text-xs' },
   }[size];
 
