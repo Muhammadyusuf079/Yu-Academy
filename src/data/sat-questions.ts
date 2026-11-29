@@ -12,42 +12,42 @@ export const SAT_MATH_FULL_2026: Question[] = [
     exam: "SAT",
     year: "2026",
     examSession: "Digital SAT 2026 Official",
-    section: "Math: Algebra",
-    module: "Module 1",
-    difficulty: "Medium",
+    section: "Math: Advanced Math",
+    module: "Module 2 (Hard)",
+    difficulty: "Hard",
     hasDesmos: true,
-    stimulus: "A linear equation is given:\n5(2x - 3) + 4 = 3(3x + 1) - 6",
-    question: "What value of x satisfies the given equation?",
+    stimulus: "In the xy-plane, the graph of the parabola $y = 2x^2 - 12x + k$ intersects the line $y = 4x - 15$ at exactly one point, where $k$ is a constant.",
+    question: "What is the value of the constant k?",
     options: [
-      "8",
-      "10",
-      "12",
-      "15"
+      "17",
+      "15",
+      "19",
+      "23"
     ],
     correctIndex: 0,
-    explanation: "Expand both sides of the equation:\n10x - 15 + 4 = 9x + 3 - 6\n10x - 11 = 9x - 3\n10x - 9x = -3 + 11 => x = 8.\nDesmos shortcut: Graph y₁ = 5(2x - 3) + 4 and y₂ = 3(3x + 1) - 6. The x-coordinate of the intersection point is 8.",
-    tags: ["Algebra", "Linear Equations", "Desmos"]
+    explanation: "Equate the two functions: 2x² - 12x + k = 4x - 15 => 2x² - 16x + (k + 15) = 0.\nFor the line to be tangent to the parabola (exactly one real intersection), the discriminant must equal zero:\nDelta = b² - 4ac = (-16)² - 4(2)(k + 15) = 0\n256 - 8(k + 15) = 0 => 256 = 8k + 120 => 8k = 136 => k = 17.\nDesmos shortcut: Graph y = 2x² - 12x + k with a slider on k, and graph y = 4x - 15. The line is tangent at (4, 1) when k = 17.",
+    tags: ["Parabola", "Discriminant", "Non-Linear Systems", "Hard Module 2"]
   },
   {
     id: "sat-m-02",
     exam: "SAT",
     year: "2026",
     examSession: "Digital SAT 2026 Official",
-    section: "Math: Problem Solving & Data Analysis",
-    module: "Module 1",
-    difficulty: "Easy",
+    section: "Math: Geometry & Trigonometry",
+    module: "Module 2 (Hard)",
+    difficulty: "Hard",
     hasDesmos: true,
-    stimulus: "A university library has a total of 2,400 books. Of these books, 35% are classified as non-fiction, 45% are fiction, and the remaining portion consists of textbooks.",
-    question: "How many textbooks are in the library?",
+    stimulus: "In the xy-plane, the circle given by the equation $x^2 + y^2 - 14x + 6y + c = 0$ has a radius of 7, where $c$ is a constant.",
+    question: "What is the value of the constant c?",
     options: [
-      "360",
-      "600",
-      "480",
-      "720"
+      "9",
+      "12",
+      "-9",
+      "18"
     ],
-    correctIndex: 2,
-    explanation: "Percentage of textbooks: 100% - (35% + 45%) = 20%.\nNumber of textbooks = 2,400 * 0.20 = 480 books.",
-    tags: ["Percentages", "Problem Solving"]
+    correctIndex: 0,
+    explanation: "Complete the square for both x and y:\n(x² - 14x + 49) + (y² + 6y + 9) = -c + 49 + 9\n(x - 7)² + (y + 3)² = 58 - c.\nSince the radius is r = 7, r² = 49. Therefore, 58 - c = 49 => c = 58 - 49 = 9.\nDesmos shortcut: Type the equation into Desmos with a slider on c and inspect the radius.",
+    tags: ["Circle Equations", "Completing the Square", "Hard Module 2"]
   },
   {
     id: "sat-m-03",

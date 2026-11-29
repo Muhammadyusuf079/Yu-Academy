@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -22,6 +22,9 @@ import {
   BrainCircuit,
   Gamepad2,
   ShieldAlert,
+  GraduationCap,
+  School,
+  Building,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -49,22 +52,48 @@ export default function HomePage() {
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
+  // Scroll Reveal Observer Effect (Staggered Entrance Animation)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed');
+          }
+        });
+      },
+      {
+        threshold: 0.08,
+        rootMargin: '0px 0px -40px 0px',
+      }
+    );
+
+    const revealElements = document.querySelectorAll('.scroll-reveal');
+    revealElements.forEach((el) => observer.observe(el));
+
+    return () => {
+      revealElements.forEach((el) => observer.unobserve(el));
+    };
+  }, []);
+
   const faqs = [
     {
       q: "YU Academy platformasi College Board 2026 Bluebook imtihoniga qanchalik mos keladi?",
       a: "Platformamiz 100% rasmiy 2026-yilgi Digital SAT Bluebook standartlariga moslashtirilgan: Math (44 ta savol = Module 1: 22 + Module 2 Adaptive: 22) va Reading/Writing (54 ta savol = Module 1: 27 + Module 2: 27). Shuningdek, College Board ruxsat bergan to'liq Desmos grafik kalkulyatori va formulalar varaqasi o'rnatilgan.",
     },
     {
+      q: "Shadowing studiyasida multfilmlarni qanday o'rganish mumkin?",
+      a: "Shadowing Studio bo'limida siz Hotel Transylvania, Kung Fu Panda, The Lion King, Shrek kabi 20+ sevimli multfilmlarning 200 dan ortiq jonli dialoglarini tanlashingiz, qiz bola yoki o'g'il bola ovozida tinglab, mikrofonda talaffuzingizni tekshirishingiz va xato aytilgan har bir so'zning to'g'ri audio talaffuzini eshitishingiz mumkin.",
+    },
+    {
       q: "AI Voice Speaking trenajyori odam bilan qanday gaplashadi?",
       a: "Brauzeringizdagi mikrofon orqali Web Speech Recognition va Speech Synthesis yordamida AI imtihon oluvchi (Cambridge Examiner) sizga real vaqtda Part 1, 2, 3 savollarini beradi, siz javob berganingizda talaffuz, ravonlik va leksik boyligingizni tahlil qilib, Band 9 ideal namunasini ko'rsatadi.",
     },
     {
-      q: "Shadowing va AI Speaking o'rtasidagi farq nima?",
-      a: "Shadowing trenajyorida siz erkak yoki ayol native speaker ovozini eshitib, bir vaqtning o'zida intonatsiya va urg'uni takrorlaysiz. AI Speaking Partner esa siz bilan mikrofonda mustaqil jonli imtihon suhbatini olib boradi.",
-    },
-    {
       q: "Ustozlar va o'quvchilar uchun qanday imkoniyatlar mavjud?",
-      a: "O'quvchilar 5,000+ test topshirib sertifikat va grant strategiyasini olishlari, ustozlar esa o'z hisoblariga kirib, 'Ustoz Test Studiyasi' orqali yangi SAT va IELTS testlarini qo'shishlari mumkin.",
+      a: "O'quvchilar 5,000+ qiyin darajadagi test topshirib sertifikat va grant strategiyasini olishlari, ustozlar esa o'z hisoblariga kirib, 'Ustoz Test Studiyasi' orqali yangi SAT va IELTS testlarini qo'shishlari mumkin.",
     },
     {
       q: "O'rnatilgan Desmos kalkulyatori internet sekin bo'lsa ham ishlaydimi?",
@@ -105,117 +134,291 @@ export default function HomePage() {
         onOpenPricing={() => document.getElementById('yu-pricing-section')?.scrollIntoView({ behavior: 'smooth' })}
       />
 
-      <main className="flex-1 flex flex-col items-center">
+      <main className="flex-1 flex flex-col items-center w-full px-3 sm:px-6">
         
-        {/* ================= HERO SECTION ================= */}
-        <section className="relative w-full pt-12 sm:pt-20 pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col items-center text-center">
-          
-          {/* Ambient Glowing Orbs */}
-          <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-gradient-to-tr from-cyan-500/20 via-sky-500/10 to-blue-600/20 blur-[130px] rounded-full pointer-events-none -z-10" />
+        {/* ================= 1. YU ACADEMY VIBRANT HERO BANNER (MATCHING USER SCREENSHOT) ================= */}
+        <div className="w-full max-w-7xl mx-auto pt-4 sm:pt-6">
+          <section className="topqir-hero-banner scroll-reveal stagger-1">
+            
+            {/* Ambient Glowing 3D Crystal Orbs */}
+            <div className="hero-ambient-orb-1" />
+            <div className="hero-ambient-orb-2" />
+            <div className="hero-ambient-orb-3" />
 
-          {/* Logo Badge in Hero */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white dark:bg-slate-900/90 border border-cyan-500/30 text-cyan-700 dark:text-cyan-400 text-xs sm:text-sm font-bold shadow-lg shadow-cyan-500/10 mb-8 animate-float-slow">
-            <div className="w-5 h-5 rounded-full overflow-hidden p-0.5 bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center">
-              <Image
-                src="/icons/icon.svg"
-                alt="Logo"
-                width={16}
-                height={16}
-                className="w-full h-full object-contain"
-              />
+            {/* Top Pill Badge */}
+            <div className="topqir-hero-badge">
+              <span>✨</span> 2026 DIGITAL SAT &amp; IELTS #1 RASMIY TA&apos;LIM PLATFORMASI
             </div>
-            <span className="flex h-2 w-2 rounded-full bg-cyan-500 animate-pulse" />
-            <span>2026 Rasmiy Digital SAT &amp; IELTS 8.5+ EdTech Ekotizimi</span>
+
+            {/* Bold Headline with translucent frosted pill word */}
+            <h1 className="topqir-hero-title">
+              1500+ SAT va 8.5 IELTS Natijasi — <span className="frosted-pill-word">Ilmiy va Adaptiv</span> Yondashuv
+            </h1>
+
+            {/* Elegant Subtitle */}
+            <p className="topqir-hero-subtitle">
+              Rasmiy College Board Bluebook va British Council standartlari, o&apos;rnatilgan Desmos grafik kalkulyatori, 2026 yangi savollar bazasi va har bir xatoni tahlil qiluvchi Yu AI murabbiyi.
+            </p>
+
+            {/* Call-to-action & Live Student Counter row */}
+            <div className="topqir-cta-social-row">
+              <Link
+                href="/tests"
+                onClick={() => sound.playClick()}
+                className="btn-topqir-white-pill"
+              >
+                <span>🚀 Testlar &amp; Mock Markazi →</span>
+              </Link>
+
+              {/* Prominent Unmissable Shadowing Studio Hero CTA Button */}
+              <button
+                type="button"
+                className="btn-topqir-shadowing-hero"
+                onClick={() => {
+                  sound.playClick();
+                  document.getElementById('shadowing-studio')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                title="IELTS Speaking & Nutq Ovozli Trenajyorini Ochish"
+              >
+                <span>🎙️</span>
+                <span>Shadowing Studio (Ovozli Trenajyor)</span>
+                <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
+              </button>
+
+              {/* Live Student Counter Pill with Overlapping Avatars & Pulsing Green Dot */}
+              <div
+                className="topqir-students-counter-pill"
+                onClick={() => {
+                  sound.playClick();
+                  document.getElementById('shadowing-studio')?.scrollIntoView({ behavior: 'smooth' });
+                }}
+                title="Hozirda ro'yxatdan o'tgan faol o'quvchilar"
+              >
+                <div className="avatar-stack-circles">
+                  <span className="av-circle av-1">Z</span>
+                  <span className="av-circle av-2">E</span>
+                  <span className="av-circle av-3">Y</span>
+                  <span className="av-circle av-4">U</span>
+                </div>
+                <span className="counter-text">
+                  <strong>101+</strong> faol o&apos;quvchilar
+                </span>
+                <span className="pulse-live-dot" title="Jonli o'quvchilar" />
+              </div>
+            </div>
+
+            {/* Embedded Bottom 3-Column Stats Row */}
+            <div className="topqir-hero-stats-row">
+              <div className="hero-stat-col">
+                <strong>54+</strong>
+                <span>Ishlangan testlar &amp; modullar</span>
+              </div>
+              <div className="hero-stat-col">
+                <strong>1,850+</strong>
+                <span>2026 Rasmiy savollar bazasi</span>
+              </div>
+              <div className="hero-stat-col">
+                <strong>99.2%</strong>
+                <span>Muvaffaqiyatli topshirish ko&apos;rsatkichi</span>
+              </div>
+            </div>
+
+          </section>
+        </div>
+
+        {/* ================= 2. 3-STEP PROCESS WORKFLOW ================= */}
+        <section className="topqir-workflow-steps scroll-reveal stagger-2 w-full max-w-4xl mx-auto">
+          <div className="workflow-step-item group cursor-default">
+            <div className="step-circle step-circle-purple group-hover:scale-110 transition-transform">
+              <span>🎯</span>
+            </div>
+            <h4>1. Maqsadni tanlang</h4>
+            <p>SAT (1500+), IELTS (8.5) yoki fan modullarini tanlang</p>
           </div>
 
-          {/* Headline */}
-          <h1 className="text-3xl sm:text-6xl lg:text-7xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.1] max-w-5xl mb-6">
-            1500+ Digital SAT va 8.5 IELTS <br className="hidden sm:inline" />
-            <span className="bg-gradient-to-r from-cyan-500 via-sky-500 to-blue-600 dark:from-cyan-400 dark:via-sky-300 dark:to-blue-500 bg-clip-text text-transparent">
-              Professional Imtihon Ekotizimi
-            </span>
-          </h1>
+          <div className="workflow-connector-line" />
 
-          {/* Subtitle */}
-          <p className="text-sm sm:text-xl text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed mb-10 font-normal px-2">
-            College Board rasmiy Bluebook formati, o&apos;rnatilgan Desmos grafik kalkulyatori, 
-            ovozli AI Speaking Partner, IELTS o&apos;yinlar arenasi va 5,250+ test to&apos;plamlari.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto mb-16 px-2">
-            <Link
-              href="/tests"
-              onClick={() => sound.playClick()}
-              className="w-full sm:w-auto px-7 py-4 rounded-2xl font-black text-sm sm:text-base text-slate-950 bg-gradient-to-r from-cyan-400 via-sky-300 to-cyan-300 hover:brightness-110 shadow-xl shadow-cyan-500/25 transition-all duration-200 flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <Award className="w-5 h-5 text-slate-950" />
-              <span>5,250+ Mock Testlar</span>
-              <ArrowRight className="w-5 h-5" />
-            </Link>
-
-            <button
-              onClick={() => {
-                sound.playClick();
-                setSpeakingAiOpen(true);
-              }}
-              className="w-full sm:w-auto px-6 py-4 rounded-2xl font-bold text-sm sm:text-base text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-500/30 hover:bg-cyan-100 dark:hover:bg-cyan-900/50 transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <BrainCircuit className="w-5 h-5 text-cyan-500" />
-              <span>AI Voice Speaking</span>
-            </button>
-
-            <button
-              onClick={() => {
-                sound.playClick();
-                setIeltsGamesOpen(true);
-              }}
-              className="w-full sm:w-auto px-6 py-4 rounded-2xl font-bold text-sm sm:text-base text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-500/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <Gamepad2 className="w-5 h-5 text-amber-500" />
-              <span>IELTS O&apos;yinlar</span>
-            </button>
-
-            <Link
-              href="/questions"
-              onClick={() => sound.playClick()}
-              className="w-full sm:w-auto px-6 py-4 rounded-2xl font-bold text-sm sm:text-base text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:scale-[1.02] active:scale-[0.98]"
-            >
-              <BookOpen className="w-5 h-5 text-cyan-500" />
-              <span>Savollar Bazasi</span>
-            </Link>
+          <div className="workflow-step-item group cursor-default">
+            <div className="step-circle step-circle-violet group-hover:scale-110 transition-transform">
+              <span>⚡</span>
+            </div>
+            <h4>2. Mashq qiling</h4>
+            <p>Desmos, interaktiv trenajyorlar va AI yordamida yeching</p>
           </div>
 
-          {/* Key Stats Counter Grid */}
-          <div className="w-full max-w-5xl grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 pt-6 border-t border-slate-200 dark:border-slate-800/80">
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 text-center shadow-sm hover:border-cyan-500/50 hover:-translate-y-1 transition-all duration-300">
-              <span className="text-2xl sm:text-4xl font-black text-cyan-600 dark:text-cyan-400 font-mono block">5,250+</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 block">Testlar &amp; Mashqlar</span>
+          <div className="workflow-connector-line" />
+
+          <div className="workflow-step-item group cursor-default">
+            <div className="step-circle step-circle-orange group-hover:scale-110 transition-transform">
+              <span>🏆</span>
             </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 text-center shadow-sm hover:border-sky-500/50 hover:-translate-y-1 transition-all duration-300">
-              <span className="text-2xl sm:text-4xl font-black text-sky-600 dark:text-sky-400 font-mono block">100%</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 block">Saytda O&apos;rnatilgan Desmos</span>
-            </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 text-center shadow-sm hover:border-emerald-500/50 hover:-translate-y-1 transition-all duration-300">
-              <span className="text-2xl sm:text-4xl font-black text-emerald-600 dark:text-emerald-400 font-mono block">AI Voice</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 block">Real-vaqtda Speaking Hamroh</span>
-            </div>
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 text-center shadow-sm hover:border-amber-500/50 hover:-translate-y-1 transition-all duration-300">
-              <span className="text-2xl sm:text-4xl font-black text-amber-600 dark:text-amber-400 font-mono block">Admin &amp; Ustoz</span>
-              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-1 block">Boshqaruv Studiyasi</span>
-            </div>
+            <h4>3. Natijaga erishing!</h4>
+            <p>Rasmiy Bluebook simulyatori bilan eng yuqori ball oling</p>
           </div>
         </section>
 
-        {/* ================= 6 POWER MODULES SECTION (CLICKABLE & INTERACTIVE) ================= */}
-        <section className="w-full py-20 bg-slate-100/50 dark:bg-slate-900/30 border-y border-slate-200 dark:border-slate-800/60 transition-colors">
+        {/* ================= 3. SECTION HEADING WITH 3-COLOR DASHES ================= */}
+        <div className="topqir-section-heading scroll-reveal stagger-3 w-full max-w-3xl mx-auto mt-6">
+          <h3 className="dark:text-white">YU Academy kimlar uchun?</h3>
+          <div className="three-color-dashes">
+            <span className="dash-blue" />
+            <span className="dash-purple" />
+            <span className="dash-red" />
+          </div>
+          <p className="dark:text-slate-400">
+            YU Academy — ta&apos;lim jarayonini zamonaviy texnologiyalar va interaktivlik orqali yuqori natijaga eltuvchi platforma
+          </p>
+        </div>
+
+        {/* 3 Audience Cards */}
+        <div className="topqir-audience-grid max-w-7xl mx-auto w-full scroll-reveal stagger-4">
+          
+          {/* Audience 1: Teachers */}
+          <div className="audience-card card-teacher dark:bg-slate-900 dark:border-slate-800 hover-card-pop">
+            <div className="audience-card-header">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-2xl font-bold">
+                👨‍🏫
+              </div>
+              <div>
+                <h4 className="font-extrabold text-slate-900 dark:text-white">O&apos;qituvchilar va Repetitorlar</h4>
+                <span className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">Darslarni yuqori darajaga olib chiqing</span>
+              </div>
+            </div>
+            <p className="audience-desc-text text-slate-600 dark:text-slate-300">
+              O&apos;quvchilar e&apos;tiborini 100% jalb qiluvchi interaktiv testlar, Desmos metodikasi va sinf natijalarini real vaqtda monitoring qilish.
+            </p>
+            <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>Jonli sinf musobaqalari va guruhlar</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>Ustoz Studiyasida 1 soniyada test tuzish</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>O&apos;quvchilar reytingi va o&apos;zlashtirish tahlillari</span>
+              </li>
+            </ul>
+            <button
+              onClick={() => {
+                sound.playClick();
+                setAdminModalOpen(true);
+              }}
+              className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-md mt-auto cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <span>Ustoz sifatida boshlash ➔</span>
+            </button>
+          </div>
+
+          {/* Audience 2: Students */}
+          <div className="audience-card card-student dark:bg-slate-900 dark:border-slate-800 hover-card-pop">
+            <div className="audience-card-header">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold">
+                👨‍🎓
+              </div>
+              <div>
+                <h4 className="font-extrabold text-slate-900 dark:text-white">O&apos;quvchilar va Abituriyentlar</h4>
+                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold">1500+ SAT va 8.5 IELTS sari</span>
+              </div>
+            </div>
+            <p className="audience-desc-text text-slate-600 dark:text-slate-300">
+              Zerikarli yodlashdan voz keching! Interaktiv trenajyorlar, formula sirlari va AI murabbiy yordamida xatolarni o&apos;z vaqtida to&apos;g&apos;irlang.
+            </p>
+            <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>200+ multfilmli Shadowing Studio</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>Rasmiy 2026 Bluebook &amp; CD-IELTS simulyatori</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>O&apos;rnatilgan Desmos va qadamma-qadam yechimlar</span>
+              </li>
+            </ul>
+            <Link
+              href="/tests"
+              onClick={() => sound.playClick()}
+              className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-md mt-auto cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <span>O&apos;quvchi sifatida boshlash ➔</span>
+            </Link>
+          </div>
+
+          {/* Audience 3: Schools & Parents */}
+          <div className="audience-card card-institution dark:bg-slate-900 dark:border-slate-800 hover-card-pop">
+            <div className="audience-card-header">
+              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl font-bold">
+                🏫
+              </div>
+              <div>
+                <h4 className="font-extrabold text-slate-900 dark:text-white">O&apos;quv Markazlari va Maktablar</h4>
+                <span className="text-xs text-amber-600 dark:text-amber-400 font-bold">Shaffof va real natijalar nazorati</span>
+              </div>
+            </div>
+            <p className="audience-desc-text text-slate-600 dark:text-slate-300">
+              Butun markaz yoki maktab bo&apos;yicha o&apos;quvchilarning real tayyorgarlik darajasi, zaif mavzular tahlili va shaffof ball prognozi.
+            </p>
+            <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>Guruhlar va sinflar monitoring boshqaruv paneli</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>Rasmiy ball bashorati (SAT 400–1600, IELTS 0–9.0)</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                <span>Xalqaro universitetlar grant kalkulyatori</span>
+              </li>
+            </ul>
+            <button
+              onClick={() => {
+                sound.playClick();
+                document.getElementById('yu-pricing-section')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-amber-600 hover:bg-amber-700 text-white transition-all shadow-md mt-auto cursor-pointer flex items-center justify-center gap-1.5"
+            >
+              <span>Tariflarni ko&apos;rish ➔</span>
+            </button>
+          </div>
+
+        </div>
+
+        {/* ================= 4. DYNAMIC DAILY CHALLENGE ("KUN SAVOLI") ================= */}
+        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
+          <DailyChallenge />
+        </div>
+
+        {/* ================= 5. INTERACTIVE GRANT CALCULATOR ================= */}
+        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-3">
+          <GrantCalculator />
+        </div>
+
+        {/* ================= 6. SHADOWING STUDIO (200+ CARTOON DIALOGUES) ================= */}
+        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-4">
+          <ShadowingStudio />
+        </div>
+
+        {/* ================= 7. IELTS 4 SKILLS HUB COMPONENT ================= */}
+        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
+          <IeltsHubSection />
+        </div>
+
+        {/* ================= 8. 6 POWER MODULES SECTION ================= */}
+        <section className="w-full py-16 sm:py-20 bg-slate-100/50 dark:bg-slate-900/30 border-y border-slate-200 dark:border-slate-800/60 transition-colors my-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
-            <div className="text-center max-w-3xl mx-auto mb-16">
+            <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 scroll-reveal stagger-1">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
                 Imkoniyatlar
               </span>
-              <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight mt-3">
+              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight mt-3">
                 Yuqori Natija Uchun Professional Vositalar
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-2">
@@ -223,22 +426,22 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8 scroll-reveal stagger-2">
               
               {/* Feature 1: Digital SAT Math */}
               <Link
                 href="/tests?exam=sat_math"
                 onClick={() => sound.playClick()}
-                className="p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
+                className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
               >
                 <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   <Award className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-cyan-500 dark:group-hover:text-cyan-300 transition-colors flex items-center justify-between">
-                  <span>Digital SAT Math (44 Savol)</span>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-cyan-500 dark:group-hover:text-cyan-300 transition-colors flex items-center justify-between">
+                  <span>Digital SAT Math (Hard Module 2)</span>
                   <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-cyan-500" />
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
                   Module 1 va Adaptive Hard Module 2 formatida rasmiy College Board savollari, Grid-In javob kiritish va 200–800 ball shkalasi.
                 </p>
                 <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 inline-flex items-center gap-1">
@@ -252,16 +455,16 @@ export default function HomePage() {
                   sound.playClick();
                   setDesmosOpen(true);
                 }}
-                className="p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-sky-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
+                className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-sky-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
               >
                 <div className="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   <Calculator className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-sky-500 dark:group-hover:text-sky-300 transition-colors flex items-center justify-between">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-sky-500 dark:group-hover:text-sky-300 transition-colors flex items-center justify-between">
                   <span>100% Saytda O&apos;rnatilgan Desmos</span>
                   <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-sky-500" />
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
                   Tashqi tarmoq uzilsa ham to&apos;g&apos;ridan-to&apos;g&apos;ri sayt ichida ishlaydigan HTML5 Canvas grafik kalkulyatori va rasmiy Desmos embed.
                 </p>
                 <span className="text-xs font-bold text-sky-600 dark:text-sky-400 inline-flex items-center gap-1">
@@ -275,16 +478,16 @@ export default function HomePage() {
                   sound.playClick();
                   setSpeakingAiOpen(true);
                 }}
-                className="p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
+                className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
               >
                 <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   <BrainCircuit className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-emerald-500 dark:group-hover:text-emerald-300 transition-colors flex items-center justify-between">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-emerald-500 dark:group-hover:text-emerald-300 transition-colors flex items-center justify-between">
                   <span>AI Voice Speaking Partner</span>
                   <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-emerald-500" />
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
                   Cambridge Examiner AI bilan mikrofonda jonli muloqot qiling, talaffuz va ravonligingiz uchun Band 9 tahlilini oling.
                 </p>
                 <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
@@ -298,16 +501,16 @@ export default function HomePage() {
                   sound.playClick();
                   setIeltsGamesOpen(true);
                 }}
-                className="p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-amber-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
+                className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-amber-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
               >
                 <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   <Gamepad2 className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-amber-500 dark:group-hover:text-amber-300 transition-colors flex items-center justify-between">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-amber-500 dark:group-hover:text-amber-300 transition-colors flex items-center justify-between">
                   <span>IELTS Gamification &amp; O&apos;yinlar</span>
                   <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-amber-500" />
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
                   Word Match Blitz va Band 8.5 Collocation Hunt o&apos;yinlari orqali akademik lug&apos;atni tezkor o&apos;rganing va XP jamg&apos;aring.
                 </p>
                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 inline-flex items-center gap-1">
@@ -319,17 +522,17 @@ export default function HomePage() {
               <Link
                 href="/questions"
                 onClick={() => sound.playClick()}
-                className="p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-purple-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
+                className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-purple-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
               >
                 <div className="w-12 h-12 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   <BookOpen className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-purple-500 dark:group-hover:text-purple-300 transition-colors flex items-center justify-between">
-                  <span>5,000+ Savollar Banki</span>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-purple-500 dark:group-hover:text-purple-300 transition-colors flex items-center justify-between">
+                  <span>5,000+ Qiyin Savollar Banki</span>
                   <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-purple-500" />
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  Barcha SAT va IELTS modullarini qamrab olgan keng qamrovli savollar bazasi va ustozlar yaratgan mualliflik testlari.
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                  Barcha Hard Module 2 va Cambridge 19 modullarini qamrab olgan keng qamrovli qiyin savollar bazasi va qadamma-qadam yechimlar.
                 </p>
                 <span className="text-xs font-bold text-purple-600 dark:text-purple-400 inline-flex items-center gap-1">
                   Kategoriyalarni ko&apos;rish &rarr;
@@ -342,16 +545,16 @@ export default function HomePage() {
                   sound.playClick();
                   setCertModalOpen(true);
                 }}
-                className="p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-rose-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
+                className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-rose-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
               >
                 <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-rose-500 dark:group-hover:text-rose-300 transition-colors flex items-center justify-between">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-rose-500 dark:group-hover:text-rose-300 transition-colors flex items-center justify-between">
                   <span>Rasmiy Verifikatsiyali Sertifikat</span>
                   <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-rose-500" />
                 </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
                   Fil suyagi fonida katta va tiniq imzo bilan professional diplom oling, QR-kod orqali platforma reestridan tekshiring.
                 </p>
                 <span className="text-xs font-bold text-rose-600 dark:text-rose-400 inline-flex items-center gap-1">
@@ -363,24 +566,14 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ================= IELTS 4 SKILLS HUB COMPONENT ================= */}
-        <IeltsHubSection />
+        {/* ================= 9. PRICING SECTION ================= */}
+        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
+          <PricingSection />
+        </div>
 
-        {/* ================= DAILY CHALLENGE COMPONENT ================= */}
-        <DailyChallenge />
-
-        {/* ================= GRANT CALCULATOR COMPONENT ================= */}
-        <GrantCalculator />
-
-        {/* ================= SHADOWING STUDIO COMPONENT (NATIVE MALE & FEMALE VOICES) ================= */}
-        <ShadowingStudio />
-
-        {/* ================= PRICING SECTION ================= */}
-        <PricingSection />
-
-        {/* ================= FAQ SECTION (SEO BOOST) ================= */}
-        <section className="w-full py-16 max-w-4xl mx-auto px-4 sm:px-6">
-          <div className="text-center mb-12">
+        {/* ================= 10. FAQ SECTION ================= */}
+        <section className="w-full py-16 max-w-4xl mx-auto px-4 sm:px-6 scroll-reveal stagger-3">
+          <div className="text-center mb-10">
             <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
               FAQ
             </span>
@@ -389,18 +582,18 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             {faqs.map((faq, idx) => (
               <div
                 key={idx}
-                className="rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition-all"
+                className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm transition-all"
               >
                 <button
                   onClick={() => {
                     sound.playClick();
                     setOpenFaq(openFaq === idx ? null : idx);
                   }}
-                  className="w-full p-5 text-left font-bold text-base text-slate-900 dark:text-slate-100 flex items-center justify-between gap-4 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+                  className="w-full p-4 sm:p-5 text-left font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 flex items-center justify-between gap-4 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
                 >
                   <span>{faq.q}</span>
                   <ChevronDown
@@ -410,7 +603,7 @@ export default function HomePage() {
                   />
                 </button>
                 {openFaq === idx && (
-                  <div className="px-5 pb-5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-slate-800/80 pt-3">
+                  <div className="px-4 sm:px-5 pb-4 sm:pb-5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-slate-800/80 pt-3">
                     {faq.a}
                   </div>
                 )}

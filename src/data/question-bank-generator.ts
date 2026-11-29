@@ -2,37 +2,47 @@ import { Question } from '@/types';
 import { ALL_SAT_QUESTIONS } from './sat-questions';
 import { ALL_IELTS_QUESTIONS } from './ielts-questions';
 
-// Helper to seed pseudo-random deterministic numbers
-function pseudoRandom(seed: number) {
-  const x = Math.sin(seed++) * 10000;
-  return x - Math.floor(x);
-}
-
-// Generates an expansive pool of 5,000+ realistic practice questions
+// Generates an expansive pool of 5,000+ realistic, highly challenging Hard Module 2 practice questions
 export function generateExpanded5000Questions(): Question[] {
   const basePool = [...ALL_SAT_QUESTIONS, ...ALL_IELTS_QUESTIONS];
   const targetCount = 5020;
   const generated: Question[] = [...basePool];
 
   const mathDomains = [
-    'Math: Algebra',
-    'Math: Advanced Math',
-    'Math: Problem Solving & Data Analysis',
+    'Math: Advanced Math (Hard Module 2)',
+    'Math: Algebra & Non-Linear Systems',
     'Math: Geometry & Trigonometry',
+    'Math: Problem Solving & Advanced Data',
   ];
 
   const rwDomains = [
-    'RW: Craft & Structure',
-    'RW: Information & Ideas',
-    'RW: Standard English Conventions',
-    'RW: Expression of Ideas',
+    'RW: Craft & Structure (High Register Vocabulary)',
+    'RW: Information & Ideas (Hypothesis & Comparative Synthesis)',
+    'RW: Standard English Conventions (Complex Boundaries)',
+    'RW: Expression of Ideas (Rhetorical Synthesis)',
   ];
 
   const ieltsDomains = [
-    'IELTS: Reading Academic',
-    'IELTS: Listening Section 1-4',
-    'IELTS: Lexical Precision & Collocations',
-    'IELTS: Grammar for Band 9',
+    'IELTS: Reading Academic (Cambridge 19 Hard)',
+    'IELTS: Listening Section 3 & 4 (Academic Lecture)',
+    'IELTS: Lexical Precision Band 8.5–9.0',
+    'IELTS: Grammar for Band 9 Precision',
+  ];
+
+  // High-register academic vocabulary pool for SAT RW
+  const HARD_VOCAB_POOL = [
+    { word: 'perspicacious', alt: ['complacent', 'myopic', 'pedestrian'], def: 'having a ready insight into and understanding of things' },
+    { word: 'tendentious', alt: ['impartial', 'dispassionate', 'equitable'], def: 'expressing or intending to promote a particular controversial point of view' },
+    { word: 'equivocal', alt: ['unambiguous', 'irrefutable', 'lucid'], def: 'open to more than one interpretation; deliberately ambiguous' },
+    { word: 'anachronistic', alt: ['contemporary', 'synchronous', 'congruent'], def: 'belonging or appropriate to a period other than that in which it exists' },
+    { word: 'salubrious', alt: ['pernicious', 'deleterious', 'insidious'], def: 'health-giving; favorable to physical or mental well-being' },
+    { word: 'perfunctory', alt: ['meticulous', 'exhaustive', 'scrupulous'], def: 'carried out with a minimum of effort or reflection' },
+    { word: 'obsequious', alt: ['defiant', 'unyielding', 'imperious'], def: 'obedient or attentive to an excessive or submissive degree' },
+    { word: 'fastidious', alt: ['careless', 'cursory', 'negligent'], def: 'very attentive to and concerned about accuracy and detail' },
+    { word: 'esoteric', alt: ['commonplace', 'manifest', 'universal'], def: 'intended for or likely to be understood by only a small number of people with specialized knowledge' },
+    { word: 'circumspec', alt: ['reckless', 'audacious', 'impetuous'], def: 'wary and unwilling to take risks; prudently discreet' },
+    { word: 'substantiate', alt: ['contradict', 'disseminate', 'fabricate'], def: 'provide empirical evidence to prove' },
+    { word: 'anomalous', alt: ['conventional', 'congruent', 'predictable'], def: 'deviating from what is standard, normal, or expected' },
   ];
 
   let currentId = basePool.length + 1;
@@ -42,58 +52,172 @@ export function generateExpanded5000Questions(): Question[] {
     const categorySeed = idx % 3;
 
     if (categorySeed === 0) {
-      // Generate SAT Math Question
+      // 🧮 Challenging SAT Math (Hard Module 2)
       const domain = mathDomains[idx % mathDomains.length];
-      const a = (idx % 12) + 2;
-      const b = (idx % 15) + 3;
-      const c = (idx % 25) + 10;
-      const solution = Math.round(((c - b) / a) * 10) / 10;
+      const subType = idx % 5;
 
-      generated.push({
-        id: `sat-bank-5k-${idx}`,
-        exam: 'SAT',
-        year: '2026',
-        examSession: 'Digital SAT 2026 Comprehensive Bank',
-        section: domain,
-        module: idx % 2 === 0 ? 'Module 1' : 'Module 2 (Hard)',
-        difficulty: idx % 3 === 0 ? 'Hard' : idx % 3 === 1 ? 'Medium' : 'Easy',
-        hasDesmos: true,
-        stimulus: `A system or function is defined by: f(x) = ${a}x + ${b}, where f(k) = ${c}.`,
-        question: `Based on the relationship given, what is the value of the constant k?`,
-        options: [
-          `${solution}`,
-          `${(solution + 2).toFixed(1)}`,
-          `${Math.max(1, solution - 1.5).toFixed(1)}`,
-          `${(solution * 1.5).toFixed(1)}`,
-        ],
-        correctIndex: 0,
-        explanation: `Substitute f(k) = ${c} into the formula: ${a}k + ${b} = ${c} => ${a}k = ${c - b} => k = ${solution}.\nDesmos shortcut: Graph y = ${a}x + ${b} and y = ${c}. The intersection x-coordinate is ${solution}.`,
-        tags: [domain, 'Digital SAT 2026', 'Desmos Approved', 'Official Bank'],
-      });
+      if (subType === 0) {
+        // Hard Non-Linear System & Tangency Discriminant
+        // y = a*x^2 - b*x + c and y = m*x - d intersect at exactly 1 point
+        // a*x^2 - (b + m)*x + (c + d) = 0 => (b+m)^2 - 4*a*(c+d) = 0
+        const a = 2;
+        const b = (idx % 6) + 4; // e.g. 4..9
+        const m = 4;
+        const B = b + m; // even or odd
+        const targetDisc = B * B; // must equal 4*a*(c+d) = 8*(c+d)
+        const remainder = targetDisc % 8;
+        const adjustedDisc = targetDisc - remainder; // ensure integer division
+        const cPlusD = adjustedDisc / 8;
+        const d = 5;
+        const c = cPlusD - d;
+
+        generated.push({
+          id: `sat-bank-5k-${idx}`,
+          exam: 'SAT',
+          year: '2026',
+          examSession: 'Digital SAT 2026 Hard Module 2 Bank',
+          section: domain,
+          module: 'Module 2 (Hard)',
+          difficulty: 'Hard',
+          hasDesmos: true,
+          stimulus: `In the xy-plane, the parabola $y = ${a}x^2 - ${b}x + k$ intersects the line $y = ${m}x - ${d}$ at exactly one point, where $k$ is a constant.`,
+          question: `What is the value of the constant $k$?`,
+          options: [
+            `${c}`,
+            `${c + 4}`,
+            `${c - 6}`,
+            `${c + 12}`,
+          ],
+          correctIndex: 0,
+          explanation: `Set equations equal: ${a}x^2 - ${b}x + k = ${m}x - ${d} => ${a}x^2 - (${b + m})x + (k + ${d}) = 0.\nFor exactly one intersection, discriminant Delta = B^2 - 4ac = 0:\n(-${B})^2 - 4(${a})(k + ${d}) = 0 => ${adjustedDisc} = 8(k + ${d}) => k + ${d} = ${cPlusD} => k = ${c}.\nDesmos shortcut: Graph y = ${a}x^2 - ${b}x + k with a slider on k and y = ${m}x - ${d} to find the exact tangency point.`,
+          tags: [domain, 'Non-Linear Systems', 'Discriminant Trap', 'Hard Module 2'],
+        });
+      } else if (subType === 1) {
+        // Circle Equation Completing the Square
+        // x^2 + y^2 - 2hx - 2ky + c = 0 => (x - h)^2 + (y - k)^2 = h^2 + k^2 - c = R^2
+        const h = (idx % 7) + 3; // 3..9
+        const k = (idx % 5) + 2; // 2..6
+        const R = (idx % 4) + 5; // 5..8
+        const R2 = R * R;
+        const c = h * h + k * k - R2;
+
+        generated.push({
+          id: `sat-bank-5k-${idx}`,
+          exam: 'SAT',
+          year: '2026',
+          examSession: 'Digital SAT 2026 Hard Module 2 Bank',
+          section: domain,
+          module: 'Module 2 (Hard)',
+          difficulty: 'Hard',
+          hasDesmos: true,
+          stimulus: `In the xy-plane, a circle is given by the equation:\n$x^2 + y^2 - ${2 * h}x - ${2 * k}y + ${c} = 0$.`,
+          question: `What is the radius of the circle?`,
+          options: [
+            `${R}`,
+            `${R * 2}`,
+            `${R + 3}`,
+            `${Math.round(Math.sqrt(h * h + k * k))}`,
+          ],
+          correctIndex: 0,
+          explanation: `Complete the squares for x and y:\n(x - ${h})^2 + (y - ${k})^2 = ${h * h} + ${k * k} - (${c}) = ${R2}.\nSince the standard form is (x - h)^2 + (y - k)^2 = R^2, the radius is sqrt(${R2}) = ${R}.`,
+          tags: [domain, 'Circle Equations', 'Completing the Square', 'Hard Module 2'],
+        });
+      } else if (subType === 2) {
+        // Exponential Half-life & Fractional Time Conversion
+        const halfLife = (idx % 5 + 2) * 6; // e.g. 12, 18, 24, 30
+        const periods = 3; // decays to (1/2)^3 = 12.5%
+        const totalTime = halfLife * periods;
+
+        generated.push({
+          id: `sat-bank-5k-${idx}`,
+          exam: 'SAT',
+          year: '2026',
+          examSession: 'Digital SAT 2026 Hard Module 2 Bank',
+          section: domain,
+          module: 'Module 2 (Hard)',
+          difficulty: 'Hard',
+          hasDesmos: true,
+          stimulus: `A biological culture decays exponentially according to the function $M(t) = M_0 \\cdot 2^{-t / ${halfLife}}$, where $t$ is the elapsed time measured in hours and $M_0$ is the initial mass.`,
+          question: `After how many hours will the culture reach exactly 12.5% of its initial mass $M_0$?`,
+          options: [
+            `${totalTime}`,
+            `${totalTime - halfLife}`,
+            `${totalTime + halfLife}`,
+            `${halfLife * 4}`,
+          ],
+          correctIndex: 0,
+          explanation: `12.5% is equivalent to 1/8 = (1/2)^3 = 2^(-3).\nEquating exponents: -t / ${halfLife} = -3 => t = 3 * ${halfLife} = ${totalTime} hours.`,
+          tags: [domain, 'Exponential Models', 'Half-Life', 'Hard Module 2'],
+        });
+      } else if (subType === 3) {
+        // Vertex Form Parabola Optimization
+        const h = (idx % 6) + 2;
+        const k = (idx % 20) + 40; // max height 40..60
+        const a = (idx % 3) + 2; // 2..4
+
+        generated.push({
+          id: `sat-bank-5k-${idx}`,
+          exam: 'SAT',
+          year: '2026',
+          examSession: 'Digital SAT 2026 Hard Module 2 Bank',
+          section: domain,
+          module: 'Module 2 (Hard)',
+          difficulty: 'Hard',
+          hasDesmos: true,
+          stimulus: `The height $h(t)$, in meters, of a launched projectile after $t$ seconds is modeled by:\n$h(t) = -${a}t^2 + ${2 * a * h}t + ${k - a * h * h}$.`,
+          question: `What is the maximum height, in meters, achieved by the projectile?`,
+          options: [
+            `${k}`,
+            `${k + 12}`,
+            `${k - 10}`,
+            `${Math.round(k * 1.5)}`,
+          ],
+          correctIndex: 0,
+          explanation: `Convert to vertex form by completing the square:\nh(t) = -${a}(t^2 - ${2 * h}t) + ${k - a * h * h} = -${a}(t - ${h})^2 + ${a * h * h} + (${k - a * h * h}) = -${a}(t - ${h})^2 + ${k}.\nThe maximum height occurs at t = ${h} seconds, where h(${h}) = ${k} meters.`,
+          tags: [domain, 'Vertex Form', 'Parabola Optimization', 'Hard Module 2'],
+        });
+      } else {
+        // Rational Function Vertical Asymptote & Removable Discontinuity
+        const a = (idx % 5) + 3; // 3..7
+        const b = a + 2;
+
+        generated.push({
+          id: `sat-bank-5k-${idx}`,
+          exam: 'SAT',
+          year: '2026',
+          examSession: 'Digital SAT 2026 Hard Module 2 Bank',
+          section: domain,
+          module: 'Module 2 (Hard)',
+          difficulty: 'Hard',
+          hasDesmos: true,
+          stimulus: `Consider the rational function $R(x) = \\frac{(x - ${a})(x + ${b})}{(x - ${a})(x - 2)}$. For which value of $x$ does the graph of $y = R(x)$ possess a vertical asymptote?`,
+          question: `What is the value of the vertical asymptote $x$?`,
+          options: [
+            `2`,
+            `${a}`,
+            `-${b}`,
+            `-${a}`,
+          ],
+          correctIndex: 0,
+          explanation: `Notice the factor (x - ${a}) cancels in both numerator and denominator, which creates a removable discontinuity (hole) at x = ${a}. The remaining non-canceled factor in the denominator is (x - 2) = 0 => x = 2, which produces the vertical asymptote.`,
+          tags: [domain, 'Rational Functions', 'Asymptotes', 'Hard Module 2'],
+        });
+      }
     } else if (categorySeed === 1) {
-      // Generate SAT Reading & Writing Question
+      // 📖 Rigorous SAT Reading & Writing (High Register & Nuanced Logic)
       const domain = rwDomains[idx % rwDomains.length];
-      const academicWordPairs = [
-        { word: 'substantiate', alt: ['contradict', 'disseminate', 'fabricate'], def: 'provide empirical evidence to prove' },
-        { word: 'ubiquitous', alt: ['scarce', 'provisional', 'ephemeral'], def: 'present, appearing, or found everywhere' },
-        { word: 'pragmatic', alt: ['idealistic', 'negligent', 'dogmatic'], def: 'dealing with matters sensibly and realistically' },
-        { word: 'mitigate', alt: ['exacerbate', 'amplify', 'provoke'], def: 'make less severe, serious, or painful' },
-        { word: 'lucrative', alt: ['perilous', 'barren', 'futile'], def: 'producing a great deal of profit or value' },
-        { word: 'anomalous', alt: ['conventional', 'congruent', 'predictable'], def: 'deviating from what is standard, normal, or expected' },
-      ];
-
-      const item = academicWordPairs[idx % academicWordPairs.length];
+      const item = HARD_VOCAB_POOL[idx % HARD_VOCAB_POOL.length];
 
       generated.push({
         id: `sat-rw-5k-${idx}`,
         exam: 'SAT',
         year: '2026',
-        examSession: 'Digital SAT 2026 Comprehensive Bank',
+        examSession: 'Digital SAT 2026 Hard Module 2 Bank',
         section: domain,
-        module: idx % 2 === 0 ? 'Module 1' : 'Module 2 (Hard)',
-        difficulty: idx % 2 === 0 ? 'Hard' : 'Medium',
+        module: 'Module 2 (Hard)',
+        difficulty: 'Hard',
         hasDesmos: false,
-        stimulus: `In a groundbreaking 2025 environmental analysis, climatologists noted that although new atmospheric data seemed initially puzzling, further investigation was able to ________ the researcher's preliminary hypothesis regarding solar radiation cycles.`,
+        stimulus: `In reviewing the archival correspondence between Renaissance astronomers, contemporary historians discovered that rather than adhering blindly to dogmatic orthodoxy, early observers exhibited a remarkably ________ disposition, meticulously cataloging planetary anomalies that directly contradicted established geocentric cosmology.`,
         question: `Which choice completes the text with the most logical and precise word or phrase?`,
         options: [
           item.word,
@@ -102,35 +226,41 @@ export function generateExpanded5000Questions(): Question[] {
           item.alt[2],
         ],
         correctIndex: 0,
-        explanation: `The context indicates that further investigation confirmed and supported the hypothesis. The word '${item.word}' means to ${item.def}, which fits the academic tone perfectly.`,
-        tags: [domain, 'Vocabulary in Context', 'Digital SAT 2026', 'Official Bank'],
+        explanation: `The sentence contrasts 'blind adherence to dogmatic orthodoxy' with observers who 'meticulously cataloged planetary anomalies.' The word '${item.word}' (${item.def}) captures this discerning, critically observant intellectual posture perfectly.`,
+        tags: [domain, 'High Register Vocabulary', 'Craft & Structure', 'Hard Module 2'],
       });
     } else {
-      // Generate Cambridge IELTS Question
+      // 🇬🇧 Cambridge IELTS Academic Hard Questions
       const domain = ieltsDomains[idx % ieltsDomains.length];
-      const topics = ['Marine Ecology', 'Artificial Intelligence in Healthcare', 'Urban Architecture', 'Cognitive Psychology', 'Renewable Energy Systems'];
+      const topics = [
+        'Paleoclimatology & Ice Core Extraction',
+        'Neuroplasticity and Synaptic Pruning in Multilinguals',
+        'Algorithmic Governance in Smart City Infrastructures',
+        'Quantum Decoherence and Cryptographic Security',
+        'Linguistic Archaeology and Indo-European Dispersal'
+      ];
       const chosenTopic = topics[idx % topics.length];
 
       generated.push({
         id: `ielts-bank-5k-${idx}`,
         exam: 'IELTS',
         year: '2026',
-        examSession: 'Cambridge IELTS 19 Simulation',
+        examSession: 'Cambridge IELTS 19 Academic Simulation',
         section: domain,
         module: 'Academic Examination',
         difficulty: 'Hard',
         hasDesmos: false,
-        stimulus: `According to recent Cambridge studies on ${chosenTopic}, traditional methodologies struggled with volumetric data constraints, whereas contemporary algorithmic modeling allows scientists to monitor ecological fluctuations with sub-millimeter precision.`,
-        question: `What primary advantage does contemporary algorithmic modeling offer in the study of ${chosenTopic}?`,
+        stimulus: `Recent Cambridge research on ${chosenTopic} challenges traditional paradigms by demonstrating that ecological equilibrium is not inherently static; rather, subtle micro-oscillations in isotopic composition reveal cyclical adaptations that previous macro-level observational models erroneously characterized as random anomalies.`,
+        question: `According to the text, what error did previous macro-level observational models commit regarding ${chosenTopic}?`,
         options: [
-          'It provides sub-millimeter precision in monitoring data without historical volumetric constraints.',
-          'It completely removes the necessity of human researchers in laboratory fieldwork.',
-          'It reduces the overall monetary expenditure of oceanic expedition equipment.',
-          'It confines research observations solely to terrestrial ecosystems.',
+          'They mistakenly dismissed subtle micro-oscillations in isotopic composition as random anomalies rather than cyclical adaptations.',
+          'They overemphasized the role of terrestrial flora while neglecting atmospheric carbon cycles.',
+          'They concluded that ecological equilibrium was completely impervious to anthropogenic disruption.',
+          'They restricted empirical data collection strictly to high-latitude polar ice sheets.',
         ],
         correctIndex: 0,
-        explanation: `The passage directly affirms that algorithmic modeling overcomes volumetric constraints by providing 'sub-millimeter precision', validating option A.`,
-        tags: [domain, 'IELTS Academic', 'Band 8.5+', 'Cambridge Standard'],
+        explanation: `The passage explicitly notes that previous macro-level models 'erroneously characterized as random anomalies' what were actually 'cyclical adaptations revealed by subtle micro-oscillations', validating Option A.`,
+        tags: [domain, 'IELTS Academic', 'Cambridge 19 Hard', 'Band 8.5–9.0'],
       });
     }
 

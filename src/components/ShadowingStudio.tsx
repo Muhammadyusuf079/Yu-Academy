@@ -8,14 +8,14 @@ import {
   Volume2,
   Sparkles,
   Check,
-  X as XIcon,
   Mic,
   MicOff,
   Gauge,
-  RotateCcw,
   Award,
-  CheckCircle2,
-  AlertCircle,
+  Clapperboard,
+  GraduationCap,
+  Sparkle,
+  Film,
 } from 'lucide-react';
 import { SHADOWING_PHRASES_2026, ShadowingPhrase } from '@/data/shadowing';
 import { sound } from '@/lib/sound';
@@ -23,10 +23,51 @@ import { speakTextWithGender, stopSpeech } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 
+const CARTOON_LIST = [
+  { id: 'all_cartoons', name: 'Barcha Multfilmlar', emoji: '🌟', count: 200 },
+  { id: 'movie_hotel_transylvania', name: 'Hotel Transylvania', emoji: '🧛', count: 10 },
+  { id: 'movie_kung_fu_panda', name: 'Kung Fu Panda', emoji: '🐼', count: 10 },
+  { id: 'movie_lion_king', name: 'The Lion King', emoji: '🦁', count: 10 },
+  { id: 'movie_shrek', name: 'Shrek', emoji: '🧅', count: 10 },
+  { id: 'movie_toy_story', name: 'Toy Story', emoji: '🚀', count: 10 },
+  { id: 'movie_finding_nemo', name: 'Finding Nemo', emoji: '🐠', count: 10 },
+  { id: 'movie_zootopia', name: 'Zootopia', emoji: '🐰', count: 10 },
+  { id: 'movie_despicable_me', name: 'Despicable Me', emoji: '🍌', count: 10 },
+  { id: 'movie_inside_out', name: 'Inside Out', emoji: '🧠', count: 10 },
+  { id: 'movie_spider_verse', name: 'Spider-Verse', emoji: '🕷️', count: 10 },
+  { id: 'movie_up', name: 'Up', emoji: '🎈', count: 10 },
+  { id: 'movie_coco', name: 'Coco', emoji: '🎸', count: 10 },
+  { id: 'movie_moana', name: 'Moana', emoji: '🌊', count: 10 },
+  { id: 'movie_frozen', name: 'Frozen', emoji: '❄️', count: 10 },
+  { id: 'movie_ratatouille', name: 'Ratatouille', emoji: '🐀', count: 10 },
+  { id: 'movie_how_to_train_your_dragon', name: 'How to Train Dragon', emoji: '🐉', count: 10 },
+  { id: 'movie_madagascar', name: 'Madagascar', emoji: '🐧', count: 10 },
+  { id: 'movie_monsters_inc', name: 'Monsters, Inc.', emoji: '🚪', count: 10 },
+  { id: 'movie_cars', name: 'Cars', emoji: '⚡', count: 10 },
+  { id: 'movie_the_incredibles', name: 'The Incredibles', emoji: '🦸', count: 10 },
+];
+
+const ACADEMIC_CATEGORIES = [
+  { id: 'all_academic', label: 'Barcha Mavzular (110)', emoji: '📚' },
+  { id: 'ielts_tech', label: 'Texnologiya & AI', emoji: '🤖' },
+  { id: 'ielts_env', label: 'Ekologiya & Iqlim', emoji: '🌿' },
+  { id: 'ielts_soc', label: 'Jamiyat & Madaniyat', emoji: '👥' },
+  { id: 'ielts_edu', label: 'Ta\'lim & Rivojlanish', emoji: '📖' },
+  { id: 'ielts_econ', label: 'Iqtisodiyot & Biznes', emoji: '💼' },
+  { id: 'ielts_health', label: 'Salomatlik & Tibbiyot', emoji: '🩺' },
+  { id: 'ielts_arts', label: 'San\'at & Falsafa', emoji: '🎨' },
+];
+
 export default function ShadowingStudio() {
   const { addXP } = useGamification();
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
-  const [activePhraseId, setActivePhraseId] = useState<number>(1);
+  
+  // High-level mode: cartoons vs academic vs all
+  const [studioMode, setStudioMode] = useState<'cartoons' | 'academic' | 'all'>('cartoons');
+  const [selectedCartoon, setSelectedCartoon] = useState<string>('all_cartoons');
+  const [selectedAcademic, setSelectedAcademic] = useState<string>('all_academic');
+  
+  // Default to phrase #111 (Hotel Transylvania: Dennis beshigi)
+  const [activePhraseId, setActivePhraseId] = useState<number>(111);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
   const [speechSpeed, setSpeechSpeed] = useState<number>(1.0);
@@ -55,17 +96,6 @@ export default function ShadowingStudio() {
   } | null>(null);
 
   const recognitionRef = useRef<any>(null);
-
-  const categories = [
-    { id: 'all', label: '🌐 Barchasi (110+)' },
-    { id: 'ielts_tech', label: '🤖 Texnologiya & AI' },
-    { id: 'ielts_env', label: '🌿 Ekologiya & Iqlim' },
-    { id: 'ielts_soc', label: '👥 Jamiyat & Madaniyat' },
-    { id: 'ielts_edu', label: '📚 Ta\'lim & Rivojlanish' },
-    { id: 'ielts_econ', label: '💼 Iqtisodiyot & Biznes' },
-    { id: 'ielts_health', label: '🩺 Salomatlik & Tibbiyot' },
-    { id: 'ielts_arts', label: '🎨 San\'at & Falsafa' },
-  ];
 
   // Initialize Speech Recognition
   useEffect(() => {
@@ -110,11 +140,24 @@ export default function ShadowingStudio() {
     };
   }, []);
 
-  const filtered = selectedCategory === 'all'
-    ? SHADOWING_PHRASES_2026
-    : SHADOWING_PHRASES_2026.filter(p => p.category === selectedCategory);
+  // Compute filtered list based on studioMode
+  const filtered: ShadowingPhrase[] = (() => {
+    if (studioMode === 'cartoons') {
+      const cartoonsOnly = SHADOWING_PHRASES_2026.filter((p) => p.category.startsWith('movie_'));
+      if (selectedCartoon === 'all_cartoons') return cartoonsOnly;
+      return cartoonsOnly.filter((p) => p.category === selectedCartoon);
+    } else if (studioMode === 'academic') {
+      const academicOnly = SHADOWING_PHRASES_2026.filter((p) => !p.category.startsWith('movie_'));
+      if (selectedAcademic === 'all_academic') return academicOnly;
+      return academicOnly.filter((p) => p.category === selectedAcademic);
+    }
+    return SHADOWING_PHRASES_2026;
+  })();
 
-  const activePhrase = SHADOWING_PHRASES_2026.find(p => p.id === activePhraseId) || SHADOWING_PHRASES_2026[0];
+  const activePhrase =
+    SHADOWING_PHRASES_2026.find((p) => p.id === activePhraseId) ||
+    filtered[0] ||
+    SHADOWING_PHRASES_2026[0];
 
   // Play Full Sentence
   const playSpeech = (text: string, gender: 'female' | 'male' = voiceGender, speed: number = speechSpeed) => {
@@ -141,7 +184,7 @@ export default function ShadowingStudio() {
     }
   };
 
-  // Play Single Word (for pronunciation correction)
+  // Play Single Word
   const speakSingleWord = (word: string) => {
     sound.playClick();
     setSpeakingWord(word);
@@ -174,7 +217,7 @@ export default function ShadowingStudio() {
         console.warn('Recognition start retry:', err);
       }
     } else {
-      alert("Brauzeringizda ovoz yozib olish (SpeechRecognition) qo'llab-quvvatlanmaydi. Iltimos, Chrome, Safari yoki Edge brauzeridan foydalaning.");
+      alert("Brauzeringizda mikrofon (SpeechRecognition) qo'llab-quvvatlanmadi. Chrome yoki Safari orqali sinab ko'ring.");
     }
   };
 
@@ -188,7 +231,6 @@ export default function ShadowingStudio() {
     }
     setIsRecording(false);
 
-    // Compute detailed word-by-word comparison
     const targetWords = activePhrase.text.split(/\s+/).filter(Boolean);
     const userWords = userTranscript
       .toLowerCase()
@@ -201,7 +243,7 @@ export default function ShadowingStudio() {
     const wordsAnalysis = targetWords.map((orig) => {
       const clean = orig.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()?"']/g, '');
       const isMatched = userWords.some(
-        (uw) => uw === clean || (clean.length > 4 && (uw.startsWith(clean.slice(0, 4)) || clean.startsWith(uw.slice(0, 4))))
+        (uw) => uw === clean || (clean.length > 3 && (uw.startsWith(clean.slice(0, 3)) || clean.startsWith(uw.slice(0, 3))))
       );
 
       if (isMatched) correctCount++;
@@ -221,7 +263,6 @@ export default function ShadowingStudio() {
       words: wordsAnalysis,
     });
 
-    // Save shadowing practice history to localStorage for user analytics
     if (typeof window !== 'undefined') {
       try {
         const prev = JSON.parse(localStorage.getItem('yu_shadowing_history') || '[]');
@@ -231,6 +272,8 @@ export default function ShadowingStudio() {
           score,
           category: activePhrase.categoryLabel,
           level: activePhrase.level,
+          character: activePhrase.character,
+          movie: activePhrase.movie,
           date: new Date().toLocaleDateString('uz-UZ'),
           timestamp: Date.now(),
         });
@@ -243,154 +286,244 @@ export default function ShadowingStudio() {
 
     if (score >= 70) {
       sound.playSuccess();
-      addXP(120, "IELTS Shadowing a'lo talaffuz!");
+      addXP(120, "Shadowing a'lo talaffuz!");
       try {
         confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
       } catch {}
     } else {
       sound.playCoin();
-      addXP(40, "IELTS Shadowing mashqi bajarildi");
+      addXP(40, "Shadowing mashqi bajarildi");
     }
   };
 
   return (
-    <section id="shadowing-studio" className="w-full py-20 bg-slate-50 dark:bg-slate-950 transition-colors relative overflow-hidden">
+    <section id="shadowing-studio" className="w-full py-12 sm:py-20 bg-slate-50 dark:bg-slate-950 transition-colors relative overflow-hidden">
       
       {/* Decorative ambient background */}
       <div className="absolute top-10 right-10 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-80 h-80 bg-pink-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 relative z-10">
         
-        {/* Title */}
-        <div className="text-center max-w-2xl mx-auto mb-10">
+        {/* Header Title */}
+        <div className="text-center max-w-3xl mx-auto mb-8 sm:mb-12">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 mb-3 shadow-sm">
-            <Headphones className="w-4 h-4 text-cyan-500" /> IELTS Audio Shadowing Studio (Band 8.5–9.0)
+            <Clapperboard className="w-4 h-4 text-cyan-500" />
+            2026 Multfilm &amp; IELTS Shadowing Studio (310+ Dialoglar)
           </span>
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-            IELTS Speaking Shadowing Trenajyori
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+            Istalgan Multfilmni Tanlang &amp; Shadowing Qiling!
           </h2>
-          <p className="text-slate-600 dark:text-slate-400 text-sm mt-2">
-            Native speaker ritmi va intonatsiyasini qiz bola yoki o&apos;g&apos;il bola ovozida takrorlang, mikrofonda talaffuzingizni tekshiring va har bir xato so&apos;zni alohida eshiting.
+          <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mt-2 max-w-2xl mx-auto">
+            Hotel Transylvania, Kung Fu Panda, The Lion King, Shrek va 20+ mashhur multfilmlarning asl sahnadagi jonli gaplarini tinglang, mikrofoningizda takrorlang va xatolaringizni so&apos;zma-so&apos;z tekshiring.
           </p>
         </div>
 
-        {/* Dual Switchers: Categories + Voice Gender + Speed */}
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-4 mb-8">
-          
-          {/* Categories */}
-          <div className="flex flex-wrap items-center gap-1.5 justify-center sm:justify-start">
-            {categories.map((c) => (
+        {/* 1. TOP MODE SWITCHER: Multfilmlar vs Akademik IELTS */}
+        <div className="flex items-center justify-center gap-2 mb-6 sm:mb-8">
+          <div className="p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-md inline-flex">
+            <button
+              onClick={() => {
+                sound.playClick();
+                setStudioMode('cartoons');
+                const firstCartoon = SHADOWING_PHRASES_2026.find(p => p.category.startsWith('movie_'));
+                if (firstCartoon) setActivePhraseId(firstCartoon.id);
+              }}
+              className={`px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 ${
+                studioMode === 'cartoons'
+                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/25 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <Film className="w-4 h-4" />
+              <span>🎬 Multfilmlar (200+ Dialog)</span>
+            </button>
+            <button
+              onClick={() => {
+                sound.playClick();
+                setStudioMode('academic');
+                const firstAcademic = SHADOWING_PHRASES_2026.find(p => !p.category.startsWith('movie_'));
+                if (firstAcademic) setActivePhraseId(firstAcademic.id);
+              }}
+              className={`px-3.5 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all flex items-center gap-2 ${
+                studioMode === 'academic'
+                  ? 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-500/25 scale-[1.02]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4" />
+              <span>🎓 IELTS &amp; SAT Akademik (110)</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 2. CARTOONS HORIZONTAL SCROLL SELECTOR (or Academic Filter) */}
+        {studioMode === 'cartoons' ? (
+          <div className="mb-8">
+            <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-slate-300 dark:scrollbar-thumb-slate-700">
+              {CARTOON_LIST.map((c) => (
+                <button
+                  key={c.id}
+                  onClick={() => {
+                    sound.playClick();
+                    setSelectedCartoon(c.id);
+                    if (c.id !== 'all_cartoons') {
+                      const match = SHADOWING_PHRASES_2026.find((p) => p.category === c.id);
+                      if (match) setActivePhraseId(match.id);
+                    }
+                  }}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 shrink-0 ${
+                    selectedCartoon === c.id
+                      ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25 scale-105 font-black ring-2 ring-cyan-400/40'
+                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <span>{c.emoji}</span>
+                  <span>{c.name}</span>
+                  <span className="text-[10px] opacity-75 font-mono">({c.count})</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="mb-8 flex flex-wrap items-center justify-center gap-1.5">
+            {ACADEMIC_CATEGORIES.map((c) => (
               <button
                 key={c.id}
                 onClick={() => {
                   sound.playClick();
-                  setSelectedCategory(c.id);
+                  setSelectedAcademic(c.id);
+                  if (c.id !== 'all_academic') {
+                    const match = SHADOWING_PHRASES_2026.find((p) => p.category === c.id);
+                    if (match) setActivePhraseId(match.id);
+                  }
                 }}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                  selectedCategory === c.id
-                    ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20 scale-105'
-                    : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                  selectedAcademic === c.id
+                    ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25 scale-105 font-black'
+                    : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                {c.label}
+                <span>{c.emoji}</span>
+                <span>{c.label}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* 3. VOICE CONTROLS ROW: Qiz bola / O'g'il bola + Speed */}
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+          
+          {/* Gender Buttons */}
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-bold text-slate-500 dark:text-slate-400 hidden sm:inline mr-1">
+              Ovoz turi:
+            </span>
+            <button
+              onClick={() => {
+                sound.playClick();
+                setVoiceGender('female');
+                if (isPlaying) playSpeech(activePhrase.text, 'female', speechSpeed);
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                voiceGender === 'female'
+                  ? 'bg-pink-500 text-white shadow-md shadow-pink-500/25 scale-105'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+              }`}
+            >
+              <span>👩 Qiz bola ovozi</span>
+            </button>
+            <button
+              onClick={() => {
+                sound.playClick();
+                setVoiceGender('male');
+                if (isPlaying) playSpeech(activePhrase.text, 'male', speechSpeed);
+              }}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                voiceGender === 'male'
+                  ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/25 scale-105 font-black'
+                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+              }`}
+            >
+              <span>👨 O&apos;g&apos;il bola ovozi</span>
+            </button>
+          </div>
+
+          {/* Speed Buttons */}
+          <div className="flex items-center gap-1">
+            <span className="text-[11px] font-bold text-slate-400 px-1 flex items-center gap-1">
+              <Gauge className="w-3.5 h-3.5 text-cyan-500" /> Tezlik:
+            </span>
+            {[
+              { label: '0.75x', val: 0.75, tip: 'Sekin' },
+              { label: '0.9x', val: 0.9, tip: 'Qulay' },
+              { label: '1.0x', val: 1.0, tip: 'Normal' },
+              { label: '1.25x', val: 1.25, tip: 'Tez' },
+            ].map((s) => (
+              <button
+                key={s.val}
+                onClick={() => {
+                  sound.playClick();
+                  setSpeechSpeed(s.val);
+                  if (isPlaying) playSpeech(activePhrase.text, voiceGender, s.val);
+                }}
+                className={`px-2 py-1 rounded-lg text-xs font-mono font-bold transition-all ${
+                  speechSpeed === s.val
+                    ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+                title={`${s.tip} tezlik`}
+              >
+                {s.label}
               </button>
             ))}
           </div>
 
-          {/* Controls: Gender & Speed Switchers */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            
-            {/* Gender Toggle */}
-            <div className="p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center">
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  setVoiceGender('female');
-                  if (isPlaying) playSpeech(activePhrase.text, 'female', speechSpeed);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  voiceGender === 'female'
-                    ? 'bg-pink-500 text-white shadow-md shadow-pink-500/20'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <span>👩 Qiz bola ovozi</span>
-              </button>
-              <button
-                onClick={() => {
-                  sound.playClick();
-                  setVoiceGender('male');
-                  if (isPlaying) playSpeech(activePhrase.text, 'male', speechSpeed);
-                }}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  voiceGender === 'male'
-                    ? 'bg-cyan-500 text-slate-950 shadow-md shadow-cyan-500/20'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <span>👨 O&apos;g&apos;il bola ovozi</span>
-              </button>
-            </div>
-
-            {/* Speed Control (Sekin / Normal / Tez) */}
-            <div className="p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-1">
-              <span className="text-[10px] font-bold text-slate-400 px-2 flex items-center gap-1">
-                <Gauge className="w-3 h-3 text-cyan-500" /> Tezlik:
-              </span>
-              {[
-                { label: '0.75x', val: 0.75, tip: 'Sekin' },
-                { label: '0.9x', val: 0.9, tip: 'Qulay' },
-                { label: '1.0x', val: 1.0, tip: 'Normal' },
-                { label: '1.25x', val: 1.25, tip: 'Tez' },
-              ].map((s) => (
-                <button
-                  key={s.val}
-                  onClick={() => {
-                    sound.playClick();
-                    setSpeechSpeed(s.val);
-                    if (isPlaying) playSpeech(activePhrase.text, voiceGender, s.val);
-                  }}
-                  className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-all ${
-                    speechSpeed === s.val
-                      ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                  }`}
-                  title={`${s.tip} tezlik`}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-
-          </div>
-
         </div>
 
-        {/* Studio Player & Phrase Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* 4. MAIN STUDIO WORKSPACE: Active Player (Left) + Phrases Grid (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
           {/* Active Player Card */}
-          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-7 flex flex-col justify-between shadow-xl shadow-slate-200/50 dark:shadow-2xl relative transition-all duration-300 hover:shadow-2xl space-y-5">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-wider bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 px-2.5 py-1 rounded-full">
-                  {activePhrase.categoryLabel}
-                </span>
-                <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono">
+          <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 flex flex-col justify-between shadow-xl relative transition-all duration-300 space-y-4">
+            
+            <div className="space-y-3.5">
+              
+              {/* Header Badges */}
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-black uppercase tracking-wider bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                    <span>{activePhrase.movieEmoji || '🎙️'}</span>
+                    <span>{activePhrase.movie || activePhrase.categoryLabel}</span>
+                  </span>
+                  {activePhrase.character && (
+                    <span className="text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-lg">
+                      {activePhrase.character}
+                    </span>
+                  )}
+                </div>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono">
                   {activePhrase.level}
                 </span>
               </div>
 
-              {/* Phrase Text */}
-              <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800/80">
-                <p className="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-100 leading-relaxed font-sans">
+              {/* Scene description (if cartoon) */}
+              {activePhrase.scene && (
+                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 italic bg-slate-100 dark:bg-slate-800/60 px-3 py-1.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-1.5">
+                  <span>🎬 Sahna:</span>
+                  <span className="text-slate-700 dark:text-slate-300">{activePhrase.scene}</span>
+                </div>
+              )}
+
+              {/* Phrase Text Box */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-cyan-50/20 dark:from-slate-950/90 dark:to-cyan-950/20 border border-slate-200 dark:border-slate-800 shadow-inner">
+                <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed font-sans">
                   &ldquo;{activePhrase.text}&rdquo;
                 </p>
               </div>
 
-              {/* Animated Waveform Visualization (Image 0) */}
-              <div className="flex items-center justify-center gap-1.5 sm:gap-2 py-4 h-16 bg-slate-50/80 dark:bg-slate-950/60 rounded-2xl border border-slate-200/60 dark:border-slate-800/60 px-4 overflow-hidden">
+              {/* Animated Waveform Visualization */}
+              <div className="flex items-center justify-center gap-1.5 sm:gap-2 py-3.5 h-16 bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl border border-slate-200/70 dark:border-slate-800/70 px-4 overflow-hidden">
                 {[14, 28, 18, 38, 22, 44, 20, 36, 18, 42, 26, 34, 20, 14].map((h, i) => (
                   <div
                     key={i}
@@ -405,25 +538,26 @@ export default function ShadowingStudio() {
                           ? 'bg-gradient-to-t from-rose-500 via-amber-400 to-rose-300 animate-soundwave shadow-md shadow-rose-500/40'
                           : voiceGender === 'female'
                           ? 'bg-gradient-to-t from-pink-500 via-rose-400 to-pink-300 animate-soundwave shadow-md shadow-pink-500/40'
-                          : 'bg-gradient-to-t from-cyan-500 via-sky-400 to-blue-300 animate-soundwave shadow-md shadow-cyan-500/40'
+                          : 'bg-gradient-to-t from-cyan-500 via-sky-400 to-blue-400 animate-soundwave shadow-md shadow-cyan-500/40'
                         : 'bg-slate-300/80 dark:bg-slate-700'
                     }`}
                   />
                 ))}
               </div>
 
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
-                <span>Diktori: <b>{voiceGender === 'female' ? '👩 Qiz bola ovozi (Google US / Samantha)' : '👨 O\'g\'il bola ovozi (Google UK / Daniel)'}</b></span>
+              {/* Speaker Metadata */}
+              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span>Ijro: <b className="text-slate-800 dark:text-slate-200">{voiceGender === 'female' ? '👩 Qiz bola ovozi' : '👨 O\'g\'il bola ovozi'}</b></span>
                 <span>Tezlik: <b className="font-mono text-cyan-600 dark:text-cyan-400">{speechSpeed}x</b></span>
               </div>
             </div>
 
             {/* Action Buttons: Play + Microphone Recording */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2.5 pt-2">
               {/* Play Audio Button */}
               <button
                 onClick={handleTogglePlay}
-                className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm transition-all hover:scale-[1.01] active:scale-[0.98] shadow-lg cursor-pointer ${
+                className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-2xl font-black text-sm transition-all hover:scale-[1.01] active:scale-[0.98] shadow-lg cursor-pointer ${
                   voiceGender === 'female'
                     ? 'bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 text-white shadow-pink-500/25 hover:brightness-110'
                     : 'bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 text-slate-950 shadow-cyan-500/25 hover:brightness-110'
@@ -495,7 +629,7 @@ export default function ShadowingStudio() {
                             ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
                             : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-500/50 hover:bg-rose-100 animate-pulse'
                         } ${speakingWord === w.clean ? 'ring-2 ring-cyan-500' : ''}`}
-                        title={w.isCorrect ? "To'g'ri talaffuz qilindi (Eshitish uchun bosing)" : "Xato yoki aytilmadi! To'g'ri talaffuzini eshitish uchun bosing"}
+                        title={w.isCorrect ? "To'g'ri talaffuz qilindi" : "Xato! To'g'ri talaffuzini eshitish uchun bosing"}
                       >
                         {w.isCorrect ? (
                           <Check className="w-3 h-3 text-emerald-600 shrink-0" />
@@ -510,7 +644,7 @@ export default function ShadowingStudio() {
 
                 {speechAnalysis.score < 100 && (
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    🔴 Qizil rangdagi xato so&apos;zlarni eshitib, qaytadan Shadowing qiling!
+                    🔴 Qizil rangdagi so&apos;zni bosib to&apos;g&apos;ri ovozini eshiting va yana bir bor sinab ko&apos;ring!
                   </p>
                 )}
               </div>
@@ -518,38 +652,67 @@ export default function ShadowingStudio() {
 
           </div>
 
-          {/* Phrase List (110+ items) */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[560px] overflow-y-auto pr-1">
-            {filtered.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => {
-                  sound.playClick();
-                  setActivePhraseId(item.id);
-                  setUserTranscript('');
-                  setSpeechAnalysis(null);
-                  playSpeech(item.text, voiceGender, speechSpeed);
-                }}
-                className={`p-4 rounded-2xl border text-left transition-all ${
-                  activePhraseId === item.id
-                    ? voiceGender === 'female'
-                      ? 'bg-pink-50 dark:bg-pink-950/40 border-pink-500 text-slate-900 dark:text-white shadow-lg shadow-pink-500/10'
-                      : 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-500 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/10'
-                    : 'bg-white dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850 hover:border-slate-300 dark:hover:border-slate-700'
-                }`}
-              >
-                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-2">
-                  <span className="font-bold text-cyan-600 dark:text-cyan-400">#{item.id} • {item.level}</span>
-                  <span className="font-mono text-slate-400 dark:text-slate-500">{item.timing}</span>
-                </div>
-                <p className="text-xs sm:text-sm font-medium line-clamp-3 leading-snug">
-                  {item.text}
-                </p>
-              </button>
-            ))}
+          {/* Phrases Grid (Compact & Scrollable) */}
+          <div className="lg:col-span-7 flex flex-col space-y-3">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+              <span className="font-bold">
+                Jami topildi: <b className="text-cyan-600 dark:text-cyan-400 font-mono">{filtered.length} ta</b> dialog
+              </span>
+              <span className="text-[11px]">Istalgan gapni bosib o&apos;rganing</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[580px] overflow-y-auto pr-1">
+              {filtered.map((item) => {
+                const isSelected = activePhraseId === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      sound.playClick();
+                      setActivePhraseId(item.id);
+                      setUserTranscript('');
+                      setSpeechAnalysis(null);
+                      playSpeech(item.text, voiceGender, speechSpeed);
+                    }}
+                    className={`p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden group ${
+                      isSelected
+                        ? voiceGender === 'female'
+                          ? 'bg-pink-50 dark:bg-pink-950/40 border-pink-500 text-slate-900 dark:text-white shadow-lg shadow-pink-500/10 scale-[1.01]'
+                          : 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-500 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/10 scale-[1.01]'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850 hover:border-slate-300 dark:hover:border-slate-700 hover:-translate-y-0.5'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[11px] mb-1.5">
+                      <div className="flex items-center gap-1.5 truncate">
+                        <span className="font-black text-cyan-600 dark:text-cyan-400">#{item.id}</span>
+                        {item.character ? (
+                          <span className="font-bold text-amber-600 dark:text-amber-400 truncate max-w-[130px]">
+                            {item.movieEmoji} {item.character}
+                          </span>
+                        ) : (
+                          <span className="text-slate-500 truncate max-w-[130px]">{item.categoryLabel}</span>
+                        )}
+                      </div>
+                      <span className="font-mono text-[10px] text-slate-400 shrink-0">{item.timing}</span>
+                    </div>
+
+                    <p className="text-xs sm:text-sm font-medium line-clamp-3 leading-snug">
+                      {item.text}
+                    </p>
+
+                    {item.scene && (
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500 block mt-1.5 truncate">
+                        🎬 {item.scene}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
         </div>
+
       </div>
     </section>
   );

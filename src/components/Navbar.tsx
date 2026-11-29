@@ -318,15 +318,6 @@ export default function Navbar({
                   <span>Mock Testlar</span>
                 </Link>
 
-                {/* IELTS Hub */}
-                <button
-                  onClick={scrollToIelts}
-                  className="h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all cursor-pointer"
-                >
-                  <Headphones className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                  <span>IELTS Hub</span>
-                </button>
-
                 {/* Savollar Bazasi */}
                 <Link
                   href="/questions"
@@ -340,6 +331,16 @@ export default function Navbar({
                   <BookOpen className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                   <span>Savollar</span>
                 </Link>
+
+                {/* Shadowing Studio (Multfilmlar & Ovozli Trenajyor) */}
+                <button
+                  onClick={scrollToShadowing}
+                  className="h-9 px-2.5 xl:px-3 rounded-xl inline-flex items-center gap-1.5 text-xs xl:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all cursor-pointer"
+                  title="Multfilmlar & IELTS Shadowing Studio"
+                >
+                  <Mic className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <span>Shadowing</span>
+                </button>
 
                 {/* Lug'at */}
                 <button
