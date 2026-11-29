@@ -83,6 +83,10 @@ export default function ShadowingStudio() {
     };
     loadVoices();
     window.speechSynthesis.onvoiceschanged = loadVoices;
+
+    return () => {
+      stopSpeech();
+    };
   }, []);
 
   // Speech Recognition & Pronunciation Analysis States
@@ -161,7 +165,6 @@ export default function ShadowingStudio() {
 
   // Play Full Sentence
   const playSpeech = (text: string, gender: 'female' | 'male' = voiceGender, speed: number = speechSpeed) => {
-    sound.playClick();
     stopSpeech();
     setIsPlaying(true);
     speakTextWithGender(
