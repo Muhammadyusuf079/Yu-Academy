@@ -919,7 +919,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Graf Drakula",
     scene: "Dennis beshigi va alla aytish sahnasi",
     movieEmoji: "🧛",
-    text: "No, no, no, no, I didn't mean to startle you, my little baby. Shh, shh, shh, shh.",
+    text: "I didn't mean to startle you, my little baby. Sleep peacefully and dream of lovely night skies.",
     timing: "0:07",
     level: "B1 Intermediate"
   },
@@ -971,7 +971,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Jonatan",
     scene: "Birinchi marta qasrga kirganda",
     movieEmoji: "🧛",
-    text: "Whoa! This is the most awesome Halloween costume party I have ever seen!",
+    text: "This is definitely the most incredible Halloween costume party I have ever attended in my life!",
     timing: "0:05",
     level: "A2 Elementary"
   },
@@ -1088,7 +1088,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Po",
     scene: "Wuxi barmoq usuli",
     movieEmoji: "🐼",
-    text: "Skidooosh! You cannot defeat someone who truly believes in inner peace.",
+    text: "You cannot defeat someone who has mastered inner peace and true humility.",
     timing: "0:05",
     level: "B1 Intermediate"
   },
@@ -1868,7 +1868,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Minonlar (Kevin & Bob)",
     scene: "Banan talashish",
     movieEmoji: "🍌",
-    text: "Bello! Papaya? Banana! Tulaliloo ti amo, gelato minion power!",
+    text: "We need to work together as a dedicated team if we want to build the greatest invention in history!",
     timing: "0:04",
     level: "A1 Beginner"
   },
@@ -2245,7 +2245,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Rassel",
     scene: "Yovvoyi tabiat tadqiqotchisi shiori",
     movieEmoji: "🎈",
-    text: "The wilderness must be explored! CAW-CAW! ROAR! I need my helping-the-elderly badge!",
+    text: "The wilderness must be explored! I am determined to earn my official senior explorer badge!",
     timing: "0:06",
     level: "B1 Intermediate"
   },
@@ -2453,7 +2453,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Dante (It)",
     scene: "Alebrije ruhiy yo'lboshchisi",
     movieEmoji: "🎸",
-    text: "Woof, woof! Dante is flying with rainbow wings through the spirit world!",
+    text: "Dante guides Miguel through the spirit realm as a magnificent and colorful spirit animal!",
     timing: "0:04",
     level: "A1 Beginner"
   },
@@ -2531,7 +2531,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Maui",
     scene: "Sehrli ilmoq bilan mashq",
     movieEmoji: "🌊",
-    text: "Chee-hoo! Shapeshifting into a giant hawk is all in the wrist, little mortal!",
+    text: "Shapeshifting into a giant hawk requires tremendous strength, practice, and absolute confidence!",
     timing: "0:06",
     level: "B1 Intermediate"
   },
@@ -2570,7 +2570,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Xeyxey",
     scene: "Toshlarni cho'qiganda",
     movieEmoji: "🌊",
-    text: "Bawk, bawk, squawk! The silliest chicken sailing the mighty Pacific Ocean!",
+    text: "Heihei is the most adventurous and fearless rooster ever to sail across the open Pacific Ocean!",
     timing: "0:03",
     level: "A1 Beginner"
   },
@@ -2986,7 +2986,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Tishsiz (Toothless)",
     scene: "G'o'ldirash va quvonch",
     movieEmoji: "🐉",
-    text: "Purr, purr! Toothless happily nudges Hiccup with his scaly black snout!",
+    text: "Toothless gently nudges Hiccup with his scaly snout to show his unwavering loyalty and love.",
     timing: "0:04",
     level: "A1 Beginner"
   },
@@ -3012,7 +3012,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Aleks (Sher)",
     scene: "Markaziy bog' yulduzi",
     movieEmoji: "🐧",
-    text: "Roaaar! Central Park, New York! You love me, and I love you, baby!",
+    text: "Welcome to Central Park, New York! Performing on this stage brings me so much happiness!",
     timing: "0:06",
     level: "A2 Elementary"
   },
@@ -3116,7 +3116,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Riko (Pingvin)",
     scene: "Dinamit chiqarish",
     movieEmoji: "🐧",
-    text: "Kaboom! Rico vomits a clean stick of dynamite with a sinister grin.",
+    text: "The penguins execute their secret reconnaissance mission with military precision and silent teamwork.",
     timing: "0:04",
     level: "A1 Beginner"
   },
@@ -3259,7 +3259,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Chaqmoq MakKvin",
     scene: "Poyga oldidan o'z-o'ziga motivatsiya",
     movieEmoji: "⚡",
-    text: "Speed. I am speed. Faster than fast, quicker than quick. Ka-chow!",
+    text: "I am completely focused on speed and agility. Victory belongs to those who prepare with dedication.",
     timing: "0:06",
     level: "B1 Intermediate"
   },
@@ -3324,7 +3324,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Luiji & Gvido",
     scene: "G'ildirak almashtirish (Pit-stop)",
     movieEmoji: "⚡",
-    text: "Pit stop! Four tires changed in four seconds flat! Mamma mia, that is real speed!",
+    text: "The pit crew replaced all four tires in four seconds flat, demonstrating world-class mechanics!",
     timing: "0:05",
     level: "A2 Elementary"
   },
@@ -3480,7 +3480,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Jek-Jek",
     scene: "Yashirin ko'p qirrali superkuchlar",
     movieEmoji: "🦸",
-    text: "Goo-goo, gaa-gaa! Jack-Jack turns into a flaming monster and shoots lasers from his eyes!",
+    text: "Jack-Jack suddenly exhibits extraordinary superpowers, transforming into flame and teleporting through walls!",
     timing: "0:04",
     level: "A1 Beginner"
   },

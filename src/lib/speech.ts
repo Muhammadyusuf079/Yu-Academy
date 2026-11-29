@@ -1,7 +1,7 @@
 /**
  * YU Academy - 100% Reliable Dual-Engine Speech Synthesis
- * Engine A: Google Studio HD Audio (100% Authentic Female Voice)
- * Engine B: Web Speech API (Authentic Male / System Voices with Synchronous Safari Gesture)
+ * Engine A: Google Studio HD Audio (100% Authentic Natural Voice)
+ * Engine B: Web Speech API (Authentic Natural Human Voices with Natural Pitch)
  */
 
 let currentAudio: HTMLAudioElement | null = null;
@@ -21,50 +21,45 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
 }
 
 const FEMALE_NAMES = [
+  'samantha (enhanced)',
+  'samantha',
+  'karen',
+  'victoria',
+  'microsoft aria',
+  'microsoft jenny',
+  'microsoft zira',
   'google us english',
   'google uk english female',
-  'microsoft jenny',
-  'microsoft aria',
-  'microsoft zira',
-  'microsoft hazel',
-  'samantha',
-  'victoria',
-  'karen',
-  'kathy',
   'moira',
   'tessa',
   'fiona',
   'serena',
-  'kate',
-  'stephanie',
   'ava',
   'allison',
-  'susan',
-  'veena',
   'female',
-  'woman',
-  'girl',
 ];
 
-const MALE_NAMES = [
+// Clean, natural human male voices only - NO novelty joke voices
+const NATURAL_MALE_NAMES = [
+  'daniel (enhanced)',
   'daniel',
   'oliver',
-  'george',
-  'google uk english male',
+  'alex',
   'microsoft guy',
   'microsoft david',
-  'david',
-  'alex',
-  'fred',
-  'albert',
-  'ralph',
-  'rishi',
-  'junior',
+  'microsoft mark',
+  'microsoft george',
+  'google uk english male',
+  'google us english male',
   'ryan',
+  'arthur',
+  'rishi',
   'brian',
   'male',
-  'man',
-  'boy',
+];
+
+// Banned novelty/robotic joke synthesizer voices (macOS & older engines)
+const BANNED_NOVELTY_VOICES = [
   'bad news',
   'bahh',
   'bells',
@@ -79,6 +74,13 @@ const MALE_NAMES = [
   'whisper',
   'zarvox',
   'wobble',
+  'fred',
+  'albert',
+  'ralph',
+  'junior',
+  'deranged',
+  'hysterical',
+  'pipe organ',
 ];
 
 export function stopSpeech(): void {
@@ -114,34 +116,41 @@ export function findVoiceForGender(
 
   if (!allVoices || allVoices.length === 0) return null;
 
-  const enVoices = allVoices.filter(v => v.lang.toLowerCase().startsWith('en'));
-  const pool = enVoices.length > 0 ? enVoices : allVoices;
+  // Filter out any banned joke/robotic voices
+  const sanitized = allVoices.filter(v => {
+    const nameLower = v.name.toLowerCase();
+    return !BANNED_NOVELTY_VOICES.some(b => nameLower.includes(b));
+  });
+
+  const enVoices = sanitized.filter(v => v.lang.toLowerCase().startsWith('en'));
+  const pool = enVoices.length > 0 ? enVoices : sanitized;
 
   if (gender === 'female') {
     for (const nameKeyword of FEMALE_NAMES) {
       const match = pool.find(v => v.name.toLowerCase().includes(nameKeyword));
       if (match) return match;
     }
-    const strictlyNonMale = pool.filter(v => {
+    const nonMale = pool.filter(v => {
       const n = v.name.toLowerCase();
-      return !MALE_NAMES.some(m => n.includes(m));
+      return !NATURAL_MALE_NAMES.some(m => n.includes(m));
     });
-    return strictlyNonMale[0] || null;
+    return nonMale[0] || pool[0] || null;
   } else {
-    for (const nameKeyword of MALE_NAMES) {
+    // Male Voice search
+    for (const nameKeyword of NATURAL_MALE_NAMES) {
       const match = pool.find(v => v.name.toLowerCase().includes(nameKeyword));
       if (match) return match;
     }
-    const strictlyNonFemale = pool.filter(v => {
+    const nonFemale = pool.filter(v => {
       const n = v.name.toLowerCase();
       return !FEMALE_NAMES.some(f => n.includes(f));
     });
-    return strictlyNonFemale[0] || null;
+    return nonFemale[0] || pool[0] || null;
   }
 }
 
 /**
- * Synchronous Web Speech Execution (Preserves Safari user gesture activation)
+ * Synchronous Web Speech Execution with 100% Natural Human Pitch
  */
 function speakWithWebSpeech(
   text: string,
@@ -175,12 +184,13 @@ function speakWithWebSpeech(
       utterance.lang = gender === 'female' ? 'en-US' : 'en-GB';
     }
 
+    // Natural human voice pitch (NEVER artificial low/robotic pitch)
     if (gender === 'female') {
-      utterance.pitch = 1.28;
-      utterance.rate = Math.max(0.75, Math.min(1.25, (speed || 1.0) * 0.96));
+      utterance.pitch = 1.08;
+      utterance.rate = Math.max(0.75, Math.min(1.25, speed || 1.0));
     } else {
-      utterance.pitch = 0.82;
-      utterance.rate = Math.max(0.65, Math.min(1.2, (speed || 1.0) * 0.92));
+      utterance.pitch = 1.0; // Clear, natural human male resonance
+      utterance.rate = Math.max(0.75, Math.min(1.25, speed || 1.0));
     }
 
     utterance.onend = () => {
@@ -202,8 +212,8 @@ function speakWithWebSpeech(
 
 /**
  * Primary Speech Dispatcher:
- * - Female: Plays Google Studio HD Female Audio (100% natural female voice guaranteed), with Web Speech fallback
- * - Male: Plays Web Speech API with authentic male voices (Daniel/Oliver/Fred)
+ * - Female: Plays Google Studio HD Female Audio with Web Speech fallback
+ * - Male: Plays clean, natural human male voice (Daniel / Oliver / Alex / David)
  */
 export function speakTextWithGender(
   text: string,
@@ -246,7 +256,7 @@ export function speakTextWithGender(
       speakWithWebSpeech(text, 'female', speed, browserVoices, onEnd, onError);
     }
   } else {
-    // Male Voice
+    // Natural Human Male Voice
     speakWithWebSpeech(text, 'male', speed, browserVoices, onEnd, onError);
   }
 }
