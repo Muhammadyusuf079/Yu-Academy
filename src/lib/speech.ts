@@ -41,25 +41,35 @@ const FEMALE_NAMES = [
 
 // Clean, natural human male voices only - NO novelty joke voices
 const NATURAL_MALE_NAMES = [
-  'daniel (enhanced)',
-  'daniel',
+  'oliver (enhanced)',
   'oliver',
-  'alex',
-  'microsoft guy',
-  'microsoft david',
-  'microsoft mark',
-  'microsoft george',
+  'evan (enhanced)',
+  'evan',
+  'nathan (enhanced)',
+  'nathan',
   'google uk english male',
   'google us english male',
-  'ryan',
+  'microsoft guy online (natural)',
+  'microsoft guy',
+  'microsoft christopher online (natural)',
+  'microsoft christopher',
+  'microsoft ryan online (natural)',
+  'microsoft ryan',
+  'microsoft eric online (natural)',
+  'microsoft eric',
   'arthur',
-  'rishi',
+  'aaron',
+  'tom',
+  'alex',
+  'microsoft david',
+  'microsoft mark',
   'brian',
-  'male',
 ];
 
 // Banned novelty/robotic joke synthesizer voices (macOS & older engines)
 const BANNED_NOVELTY_VOICES = [
+  'daniel', // Banned per user request: replace old monotone British male voice with modern youthful voice
+  'rishi',  // Banned: accented voice
   'bad news',
   'bahh',
   'bells',
@@ -181,15 +191,17 @@ function speakWithWebSpeech(
       utterance.voice = matchedVoice;
       utterance.lang = matchedVoice.lang;
     } else {
-      utterance.lang = gender === 'female' ? 'en-US' : 'en-GB';
+      utterance.lang = 'en-US';
     }
 
-    // Natural human voice pitch (NEVER artificial low/robotic pitch)
+    // Natural human voice pitch
     if (gender === 'female') {
       utterance.pitch = 1.08;
       utterance.rate = Math.max(0.75, Math.min(1.25, speed || 1.0));
     } else {
-      utterance.pitch = 1.0; // Clear, natural human male resonance
+      // If voice is a designated male voice, use 1.0; if fallback system voice, use 0.80 for a smooth young male timbre
+      const isRecognizedMale = matchedVoice && NATURAL_MALE_NAMES.some(m => matchedVoice.name.toLowerCase().includes(m));
+      utterance.pitch = isRecognizedMale ? 1.0 : 0.80;
       utterance.rate = Math.max(0.75, Math.min(1.25, speed || 1.0));
     }
 

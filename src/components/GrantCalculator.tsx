@@ -3,7 +3,6 @@
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
-  GraduationCap,
   Award,
   Sparkles,
   Globe,
@@ -243,29 +242,26 @@ const UNIVERSITIES_DATABASE: UniversityScholarship[] = [
 export default function GrantCalculator() {
   const [satScore, setSatScore] = useState<number>(1480);
   const [ieltsScore, setIeltsScore] = useState<number>(7.5);
-  const [gpaScore, setGpaScore] = useState<number>(4.8);
   const [selectedRegion, setSelectedRegion] = useState<'all' | 'us' | 'asia' | 'uk' | 'europe'>('all');
 
-  // Dynamic Admission & Full-Ride Chance Calculation
+  // Dynamic Admission & Full-Ride Chance Calculation based 100% on SAT and IELTS
   const chanceData = useMemo(() => {
     let score = 0;
-    // SAT weight: 0 - 55
-    score += Math.max(0, ((satScore - 1200) / 400) * 55);
-    // IELTS weight: 0 - 30
-    score += Math.max(0, ((ieltsScore - 6.0) / 3.0) * 30);
-    // GPA weight: 0 - 15
-    score += Math.max(0, ((gpaScore - 3.5) / 1.5) * 15);
+    // SAT weight: 0 - 65
+    score += Math.max(0, ((satScore - 1100) / 500) * 65);
+    // IELTS weight: 0 - 35
+    score += Math.max(0, ((ieltsScore - 6.0) / 3.0) * 35);
 
-    const calculatedPercent = Math.min(97, Math.max(22, Math.round(score)));
+    const calculatedPercent = Math.min(98, Math.max(25, Math.round(score)));
     const estimatedYearlyGrant = Math.round((satScore / 1600) * 85000);
     const estimatedFourYearGrant = estimatedYearlyGrant * 4;
 
     let tierLabel = 'Raqobatbardosh Shans';
     let tierBadgeClass = 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
-    if (calculatedPercent >= 90) {
+    if (calculatedPercent >= 88) {
       tierLabel = '100% Full-Ride Grant Ehtimoli Yuqori';
       tierBadgeClass = 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30';
-    } else if (calculatedPercent >= 75) {
+    } else if (calculatedPercent >= 70) {
       tierLabel = 'Kuchli Xalqaro Grant Imkoniyati';
       tierBadgeClass = 'bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 border-cyan-500/30';
     }
@@ -277,7 +273,7 @@ export default function GrantCalculator() {
       tierLabel,
       tierBadgeClass,
     };
-  }, [satScore, ieltsScore, gpaScore]);
+  }, [satScore, ieltsScore]);
 
   // Filtered Universities based on Region Tab
   const filteredUniversities = useMemo(() => {
@@ -348,9 +344,33 @@ export default function GrantCalculator() {
                     <Award className="w-4 h-4 text-cyan-500" />
                     <span>Digital SAT Balli:</span>
                   </label>
-                  <span className="text-sm sm:text-base font-black text-cyan-600 dark:text-cyan-400 font-mono bg-cyan-50 dark:bg-cyan-500/10 px-3 py-1 rounded-xl border border-cyan-500/30">
-                    {satScore} / 1600
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setSatScore((prev) => Math.max(1000, prev - 10));
+                      }}
+                      className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm flex items-center justify-center transition-all"
+                      title="-10 Ball"
+                    >
+                      −
+                    </button>
+                    <span className="text-sm sm:text-base font-black text-cyan-600 dark:text-cyan-400 font-mono bg-cyan-50 dark:bg-cyan-500/10 px-3 py-1 rounded-xl border border-cyan-500/30">
+                      {satScore} / 1600
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setSatScore((prev) => Math.min(1600, prev + 10));
+                      }}
+                      className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm flex items-center justify-center transition-all"
+                      title="+10 Ball"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
 
                 {/* Preset Chips */}
@@ -379,20 +399,6 @@ export default function GrantCalculator() {
                     </button>
                   ))}
                 </div>
-
-                {/* Range Slider for fine tuning */}
-                <input
-                  type="range"
-                  min="1100"
-                  max="1600"
-                  step="10"
-                  value={satScore}
-                  onChange={(e) => {
-                    setSatScore(Number(e.target.value));
-                    sound.playClick();
-                  }}
-                  className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-cyan-500"
-                />
               </div>
 
               {/* 2. IELTS Overall Band Selector */}
@@ -402,9 +408,33 @@ export default function GrantCalculator() {
                     <BookOpen className="w-4 h-4 text-sky-500" />
                     <span>IELTS Overall Band:</span>
                   </label>
-                  <span className="text-sm sm:text-base font-black text-sky-600 dark:text-sky-400 font-mono bg-sky-50 dark:bg-sky-500/10 px-3 py-1 rounded-xl border border-sky-500/30">
-                    Band {ieltsScore.toFixed(1)} / 9.0
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setIeltsScore((prev) => Math.max(5.5, Number((prev - 0.5).toFixed(1))));
+                      }}
+                      className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm flex items-center justify-center transition-all"
+                      title="-0.5 Band"
+                    >
+                      −
+                    </button>
+                    <span className="text-sm sm:text-base font-black text-sky-600 dark:text-sky-400 font-mono bg-sky-50 dark:bg-sky-500/10 px-3 py-1 rounded-xl border border-sky-500/30">
+                      Band {ieltsScore.toFixed(1)} / 9.0
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setIeltsScore((prev) => Math.min(9.0, Number((prev + 0.5).toFixed(1))));
+                      }}
+                      className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-sm flex items-center justify-center transition-all"
+                      title="+0.5 Band"
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-4 gap-2">
@@ -428,56 +458,6 @@ export default function GrantCalculator() {
                       }`}
                     >
                       <span className="block font-mono font-bold text-xs sm:text-sm">{preset.label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <input
-                  type="range"
-                  min="6.0"
-                  max="9.0"
-                  step="0.5"
-                  value={ieltsScore}
-                  onChange={(e) => {
-                    setIeltsScore(Number(e.target.value));
-                    sound.playClick();
-                  }}
-                  className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-sky-500"
-                />
-              </div>
-
-              {/* 3. GPA & Academic Standing Selector */}
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <label className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                    <GraduationCap className="w-4 h-4 text-emerald-500" />
-                    <span>Maktab / Litsey GPA (Attestat):</span>
-                  </label>
-                  <span className="text-sm sm:text-base font-black text-emerald-600 dark:text-emerald-400 font-mono bg-emerald-50 dark:bg-emerald-500/10 px-3 py-1 rounded-xl border border-emerald-500/30">
-                    {gpaScore.toFixed(1)} / 5.0
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { gpa: 4.5, label: '4.5 (Yaxshi)' },
-                    { gpa: 4.8, label: '4.8 (A\'lo)' },
-                    { gpa: 5.0, label: '5.0 (Medalchi)' },
-                  ].map((preset) => (
-                    <button
-                      key={preset.gpa}
-                      type="button"
-                      onClick={() => {
-                        sound.playClick();
-                        setGpaScore(preset.gpa);
-                      }}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold transition-all border text-center ${
-                        gpaScore === preset.gpa
-                          ? 'bg-emerald-500 text-slate-950 font-black border-emerald-400 shadow-md shadow-emerald-500/20'
-                          : 'bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500/50'
-                      }`}
-                    >
-                      <span className="font-mono">{preset.label}</span>
                     </button>
                   ))}
                 </div>

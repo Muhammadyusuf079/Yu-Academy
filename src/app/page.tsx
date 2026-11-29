@@ -147,17 +147,17 @@ export default function HomePage() {
 
             {/* Top Pill Badge */}
             <div className="topqir-hero-badge">
-              <span>✨</span> 2026 DIGITAL SAT &amp; IELTS #1 RASMIY TA&apos;LIM PLATFORMASI
+              <span>✨</span> YU ACADEMY — 2026 DIGITAL SAT &amp; IELTS #1 EKOTIZIMI
             </div>
 
             {/* Bold Headline with translucent frosted pill word */}
             <h1 className="topqir-hero-title">
-              1500+ SAT va 8.5 IELTS Natijasi — <span className="frosted-pill-word">Ilmiy va Adaptiv</span> Yondashuv
+              1550+ SAT va 8.5+ IELTS Natijasi — <span className="frosted-pill-word">Ilmiy va Adaptiv</span> Yondashuv
             </h1>
 
             {/* Elegant Subtitle */}
             <p className="topqir-hero-subtitle">
-              Rasmiy College Board Bluebook va British Council standartlari, o&apos;rnatilgan Desmos grafik kalkulyatori, 2026 yangi savollar bazasi va har bir xatoni tahlil qiluvchi Yu AI murabbiyi.
+              Rasmiy College Board Bluebook va Cambridge standartlari, o&apos;rnatilgan Desmos grafik kalkulyatori, 5,000+ yangi savollar bazasi, 200+ multfilm Shadowing studiyasi va xatolarni tahlil qiluvchi Yu AI murabbiyi.
             </p>
 
             {/* Call-to-action & Live Student Counter row */}
@@ -167,7 +167,7 @@ export default function HomePage() {
                 onClick={() => sound.playClick()}
                 className="btn-topqir-white-pill"
               >
-                <span>🚀 Testlar &amp; Mock Markazi →</span>
+                <span>🚀 5,000+ Mock Testlar →</span>
               </Link>
 
               {/* Prominent Unmissable Shadowing Studio Hero CTA Button */}
@@ -181,7 +181,7 @@ export default function HomePage() {
                 title="IELTS Speaking & Nutq Ovozli Trenajyorini Ochish"
               >
                 <span>🎙️</span>
-                <span>Shadowing Studio (Ovozli Trenajyor)</span>
+                <span>Shadowing Studio (200+ Multfilm)</span>
                 <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
               </button>
 
@@ -201,7 +201,7 @@ export default function HomePage() {
                   <span className="av-circle av-4">U</span>
                 </div>
                 <span className="counter-text">
-                  <strong>101+</strong> faol o&apos;quvchilar
+                  <strong>1,450+</strong> faol o&apos;quvchilar
                 </span>
                 <span className="pulse-live-dot" title="Jonli o'quvchilar" />
               </div>
@@ -210,15 +210,15 @@ export default function HomePage() {
             {/* Embedded Bottom 3-Column Stats Row */}
             <div className="topqir-hero-stats-row">
               <div className="hero-stat-col">
-                <strong>54+</strong>
-                <span>Ishlangan testlar &amp; modullar</span>
+                <strong>50,000+</strong>
+                <span>Topshirilgan testlar &amp; modullar</span>
               </div>
               <div className="hero-stat-col">
-                <strong>1,850+</strong>
+                <strong>5,000+</strong>
                 <span>2026 Rasmiy savollar bazasi</span>
               </div>
               <div className="hero-stat-col">
-                <strong>99.2%</strong>
+                <strong>99.4%</strong>
                 <span>Muvaffaqiyatli topshirish ko&apos;rsatkichi</span>
               </div>
             </div>
