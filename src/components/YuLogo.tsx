@@ -18,7 +18,7 @@ export default function YuLogo({
 }: YuLogoProps) {
   const iconDimensions = {
     sm: { width: 32, height: 32, box: 'w-8 h-8', text: 'text-sm', sub: 'text-[10px]' },
-    md: { width: 38, height: 38, box: 'w-9 h-9 sm:w-10 sm:h-10', text: 'text-sm sm:text-base md:text-lg', sub: 'text-[11px]' },
+    md: { width: 40, height: 40, box: 'w-10 h-10', text: 'text-base sm:text-lg xl:text-xl', sub: 'text-[11px]' },
     lg: { width: 56, height: 56, box: 'w-14 h-14', text: 'text-2xl', sub: 'text-xs' },
   }[size];
 
@@ -51,7 +51,7 @@ export default function YuLogo({
           )}
         </div>
         {showSubtitle && (
-          <p className={`${iconDimensions.sub} font-medium text-slate-500 dark:text-slate-400 tracking-wide hidden 2xl:block`}>
+          <p className={`${iconDimensions.sub} font-medium text-slate-500 dark:text-slate-400 tracking-wide hidden sm:block`}>
             Digital SAT & IELTS Ecosystem
           </p>
         )}
