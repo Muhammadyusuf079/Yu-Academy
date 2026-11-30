@@ -58,6 +58,155 @@ const ACADEMIC_CATEGORIES = [
   { id: 'ielts_arts', label: 'San\'at & Falsafa', emoji: '🎨' },
 ];
 
+export const CARTOON_VIDEOS: Record<string, {
+  youtubeId: string;
+  movie: string;
+  character: string;
+  scene: string;
+  emoji: string;
+}> = {
+  movie_hotel_transylvania: {
+    youtubeId: 'gpkncObsNqY',
+    movie: 'Hotel Transylvania',
+    character: 'Graf Drakula & Dennis',
+    scene: 'Dennis beshigi va alla aytish sahnasi',
+    emoji: '🧛',
+  },
+  movie_kung_fu_panda: {
+    youtubeId: 'MiE4UI5mfaA',
+    movie: 'Kung Fu Panda',
+    character: 'Po & Master Shifu',
+    scene: 'Shifu va Po chuchvara mashg\'uloti',
+    emoji: '🐼',
+  },
+  movie_lion_king: {
+    youtubeId: '8CXA8PyNkmc',
+    movie: 'The Lion King',
+    character: 'Simba, Timon & Pumbaa',
+    scene: 'Hakuna Matata va qirollik sahnasi',
+    emoji: '🦁',
+  },
+  movie_shrek: {
+    youtubeId: 'aJQmVZSAqlc',
+    movie: 'Shrek',
+    character: 'Shrek & Donkey',
+    scene: '"Ogres are like onions" chuqur suhbati',
+    emoji: '🧅',
+  },
+  movie_toy_story: {
+    youtubeId: 'sEQoOjj7j4o',
+    movie: 'Toy Story',
+    character: 'Buzz Lightyear & Woody',
+    scene: '"To infinity and beyond!" parvoz sahnasi',
+    emoji: '🚀',
+  },
+  movie_finding_nemo: {
+    youtubeId: 'y9FGsJ3PYVw',
+    movie: 'Finding Nemo',
+    character: 'Dory & Marlin',
+    scene: '"Just keep swimming" dengiz sahnasi',
+    emoji: '🐠',
+  },
+  movie_zootopia: {
+    youtubeId: 'e2nKlSqB5a0',
+    movie: 'Zootopia',
+    character: 'Flash & Judy Hopps',
+    scene: 'Flash the Sloth mashhur DMV sahnasi',
+    emoji: '🐰',
+  },
+  movie_despicable_me: {
+    youtubeId: '5-MI0rO8EH0',
+    movie: 'Despicable Me',
+    character: 'Gru, Minions & Agnes',
+    scene: '"It\'s so fluffy I\'m gonna die!" sahnasi',
+    emoji: '🍌',
+  },
+  movie_inside_out: {
+    youtubeId: 'nEUzQ7yL9A0',
+    movie: 'Inside Out',
+    character: 'Joy & Sadness',
+    scene: 'Quvonch va G\'amginlik boshqaruv markazida',
+    emoji: '🧠',
+  },
+  movie_spider_verse: {
+    youtubeId: 'OO9aM_xdXrs',
+    movie: 'Spider-Verse',
+    character: 'Miles Morales',
+    scene: '"Leap of Faith" afsonaviy sakrash sahnasi',
+    emoji: '🕷️',
+  },
+  movie_up: {
+    youtubeId: 'NsaKCSd8j60',
+    movie: 'Up',
+    character: 'Carl & Russell',
+    scene: 'Sharli uyning osmonga parvozi',
+    emoji: '🎈',
+  },
+  movie_coco: {
+    youtubeId: 'xYUw8ESMXoc',
+    movie: 'Coco',
+    character: 'Miguel & Héctor',
+    scene: '"Remember Me" gitarada jonli ijrosi',
+    emoji: '🎸',
+  },
+  movie_moana: {
+    youtubeId: 'zIzI9Ruf58k',
+    movie: 'Moana',
+    character: 'Moana & Maui',
+    scene: 'Maui: "You\'re Welcome" sehrli raqsi',
+    emoji: '🌊',
+  },
+  movie_frozen: {
+    youtubeId: 'L0MK7qz13bU',
+    movie: 'Frozen',
+    character: 'Elsa & Anna',
+    scene: 'Elsa: Muz saroyi va "Let It Go" sahnasi',
+    emoji: '❄️',
+  },
+  movie_ratatouille: {
+    youtubeId: '5m7SGjJo7c4',
+    movie: 'Ratatouille',
+    character: 'Remy & Linguini',
+    scene: 'Anton Ego taom tatish va bolalikka qaytish',
+    emoji: '🐀',
+  },
+  movie_how_to_train_your_dragon: {
+    youtubeId: 'I5JHOYmfPpo',
+    movie: 'How to Train Dragon',
+    character: 'Hiccup & Toothless',
+    scene: 'Toothless bilan birinchi do\'stlik sahnasi',
+    emoji: '🐉',
+  },
+  movie_madagascar: {
+    youtubeId: 'VxktuTHTTaA',
+    movie: 'Madagascar',
+    character: 'Skipper & Pingvinlar',
+    scene: '"Just smile and wave, boys!" kema boshqaruvi',
+    emoji: '🐧',
+  },
+  movie_monsters_inc: {
+    youtubeId: 'z286f9gAGvE',
+    movie: 'Monsters, Inc.',
+    character: 'Sulley & Mike Wazowski',
+    scene: '"Put that thing back where it came from"',
+    emoji: '🚪',
+  },
+  movie_cars: {
+    youtubeId: 'gBrqCCVtsYU',
+    movie: 'Cars',
+    character: 'Lightning McQueen',
+    scene: '"Life is a Highway" shosse poygasi',
+    emoji: '⚡',
+  },
+  movie_the_incredibles: {
+    youtubeId: 'YL3w73MAuIM',
+    movie: 'The Incredibles',
+    character: 'Edna Mode & Bob Parr',
+    scene: '"No capes!" super qahramon kostyumlari',
+    emoji: '🦸',
+  },
+};
+
 export default function ShadowingStudio() {
   const { addXP } = useGamification();
   
@@ -69,6 +218,7 @@ export default function ShadowingStudio() {
   // Default to phrase #111 (Hotel Transylvania: Dennis beshigi)
   const [activePhraseId, setActivePhraseId] = useState<number>(111);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [isVideoPlaying, setIsVideoPlaying] = useState<boolean>(false);
   const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
   const [speechSpeed, setSpeechSpeed] = useState<number>(1.0);
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
@@ -163,10 +313,15 @@ export default function ShadowingStudio() {
     filtered[0] ||
     SHADOWING_PHRASES_2026[0];
 
+  const currentVideo =
+    CARTOON_VIDEOS[activePhrase.category] ||
+    CARTOON_VIDEOS['movie_hotel_transylvania'];
+
   // Stop speech cleanly when phrase or category changes
   useEffect(() => {
     stopSpeech();
     setIsPlaying(false);
+    setIsVideoPlaying(false);
     setSpeakingWord(null);
   }, [activePhraseId, studioMode, selectedCartoon, selectedAcademic]);
 
@@ -202,8 +357,10 @@ export default function ShadowingStudio() {
     if (isPlaying) {
       stopSpeech();
       setIsPlaying(false);
+      setIsVideoPlaying(false);
       setSpeakingWord(null);
     } else {
+      setIsVideoPlaying(true);
       playSpeech(activePhrase.text, voiceGender, speechSpeed);
     }
   };
@@ -516,7 +673,7 @@ export default function ShadowingStudio() {
               {/* Header Badges */}
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                  <span className="text-xs font-black uppercase tracking-wider bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 px-2.5 py-1 rounded-full flex items-center gap-1.5 shadow-sm">
                     <span>{activePhrase.movieEmoji || '🎙️'}</span>
                     <span>{activePhrase.movie || activePhrase.categoryLabel}</span>
                   </span>
@@ -526,28 +683,113 @@ export default function ShadowingStudio() {
                     </span>
                   )}
                 </div>
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono">
-                  {activePhrase.level}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono">
+                    {activePhrase.level}
+                  </span>
+                  {activePhrase.category.startsWith('movie_') && (
+                    <button
+                      onClick={() => setIsVideoPlaying(!isVideoPlaying)}
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-all ${
+                        isVideoPlaying
+                          ? 'bg-rose-500 text-white border-rose-600 shadow-sm'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-200'
+                      }`}
+                    >
+                      {isVideoPlaying ? '✕ Videoni yopish' : '🎬 Video ko\'rish'}
+                    </button>
+                  )}
+                </div>
               </div>
 
-              {/* Scene description (if cartoon) */}
-              {activePhrase.scene && (
-                <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 italic bg-slate-100 dark:bg-slate-800/60 px-3 py-1.5 rounded-xl border border-slate-200/60 dark:border-slate-700/60 flex items-center gap-1.5">
-                  <span>🎬 Sahna:</span>
-                  <span className="text-slate-700 dark:text-slate-300">{activePhrase.scene}</span>
+              {/* 🎬 1. CINEMA VIDEO PLAYER SCREEN (HAR BIR MULTFILMGA MOS SAHNA VIDEOSI) */}
+              {activePhrase.category.startsWith('movie_') && (
+                <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl group transition-all">
+                  {isVideoPlaying ? (
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${currentVideo.youtubeId}?autoplay=1&mute=0&controls=1&rel=0&modestbranding=1`}
+                      title={currentVideo.movie}
+                      className="w-full h-full border-0 rounded-2xl"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <div
+                      onClick={() => {
+                        sound.playClick();
+                        setIsVideoPlaying(true);
+                        playSpeech(activePhrase.text, voiceGender, speechSpeed);
+                      }}
+                      className="w-full h-full relative cursor-pointer"
+                    >
+                      {/* High-res Cartoon Movie Scene Thumbnail */}
+                      <img
+                        src={`https://img.youtube.com/vi/${currentVideo.youtubeId}/hqdefault.jpg`}
+                        alt={currentVideo.movie}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      {/* Dark Gradient Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-black/30" />
+
+                      {/* Top Badges */}
+                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/70 backdrop-blur-md text-white border border-white/10 flex items-center gap-1.5 shadow-md">
+                          <span>{currentVideo.emoji}</span>
+                          <span>{currentVideo.movie}</span>
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-md animate-pulse">
+                          HD SAHNA VIDEOSI
+                        </span>
+                      </div>
+
+                      {/* Center Glowing Play Button */}
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5">
+                        <div className="w-14 h-14 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white flex items-center justify-center shadow-xl shadow-rose-600/50 group-hover:scale-110 transition-transform">
+                          <Play className="w-7 h-7 fill-current ml-1" />
+                        </div>
+                        <span className="text-[11px] font-extrabold text-white bg-black/60 px-3 py-0.5 rounded-full backdrop-blur-sm shadow-md">
+                          Sahna videosini qo&apos;yish
+                        </span>
+                      </div>
+
+                      {/* Bottom Scene description */}
+                      <div className="absolute bottom-2 left-2.5 right-2.5 text-left pointer-events-none">
+                        <span className="text-[11px] font-bold text-slate-200 line-clamp-1 drop-shadow-md">
+                          🎬 Sahna: {currentVideo.scene}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
 
-              {/* Phrase Text Box */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-cyan-50/20 dark:from-slate-950/90 dark:to-cyan-950/20 border border-slate-200 dark:border-slate-800 shadow-inner">
-                <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed font-sans">
+              {/* 🦊 2. SPEAKFOX / CINEMA SUBTITLES CARD (AS IN USER SCREENSHOT) */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 text-white border border-slate-800/90 shadow-2xl relative overflow-hidden">
+                <div className="flex items-center justify-between text-xs text-slate-400 mb-2.5 pb-2 border-b border-slate-800/80">
+                  <span className="font-mono text-cyan-400 font-bold flex items-center gap-1.5 text-xs">
+                    <span>🦊 SpeakFox: shadowing</span>
+                  </span>
+                  {activePhrase.character && (
+                    <span className="text-[10px] font-bold text-amber-400 font-mono">
+                      Qahramon: {activePhrase.character}
+                    </span>
+                  )}
+                </div>
+
+                {/* Subtitle Lines */}
+                <p className="text-base sm:text-lg font-bold text-white leading-relaxed font-sans">
                   &ldquo;{activePhrase.text}&rdquo;
                 </p>
+
+                {activePhrase.scene && !activePhrase.category.startsWith('movie_') && (
+                  <span className="text-[10px] text-slate-400 block mt-2 italic">
+                    🎬 {activePhrase.scene}
+                  </span>
+                )}
               </div>
 
-              {/* Animated Waveform Visualization */}
-              <div className="flex items-center justify-center gap-1.5 sm:gap-2 py-3.5 h-16 bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl border border-slate-200/70 dark:border-slate-800/70 px-4 overflow-hidden">
+              {/* 📊 3. Animated Waveform Visualization */}
+              <div className="flex items-center justify-center gap-1.5 sm:gap-2 py-3 h-14 bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl border border-slate-200/70 dark:border-slate-800/70 px-4 overflow-hidden">
                 {[14, 28, 18, 38, 22, 44, 20, 36, 18, 42, 26, 34, 20, 14].map((h, i) => (
                   <div
                     key={i}
@@ -696,6 +938,7 @@ export default function ShadowingStudio() {
                       setActivePhraseId(item.id);
                       setUserTranscript('');
                       setSpeechAnalysis(null);
+                      setIsVideoPlaying(true);
                       playSpeech(item.text, voiceGender, speechSpeed);
                     }}
                     className={`p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden group ${

@@ -919,8 +919,8 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     character: "Graf Drakula",
     scene: "Dennis beshigi va alla aytish sahnasi",
     movieEmoji: "🧛",
-    text: "I didn't mean to startle you, my little baby. Sleep peacefully and dream of lovely night skies.",
-    timing: "0:07",
+    text: "No, no, no, I didn't mean to startle you, my little baby. Shh, shh, shh. Hush little vampire, don't say a word. Papa's going to bite the head off a bird.",
+    timing: "0:08",
     level: "B1 Intermediate"
   },
   {
