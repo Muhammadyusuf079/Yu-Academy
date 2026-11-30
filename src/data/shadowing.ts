@@ -10,6 +10,7 @@ export interface ShadowingPhrase {
   character?: string;
   scene?: string;
   movieEmoji?: string;
+  youtubeId?: string;
 }
 
 export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
@@ -921,7 +922,8 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     movieEmoji: "🧛",
     text: "No, no, no, I didn't mean to startle you, my little baby. Shh, shh, shh. Hush little vampire, don't say a word. Papa's going to bite the head off a bird.",
     timing: "0:08",
-    level: "B1 Intermediate"
+    level: "B1 Intermediate",
+    youtubeId: "1GhUf99PgL4"
   },
   {
     id: 112,
@@ -934,7 +936,8 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     movieEmoji: "🧛",
     text: "Hush little vampire, don't say a word. Papa's going to bite the head off a bird.",
     timing: "0:08",
-    level: "B1 Intermediate"
+    level: "B1 Intermediate",
+    youtubeId: "1GhUf99PgL4"
   },
   {
     id: 113,
@@ -947,7 +950,8 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     movieEmoji: "🧛",
     text: "You are a vampire, Dennis! You have fangs, you have wings, now let's fly together!",
     timing: "0:07",
-    level: "B2 Upper-Int"
+    level: "B2 Upper-Int",
+    youtubeId: "n1gWuWZWT9w"
   },
   {
     id: 114,

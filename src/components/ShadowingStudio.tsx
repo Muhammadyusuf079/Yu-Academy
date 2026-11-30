@@ -66,17 +66,17 @@ export const CARTOON_VIDEOS: Record<string, {
   emoji: string;
 }> = {
   movie_hotel_transylvania: {
-    youtubeId: 'gpkncObsNqY',
+    youtubeId: '1GhUf99PgL4',
     movie: 'Hotel Transylvania',
     character: 'Graf Drakula & Dennis',
     scene: 'Dennis beshigi va alla aytish sahnasi',
     emoji: '🧛',
   },
   movie_kung_fu_panda: {
-    youtubeId: 'MiE4UI5mfaA',
+    youtubeId: '3zciPWQnZN4',
     movie: 'Kung Fu Panda',
-    character: 'Po & Master Shifu',
-    scene: 'Shifu va Po chuchvara mashg\'uloti',
+    character: 'Master Oogway & Po',
+    scene: 'Shaftoli daraxti ostida pand-nasihat',
     emoji: '🐼',
   },
   movie_lion_king: {
@@ -207,6 +207,130 @@ export const CARTOON_VIDEOS: Record<string, {
   },
 };
 
+export const ACADEMIC_VIDEOS: Record<string, {
+  youtubeId: string;
+  movie: string;
+  character: string;
+  scene: string;
+  emoji: string;
+}> = {
+  ielts_tech: {
+    youtubeId: 'UF8uR6Z6KLc',
+    movie: 'Steve Jobs Stanford Nutqi & Texnologiya',
+    character: 'Steve Jobs',
+    scene: 'Stay Hungry, Stay Foolish & Innovatsiya',
+    emoji: '💻',
+  },
+  ielts_env: {
+    youtubeId: 'B-nEYsyRlYo',
+    movie: 'Sayyoramiz & Tabiat (BBC Earth)',
+    character: 'Sir David Attenborough',
+    scene: 'Tabiatni asrash va global ekologiya',
+    emoji: '🌿',
+  },
+  ielts_soc: {
+    youtubeId: 'vP4iY1TtS3s',
+    movie: 'Jamiyat, Adolat & Tarix',
+    character: 'Martin Luther King',
+    scene: '"I Have a Dream" tenglik nutqi',
+    emoji: '👥',
+  },
+  ielts_edu: {
+    youtubeId: 'iG9CE55wbtY',
+    movie: 'Ta\'lim & Ijodkorlik (TED)',
+    character: 'Sir Ken Robinson',
+    scene: 'Maktablar va ijodkorlikning kuchi',
+    emoji: '🎓',
+  },
+  ielts_econ: {
+    youtubeId: 'PHe0bXAIuk0',
+    movie: 'Iqtisodiyot Qanday Ishlaydi',
+    character: 'Ray Dalio',
+    scene: 'Global moliya va iqtisodiy sikllar',
+    emoji: '📈',
+  },
+  ielts_health: {
+    youtubeId: '5MuIMqhT8DM',
+    movie: 'Salomatlik & Uyqu Sirlari (TED)',
+    character: 'Dr. Matthew Walker',
+    scene: 'Miya faoliyati va inson salomatligi',
+    emoji: '🧠',
+  },
+  ielts_arts: {
+    youtubeId: 'plWexCID-kA',
+    movie: 'San\'at & Ijod (Make Good Art)',
+    character: 'Neil Gaiman',
+    scene: '"Make Good Art" ilhomlantiruvchi nutqi',
+    emoji: '🎨',
+  },
+};
+
+export const PHRASE_CUSTOM_VIDEOS: Record<number, { youtubeId: string; scene?: string }> = {
+  111: { youtubeId: '1GhUf99PgL4', scene: 'Dennis beshigi va alla aytish sahnasi' },
+  112: { youtubeId: '1GhUf99PgL4', scene: 'Dennis beshigi va alla aytish sahnasi' },
+  113: { youtubeId: 'n1gWuWZWT9w', scene: 'Dennisga uchishni o\'rgatish' },
+  114: { youtubeId: 'gpkncObsNqY', scene: 'Mehmonxona tomida dadasi bilan suhbat' },
+  121: { youtubeId: '3zciPWQnZN4', scene: 'Shaftoli daraxti ostida pand-nasihat' },
+  122: { youtubeId: 'MiE4UI5mfaA', scene: 'Ajdar Jangchisi etib tayinlanganda' },
+  126: { youtubeId: 'MiE4UI5mfaA', scene: 'Pelmenlar uchun kurash' },
+  131: { youtubeId: '8CXA8PyNkmc', scene: 'Hakuna Matata' },
+  132: { youtubeId: '8CXA8PyNkmc', scene: 'Hakuna Matata' },
+  141: { youtubeId: 'aJQmVZSAqlc', scene: 'Ogres are like onions' },
+  142: { youtubeId: 'aJQmVZSAqlc', scene: 'Botqoqlikni himoya qilish' },
+  151: { youtubeId: 'sEQoOjj7j4o', scene: 'To infinity and beyond' },
+  161: { youtubeId: 'y9FGsJ3PYVw', scene: 'Just keep swimming' },
+  171: { youtubeId: 'e2nKlSqB5a0', scene: 'Flash DMV sahnasi' },
+  181: { youtubeId: '5-MI0rO8EH0', scene: 'It\'s so fluffy' },
+  191: { youtubeId: 'nEUzQ7yL9A0', scene: 'Joy & Sadness' },
+  201: { youtubeId: 'OO9aM_xdXrs', scene: 'Leap of faith' },
+  211: { youtubeId: 'NsaKCSd8j60', scene: 'Married life' },
+  221: { youtubeId: 'xYUw8ESMXoc', scene: 'Remember Me' },
+  231: { youtubeId: 'zIzI9Ruf58k', scene: 'You\'re Welcome' },
+  241: { youtubeId: 'L0MK7qz13bU', scene: 'Let it go' },
+  251: { youtubeId: '5m7SGjJo7c4', scene: 'Anton Ego tasting' },
+  261: { youtubeId: 'I5JHOYmfPpo', scene: 'Forbidden friendship' },
+  271: { youtubeId: 'VxktuTHTTaA', scene: 'Smile and wave' },
+  281: { youtubeId: 'z286f9gAGvE', scene: 'Put that thing back' },
+  291: { youtubeId: 'gBrqCCVtsYU', scene: 'Life is a highway' },
+  301: { youtubeId: 'YL3w73MAuIM', scene: 'No capes' },
+};
+
+export function getVideoForPhrase(phrase: ShadowingPhrase) {
+  if (phrase.youtubeId) {
+    return {
+      youtubeId: phrase.youtubeId,
+      movie: phrase.movie || phrase.categoryLabel,
+      character: phrase.character || 'Spiker',
+      scene: phrase.scene || 'Asosiy sahna',
+      emoji: phrase.movieEmoji || '🎬',
+    };
+  }
+  if (PHRASE_CUSTOM_VIDEOS[phrase.id]) {
+    const custom = PHRASE_CUSTOM_VIDEOS[phrase.id];
+    const catVideo = CARTOON_VIDEOS[phrase.category] || ACADEMIC_VIDEOS[phrase.category];
+    return {
+      youtubeId: custom.youtubeId,
+      movie: phrase.movie || catVideo?.movie || phrase.categoryLabel,
+      character: phrase.character || catVideo?.character || 'Spiker',
+      scene: custom.scene || phrase.scene || catVideo?.scene || 'Sahna',
+      emoji: phrase.movieEmoji || catVideo?.emoji || '🎬',
+    };
+  }
+  if (CARTOON_VIDEOS[phrase.category]) {
+    return CARTOON_VIDEOS[phrase.category];
+  }
+  if (ACADEMIC_VIDEOS[phrase.category]) {
+    return ACADEMIC_VIDEOS[phrase.category];
+  }
+  return {
+    youtubeId: '1GhUf99PgL4',
+    movie: phrase.movie || phrase.categoryLabel,
+    character: phrase.character || 'Spiker',
+    scene: phrase.scene || 'Asosiy sahna',
+    emoji: phrase.movieEmoji || '🎬',
+  };
+}
+
 export default function ShadowingStudio() {
   const { addXP } = useGamification();
   
@@ -313,17 +437,14 @@ export default function ShadowingStudio() {
     filtered[0] ||
     SHADOWING_PHRASES_2026[0];
 
-  const currentVideo =
-    CARTOON_VIDEOS[activePhrase.category] ||
-    CARTOON_VIDEOS['movie_hotel_transylvania'];
+  const currentVideo = getVideoForPhrase(activePhrase);
 
-  // Stop speech cleanly when phrase or category changes
+  // Stop speech cleanly when category or mode changes
   useEffect(() => {
     stopSpeech();
     setIsPlaying(false);
-    setIsVideoPlaying(false);
     setSpeakingWord(null);
-  }, [activePhraseId, studioMode, selectedCartoon, selectedAcademic]);
+  }, [studioMode, selectedCartoon, selectedAcademic]);
 
   // Preload / Warmup audio for active phrase for instant zero-latency playback
   useEffect(() => {
@@ -687,81 +808,80 @@ export default function ShadowingStudio() {
                   <span className="text-xs font-bold text-slate-500 dark:text-slate-400 font-mono">
                     {activePhrase.level}
                   </span>
-                  {activePhrase.category.startsWith('movie_') && (
-                    <button
-                      onClick={() => setIsVideoPlaying(!isVideoPlaying)}
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-all ${
-                        isVideoPlaying
-                          ? 'bg-rose-500 text-white border-rose-600 shadow-sm'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-200'
-                      }`}
-                    >
-                      {isVideoPlaying ? '✕ Videoni yopish' : '🎬 Video ko\'rish'}
-                    </button>
-                  )}
+                  <button
+                    onClick={() => {
+                      sound.playClick();
+                      setIsVideoPlaying(!isVideoPlaying);
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all flex items-center gap-1 ${
+                      isVideoPlaying
+                        ? 'bg-rose-500 text-white border-rose-600 shadow-sm'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    {isVideoPlaying ? '✕ Videoni yopish' : '🎬 Videoni ochish'}
+                  </button>
                 </div>
               </div>
 
-              {/* 🎬 1. CINEMA VIDEO PLAYER SCREEN (HAR BIR MULTFILMGA MOS SAHNA VIDEOSI) */}
-              {activePhrase.category.startsWith('movie_') && (
-                <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl group transition-all">
-                  {isVideoPlaying ? (
-                    <iframe
-                      src={`https://www.youtube-nocookie.com/embed/${currentVideo.youtubeId}?autoplay=1&mute=0&controls=1&rel=0&modestbranding=1`}
-                      title={currentVideo.movie}
-                      className="w-full h-full border-0 rounded-2xl"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
+              {/* 🎬 1. CINEMA VIDEO PLAYER SCREEN (HAR BIR DIALOGGA MOS SAHNA VIDEOSI) */}
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl group transition-all">
+                {isVideoPlaying ? (
+                  <iframe
+                    src={`https://www.youtube-nocookie.com/embed/${currentVideo.youtubeId}?autoplay=1&mute=0&controls=1&rel=0&modestbranding=1`}
+                    title={currentVideo.movie}
+                    className="w-full h-full border-0 rounded-2xl"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                ) : (
+                  <div
+                    onClick={() => {
+                      sound.playClick();
+                      setIsVideoPlaying(true);
+                      playSpeech(activePhrase.text, voiceGender, speechSpeed);
+                    }}
+                    className="w-full h-full relative cursor-pointer"
+                  >
+                    {/* High-res Movie/Scene Thumbnail */}
+                    <img
+                      src={`https://img.youtube.com/vi/${currentVideo.youtubeId}/hqdefault.jpg`}
+                      alt={currentVideo.movie}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                  ) : (
-                    <div
-                      onClick={() => {
-                        sound.playClick();
-                        setIsVideoPlaying(true);
-                        playSpeech(activePhrase.text, voiceGender, speechSpeed);
-                      }}
-                      className="w-full h-full relative cursor-pointer"
-                    >
-                      {/* High-res Cartoon Movie Scene Thumbnail */}
-                      <img
-                        src={`https://img.youtube.com/vi/${currentVideo.youtubeId}/hqdefault.jpg`}
-                        alt={currentVideo.movie}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      {/* Dark Gradient Overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-black/30" />
+                    {/* Dark Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-black/30" />
 
-                      {/* Top Badges */}
-                      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/70 backdrop-blur-md text-white border border-white/10 flex items-center gap-1.5 shadow-md">
-                          <span>{currentVideo.emoji}</span>
-                          <span>{currentVideo.movie}</span>
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-md animate-pulse">
-                          HD SAHNA VIDEOSI
-                        </span>
-                      </div>
-
-                      {/* Center Glowing Play Button */}
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5">
-                        <div className="w-14 h-14 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white flex items-center justify-center shadow-xl shadow-rose-600/50 group-hover:scale-110 transition-transform">
-                          <Play className="w-7 h-7 fill-current ml-1" />
-                        </div>
-                        <span className="text-[11px] font-extrabold text-white bg-black/60 px-3 py-0.5 rounded-full backdrop-blur-sm shadow-md">
-                          Sahna videosini qo&apos;yish
-                        </span>
-                      </div>
-
-                      {/* Bottom Scene description */}
-                      <div className="absolute bottom-2 left-2.5 right-2.5 text-left pointer-events-none">
-                        <span className="text-[11px] font-bold text-slate-200 line-clamp-1 drop-shadow-md">
-                          🎬 Sahna: {currentVideo.scene}
-                        </span>
-                      </div>
+                    {/* Top Badges */}
+                    <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-black/75 backdrop-blur-md text-white border border-white/10 flex items-center gap-1.5 shadow-md">
+                        <span>{currentVideo.emoji}</span>
+                        <span>{currentVideo.movie}</span>
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-md animate-pulse">
+                        HD SAHNA VIDEOSI
+                      </span>
                     </div>
-                  )}
-                </div>
-              )}
+
+                    {/* Center Glowing Play Button */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5">
+                      <div className="w-14 h-14 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white flex items-center justify-center shadow-xl shadow-rose-600/50 group-hover:scale-110 transition-transform">
+                        <Play className="w-7 h-7 fill-current ml-1" />
+                      </div>
+                      <span className="text-[11px] font-extrabold text-white bg-black/60 px-3 py-0.5 rounded-full backdrop-blur-sm shadow-md">
+                        Sahna videosini ko&apos;rish va tinglash
+                      </span>
+                    </div>
+
+                    {/* Bottom Scene description */}
+                    <div className="absolute bottom-2 left-2.5 right-2.5 text-left pointer-events-none">
+                      <span className="text-[11px] font-bold text-slate-200 line-clamp-1 drop-shadow-md">
+                        🎬 Sahna: {currentVideo.scene}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
 
               {/* 🦊 2. SPEAKFOX / CINEMA SUBTITLES CARD (AS IN USER SCREENSHOT) */}
               <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 text-white border border-slate-800/90 shadow-2xl relative overflow-hidden">
@@ -927,9 +1047,10 @@ export default function ShadowingStudio() {
               <span className="text-[11px]">Istalgan gapni bosib o&apos;rganing</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[580px] overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[620px] overflow-y-auto pr-1">
               {filtered.map((item) => {
                 const isSelected = activePhraseId === item.id;
+                const itemVideo = getVideoForPhrase(item);
                 return (
                   <button
                     key={item.id}
@@ -941,37 +1062,60 @@ export default function ShadowingStudio() {
                       setIsVideoPlaying(true);
                       playSpeech(item.text, voiceGender, speechSpeed);
                     }}
-                    className={`p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden group ${
+                    className={`p-3 rounded-2xl border text-left transition-all relative overflow-hidden group flex flex-col gap-2 ${
                       isSelected
                         ? voiceGender === 'female'
-                          ? 'bg-pink-50 dark:bg-pink-950/40 border-pink-500 text-slate-900 dark:text-white shadow-lg shadow-pink-500/10 scale-[1.01]'
-                          : 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-500 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/10 scale-[1.01]'
+                          ? 'bg-pink-50/90 dark:bg-pink-950/40 border-pink-500 text-slate-900 dark:text-white shadow-lg shadow-pink-500/15 scale-[1.01]'
+                          : 'bg-cyan-50/90 dark:bg-cyan-950/40 border-cyan-500 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/15 scale-[1.01]'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850 hover:border-slate-300 dark:hover:border-slate-700 hover:-translate-y-0.5'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[11px] mb-1.5">
-                      <div className="flex items-center gap-1.5 truncate">
-                        <span className="font-black text-cyan-600 dark:text-cyan-400">#{item.id}</span>
-                        {item.character ? (
-                          <span className="font-bold text-amber-600 dark:text-amber-400 truncate max-w-[130px]">
-                            {item.movieEmoji} {item.character}
-                          </span>
-                        ) : (
-                          <span className="text-slate-500 truncate max-w-[130px]">{item.categoryLabel}</span>
+                    {/* Video Header: Thumbnail + Scene Info */}
+                    <div className="flex items-start gap-2.5 w-full">
+                      {/* 16:9 Thumbnail preview with HD badge and Play overlay */}
+                      <div className="relative w-24 h-16 sm:w-28 sm:h-18 rounded-xl overflow-hidden shrink-0 bg-slate-950 border border-slate-700/60 shadow group-hover:scale-[1.03] transition-transform">
+                        <img
+                          src={`https://img.youtube.com/vi/${itemVideo.youtubeId}/hqdefault.jpg`}
+                          alt={item.scene || item.character || item.categoryLabel}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                        />
+                        <div className="absolute inset-0 bg-black/35 group-hover:bg-black/15 flex items-center justify-center transition-colors">
+                          <div className="w-6 h-6 rounded-full bg-rose-600/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
+                            <Play className="w-3 h-3 fill-current ml-0.5" />
+                          </div>
+                        </div>
+                        <div className="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/85 text-[8px] font-black text-white font-mono leading-none">
+                          {item.timing || '0:07'}
+                        </div>
+                        <div className="absolute top-1 left-1 px-1 py-0.5 rounded bg-rose-600/90 text-[7px] font-black text-white uppercase tracking-wider leading-none">
+                          VIDEO
+                        </div>
+                      </div>
+
+                      {/* Metadata */}
+                      <div className="flex-1 min-w-0 flex flex-col justify-between h-full py-0.5">
+                        <div className="flex items-center justify-between text-[11px] gap-1">
+                          <span className="font-black text-cyan-600 dark:text-cyan-400">#{item.id}</span>
+                          <span className="text-[10px] font-bold text-slate-400 font-mono">{item.level}</span>
+                        </div>
+
+                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          {item.movieEmoji || itemVideo.emoji || '🎬'} {item.character || item.categoryLabel}
+                        </div>
+
+                        {item.scene && (
+                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                            🎬 {item.scene}
+                          </div>
                         )}
                       </div>
-                      <span className="font-mono text-[10px] text-slate-400 shrink-0">{item.timing}</span>
                     </div>
 
-                    <p className="text-xs sm:text-sm font-medium line-clamp-3 leading-snug">
-                      {item.text}
+                    {/* Quote / Subtitle Text */}
+                    <p className="text-xs font-medium line-clamp-2 text-slate-700 dark:text-slate-300 leading-snug">
+                      &ldquo;{item.text}&rdquo;
                     </p>
-
-                    {item.scene && (
-                      <span className="text-[10px] text-slate-400 dark:text-slate-500 block mt-1.5 truncate">
-                        🎬 {item.scene}
-                      </span>
-                    )}
                   </button>
                 );
               })}
