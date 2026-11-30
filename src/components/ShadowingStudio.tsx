@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { SHADOWING_PHRASES_2026, ShadowingPhrase } from '@/data/shadowing';
 import { sound } from '@/lib/sound';
-import { speakTextWithGender, stopSpeech } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, preloadSpeechAudio } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 
@@ -162,6 +162,13 @@ export default function ShadowingStudio() {
     SHADOWING_PHRASES_2026.find((p) => p.id === activePhraseId) ||
     filtered[0] ||
     SHADOWING_PHRASES_2026[0];
+
+  // Preload audio for active phrase for instant zero-latency playback
+  useEffect(() => {
+    if (!activePhrase?.text) return;
+    preloadSpeechAudio(activePhrase.text, 'female');
+    preloadSpeechAudio(activePhrase.text, 'male');
+  }, [activePhrase?.text]);
 
   // Play Full Sentence
   const playSpeech = (text: string, gender: 'female' | 'male' = voiceGender, speed: number = speechSpeed) => {

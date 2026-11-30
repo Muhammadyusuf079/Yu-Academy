@@ -12,6 +12,7 @@
     "canvas-confetti": "^1.9.4",
     "clsx": "^2.1.1",
     "lucide-react": "^1.16.0",
+    "msedge-tts": "^2.1.1",
     "next": "latest",
     "react": "latest",
     "react-dom": "latest",
