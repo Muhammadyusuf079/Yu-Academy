@@ -29,7 +29,11 @@ import {
   ShadowingPhrase,
 } from '@/data/shadowing-phrases-2026';
 
-export default function ShadowingStudio() {
+interface ShadowingStudioProps {
+  onOpenModal?: () => void;
+}
+
+export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = {}) {
   const { addXP } = useGamification();
 
   // Active Category & Phrase
@@ -452,6 +456,19 @@ export default function ShadowingStudio() {
               </div>
 
               <div className="flex items-center gap-2">
+                {onOpenModal && (
+                  <button
+                    onClick={() => {
+                      sound.playClick();
+                      onOpenModal();
+                    }}
+                    className="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
+                    title="Alohida to'liq ekranda ochish"
+                  >
+                    <span>🎙️ Alohida Oyna</span>
+                    <span>↗</span>
+                  </button>
+                )}
                 <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-bold text-[11px] border border-emerald-500/25">
                   ⏱️ {activePhrase.timing}
                 </span>
@@ -829,7 +846,7 @@ export default function ShadowingStudio() {
             </div>
 
             {/* Scrollable Phrases List */}
-            <div className="space-y-2.5 max-h-[660px] overflow-y-auto pr-1">
+            <div className="space-y-2.5 max-h-[660px] overflow-y-auto p-1.5 pt-2">
               {filteredPhrases.slice(0, visibleCount).map((item) => {
                 const isSelected = activePhrase.id === item.id;
                 return (
@@ -842,7 +859,7 @@ export default function ShadowingStudio() {
                     }}
                     className={`w-full p-4 rounded-2xl border text-left transition-all cursor-pointer relative ${
                       isSelected
-                        ? 'bg-indigo-50/80 dark:bg-indigo-950/40 border-indigo-500 shadow-md shadow-indigo-500/10 scale-[1.01]'
+                        ? 'bg-indigo-50/90 dark:bg-indigo-950/50 border-indigo-500 shadow-md ring-2 ring-indigo-500/30'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-850'
                     }`}
                   >

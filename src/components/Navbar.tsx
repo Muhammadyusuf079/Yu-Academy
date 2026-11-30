@@ -49,6 +49,7 @@ import FormulaSheetModal from '@/components/FormulaSheetModal';
 
 interface NavbarProps {
   onOpenDictionary?: () => void;
+  onOpenShadowing?: () => void;
   onOpenDesmos?: () => void;
   onOpenFormula?: () => void;
   onOpenPricing?: () => void;
@@ -59,6 +60,7 @@ interface NavbarProps {
 
 export default function Navbar({
   onOpenDictionary,
+  onOpenShadowing,
   onOpenDesmos,
   onOpenFormula,
   onOpenPricing,
@@ -213,13 +215,17 @@ export default function Navbar({
 
   const scrollToShadowing = () => {
     sound.playClick();
-    if (pathname !== '/') {
-      router.push('/#shadowing-studio');
-      return;
-    }
-    const el = document.getElementById('shadowing-studio');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    if (onOpenShadowing) {
+      onOpenShadowing();
+    } else {
+      if (pathname !== '/') {
+        router.push('/#shadowing-studio');
+        return;
+      }
+      const el = document.getElementById('shadowing-studio');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
     }
     setMobileMenuOpen(false);
   };
@@ -292,7 +298,7 @@ export default function Navbar({
           </Link>
 
           {/* Center Nav Tabs (Exact Screenshot Match: Asosiy, Mocklar, Savollar, Shadowing, Trenajyorlar) */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2 flex-shrink-0">
+          <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1.5 min-w-0">
             
             {/* 🏠 Asosiy sahifa */}
             <Link
@@ -663,17 +669,17 @@ export default function Navbar({
               </div>
             ) : (
               /* Auth Buttons (Ro'yxatdan o'tish + Kirish) */
-              <div className="hidden sm:flex items-center gap-2 shrink-0 pr-1">
+              <div className="hidden sm:flex items-center gap-1.5 shrink-0 pr-1.5">
                 <button
                   onClick={() => handleOpenAuth('register')}
-                  className="capsule-btn-outline px-3 sm:px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm transition-all cursor-pointer whitespace-nowrap"
+                  className="capsule-btn-outline px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm transition-all cursor-pointer whitespace-nowrap"
                 >
                   {t('btn_register', "Ro'yxatdan o'tish")}
                 </button>
 
                 <button
                   onClick={() => handleOpenAuth('login')}
-                  className="capsule-btn-solid px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white border border-sky-400/40 text-xs font-bold shadow-md hover:brightness-110 hover:shadow-sky-500/20 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                  className="capsule-btn-solid px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white border border-sky-400/40 text-xs font-bold shadow-md hover:brightness-110 hover:shadow-sky-500/20 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
                 >
                   <User className="w-3.5 h-3.5 text-sky-400" />
                   <span>{t('btn_login', 'Kirish')}</span>
@@ -682,7 +688,7 @@ export default function Navbar({
             )}
 
             {/* Mobile Hamburger Trigger */}
-            <div className="flex lg:hidden items-center shrink-0">
+            <div className="flex xl:hidden items-center shrink-0">
               <button
                 onClick={() => { sound.playClick(); setMobileMenuOpen(!mobileMenuOpen); }}
                 className="h-8 w-8 inline-flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
@@ -829,7 +835,7 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>📖</span>
-                  <span>10,000+ Lug&apos;at (CEFR A1–C2)</span>
+                  <span>20,000+ Lug&apos;at (CEFR A1–C2)</span>
                 </div>
               </button>
 

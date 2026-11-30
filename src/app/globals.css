@@ -3317,7 +3317,7 @@ body.dark-theme .offline-canvas-area {
 .topqir-floating-header {
   position: sticky;
   top: 12px;
-  z-index: 100;
+  z-index: 40;
   width: 100%;
   max-width: 1420px;
   margin: 0 auto;
@@ -3333,15 +3333,17 @@ body.dark-theme .offline-canvas-area {
   border-radius: 9999px;
   box-shadow: 0 10px 32px -4px rgba(2, 132, 199, 0.14), 0 2px 8px rgba(15, 23, 42, 0.04);
   height: 58px;
-  padding: 0 20px 0 20px;
+  padding: 0 14px 0 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   box-sizing: border-box;
   transition: all 0.25s ease;
   min-width: 0;
   width: 100%;
+  overflow: visible;
+  position: relative;
 }
 
 .capsule-brand-group {

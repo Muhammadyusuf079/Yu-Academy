@@ -26,12 +26,9 @@ const NOVELTY_VOICES = [
 
 // High-fidelity natural female voices across Chrome, Edge, Safari, iOS, macOS, Android, Windows
 const PRIORITY_FEMALE = [
-  'google uk english female',
-  'google us english',
-  'microsoft jenny',
-  'microsoft aria',
-  'microsoft zira',
   'samantha',
+  'karen',
+  'kathy',
   'victoria',
   'shelley',
   'flo',
@@ -42,24 +39,32 @@ const PRIORITY_FEMALE = [
   'libby',
   'sonia',
   'kate',
+  'google uk english female',
+  'google us english',
+  'microsoft jenny',
+  'microsoft aria',
+  'microsoft zira',
   'ava',
   'allison',
   'susan',
-  'karen',
   'moira',
   'tessa',
-  'kathy',
   'fiona'
 ];
 
 // High-fidelity natural male voices across Chrome, Edge, Safari, iOS, macOS, Android, Windows
+// Strictly including junior (macOS boy voice), albert, fred, ralph, daniel, alex
 const PRIORITY_MALE = [
+  'junior',
+  'albert',
+  'fred',
+  'ralph',
+  'daniel',
+  'alex',
   'google uk english male',
   'microsoft guy',
   'microsoft christopher',
   'microsoft david',
-  'alex',
-  'daniel',
   'oliver',
   'arthur',
   'rishi',
@@ -72,8 +77,15 @@ const PRIORITY_MALE = [
   'malcolm',
   'reed',
   'rocko',
-  'eddy',
-  'fred'
+  'eddy'
+];
+
+const KNOWN_MALE_TOKENS = [
+  'junior', 'boy', 'guy', 'male', 'man', 'albert', 'fred', 'ralph', 'daniel', 'alex',
+  'david', 'oliver', 'arthur', 'rishi', 'ryan', 'george', 'mark', 'tom', 'aaron',
+  'jamie', 'malcolm', 'reed', 'rocko', 'eddy', 'christopher', 'bad news', 'bahh',
+  'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'good news', 'hysterical',
+  'jester', 'organ', 'superstar', 'trinoids', 'whisper', 'wobble', 'zarvox'
 ];
 
 /**
@@ -163,14 +175,21 @@ export function selectBestVoice(
     const explicitFemale = pool.find((v) => (v.name || '').toLowerCase().includes('female'));
     if (explicitFemale) return { voice: explicitFemale, isExplicit: true };
 
-    // 3. Look for any English voice that is NOT matching male
+    // 3. Look for any English voice that is strictly NOT matching any male token
     const nonMale = pool.find((v) => {
       const n = (v.name || '').toLowerCase();
-      return !PRIORITY_MALE.some((m) => n.includes(m)) && !/\bmale\b/i.test(n);
+      return !KNOWN_MALE_TOKENS.some((tok) => n.includes(tok));
     });
-    if (nonMale) return { voice: nonMale, isExplicit: false };
+    if (nonMale) return { voice: nonMale, isExplicit: true };
 
-    return { voice: pool[0] || null, isExplicit: false };
+    // 4. Filter pool strictly without any male voice
+    const femaleOnlyPool = pool.filter((v) => {
+      const n = (v.name || '').toLowerCase();
+      return !KNOWN_MALE_TOKENS.some((tok) => n.includes(tok));
+    });
+    if (femaleOnlyPool.length > 0) return { voice: femaleOnlyPool[0], isExplicit: false };
+
+    return { voice: null, isExplicit: false };
   } else {
     // Male
     // 1. Check priority male voice list
@@ -179,20 +198,21 @@ export function selectBestVoice(
       if (match) return { voice: match, isExplicit: true };
     }
 
-    // 2. Look for any voice with exact word 'male' (NOT 'female'!)
-    const explicitMale = pool.find(
-      (v) => /\bmale\b/i.test(v.name || '') && !(v.name || '').toLowerCase().includes('female')
-    );
+    // 2. Look for any voice with male token in name
+    const explicitMale = pool.find((v) => {
+      const n = (v.name || '').toLowerCase();
+      return KNOWN_MALE_TOKENS.some((tok) => n.includes(tok)) && !n.includes('female');
+    });
     if (explicitMale) return { voice: explicitMale, isExplicit: true };
 
-    // 3. Fallback: find any voice that is NOT in female list
-    const nonFemale = pool.find((v) => {
+    // 3. Fallback to any male voice in pool
+    const maleOnlyPool = pool.filter((v) => {
       const n = (v.name || '').toLowerCase();
-      return !PRIORITY_FEMALE.some((f) => n.includes(f)) && !n.includes('female');
+      return KNOWN_MALE_TOKENS.some((tok) => n.includes(tok));
     });
-    if (nonFemale) return { voice: nonFemale, isExplicit: false };
+    if (maleOnlyPool.length > 0) return { voice: maleOnlyPool[0], isExplicit: true };
 
-    return { voice: pool[0] || null, isExplicit: false };
+    return { voice: null, isExplicit: false };
   }
 }
 
@@ -233,7 +253,23 @@ export function speakTextWithGender(
   const liveVoices = window.speechSynthesis.getVoices() || [];
   const allVoices = liveVoices.length > (browserVoices?.length || 0) ? liveVoices : (browserVoices || liveVoices);
 
-  const { voice: matchedVoice, isExplicit } = selectBestVoice(allVoices, gender);
+  let { voice: matchedVoice, isExplicit } = selectBestVoice(allVoices, gender);
+
+  // Guarantee female voice on macOS / Windows / Chrome if not matched yet
+  if (!matchedVoice && gender === 'female') {
+    matchedVoice = allVoices.find((v) => {
+      const n = (v.name || '').toLowerCase();
+      return (
+        n.includes('samantha') ||
+        n.includes('karen') ||
+        n.includes('kathy') ||
+        n.includes('victoria') ||
+        n.includes('zira') ||
+        n.includes('jenny')
+      );
+    }) || null;
+    if (matchedVoice) isExplicit = true;
+  }
 
   // 4. Create Utterance
   const utterance = new SpeechSynthesisUtterance(clean);

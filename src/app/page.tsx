@@ -32,6 +32,7 @@ import Footer from '@/components/Footer';
 import DailyChallenge from '@/components/DailyChallenge';
 import GrantCalculator from '@/components/GrantCalculator';
 import ShadowingStudio from '@/components/ShadowingStudio';
+import ShadowingModal from '@/components/ShadowingModal';
 import PricingSection from '@/components/PricingSection';
 import DictionaryModal from '@/components/DictionaryModal';
 import DesmosModal from '@/components/DesmosModal';
@@ -46,6 +47,7 @@ import { useLanguage } from '@/lib/i18n';
 
 export default function HomePage() {
   const [dictOpen, setDictOpen] = useState(false);
+  const [shadowingModalOpen, setShadowingModalOpen] = useState(false);
   const [desmosOpen, setDesmosOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [speakingAiOpen, setSpeakingAiOpen] = useState(false);
@@ -112,6 +114,7 @@ export default function HomePage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col relative overflow-hidden transition-colors duration-200">
       
       {/* Modals */}
+      <ShadowingModal isOpen={shadowingModalOpen} onClose={() => setShadowingModalOpen(false)} />
       <DictionaryModal isOpen={dictOpen} onClose={() => setDictOpen(false)} />
       <DesmosModal isOpen={desmosOpen} onClose={() => setDesmosOpen(false)} />
       <FormulaSheetModal isOpen={formulaOpen} onClose={() => setFormulaOpen(false)} />
@@ -129,6 +132,7 @@ export default function HomePage() {
       {/* Navbar */}
       <Navbar
         onOpenDictionary={() => setDictOpen(true)}
+        onOpenShadowing={() => setShadowingModalOpen(true)}
         onOpenDesmos={() => setDesmosOpen(true)}
         onOpenFormula={() => setFormulaOpen(true)}
         onOpenSpeakingAi={() => setSpeakingAiOpen(true)}
@@ -184,11 +188,11 @@ export default function HomePage() {
                 className="btn-topqir-shadowing-hero"
                 onClick={() => {
                   sound.playClick();
-                  document.getElementById('shadowing-studio')?.scrollIntoView({ behavior: 'smooth' });
+                  setShadowingModalOpen(true);
                 }}
-                title="IELTS Speaking & Nutq Ovozli Trenajyorini Ochish"
+                title="IELTS Speaking & Nutq Ovozli Trenajyorini Ochish (Alohida Oyna)"
               >
-                <span>{t('hero_shadowing_btn', '🎙️ Shadowing Studio (200+ Multfilm)')}</span>
+                <span>{t('hero_shadowing_btn', '🎙️ Shadowing Studio (200+ Rasmiy Gap)')}</span>
                 <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
               </button>
 
@@ -197,9 +201,9 @@ export default function HomePage() {
                 className="topqir-students-counter-pill"
                 onClick={() => {
                   sound.playClick();
-                  document.getElementById('shadowing-studio')?.scrollIntoView({ behavior: 'smooth' });
+                  setShadowingModalOpen(true);
                 }}
-                title="Hozirda ro'yxatdan o'tgan faol o'quvchilar"
+                title="IELTS Speaking & Shadowing Studiyasini ochish"
               >
                 <div className="avatar-stack-circles">
                   <span className="av-circle av-1">Z</span>
@@ -407,9 +411,9 @@ export default function HomePage() {
           <GrantCalculator />
         </div>
 
-        {/* ================= 6. SHADOWING STUDIO (200+ CARTOON DIALOGUES) ================= */}
-        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-4">
-          <ShadowingStudio />
+        {/* ================= 6. SHADOWING STUDIO (200+ ACADEMIC IELTS/SAT DIALOGUES) ================= */}
+        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-4" id="shadowing-studio">
+          <ShadowingStudio onOpenModal={() => setShadowingModalOpen(true)} />
         </div>
 
         {/* ================= 7. IELTS 4 SKILLS HUB COMPONENT ================= */}
