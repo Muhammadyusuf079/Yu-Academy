@@ -163,7 +163,14 @@ export default function ShadowingStudio() {
     filtered[0] ||
     SHADOWING_PHRASES_2026[0];
 
-  // Preload audio for active phrase for instant zero-latency playback
+  // Stop speech cleanly when phrase or category changes
+  useEffect(() => {
+    stopSpeech();
+    setIsPlaying(false);
+    setSpeakingWord(null);
+  }, [activePhraseId, studioMode, selectedCartoon, selectedAcademic]);
+
+  // Preload / Warmup audio for active phrase for instant zero-latency playback
   useEffect(() => {
     if (!activePhrase?.text) return;
     preloadSpeechAudio(activePhrase.text, 'female');
@@ -179,8 +186,14 @@ export default function ShadowingStudio() {
       gender,
       speed,
       browserVoices,
-      () => setIsPlaying(false),
-      () => setIsPlaying(false)
+      () => {
+        setIsPlaying(false);
+        setSpeakingWord(null);
+      },
+      () => {
+        setIsPlaying(false);
+        setSpeakingWord(null);
+      }
     );
   };
 
@@ -189,6 +202,7 @@ export default function ShadowingStudio() {
     if (isPlaying) {
       stopSpeech();
       setIsPlaying(false);
+      setSpeakingWord(null);
     } else {
       playSpeech(activePhrase.text, voiceGender, speechSpeed);
     }
