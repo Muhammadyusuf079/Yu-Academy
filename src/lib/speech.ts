@@ -4,8 +4,8 @@
  * Features:
  * 1. Zero-Latency Instant Playback: Begins speaking immediately upon button click (0ms delay).
  * 2. Guaranteed Distinct Gender Profiles:
- *    - Female: Selects authentic female voices (Samantha, Victoria, Karen, Zira, Jenny, etc.) with bright pitch modulation (1.15).
- *    - Male: Selects authentic male voices (Daniel, Alex, David, Guy, Fred, etc.) with deep, resonant pitch modulation (0.85).
+ *    - Female: Selects authentic female voices (Google UK English Female, Google US English, Samantha, Jenny, Victoria, etc.) with 1.05 natural pitch.
+ *    - Male: Selects authentic male voices (Google UK English Male, Microsoft Guy, Junior [boy], Alex, Daniel, etc.) with 0.95 natural pitch.
  * 3. Chrome Auto-Pause Heartbeat: Completely resolves Chromium's 10-15s speech pause bug via automated keep-alive heartbeat.
  * 4. Anti-Freeze Watchdog: Estimated duration watchdog ensures the UI never hangs or gets stuck midway.
  * 5. Instant Synchronous Stop: `stopSpeech()` invalidates sessions, cancels speech synthesis, and pauses audio immediately with zero ghost playback.
@@ -17,15 +17,48 @@ let speechSessionId = 0;
 let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 let watchdogTimeout: ReturnType<typeof setTimeout> | null = null;
 
-const FEMALE_VOICE_NAMES = [
-  'samantha', 'victoria', 'karen', 'moira', 'tessa', 'kathy', 'zira', 'jenny',
-  'google us english', 'ava', 'allison', 'susan', 'veena', 'agnes', 'fiona',
-  'stephanie', 'zoe', 'joana', 'serena', 'kate', 'siri', 'claire', 'amy'
+// Exclude macOS novelty / joke sound-effect voices
+const NOVELTY_VOICES = [
+  'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos',
+  'deranged', 'good news', 'hysterical', 'jester', 'organ', 'superstar',
+  'trinoids', 'whisper', 'zarvox', 'wobble'
 ];
 
-const MALE_VOICE_NAMES = [
-  'daniel', 'david', 'alex', 'fred', 'guy', 'george', 'oliver', 'tom',
-  'aaron', 'arthur', 'gordon', 'rishi', 'junior', 'ralph', 'james', 'albert'
+// High-fidelity natural female voices across Chrome, Edge, Safari, iOS, macOS, Android, Windows
+const PRIORITY_FEMALE = [
+  'google uk english female',
+  'google us english',
+  'microsoft jenny',
+  'microsoft aria',
+  'microsoft zira',
+  'samantha',
+  'victoria',
+  'ava',
+  'allison',
+  'susan',
+  'karen',
+  'moira',
+  'tessa',
+  'kathy',
+  'serena',
+  'fiona',
+  'kate'
+];
+
+// High-fidelity natural male voices across Chrome, Edge, Safari, iOS, macOS, Android, Windows
+const PRIORITY_MALE = [
+  'google uk english male',
+  'microsoft guy',
+  'microsoft christopher',
+  'microsoft david',
+  'junior', // Literal young boy voice on macOS
+  'alex',   // Natural American male voice
+  'daniel', // Natural British male voice
+  'fred',
+  'oliver',
+  'tom',
+  'arthur',
+  'rishi'
 ];
 
 /**
@@ -84,49 +117,67 @@ export function stopSpeech(): void {
 /**
  * Select the most suitable voice based on gender
  */
-function selectBestVoice(
+export function selectBestVoice(
   voices: SpeechSynthesisVoice[],
   gender: 'female' | 'male'
-): SpeechSynthesisVoice | null {
-  if (!voices || voices.length === 0) return null;
+): { voice: SpeechSynthesisVoice | null; isExplicit: boolean } {
+  if (!voices || voices.length === 0) return { voice: null, isExplicit: false };
 
-  // Filter English voices first
-  const englishVoices = voices.filter(
-    (v) => v.lang && (v.lang.toLowerCase().startsWith('en') || v.lang.includes('US') || v.lang.includes('GB'))
-  );
-  const pool = englishVoices.length > 0 ? englishVoices : voices;
+  // 1. Filter out novelty / joke sound-effect voices
+  const cleanVoices = voices.filter((v) => {
+    const n = (v.name || '').toLowerCase();
+    return !NOVELTY_VOICES.some((novelty) => n.includes(novelty));
+  });
+
+  // 2. Filter English voices
+  const englishVoices = cleanVoices.filter((v) => {
+    const l = (v.lang || '').toLowerCase();
+    return l.startsWith('en') || l.includes('us') || l.includes('gb') || l.includes('au');
+  });
+
+  const pool = englishVoices.length > 0 ? englishVoices : cleanVoices;
 
   if (gender === 'female') {
-    // 1. Explicit matches from known female names list
-    for (const name of FEMALE_VOICE_NAMES) {
-      const match = pool.find((v) => v.name.toLowerCase().includes(name));
-      if (match) return match;
+    // 1. Check priority female voice list
+    for (const name of PRIORITY_FEMALE) {
+      const match = pool.find((v) => (v.name || '').toLowerCase().includes(name));
+      if (match) return { voice: match, isExplicit: true };
     }
-    // 2. Explicit 'female' string in voice name
-    const explicitFemale = pool.find((v) => v.name.toLowerCase().includes('female'));
-    if (explicitFemale) return explicitFemale;
 
-    // 3. Any voice NOT in male voice names list
+    // 2. Look for any voice with 'female' in name
+    const explicitFemale = pool.find((v) => (v.name || '').toLowerCase().includes('female'));
+    if (explicitFemale) return { voice: explicitFemale, isExplicit: true };
+
+    // 3. Look for any English voice that is NOT matching male
     const nonMale = pool.find((v) => {
-      const n = v.name.toLowerCase();
-      return !MALE_VOICE_NAMES.some((m) => n.includes(m)) && !n.includes('male');
+      const n = (v.name || '').toLowerCase();
+      return !PRIORITY_MALE.some((m) => n.includes(m)) && !/\bmale\b/i.test(n);
     });
-    if (nonMale) return nonMale;
+    if (nonMale) return { voice: nonMale, isExplicit: false };
 
-    return pool[0] || null;
+    return { voice: pool[0] || null, isExplicit: false };
   } else {
     // Male
-    // 1. Explicit matches from known male names list
-    for (const name of MALE_VOICE_NAMES) {
-      const match = pool.find((v) => v.name.toLowerCase().includes(name));
-      if (match) return match;
+    // 1. Check priority male voice list
+    for (const name of PRIORITY_MALE) {
+      const match = pool.find((v) => (v.name || '').toLowerCase().includes(name));
+      if (match) return { voice: match, isExplicit: true };
     }
-    // 2. Explicit 'male' string in voice name
-    const explicitMale = pool.find((v) => v.name.toLowerCase().includes('male'));
-    if (explicitMale) return explicitMale;
 
-    // 3. Fallback
-    return pool[0] || null;
+    // 2. Look for any voice with exact word 'male' (NOT 'female'!)
+    const explicitMale = pool.find(
+      (v) => /\bmale\b/i.test(v.name || '') && !(v.name || '').toLowerCase().includes('female')
+    );
+    if (explicitMale) return { voice: explicitMale, isExplicit: true };
+
+    // 3. Fallback: find any voice that is NOT in female list
+    const nonFemale = pool.find((v) => {
+      const n = (v.name || '').toLowerCase();
+      return !PRIORITY_FEMALE.some((f) => n.includes(f)) && !n.includes('female');
+    });
+    if (nonFemale) return { voice: nonFemale, isExplicit: false };
+
+    return { voice: pool[0] || null, isExplicit: false };
   }
 }
 
@@ -163,13 +214,11 @@ export function speakTextWithGender(
     return;
   }
 
-  // 3. Retrieve available voices
-  const allVoices =
-    browserVoices && browserVoices.length > 0
-      ? browserVoices
-      : window.speechSynthesis.getVoices() || [];
+  // 3. Retrieve available voices dynamically
+  const liveVoices = window.speechSynthesis.getVoices() || [];
+  const allVoices = liveVoices.length > (browserVoices?.length || 0) ? liveVoices : (browserVoices || liveVoices);
 
-  const matchedVoice = selectBestVoice(allVoices, gender);
+  const { voice: matchedVoice, isExplicit } = selectBestVoice(allVoices, gender);
 
   // 4. Create Utterance
   const utterance = new SpeechSynthesisUtterance(clean);
@@ -183,8 +232,16 @@ export function speakTextWithGender(
   // Rate bounds: clamp between 0.75 and 1.25
   utterance.rate = Math.max(0.75, Math.min(1.25, speed || 1.0));
 
-  // Distinct acoustic pitch: Female (1.15 bright/clear) vs Male (0.85 warm/resonant)
-  utterance.pitch = gender === 'female' ? 1.15 : 0.85;
+  // Distinct acoustic pitch:
+  // If matched an explicit female voice: 1.05 (natural, bright female)
+  // If matched an explicit male/boy voice: 0.95 (natural, masculine boy)
+  // If fallback voice: 1.15 for female, 0.82 for male
+  if (gender === 'female') {
+    utterance.pitch = isExplicit ? 1.05 : 1.15;
+  } else {
+    utterance.pitch = isExplicit ? 0.95 : 0.82;
+  }
+
   utterance.volume = 1.0;
 
   // Cleanup helper
