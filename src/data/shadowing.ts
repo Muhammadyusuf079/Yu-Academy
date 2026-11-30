@@ -951,7 +951,7 @@ export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [
     text: "You are a vampire, Dennis! You have fangs, you have wings, now let's fly together!",
     timing: "0:07",
     level: "B2 Upper-Int",
-    youtubeId: "n1gWuWZWT9w"
+    youtubeId: "lFhx6LKftws"
   },
   {
     id: 114,

@@ -268,7 +268,7 @@ export const ACADEMIC_VIDEOS: Record<string, {
 export const PHRASE_CUSTOM_VIDEOS: Record<number, { youtubeId: string; scene?: string }> = {
   111: { youtubeId: '1GhUf99PgL4', scene: 'Dennis beshigi va alla aytish sahnasi' },
   112: { youtubeId: '1GhUf99PgL4', scene: 'Dennis beshigi va alla aytish sahnasi' },
-  113: { youtubeId: 'n1gWuWZWT9w', scene: 'Dennisga uchishni o\'rgatish' },
+  113: { youtubeId: 'lFhx6LKftws', scene: 'Dennisga uchishni o\'rgatish' },
   114: { youtubeId: 'gpkncObsNqY', scene: 'Mehmonxona tomida dadasi bilan suhbat' },
   121: { youtubeId: '3zciPWQnZN4', scene: 'Shaftoli daraxti ostida pand-nasihat' },
   122: { youtubeId: 'MiE4UI5mfaA', scene: 'Ajdar Jangchisi etib tayinlanganda' },
@@ -824,23 +824,59 @@ export default function ShadowingStudio() {
                 </div>
               </div>
 
-              {/* 🎬 1. CINEMA VIDEO PLAYER SCREEN (HAR BIR DIALOGGA MOS SAHNA VIDEOSI) */}
-              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl group transition-all">
+              {/* 🎬 1. CINEMA VIDEO PLAYER SCREEN (YOUTUBE BELGILARI KO'RINMAYDIGAN MAXSUS PLEYER) */}
+              <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl group transition-all select-none">
                 {isVideoPlaying ? (
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${currentVideo.youtubeId}?autoplay=1&mute=0&controls=1&rel=0&modestbranding=1`}
-                    title={currentVideo.movie}
-                    className="w-full h-full border-0 rounded-2xl"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
+                  <div className="relative w-full h-full">
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${currentVideo.youtubeId}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&showinfo=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&loop=1&playlist=${currentVideo.youtubeId}`}
+                      title={currentVideo.movie}
+                      className="w-full h-full border-0 pointer-events-none scale-[1.03]"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    />
+                    {/* Top Custom Cinema Header Bar (Hides YouTube header & branding completely) */}
+                    <div className="absolute top-0 left-0 right-0 h-10 bg-gradient-to-b from-black/95 via-black/60 to-transparent flex items-center justify-between px-3 pointer-events-none z-10">
+                      <div className="flex items-center gap-1.5">
+                        <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-600 text-white shadow">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                          LIVE
+                        </span>
+                        <span className="text-xs font-bold text-white drop-shadow truncate max-w-[150px] sm:max-w-[200px]">
+                          {currentVideo.emoji} {currentVideo.movie}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-black tracking-wider text-slate-300 bg-black/70 px-2 py-0.5 rounded-md border border-white/10 font-mono">
+                        YU CINEMA
+                      </span>
+                    </div>
+
+                    {/* Bottom Custom Cinema Status Bar */}
+                    <div className="absolute bottom-0 left-0 right-0 h-9 bg-gradient-to-t from-black/95 via-black/60 to-transparent flex items-center justify-between px-3 pointer-events-none z-10">
+                      <span className="text-[11px] font-bold text-slate-200 drop-shadow truncate max-w-[240px]">
+                        🎬 {currentVideo.scene}
+                      </span>
+                      <span className="text-[10px] font-mono font-bold text-cyan-400">
+                        HD 1080p
+                      </span>
+                    </div>
+
+                    {/* Click-to-pause overlay */}
+                    <div
+                      onClick={handleTogglePlay}
+                      className="absolute inset-0 cursor-pointer z-20 group/screen"
+                      title="To'xtatish yoki qayta qo'yish uchun bosing"
+                    >
+                      <div className="opacity-0 group-hover/screen:opacity-100 transition-opacity absolute inset-0 bg-black/25 flex items-center justify-center">
+                        <div className="px-3.5 py-1.5 rounded-full bg-black/80 backdrop-blur-md text-white text-xs font-bold flex items-center gap-2 shadow-2xl border border-white/20">
+                          <Pause className="w-3.5 h-3.5 text-rose-400" />
+                          <span>To&apos;xtatish</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 ) : (
                   <div
-                    onClick={() => {
-                      sound.playClick();
-                      setIsVideoPlaying(true);
-                      playSpeech(activePhrase.text, voiceGender, speechSpeed);
-                    }}
+                    onClick={handleTogglePlay}
                     className="w-full h-full relative cursor-pointer"
                   >
                     {/* High-res Movie/Scene Thumbnail */}
@@ -849,8 +885,8 @@ export default function ShadowingStudio() {
                       alt={currentVideo.movie}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    {/* Dark Gradient Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/45 to-black/30" />
+                    {/* Dark Cinematic Vignette */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-black/60" />
 
                     {/* Top Badges */}
                     <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
@@ -858,24 +894,24 @@ export default function ShadowingStudio() {
                         <span>{currentVideo.emoji}</span>
                         <span>{currentVideo.movie}</span>
                       </span>
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-md animate-pulse">
-                        HD SAHNA VIDEOSI
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-black bg-rose-600 text-white shadow-md">
+                        YU CINEMA
                       </span>
                     </div>
 
                     {/* Center Glowing Play Button */}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5">
-                      <div className="w-14 h-14 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white flex items-center justify-center shadow-xl shadow-rose-600/50 group-hover:scale-110 transition-transform">
-                        <Play className="w-7 h-7 fill-current ml-1" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+                      <div className="w-16 h-16 rounded-full bg-rose-600/90 hover:bg-rose-500 text-white flex items-center justify-center shadow-2xl shadow-rose-600/50 group-hover:scale-110 transition-transform ring-4 ring-rose-500/30">
+                        <Play className="w-8 h-8 fill-current ml-1" />
                       </div>
-                      <span className="text-[11px] font-extrabold text-white bg-black/60 px-3 py-0.5 rounded-full backdrop-blur-sm shadow-md">
+                      <span className="text-xs font-extrabold text-white bg-black/75 px-3.5 py-1 rounded-full backdrop-blur-md border border-white/10 shadow-lg">
                         Sahna videosini ko&apos;rish va tinglash
                       </span>
                     </div>
 
                     {/* Bottom Scene description */}
-                    <div className="absolute bottom-2 left-2.5 right-2.5 text-left pointer-events-none">
-                      <span className="text-[11px] font-bold text-slate-200 line-clamp-1 drop-shadow-md">
+                    <div className="absolute bottom-2.5 left-3 right-3 text-left pointer-events-none">
+                      <span className="text-xs font-bold text-slate-200 line-clamp-1 drop-shadow-md">
                         🎬 Sahna: {currentVideo.scene}
                       </span>
                     </div>
@@ -883,8 +919,12 @@ export default function ShadowingStudio() {
                 )}
               </div>
 
-              {/* 🦊 2. SPEAKFOX / CINEMA SUBTITLES CARD (AS IN USER SCREENSHOT) */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-slate-950 text-white border border-slate-800/90 shadow-2xl relative overflow-hidden">
+              {/* 🦊 2. SPEAKFOX / CINEMA SUBTITLES CARD (TOZA, ARALASHMAYDIGAN DIALOG MATNI) */}
+              <div
+                key={`sub-${activePhrase.id}`}
+                translate="no"
+                className="notranslate p-4 sm:p-5 rounded-2xl bg-slate-950 text-white border border-slate-800/90 shadow-2xl relative overflow-hidden select-text"
+              >
                 <div className="flex items-center justify-between text-xs text-slate-400 mb-2.5 pb-2 border-b border-slate-800/80">
                   <span className="font-mono text-cyan-400 font-bold flex items-center gap-1.5 text-xs">
                     <span>🦊 SpeakFox: shadowing</span>
@@ -901,9 +941,9 @@ export default function ShadowingStudio() {
                   &ldquo;{activePhrase.text}&rdquo;
                 </p>
 
-                {activePhrase.scene && !activePhrase.category.startsWith('movie_') && (
-                  <span className="text-[10px] text-slate-400 block mt-2 italic">
-                    🎬 {activePhrase.scene}
+                {activePhrase.scene && (
+                  <span className="text-[10px] text-slate-400 block mt-2 italic font-mono">
+                    🎬 Sahna: {activePhrase.scene}
                   </span>
                 )}
               </div>
@@ -1047,10 +1087,9 @@ export default function ShadowingStudio() {
               <span className="text-[11px]">Istalgan gapni bosib o&apos;rganing</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[620px] overflow-y-auto pr-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[600px] overflow-y-auto pr-1">
               {filtered.map((item) => {
                 const isSelected = activePhraseId === item.id;
-                const itemVideo = getVideoForPhrase(item);
                 return (
                   <button
                     key={item.id}
@@ -1062,58 +1101,35 @@ export default function ShadowingStudio() {
                       setIsVideoPlaying(true);
                       playSpeech(item.text, voiceGender, speechSpeed);
                     }}
-                    className={`p-3 rounded-2xl border text-left transition-all relative overflow-hidden group flex flex-col gap-2 ${
+                    className={`p-3.5 rounded-2xl border text-left transition-all relative overflow-hidden group ${
                       isSelected
                         ? voiceGender === 'female'
-                          ? 'bg-pink-50/90 dark:bg-pink-950/40 border-pink-500 text-slate-900 dark:text-white shadow-lg shadow-pink-500/15 scale-[1.01]'
-                          : 'bg-cyan-50/90 dark:bg-cyan-950/40 border-cyan-500 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/15 scale-[1.01]'
+                          ? 'bg-pink-50 dark:bg-pink-950/40 border-pink-500 text-slate-900 dark:text-white shadow-lg shadow-pink-500/10 scale-[1.01]'
+                          : 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-500 text-slate-900 dark:text-white shadow-lg shadow-cyan-500/10 scale-[1.01]'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-850 hover:border-slate-300 dark:hover:border-slate-700 hover:-translate-y-0.5'
                     }`}
                   >
-                    {/* Video Header: Thumbnail + Scene Info */}
-                    <div className="flex items-start gap-2.5 w-full">
-                      {/* 16:9 Thumbnail preview with HD badge and Play overlay */}
-                      <div className="relative w-24 h-16 sm:w-28 sm:h-18 rounded-xl overflow-hidden shrink-0 bg-slate-950 border border-slate-700/60 shadow group-hover:scale-[1.03] transition-transform">
-                        <img
-                          src={`https://img.youtube.com/vi/${itemVideo.youtubeId}/hqdefault.jpg`}
-                          alt={item.scene || item.character || item.categoryLabel}
-                          className="w-full h-full object-cover"
-                          loading="lazy"
-                        />
-                        <div className="absolute inset-0 bg-black/35 group-hover:bg-black/15 flex items-center justify-center transition-colors">
-                          <div className="w-6 h-6 rounded-full bg-rose-600/90 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform">
-                            <Play className="w-3 h-3 fill-current ml-0.5" />
-                          </div>
-                        </div>
-                        <div className="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/85 text-[8px] font-black text-white font-mono leading-none">
-                          {item.timing || '0:07'}
-                        </div>
-                        <div className="absolute top-1 left-1 px-1 py-0.5 rounded bg-rose-600/90 text-[7px] font-black text-white uppercase tracking-wider leading-none">
-                          VIDEO
-                        </div>
-                      </div>
-
-                      {/* Metadata */}
-                      <div className="flex-1 min-w-0 flex flex-col justify-between h-full py-0.5">
-                        <div className="flex items-center justify-between text-[11px] gap-1">
-                          <span className="font-black text-cyan-600 dark:text-cyan-400">#{item.id}</span>
-                          <span className="text-[10px] font-bold text-slate-400 font-mono">{item.level}</span>
-                        </div>
-
-                        <div className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                          {item.movieEmoji || itemVideo.emoji || '🎬'} {item.character || item.categoryLabel}
-                        </div>
-
-                        {item.scene && (
-                          <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                            🎬 {item.scene}
-                          </div>
+                    <div className="flex items-center justify-between text-[11px] mb-1.5">
+                      <div className="flex items-center gap-1.5 truncate">
+                        <span className="font-black text-cyan-600 dark:text-cyan-400">#{item.id}</span>
+                        {item.character ? (
+                          <span className="font-bold text-amber-600 dark:text-amber-400 truncate max-w-[140px]">
+                            {item.movieEmoji} {item.character}
+                          </span>
+                        ) : (
+                          <span className="text-slate-500 font-semibold truncate max-w-[140px]">{item.categoryLabel}</span>
                         )}
                       </div>
+                      <span className="font-mono text-[10px] text-slate-400 shrink-0">{item.timing}</span>
                     </div>
 
-                    {/* Quote / Subtitle Text */}
-                    <p className="text-xs font-medium line-clamp-2 text-slate-700 dark:text-slate-300 leading-snug">
+                    {item.scene && (
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate mb-1">
+                        🎬 {item.scene}
+                      </p>
+                    )}
+
+                    <p className="text-xs sm:text-sm font-semibold line-clamp-3 leading-snug text-slate-900 dark:text-slate-100">
                       &ldquo;{item.text}&rdquo;
                     </p>
                   </button>
