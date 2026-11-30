@@ -25,6 +25,7 @@ import {
   GraduationCap,
   School,
   Building,
+  BookA,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -335,7 +336,7 @@ export default function HomePage() {
             <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>200+ multfilmli Shadowing Studio</span>
+                <span>200+ rasmiy IELTS &amp; SAT Shadowing Studio</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -619,6 +620,19 @@ export default function HomePage() {
         </section>
 
       </main>
+
+      {/* Floating 20,000+ Dictionary & Translator Button (Exact Match to User Screenshot) */}
+      <button
+        onClick={() => {
+          sound.playClick();
+          setDictOpen(true);
+        }}
+        className="fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs shadow-xl shadow-purple-600/35 flex items-center gap-2 border border-white/20 transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md"
+        title="20,000+ Rasmiy Lug'at & CEFR A1-C2 Tarjimonini ochish"
+      >
+        <BookA className="w-4 h-4 text-white" />
+        <span>📖 Lug&apos;at &amp; Tarjima (20,000+)</span>
+      </button>
 
       {/* Footer */}
       <Footer />

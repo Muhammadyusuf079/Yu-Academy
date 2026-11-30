@@ -38,6 +38,7 @@ import CertificateModal from '@/components/CertificateModal';
 import { getAll5200MockTestPackages, getQuestionsForPackage, MockTestPackage } from '@/data/mock-test-catalog';
 import { Question } from '@/types';
 import { sound } from '@/lib/sound';
+import { speakTextWithGender } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import { useAuth } from '@/lib/auth-store';
 
@@ -401,14 +402,33 @@ function TestsPageContent() {
               </button>
             </div>
 
-            {/* Desmos Tool */}
+            {/* Desmos Tool for SAT */}
             {currentPkg.exam === 'SAT' && (
               <button
                 onClick={() => { sound.playClick(); setDesmosOpen(true); }}
-                className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all"
+                className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold transition-all cursor-pointer"
               >
                 <Calculator className="w-3.5 h-3.5" />
                 <span>Desmos</span>
+              </button>
+            )}
+
+            {/* Cambridge Audio Player for IELTS */}
+            {currentPkg.exam === 'IELTS' && (
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  speakTextWithGender(
+                    currentQ.stimulus ? currentQ.stimulus.substring(0, 400) : currentQ.question,
+                    'female',
+                    0.95
+                  );
+                }}
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 rounded-xl text-xs font-extrabold transition-all cursor-pointer shadow-sm"
+                title="Cambridge IELTS matnini rasmiy diktor ovozida tinglash"
+              >
+                <Headphones className="w-3.5 h-3.5" />
+                <span>IELTS Audio</span>
               </button>
             )}
 

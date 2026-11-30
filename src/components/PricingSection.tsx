@@ -81,14 +81,19 @@ export default function PricingSection() {
     {
       id: 'free' as const,
       name: 'Bepul Boshlang\'ich',
-      badge: '🌿 Boshlang\'ich',
+      badge: '🌿 Boshlang\'ich (0 so\'m)',
       tagline: 'Platformani to\'liq bepul sinab ko\'rish uchun',
       priceUSD: 0,
-      priceUZS: "0 so'm",
+      priceUZS: "0 so'm (Doimiy Bepul)",
       periodLabel: period === 'monthly' ? '/oy' : '/yil',
       subText: 'Doimiy Bepul kirish',
       featured: false,
       isVip: false,
+      theme: 'emerald',
+      cardClass: 'border-2 border-emerald-500/40 bg-gradient-to-b from-emerald-500/[0.04] via-white to-white dark:from-emerald-950/20 dark:via-slate-900 dark:to-slate-900 shadow-lg shadow-emerald-500/5',
+      badgeClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+      btnClass: 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/25',
+      priceClass: 'text-emerald-600 dark:text-emerald-400',
       xpPrice: null,
       features: [
         { text: '5 ta rasmiy SAT & IELTS mock test', ok: true },
@@ -103,7 +108,7 @@ export default function PricingSection() {
     },
     {
       id: 'plus' as const,
-      name: 'Plus Plan',
+      name: 'Plus Tezkor O\'sish',
       badge: '⚡ Tezkor O\'sish',
       tagline: 'Muntazam tayyorlanuvchi iqtidorli abituriyentlar uchun',
       priceUSD: period === 'monthly' ? 3 : 36,
@@ -112,6 +117,11 @@ export default function PricingSection() {
       subText: period === 'monthly' ? "Oylik to'lov" : "Yillik to'lov",
       featured: false,
       isVip: false,
+      theme: 'sky',
+      cardClass: 'border-2 border-sky-500/50 bg-gradient-to-b from-sky-500/[0.05] via-white to-white dark:from-sky-950/25 dark:via-slate-900 dark:to-slate-900 shadow-xl shadow-sky-500/10',
+      badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
+      btnClass: 'bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white shadow-sky-500/30',
+      priceClass: 'text-sky-600 dark:text-sky-400',
       xpPrice: 7000,
       features: [
         { text: 'Barcha 5,000+ rasmiy SAT & IELTS testlari', ok: true },
@@ -126,8 +136,8 @@ export default function PricingSection() {
     },
     {
       id: 'pro' as const,
-      name: 'Pro Tavsiya',
-      badge: '⭐ TAVSIYA ETILGAN',
+      name: 'Pro Tavsiya (Band 8.5 & 1550+)',
+      badge: '⭐ ENG KO\'P TANLANGAN',
       tagline: '1500+ SAT va 8.5 IELTS natijasini maqsad qilganlar uchun',
       priceUSD: period === 'monthly' ? 7 : 84,
       priceUZS: period === 'monthly' ? "89 000 so'm/oy" : "1 068 000 so'm/yil",
@@ -135,6 +145,11 @@ export default function PricingSection() {
       subText: period === 'monthly' ? "Oylik to'lov" : "Yillik to'lov",
       featured: true,
       isVip: false,
+      theme: 'indigo',
+      cardClass: 'border-2 border-indigo-500 ring-4 ring-indigo-500/20 bg-gradient-to-b from-indigo-500/[0.08] via-purple-500/[0.03] to-white dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 shadow-2xl shadow-indigo-500/25 scale-[1.03]',
+      badgeClass: 'bg-indigo-500 text-white font-black shadow-md',
+      btnClass: 'bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 hover:from-indigo-500 hover:to-purple-500 text-white shadow-indigo-600/35',
+      priceClass: 'text-indigo-600 dark:text-indigo-400',
       xpPrice: 11000,
       features: [
         { text: 'Barcha Plus imkoniyatlari to\'liq ochiq', ok: true },
@@ -149,8 +164,8 @@ export default function PricingSection() {
     },
     {
       id: 'premium' as const,
-      name: 'Premium VIP',
-      badge: '👑 CHEKSIZ VIP',
+      name: 'Premium Cheksiz VIP',
+      badge: '👑 CHEKSIZ VIP MENTORLIK',
       tagline: 'Maksimal ball, xalqaro grantlar va shaxsiy mentorlik',
       priceUSD: period === 'monthly' ? 9 : 108,
       priceUZS: period === 'monthly' ? "115 000 so'm/oy" : "1 380 000 so'm/yil",
@@ -158,6 +173,11 @@ export default function PricingSection() {
       subText: period === 'monthly' ? "Oylik to'lov" : "Yillik to'lov",
       featured: false,
       isVip: true,
+      theme: 'amber',
+      cardClass: 'border-2 border-amber-500 bg-gradient-to-b from-amber-500/[0.08] via-orange-500/[0.03] to-white dark:from-amber-950/30 dark:via-slate-900 dark:to-slate-900 shadow-2xl shadow-amber-500/20',
+      badgeClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black shadow-md',
+      btnClass: 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:brightness-110 text-slate-950 font-black shadow-amber-500/35',
+      priceClass: 'text-amber-600 dark:text-amber-400',
       xpPrice: 15000,
       features: [
         { text: 'Barcha Pro imkoniyatlari 100% cheksiz', ok: true },
@@ -297,21 +317,22 @@ export default function PricingSection() {
               <div
                 key={plan.id}
                 className={`relative rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 ${
-                  plan.featured
-                    ? 'bg-white dark:bg-slate-900 border-2 border-cyan-500 shadow-xl shadow-cyan-500/10 scale-[1.02]'
+                  (plan as any).cardClass ||
+                  (plan.featured
+                    ? 'bg-white dark:bg-slate-900 border-2 border-indigo-500 shadow-xl shadow-indigo-500/10 scale-[1.02]'
                     : plan.isVip
-                    ? 'bg-white dark:bg-slate-900 border-2 border-purple-500 shadow-xl shadow-purple-500/10'
-                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:border-slate-300 dark:hover:border-slate-700'
+                    ? 'bg-white dark:bg-slate-900 border-2 border-amber-500 shadow-xl shadow-amber-500/10'
+                    : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm')
                 }`}
               >
                 {/* Popular / VIP Badge */}
                 {plan.featured && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-cyan-400 to-sky-300 text-slate-950 text-[10px] font-black px-3.5 py-1 rounded-full uppercase tracking-wider shadow-md">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg shadow-indigo-500/30">
                     ★ Tavsiya Etilgan
                   </div>
                 )}
                 {plan.isVip && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-purple-500 to-pink-500 text-white text-[10px] font-black px-3.5 py-1 rounded-full uppercase tracking-wider shadow-md">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg shadow-amber-500/30">
                     👑 Cheksiz VIP
                   </div>
                 )}
@@ -319,7 +340,9 @@ export default function PricingSection() {
                 <div>
                   {/* Badge & Title */}
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400">{plan.badge}</span>
+                    <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${(plan as any).badgeClass || 'text-slate-500 border-slate-200'}`}>
+                      {plan.badge}
+                    </span>
                     {isCurrent && (
                       <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                         Joriy Tarif
@@ -333,7 +356,7 @@ export default function PricingSection() {
                   </p>
 
                   {/* Price Box */}
-                  <div className="mb-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800">
+                  <div className="mb-6 p-4 rounded-2xl bg-slate-50 dark:bg-slate-850/80 border border-slate-200 dark:border-slate-800 shadow-inner">
                     <div className="flex items-baseline justify-start gap-1">
                       <span className="text-4xl font-black text-slate-900 dark:text-white font-mono tracking-tight">
                         ${plan.priceUSD}
@@ -343,7 +366,7 @@ export default function PricingSection() {
                       </span>
                     </div>
 
-                    <div className="mt-2 text-xs font-bold text-cyan-600 dark:text-cyan-400">
+                    <div className={`mt-2 text-xs font-bold ${(plan as any).priceClass || 'text-cyan-600 dark:text-cyan-400'}`}>
                       {plan.priceUZS}
                     </div>
                     <div className="text-[11px] text-slate-500 mt-0.5">
@@ -351,7 +374,7 @@ export default function PricingSection() {
                     </div>
                   </div>
 
-                  <div className="w-full h-px bg-slate-200 dark:border-slate-800 mb-6" />
+                  <div className="w-full h-px bg-slate-200 dark:bg-slate-800 mb-6" />
 
                   {/* Feature List */}
                   <ul className="space-y-3 mb-8">
@@ -365,7 +388,7 @@ export default function PricingSection() {
                         }`}
                       >
                         {feat.ok ? (
-                          <Check className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
+                          <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                         ) : (
                           <XIcon className="w-4 h-4 text-slate-400 dark:text-slate-600 shrink-0 mt-0.5" />
                         )}
@@ -379,14 +402,10 @@ export default function PricingSection() {
                 <div className="space-y-2.5 pt-4 border-t border-slate-200 dark:border-slate-800">
                   <button
                     onClick={() => handleSelectPlan(plan)}
-                    className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                    className={`w-full py-3 px-4 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md ${
                       isCurrent
-                        ? 'bg-emerald-600 text-white shadow-md'
-                        : plan.featured
-                        ? 'bg-gradient-to-r from-cyan-400 via-sky-300 to-cyan-300 text-slate-950 hover:brightness-110 shadow-lg shadow-cyan-500/25 hover:scale-[1.02]'
-                        : plan.isVip
-                        ? 'bg-gradient-to-r from-purple-500 to-pink-500 text-white hover:brightness-110 shadow-lg shadow-purple-500/25 hover:scale-[1.02]'
-                        : 'bg-slate-900 dark:bg-slate-800 text-white hover:bg-slate-800 dark:hover:bg-slate-700'
+                        ? 'bg-emerald-600 text-white shadow-emerald-600/30'
+                        : (plan as any).btnClass || 'bg-slate-900 dark:bg-slate-800 text-white hover:bg-slate-800'
                     }`}
                   >
                     <span>

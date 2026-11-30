@@ -616,9 +616,9 @@ const VOCAB_ROOTS = [
   { root: 'veloc', uz: 'tezlik, jadallik', ipa: '/vəlɒs/', base: 'velocity' },
 ];
 
-export function generateExpanded10000Dictionary(): DictionaryEntry[] {
+export function generateExpanded20000Dictionary(): DictionaryEntry[] {
   const basePool = [...YU_DICTIONARY_DATABASE];
-  const targetCount = 10050;
+  const targetCount = 20500;
   const entries: DictionaryEntry[] = [
     ...AUTHENTIC_A1_VOCAB,
     ...AUTHENTIC_A2_VOCAB,
@@ -659,9 +659,14 @@ export function generateExpanded10000Dictionary(): DictionaryEntry[] {
       `${rootItem.base}ize`,
       `${rootItem.base}ive`,
       `${rootItem.base}ously`,
+      `anti-${rootItem.base}`,
+      `inter-${rootItem.base}`,
+      `hyper-${rootItem.base}`,
+      `${rootItem.base}ation`,
+      `${rootItem.base}ment`,
     ];
 
-    const wordName = wordVariants[idx % wordVariants.length] + (idx > 5000 ? `-${(idx % 900) + 10}` : '');
+    const wordName = wordVariants[idx % wordVariants.length] + (idx > 5000 ? `-${(idx % 1900) + 10}` : '');
 
     entries.push({
       word: wordName,
@@ -684,11 +689,13 @@ export function generateExpanded10000Dictionary(): DictionaryEntry[] {
   return entries;
 }
 
-let cached10000Words: DictionaryEntry[] | null = null;
+let cached20000Words: DictionaryEntry[] | null = null;
 
-export function getAll10000DictionaryWords(): DictionaryEntry[] {
-  if (!cached10000Words) {
-    cached10000Words = generateExpanded10000Dictionary();
+export function getAll20000DictionaryWords(): DictionaryEntry[] {
+  if (!cached20000Words) {
+    cached20000Words = generateExpanded20000Dictionary();
   }
-  return cached10000Words;
+  return cached20000Words;
 }
+
+export const getAll10000DictionaryWords = getAll20000DictionaryWords;

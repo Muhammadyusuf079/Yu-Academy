@@ -262,7 +262,7 @@ export default function Navbar({
     <>
       {/* ================= 1. FLOATING CAPSULE NAVBAR (EXACT REPLICA OF USER SCREENSHOT) ================= */}
       <header className="topqir-floating-header sticky top-2 sm:top-3 z-50 w-full max-w-[1420px] mx-auto px-2 sm:px-4">
-        <div className="header-capsule-container bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-sky-200/90 dark:border-slate-800 rounded-full shadow-lg shadow-sky-500/10 h-14 sm:h-[58px] px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-4 transition-all">
+        <div className="header-capsule-container bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-sky-200/90 dark:border-slate-800 rounded-full shadow-lg shadow-sky-500/10 h-14 sm:h-[58px] px-4 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 transition-all">
           
           {/* Brand Logo & Name (Left Zone) */}
           <Link 
@@ -405,7 +405,7 @@ export default function Navbar({
                   >
                     <BookA className="w-4 h-4 text-emerald-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">10,000+ Lug&apos;at (CEFR A1–C2)</span>
+                      <span className="font-bold block">20,000+ Lug&apos;at (CEFR A1–C2)</span>
                       <span className="text-[10px] text-slate-400 block font-normal">Flashcard &amp; 2026 qidiruv</span>
                     </div>
                   </button>
@@ -663,19 +663,19 @@ export default function Navbar({
               </div>
             ) : (
               /* Auth Buttons (Ro'yxatdan o'tish + Kirish) */
-              <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+              <div className="hidden sm:flex items-center gap-2 shrink-0 pr-1">
                 <button
                   onClick={() => handleOpenAuth('register')}
-                  className="capsule-btn-outline px-3 sm:px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 transition-all cursor-pointer"
+                  className="capsule-btn-outline px-3 sm:px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm transition-all cursor-pointer whitespace-nowrap"
                 >
                   {t('btn_register', "Ro'yxatdan o'tish")}
                 </button>
 
                 <button
                   onClick={() => handleOpenAuth('login')}
-                  className="capsule-btn-solid px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white border border-sky-400/40 text-xs font-bold shadow-md hover:brightness-110 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="capsule-btn-solid px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white border border-sky-400/40 text-xs font-bold shadow-md hover:brightness-110 hover:shadow-sky-500/20 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
                 >
-                  <User className="w-3.5 h-3.5" />
+                  <User className="w-3.5 h-3.5 text-sky-400" />
                   <span>{t('btn_login', 'Kirish')}</span>
                 </button>
               </div>

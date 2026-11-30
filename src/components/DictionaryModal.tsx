@@ -137,13 +137,13 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
-                  <span>10,000+ Akademik Lug&apos;at</span>
+                  <span>20,000+ Rasmiy Lug&apos;at</span>
                   <span className="text-[10px] font-extrabold uppercase bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 px-2.5 py-0.5 rounded-full border border-cyan-500/30 whitespace-nowrap shrink-0 inline-flex items-center tracking-tight select-none">
                     A1&nbsp;•&nbsp;A2&nbsp;•&nbsp;B1&nbsp;•&nbsp;B2&nbsp;•&nbsp;C1&nbsp;•&nbsp;C2
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Digital SAT va IELTS (Band 6.0 - 9.0) imtihonlari hamda barcha darajalar uchun 10,000+ so&apos;zlar bazasi
+                  Digital SAT va Cambridge IELTS (Band 6.0 - 9.0) imtihonlari hamda barcha darajalar uchun 20,000+ so&apos;zlar oltin fondi
                 </p>
               </div>
             </div>

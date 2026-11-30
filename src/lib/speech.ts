@@ -33,6 +33,15 @@ const PRIORITY_FEMALE = [
   'microsoft zira',
   'samantha',
   'victoria',
+  'shelley',
+  'flo',
+  'sandy',
+  'serena',
+  'stephanie',
+  'martha',
+  'libby',
+  'sonia',
+  'kate',
   'ava',
   'allison',
   'susan',
@@ -40,9 +49,7 @@ const PRIORITY_FEMALE = [
   'moira',
   'tessa',
   'kathy',
-  'serena',
-  'fiona',
-  'kate'
+  'fiona'
 ];
 
 // High-fidelity natural male voices across Chrome, Edge, Safari, iOS, macOS, Android, Windows
@@ -51,14 +58,22 @@ const PRIORITY_MALE = [
   'microsoft guy',
   'microsoft christopher',
   'microsoft david',
-  'junior', // Literal young boy voice on macOS
-  'alex',   // Natural American male voice
-  'daniel', // Natural British male voice
-  'fred',
+  'alex',
+  'daniel',
   'oliver',
-  'tom',
   'arthur',
-  'rishi'
+  'rishi',
+  'ryan',
+  'george',
+  'mark',
+  'tom',
+  'aaron',
+  'jamie',
+  'malcolm',
+  'reed',
+  'rocko',
+  'eddy',
+  'fred'
 ];
 
 /**
@@ -233,13 +248,13 @@ export function speakTextWithGender(
   utterance.rate = Math.max(0.75, Math.min(1.25, speed || 1.0));
 
   // Distinct acoustic pitch:
-  // If matched an explicit female voice: 1.05 (natural, bright female)
-  // If matched an explicit male/boy voice: 0.95 (natural, masculine boy)
-  // If fallback voice: 1.15 for female, 0.82 for male
+  // If matched an explicit female voice: 1.08 (natural, bright female)
+  // If matched an explicit male/boy voice: 0.90 (natural, masculine baritone)
+  // If fallback voice: 1.18 for female, 0.78 for male
   if (gender === 'female') {
-    utterance.pitch = isExplicit ? 1.05 : 1.15;
+    utterance.pitch = isExplicit ? 1.08 : 1.18;
   } else {
-    utterance.pitch = isExplicit ? 0.95 : 0.82;
+    utterance.pitch = isExplicit ? 0.90 : 0.78;
   }
 
   utterance.volume = 1.0;
