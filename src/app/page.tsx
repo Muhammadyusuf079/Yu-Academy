@@ -149,7 +149,7 @@ export default function HomePage() {
 
             {/* Top Pill Badge */}
             <div className="topqir-hero-badge">
-              <span>✨</span> {t('hero_badge', '✨ YU ACADEMY — 2026 DIGITAL SAT & IELTS #1 EKOTIZIMI')}
+              {t('hero_badge', '✨ YU ACADEMY — 2026 DIGITAL SAT & IELTS #1 EKOTIZIMI')}
             </div>
 
             {/* Bold Headline with translucent frosted pill word */}
@@ -187,8 +187,7 @@ export default function HomePage() {
                 }}
                 title="IELTS Speaking & Nutq Ovozli Trenajyorini Ochish"
               >
-                <span>🎙️</span>
-                <span>{t('hero_shadowing_btn', 'Shadowing Studio (200+ Multfilm)')}</span>
+                <span>{t('hero_shadowing_btn', '🎙️ Shadowing Studio (200+ Multfilm)')}</span>
                 <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
               </button>
 

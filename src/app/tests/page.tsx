@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import {
   Award,
   Clock,
@@ -25,6 +26,7 @@ import {
   ArrowLeft,
   Layers,
   Search,
+  Headphones,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import Navbar from '@/components/Navbar';
@@ -41,7 +43,8 @@ import { useAuth } from '@/lib/auth-store';
 
 type ReviewFilter = 'all' | 'wrong' | 'correct' | 'flagged';
 
-export default function TestsPage() {
+function TestsPageContent() {
+  const searchParams = useSearchParams();
   const { user } = useAuth();
   const allPackages = useMemo(() => getAll5200MockTestPackages(), []);
 
@@ -71,6 +74,30 @@ export default function TestsPage() {
   const [certModalOpen, setCertModalOpen] = useState(false);
 
   const { addXP } = useGamification();
+
+  // Handle URL parameters for direct exam routing
+  useEffect(() => {
+    const examParam = searchParams.get('exam');
+    const pkgParam = searchParams.get('pkg');
+
+    if (pkgParam) {
+      handleSwitchPackage(pkgParam);
+    } else if (examParam) {
+      if (examParam === 'ielts_reading' || examParam === 'ielts') {
+        handleSwitchPackage('ielts-reading-pkg-1');
+        setCatalogCategory('ielts_reading');
+      } else if (examParam === 'ielts_listening') {
+        handleSwitchPackage('ielts-listening-pkg-1');
+        setCatalogCategory('ielts_listening');
+      } else if (examParam === 'sat_rw') {
+        handleSwitchPackage('sat-rw-pkg-1');
+        setCatalogCategory('sat_rw');
+      } else if (examParam === 'sat_math') {
+        handleSwitchPackage('sat-math-pkg-1');
+        setCatalogCategory('sat_math');
+      }
+    }
+  }, [searchParams]);
 
   const currentPkg = useMemo(() => {
     return allPackages.find(p => p.id === selectedPackageId) || allPackages[0];
@@ -301,7 +328,7 @@ export default function TestsPage() {
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           
           {/* Left: Exit to Home & Package Title */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             <Link
               href="/"
               onClick={() => sound.playClick()}
@@ -312,13 +339,45 @@ export default function TestsPage() {
               <span>Chiqish</span>
             </Link>
 
+            {/* Quick Exam Mode Switcher (SAT vs IELTS) */}
+            <div className="flex items-center gap-1 p-0.5 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700">
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  handleSwitchPackage('sat-math-pkg-1');
+                  setCatalogCategory('sat_math');
+                }}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                  currentPkg.exam === 'SAT'
+                    ? 'bg-cyan-500 text-slate-950 font-black shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span>🎯 SAT</span>
+              </button>
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  handleSwitchPackage('ielts-reading-pkg-1');
+                  setCatalogCategory('ielts_reading');
+                }}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                  currentPkg.exam === 'IELTS'
+                    ? 'bg-emerald-500 text-white font-black shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span>🎓 IELTS</span>
+              </button>
+            </div>
+
             <button
               onClick={() => { sound.playClick(); setShowPackageCatalog(!showPackageCatalog); }}
               className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-100 dark:hover:bg-cyan-500/20 transition-all cursor-pointer shadow-sm"
               title="5,000+ testlar ro'yxatidan tanlash"
             >
               <Layers className="w-3.5 h-3.5 text-cyan-500" />
-              <span className="max-w-[160px] sm:max-w-xs truncate font-mono text-xs">#{currentPkg.testNumber} {currentPkg.title}</span>
+              <span className="max-w-[140px] sm:max-w-xs truncate font-mono text-xs">#{currentPkg.testNumber} {currentPkg.title}</span>
               <span className="text-[10px] text-cyan-600 dark:text-cyan-400 font-bold bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
                 5,250+ Testlar ▼
               </span>
@@ -800,5 +859,20 @@ export default function TestsPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function TestsPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white font-mono text-sm">
+        <div className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
+          <span>Rasmiy Mock Imtihon Testi Yuklanmoqda...</span>
+        </div>
+      </div>
+    }>
+      <TestsPageContent />
+    </Suspense>
   );
 }

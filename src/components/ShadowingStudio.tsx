@@ -265,44 +265,47 @@ export const ACADEMIC_VIDEOS: Record<string, {
   },
 };
 
-export const PHRASE_CUSTOM_VIDEOS: Record<number, { youtubeId: string; scene?: string }> = {
-  111: { youtubeId: '1GhUf99PgL4', scene: 'Dennis beshigi va alla aytish sahnasi' },
-  112: { youtubeId: '1GhUf99PgL4', scene: 'Dennis beshigi va alla aytish sahnasi' },
-  113: { youtubeId: 'lFhx6LKftws', scene: 'Dennisga uchishni o\'rgatish' },
-  114: { youtubeId: 'gpkncObsNqY', scene: 'Mehmonxona tomida dadasi bilan suhbat' },
-  121: { youtubeId: '3zciPWQnZN4', scene: 'Shaftoli daraxti ostida pand-nasihat' },
-  122: { youtubeId: 'MiE4UI5mfaA', scene: 'Ajdar Jangchisi etib tayinlanganda' },
-  126: { youtubeId: 'MiE4UI5mfaA', scene: 'Pelmenlar uchun kurash' },
-  131: { youtubeId: '8CXA8PyNkmc', scene: 'Hakuna Matata' },
-  132: { youtubeId: '8CXA8PyNkmc', scene: 'Hakuna Matata' },
-  141: { youtubeId: 'aJQmVZSAqlc', scene: 'Ogres are like onions' },
-  142: { youtubeId: 'aJQmVZSAqlc', scene: 'Botqoqlikni himoya qilish' },
-  151: { youtubeId: 'sEQoOjj7j4o', scene: 'To infinity and beyond' },
-  161: { youtubeId: 'y9FGsJ3PYVw', scene: 'Just keep swimming' },
-  171: { youtubeId: 'e2nKlSqB5a0', scene: 'Flash DMV sahnasi' },
-  181: { youtubeId: '5-MI0rO8EH0', scene: 'It\'s so fluffy' },
-  191: { youtubeId: 'nEUzQ7yL9A0', scene: 'Joy & Sadness' },
-  201: { youtubeId: 'OO9aM_xdXrs', scene: 'Leap of faith' },
-  211: { youtubeId: 'NsaKCSd8j60', scene: 'Married life' },
-  221: { youtubeId: 'xYUw8ESMXoc', scene: 'Remember Me' },
-  231: { youtubeId: 'zIzI9Ruf58k', scene: 'You\'re Welcome' },
-  241: { youtubeId: 'L0MK7qz13bU', scene: 'Let it go' },
-  251: { youtubeId: '5m7SGjJo7c4', scene: 'Anton Ego tasting' },
-  261: { youtubeId: 'I5JHOYmfPpo', scene: 'Forbidden friendship' },
-  271: { youtubeId: 'VxktuTHTTaA', scene: 'Smile and wave' },
-  281: { youtubeId: 'z286f9gAGvE', scene: 'Put that thing back' },
-  291: { youtubeId: 'gBrqCCVtsYU', scene: 'Life is a highway' },
-  301: { youtubeId: 'YL3w73MAuIM', scene: 'No capes' },
+export const PHRASE_CUSTOM_VIDEOS: Record<number, { youtubeId: string; scene?: string; start?: number; end?: number }> = {
+  111: { youtubeId: '1GhUf99PgL4', scene: 'Dennis beshigi va alla aytish sahnasi', start: 6, end: 17 },
+  112: { youtubeId: '1GhUf99PgL4', scene: 'Dennis beshigi va alla aytish sahnasi', start: 10, end: 18 },
+  113: { youtubeId: 'lFhx6LKftws', scene: 'Dennisga uchishni o\'rgatish', start: 18, end: 27 },
+  114: { youtubeId: 'gpkncObsNqY', scene: 'Mehmonxona tomida dadasi bilan suhbat', start: 10, end: 20 },
+  121: { youtubeId: '3zciPWQnZN4', scene: 'Shaftoli daraxti ostida pand-nasihat', start: 10, end: 22 },
+  122: { youtubeId: 'MiE4UI5mfaA', scene: 'Ajdar Jangchisi etib tayinlanganda', start: 12, end: 22 },
+  126: { youtubeId: 'MiE4UI5mfaA', scene: 'Pelmenlar uchun kurash', start: 14, end: 25 },
+  131: { youtubeId: '8CXA8PyNkmc', scene: 'Hakuna Matata', start: 20, end: 32 },
+  132: { youtubeId: '8CXA8PyNkmc', scene: 'Hakuna Matata', start: 22, end: 32 },
+  141: { youtubeId: 'aJQmVZSAqlc', scene: 'Ogres are like onions', start: 22, end: 34 },
+  142: { youtubeId: 'aJQmVZSAqlc', scene: 'Botqoqlikni himoya qilish', start: 15, end: 26 },
+  151: { youtubeId: 'sEQoOjj7j4o', scene: 'To infinity and beyond', start: 12, end: 22 },
+  161: { youtubeId: 'y9FGsJ3PYVw', scene: 'Just keep swimming', start: 8, end: 18 },
+  171: { youtubeId: 'e2nKlSqB5a0', scene: 'Flash DMV sahnasi', start: 15, end: 28 },
+  181: { youtubeId: '5-MI0rO8EH0', scene: 'It\'s so fluffy', start: 10, end: 20 },
+  191: { youtubeId: 'nEUzQ7yL9A0', scene: 'Joy & Sadness', start: 14, end: 25 },
+  201: { youtubeId: 'OO9aM_xdXrs', scene: 'Leap of faith', start: 25, end: 38 },
+  211: { youtubeId: 'NsaKCSd8j60', scene: 'Married life', start: 15, end: 28 },
+  221: { youtubeId: 'xYUw8ESMXoc', scene: 'Remember Me', start: 10, end: 22 },
+  231: { youtubeId: 'zIzI9Ruf58k', scene: 'You\'re Welcome', start: 20, end: 32 },
+  241: { youtubeId: 'L0MK7qz13bU', scene: 'Let it go', start: 18, end: 30 },
+  251: { youtubeId: '5m7SGjJo7c4', scene: 'Anton Ego tasting', start: 12, end: 25 },
+  261: { youtubeId: 'I5JHOYmfPpo', scene: 'Forbidden friendship', start: 10, end: 22 },
+  271: { youtubeId: 'VxktuTHTTaA', scene: 'Smile and wave', start: 8, end: 18 },
+  281: { youtubeId: 'z286f9gAGvE', scene: 'Put that thing back', start: 12, end: 22 },
+  291: { youtubeId: 'gBrqCCVtsYU', scene: 'Life is a highway', start: 15, end: 28 },
+  301: { youtubeId: 'YL3w73MAuIM', scene: 'No capes', start: 14, end: 26 },
 };
 
 export function getVideoForPhrase(phrase: ShadowingPhrase) {
   if (phrase.youtubeId) {
+    const custom = PHRASE_CUSTOM_VIDEOS[phrase.id];
     return {
       youtubeId: phrase.youtubeId,
       movie: phrase.movie || phrase.categoryLabel,
       character: phrase.character || 'Spiker',
       scene: phrase.scene || 'Asosiy sahna',
       emoji: phrase.movieEmoji || '🎬',
+      start: custom?.start,
+      end: custom?.end,
     };
   }
   if (PHRASE_CUSTOM_VIDEOS[phrase.id]) {
@@ -314,13 +317,23 @@ export function getVideoForPhrase(phrase: ShadowingPhrase) {
       character: phrase.character || catVideo?.character || 'Spiker',
       scene: custom.scene || phrase.scene || catVideo?.scene || 'Sahna',
       emoji: phrase.movieEmoji || catVideo?.emoji || '🎬',
+      start: custom.start,
+      end: custom.end,
     };
   }
   if (CARTOON_VIDEOS[phrase.category]) {
-    return CARTOON_VIDEOS[phrase.category];
+    return {
+      ...CARTOON_VIDEOS[phrase.category],
+      start: 10,
+      end: 22,
+    };
   }
   if (ACADEMIC_VIDEOS[phrase.category]) {
-    return ACADEMIC_VIDEOS[phrase.category];
+    return {
+      ...ACADEMIC_VIDEOS[phrase.category],
+      start: 15,
+      end: 28,
+    };
   }
   return {
     youtubeId: '1GhUf99PgL4',
@@ -328,6 +341,8 @@ export function getVideoForPhrase(phrase: ShadowingPhrase) {
     character: phrase.character || 'Spiker',
     scene: phrase.scene || 'Asosiy sahna',
     emoji: phrase.movieEmoji || '🎬',
+    start: 6,
+    end: 17,
   };
 }
 
@@ -431,6 +446,14 @@ export default function ShadowingStudio() {
     }
     return SHADOWING_PHRASES_2026;
   })();
+
+  const [visibleCount, setVisibleCount] = useState<number>(20);
+
+  useEffect(() => {
+    setVisibleCount(20);
+  }, [studioMode, selectedCartoon, selectedAcademic]);
+
+  const displayedPhrases = filtered.slice(0, visibleCount);
 
   const activePhrase =
     SHADOWING_PHRASES_2026.find((p) => p.id === activePhraseId) ||
@@ -824,12 +847,12 @@ export default function ShadowingStudio() {
                 </div>
               </div>
 
-              {/* 🎬 1. CINEMA VIDEO PLAYER SCREEN (YOUTUBE BELGILARI KO'RINMAYDIGAN MAXSUS PLEYER) */}
+              {/* 🎬 1. CINEMA VIDEO PLAYER SCREEN (QISQA KESILGAN SAHNA VIDEOSI) */}
               <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-2xl group transition-all select-none">
                 {isVideoPlaying ? (
                   <div className="relative w-full h-full">
                     <iframe
-                      src={`https://www.youtube-nocookie.com/embed/${currentVideo.youtubeId}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&showinfo=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&loop=1&playlist=${currentVideo.youtubeId}`}
+                      src={`https://www.youtube-nocookie.com/embed/${currentVideo.youtubeId}?autoplay=1&mute=0&controls=0&modestbranding=1&rel=0&showinfo=0&iv_load_policy=3&disablekb=1&fs=0&playsinline=1&loop=1&playlist=${currentVideo.youtubeId}${currentVideo.start !== undefined ? `&start=${currentVideo.start}` : ''}${currentVideo.end !== undefined ? `&end=${currentVideo.end}` : ''}`}
                       title={currentVideo.movie}
                       className="w-full h-full border-0 pointer-events-none scale-[1.03]"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -839,7 +862,7 @@ export default function ShadowingStudio() {
                       <div className="flex items-center gap-1.5">
                         <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-600 text-white shadow">
                           <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                          LIVE
+                          QISQA KLIP HD
                         </span>
                         <span className="text-xs font-bold text-white drop-shadow truncate max-w-[150px] sm:max-w-[200px]">
                           {currentVideo.emoji} {currentVideo.movie}
@@ -905,7 +928,7 @@ export default function ShadowingStudio() {
                         <Play className="w-8 h-8 fill-current ml-1" />
                       </div>
                       <span className="text-xs font-extrabold text-white bg-black/75 px-3.5 py-1 rounded-full backdrop-blur-md border border-white/10 shadow-lg">
-                        Sahna videosini ko&apos;rish va tinglash
+                        Qisqa sahna videosini ko&apos;rish va tinglash
                       </span>
                     </div>
 
@@ -947,35 +970,6 @@ export default function ShadowingStudio() {
                   </span>
                 )}
               </div>
-
-              {/* 📊 3. Animated Waveform Visualization */}
-              <div className="flex items-center justify-center gap-1.5 sm:gap-2 py-3 h-14 bg-slate-50/90 dark:bg-slate-950/70 rounded-2xl border border-slate-200/70 dark:border-slate-800/70 px-4 overflow-hidden">
-                {[14, 28, 18, 38, 22, 44, 20, 36, 18, 42, 26, 34, 20, 14].map((h, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      height: `${h}px`,
-                      animationDelay: `${(i % 7) * 0.09}s`,
-                      animationDuration: isRecording ? '0.45s' : '0.65s',
-                    }}
-                    className={`w-1.5 sm:w-2 rounded-full transition-all ${
-                      isPlaying || isRecording
-                        ? isRecording
-                          ? 'bg-gradient-to-t from-rose-500 via-amber-400 to-rose-300 animate-soundwave shadow-md shadow-rose-500/40'
-                          : voiceGender === 'female'
-                          ? 'bg-gradient-to-t from-pink-500 via-rose-400 to-pink-300 animate-soundwave shadow-md shadow-pink-500/40'
-                          : 'bg-gradient-to-t from-cyan-500 via-sky-400 to-blue-400 animate-soundwave shadow-md shadow-cyan-500/40'
-                        : 'bg-slate-300/80 dark:bg-slate-700'
-                    }`}
-                  />
-                ))}
-              </div>
-
-              {/* Speaker Metadata */}
-              <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700/60 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-                <span>Ijro: <b className="text-slate-800 dark:text-slate-200">{voiceGender === 'female' ? '👩 Qiz bola ovozi' : '👨 O\'g\'il bola ovozi'}</b></span>
-                <span>Tezlik: <b className="font-mono text-cyan-600 dark:text-cyan-400">{speechSpeed}x</b></span>
-              </div>
             </div>
 
             {/* Action Buttons: Play + Microphone Recording */}
@@ -989,8 +983,8 @@ export default function ShadowingStudio() {
                     : 'bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 text-slate-950 shadow-cyan-500/25 hover:brightness-110'
                 }`}
               >
-                {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current" />}
-                <span>{isPlaying ? 'To\'xtatish' : 'Tinglash va Takrorlash (Shadowing)'}</span>
+                {isPlaying || isVideoPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 fill-current" />}
+                <span>{isPlaying || isVideoPlaying ? "To'xtatish" : "Qisqa Sahna Videosini Tinglash va Ko'rish (Shadowing)"}</span>
               </button>
 
               {/* Record / Analyze Button */}
@@ -1088,7 +1082,7 @@ export default function ShadowingStudio() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[600px] overflow-y-auto pr-1">
-              {filtered.map((item) => {
+              {displayedPhrases.map((item) => {
                 const isSelected = activePhraseId === item.id;
                 return (
                   <button
@@ -1136,6 +1130,18 @@ export default function ShadowingStudio() {
                 );
               })}
             </div>
+
+            {filtered.length > visibleCount && (
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  setVisibleCount((prev) => prev + 20);
+                }}
+                className="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 transition-all flex items-center justify-center gap-1.5 shadow-sm mt-1 cursor-pointer"
+              >
+                <span>Yana 20 ta dialogni ko&apos;rsatish ({filtered.length - visibleCount} ta qoldi)</span>
+              </button>
+            )}
           </div>
 
         </div>
