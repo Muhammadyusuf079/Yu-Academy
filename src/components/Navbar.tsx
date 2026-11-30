@@ -36,6 +36,7 @@ import { sound } from '@/lib/sound';
 import { useGamification } from '@/lib/xp-store';
 import { useTheme } from '@/lib/theme-provider';
 import { useAuth } from '@/lib/auth-store';
+import { useLanguage } from '@/lib/i18n';
 import StreakModal from '@/components/StreakModal';
 import AuthModal from '@/components/AuthModal';
 import TeacherStudioModal from '@/components/TeacherStudioModal';
@@ -84,13 +85,16 @@ export default function Navbar({
   // Dropdowns state
   const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [langDropdownOpen, setLangDropdownOpen] = useState(false);
 
   const toolsDropdownRef = useRef<HTMLDivElement | null>(null);
   const userDropdownRef = useRef<HTMLDivElement | null>(null);
+  const langDropdownRef = useRef<HTMLDivElement | null>(null);
 
   const { xp, streak } = useGamification();
   const { theme, toggleTheme } = useTheme();
   const { user, isTeacher, logout } = useAuth();
+  const { lang, setLang, t, currentFlag, LANGUAGES } = useLanguage();
 
   // Close dropdowns on outside click or Escape key
   useEffect(() => {
@@ -101,12 +105,16 @@ export default function Navbar({
       if (userDropdownRef.current && !userDropdownRef.current.contains(e.target as Node)) {
         setUserDropdownOpen(false);
       }
+      if (langDropdownRef.current && !langDropdownRef.current.contains(e.target as Node)) {
+        setLangDropdownOpen(false);
+      }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setToolsDropdownOpen(false);
         setUserDropdownOpen(false);
+        setLangDropdownOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -297,7 +305,7 @@ export default function Navbar({
               }`}
             >
               <span>🏠</span>
-              <span>Asosiy sahifa</span>
+              <span>{t('nav_home', 'Asosiy sahifa')}</span>
               {pathname === '/' && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-cyan-500 rounded-full shadow-sm" />
               )}
@@ -314,7 +322,7 @@ export default function Navbar({
               }`}
             >
               <span>⏱️</span>
-              <span>Mock Imtihonlar</span>
+              <span>{t('nav_mock', 'Mock Imtihonlar')}</span>
               {pathname === '/tests' && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-cyan-500 rounded-full shadow-sm" />
               )}
@@ -331,7 +339,7 @@ export default function Navbar({
               }`}
             >
               <span>📚</span>
-              <span>Savollar Bazasi</span>
+              <span>{t('nav_bank', 'Savollar Bazasi')}</span>
               {pathname === '/questions' && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-cyan-500 rounded-full shadow-sm" />
               )}
@@ -344,7 +352,7 @@ export default function Navbar({
               title="200+ Multfilm & IELTS Shadowing Studio"
             >
               <span>🎙️</span>
-              <span>Shadowing</span>
+              <span>{t('nav_shadowing', 'Shadowing')}</span>
             </button>
 
             {/* 🎮 Trenajyorlar (Interactive Dropdown) */}
@@ -358,7 +366,7 @@ export default function Navbar({
                 }`}
               >
                 <span>🎮</span>
-                <span>Trenajyorlar</span>
+                <span>{t('nav_tools', 'Trenajyorlar')}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${toolsDropdownOpen ? 'rotate-180 text-cyan-500' : 'text-slate-400'}`} />
               </button>
 
@@ -479,7 +487,7 @@ export default function Navbar({
               title="Faol o'qish seriyasi: Kunlik Streak va XP"
               className="header-streak-pill inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 text-xs font-bold text-amber-700 dark:text-amber-300 hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0"
             >
-              <span className="font-extrabold">🔥 {streak} Kun</span>
+              <span className="font-extrabold">🔥 {streak} {t('streak_days', 'Kun')}</span>
               <span className="text-amber-400/80">•</span>
               <span className="text-cyan-600 dark:text-cyan-400 font-mono flex items-center gap-0.5">
                 <span>⚡</span>
@@ -487,14 +495,87 @@ export default function Navbar({
               </span>
             </button>
 
-            {/* 🇺🇿 Language / Mode Pill */}
-            <button
-              onClick={handleThemeToggle}
-              title="Til va Rejim sozlamalari (O'zbekcha / Light / Dark)"
-              className="capsule-circle-btn w-8 h-8 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 flex items-center justify-center text-sm shadow-sm hover:scale-105 transition-all cursor-pointer shrink-0"
-            >
-              <span>🇺🇿</span>
-            </button>
+            {/* 🌐 Language Switcher Dropdown Window (O'zbek, Rus, Ingliz) */}
+            <div className="relative shrink-0" ref={langDropdownRef}>
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  setLangDropdownOpen(!langDropdownOpen);
+                }}
+                title="Tilni tanlash / Выберите язык / Select language"
+                className={`capsule-circle-btn w-8 h-8 rounded-full border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 flex items-center justify-center text-base shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0 ${
+                  langDropdownOpen ? 'ring-2 ring-sky-500/50 bg-sky-50 dark:bg-slate-700' : ''
+                }`}
+                aria-label="Tilni almashtirish"
+              >
+                <span>{currentFlag}</span>
+              </button>
+
+              {/* Til almashtirish oynasi (Language Popover Window) */}
+              {langDropdownOpen && (
+                <div className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200/90 dark:border-slate-800 shadow-2xl p-2.5 space-y-1.5 animate-in fade-in slide-in-from-top-2 z-50">
+                  <div className="flex items-center justify-between px-2 pt-1 pb-1.5 border-b border-slate-100 dark:border-slate-800">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      🌐 {t('select_language', 'Tilni tanlang')}
+                    </span>
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 font-mono">
+                      {lang.toUpperCase()}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1 pt-1">
+                    {LANGUAGES.map((item) => {
+                      const isActive = lang === item.code;
+                      return (
+                        <button
+                          key={item.code}
+                          onClick={() => {
+                            sound.playClick();
+                            setLang(item.code);
+                            setLangDropdownOpen(false);
+                          }}
+                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                            isActive
+                              ? 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-300/70 dark:border-sky-500/40 shadow-sm'
+                              : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <span className="text-xl shrink-0 leading-none">{item.flag}</span>
+                            <div className="text-left">
+                              <span className="font-bold block leading-tight">{item.nativeName}</span>
+                              <span className="text-[10px] text-slate-400 block font-normal leading-tight">{item.label}</span>
+                            </div>
+                          </div>
+                          {isActive && (
+                            <span className="w-5 h-5 rounded-full bg-sky-500 text-white flex items-center justify-center text-[10px] font-bold shadow-sm">
+                              ✓
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Mavzu (Kun / Tun) tugmasi */}
+                  <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                    <button
+                      onClick={() => {
+                        sound.playClick();
+                        toggleTheme();
+                      }}
+                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+                    >
+                      <span className="flex items-center gap-2">
+                        {theme === 'dark' ? <Moon className="w-3.5 h-3.5 text-indigo-400" /> : <Sun className="w-3.5 h-3.5 text-amber-500" />}
+                        <span>{theme === 'dark' ? t('theme_dark', '🌙 Tun') : t('theme_light', '☀️ Kun')}</span>
+                      </span>
+                      <span className="text-[10px] text-sky-600 dark:text-sky-400 font-bold">Mavzu</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* User Account / Auth Buttons */}
             {user ? (
@@ -587,7 +668,7 @@ export default function Navbar({
                   onClick={() => handleOpenAuth('register')}
                   className="capsule-btn-outline px-3 sm:px-3.5 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 transition-all cursor-pointer"
                 >
-                  Ro&apos;yxatdan o&apos;tish
+                  {t('btn_register', "Ro'yxatdan o'tish")}
                 </button>
 
                 <button
@@ -595,7 +676,7 @@ export default function Navbar({
                   className="capsule-btn-solid px-3.5 sm:px-4 py-1.5 rounded-full bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white border border-sky-400/40 text-xs font-bold shadow-md hover:brightness-110 transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <User className="w-3.5 h-3.5" />
-                  <span>Kirish</span>
+                  <span>{t('btn_login', 'Kirish')}</span>
                 </button>
               </div>
             )}
@@ -618,6 +699,40 @@ export default function Navbar({
         {/* Mobile Menu Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-4 animate-in slide-in-from-top-2 max-h-[82vh] overflow-y-auto">
+            {/* Mobile Language Switcher (UZ, RU, EN) */}
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-750">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  🌐 {t('select_language', 'Tilni tanlang')}
+                </span>
+                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 font-mono">
+                  {lang.toUpperCase()}
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                {LANGUAGES.map((item) => {
+                  const isActive = lang === item.code;
+                  return (
+                    <button
+                      key={item.code}
+                      onClick={() => {
+                        sound.playClick();
+                        setLang(item.code);
+                      }}
+                      className={`py-2 px-1 rounded-xl text-center border transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 ${
+                        isActive
+                          ? 'border-sky-500 bg-sky-500/15 text-sky-700 dark:text-sky-300 font-bold shadow-sm'
+                          : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-750'
+                      }`}
+                    >
+                      <span className="text-xl leading-none">{item.flag}</span>
+                      <span className="text-[11px] font-semibold truncate w-full">{item.nativeName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* User Account Bar on Mobile */}
             {user ? (
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
@@ -650,14 +765,14 @@ export default function Navbar({
                   onClick={() => handleOpenAuth('register')}
                   className="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 cursor-pointer"
                 >
-                  Ro&apos;yxatdan o&apos;tish
+                  {t('btn_register', "Ro'yxatdan o'tish")}
                 </button>
                 <button
                   onClick={() => handleOpenAuth('login')}
                   className="py-2.5 px-3 rounded-xl font-bold text-xs bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
                 >
                   <User className="w-3.5 h-3.5" />
-                  <span>Kirish</span>
+                  <span>{t('btn_login', 'Kirish')}</span>
                 </button>
               </div>
             )}
@@ -671,7 +786,7 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>🏠</span>
-                  <span>Asosiy Sahifa</span>
+                  <span>{t('nav_home', 'Asosiy Sahifa')}</span>
                 </div>
               </Link>
 
@@ -682,7 +797,7 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>⏱️</span>
-                  <span>Mock Imtihonlar (SAT &amp; IELTS)</span>
+                  <span>{t('nav_mock', 'Mock Imtihonlar')} (SAT &amp; IELTS)</span>
                 </div>
               </Link>
 
@@ -693,7 +808,7 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>📚</span>
-                  <span>Savollar Bazasi &amp; Mavzular</span>
+                  <span>{t('nav_bank', 'Savollar Bazasi')}</span>
                 </div>
               </Link>
 
@@ -703,9 +818,9 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>🎙️</span>
-                  <span>200+ Multfilm Shadowing Studio</span>
+                  <span>{t('nav_shadowing', 'Shadowing')} Studio (200+)</span>
                 </div>
-                <span className="text-xs bg-sky-500 text-white px-2 py-0.5 rounded-full font-mono">Yangi</span>
+                <span className="text-xs bg-sky-500 text-white px-2 py-0.5 rounded-full font-mono">NEW</span>
               </button>
 
               <button

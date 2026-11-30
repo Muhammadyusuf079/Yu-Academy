@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import SeoSchema from '@/components/SeoSchema';
 import { ThemeProvider } from '@/lib/theme-provider';
+import { LanguageProvider } from '@/lib/i18n';
 
 export const viewport: Viewport = {
   themeColor: '#0B192C',
@@ -133,7 +134,9 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased font-sans selection:bg-cyan-500/30 selection:text-cyan-800 dark:selection:text-cyan-200 transition-colors duration-200">
         <ThemeProvider>
-          {children}
+          <LanguageProvider>
+            {children}
+          </LanguageProvider>
         </ThemeProvider>
       </body>
     </html>

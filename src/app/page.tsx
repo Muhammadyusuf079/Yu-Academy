@@ -41,6 +41,7 @@ import IeltsGameModal from '@/components/IeltsGameModal';
 import CertificateModal from '@/components/CertificateModal';
 import AdminModal from '@/components/AdminModal';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 
 export default function HomePage() {
   const [dictOpen, setDictOpen] = useState(false);
@@ -51,6 +52,7 @@ export default function HomePage() {
   const [certModalOpen, setCertModalOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const { t } = useLanguage();
 
   // Scroll Reveal Observer Effect (Staggered Entrance Animation)
   useEffect(() => {
@@ -147,17 +149,22 @@ export default function HomePage() {
 
             {/* Top Pill Badge */}
             <div className="topqir-hero-badge">
-              <span>✨</span> YU ACADEMY — 2026 DIGITAL SAT &amp; IELTS #1 EKOTIZIMI
+              <span>✨</span> {t('hero_badge', '✨ YU ACADEMY — 2026 DIGITAL SAT & IELTS #1 EKOTIZIMI')}
             </div>
 
             {/* Bold Headline with translucent frosted pill word */}
             <h1 className="topqir-hero-title">
-              1550+ SAT va 8.5+ IELTS Natijasi — <span className="frosted-pill-word">Ilmiy va Adaptiv</span> Yondashuv
+              {t('hero_title_prefix', '1550+ SAT va 8.5+ IELTS Natijasi —')}{' '}
+              <span className="frosted-pill-word">{t('hero_title_highlight', 'Ilmiy va Adaptiv')}</span>{' '}
+              {t('hero_title_suffix', 'Yondashuv')}
             </h1>
 
             {/* Elegant Subtitle */}
             <p className="topqir-hero-subtitle">
-              Rasmiy College Board Bluebook va Cambridge standartlari, o&apos;rnatilgan Desmos grafik kalkulyatori, 5,000+ yangi savollar bazasi, 200+ multfilm Shadowing studiyasi va xatolarni tahlil qiluvchi Yu AI murabbiyi.
+              {t(
+                'hero_subtitle',
+                "Rasmiy College Board Bluebook va Cambridge standartlari, o'rnatilgan Desmos grafik kalkulyatori, 5,000+ yangi savollar bazasi, 200+ multfilm Shadowing studiyasi va xatolarni tahlil qiluvchi Yu AI murabbiyi."
+              )}
             </p>
 
             {/* Call-to-action & Live Student Counter row */}
@@ -167,7 +174,7 @@ export default function HomePage() {
                 onClick={() => sound.playClick()}
                 className="btn-topqir-white-pill"
               >
-                <span>🚀 5,000+ Mock Testlar →</span>
+                <span>{t('hero_mock_btn', '🚀 5,000+ Mock Testlar →')}</span>
               </Link>
 
               {/* Prominent Unmissable Shadowing Studio Hero CTA Button */}
@@ -181,7 +188,7 @@ export default function HomePage() {
                 title="IELTS Speaking & Nutq Ovozli Trenajyorini Ochish"
               >
                 <span>🎙️</span>
-                <span>Shadowing Studio (200+ Multfilm)</span>
+                <span>{t('hero_shadowing_btn', 'Shadowing Studio (200+ Multfilm)')}</span>
                 <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
               </button>
 
@@ -201,7 +208,7 @@ export default function HomePage() {
                   <span className="av-circle av-4">U</span>
                 </div>
                 <span className="counter-text">
-                  <strong>1,450+</strong> faol o&apos;quvchilar
+                  <strong>1,450+</strong> {t('active_students', "faol o'quvchilar")}
                 </span>
                 <span className="pulse-live-dot" title="Jonli o'quvchilar" />
               </div>
@@ -211,15 +218,15 @@ export default function HomePage() {
             <div className="topqir-hero-stats-row">
               <div className="hero-stat-col">
                 <strong>50,000+</strong>
-                <span>Topshirilgan testlar &amp; modullar</span>
+                <span>{t('stat_tests', 'Topshirilgan testlar & modullar')}</span>
               </div>
               <div className="hero-stat-col">
                 <strong>5,000+</strong>
-                <span>2026 Rasmiy savollar bazasi</span>
+                <span>{t('stat_bank', '2026 Rasmiy savollar bazasi')}</span>
               </div>
               <div className="hero-stat-col">
                 <strong>99.4%</strong>
-                <span>Muvaffaqiyatli topshirish ko&apos;rsatkichi</span>
+                <span>{t('stat_rate', "Muvaffaqiyatli topshirish ko'rsatkichi")}</span>
               </div>
             </div>
 
