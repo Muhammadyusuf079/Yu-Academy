@@ -22,7 +22,7 @@ import {
   ListFilter,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
-import { speakTextWithGender, stopSpeech, registerAudioElement } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, preloadSpeechAudio, registerAudioElement } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import {
@@ -81,6 +81,8 @@ export default function ShadowingModal({
   const recognitionRef = useRef<any>(null);
   const recordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const transcriptRef = useRef<string>('');
+  const accumulatedTranscriptRef = useRef<string>('');
+  const isRecordingRef = useRef<boolean>(false);
   const recordStartMsRef = useRef<number>(0);
 
   // Filtered Phrases
@@ -158,7 +160,14 @@ export default function ShadowingModal({
     };
   }, []);
 
-  // Initialize Speech Recognition (continuous + accent-aware + real ref)
+  // Preload Studio Neural Audio (both Female and Male) when modal is open or phrase/accent changes
+  useEffect(() => {
+    if (!isOpen || !activePhrase?.text) return;
+    preloadSpeechAudio(activePhrase.text, voiceGender, selectedAccent);
+    preloadSpeechAudio(activePhrase.text, voiceGender === 'female' ? 'male' : 'female', selectedAccent);
+  }, [isOpen, activePhrase.id, activePhrase.text, selectedAccent, voiceGender]);
+
+  // Initialize Speech Recognition (continuous + accent-aware + auto-resume while recording)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const SpeechRecognition =
@@ -171,17 +180,38 @@ export default function ShadowingModal({
         recognition.lang = selectedAccent;
 
         recognition.onresult = (event: any) => {
-          let current = '';
-          for (let i = 0; i < event.results.length; i++) {
-            current += event.results[i][0].transcript + ' ';
+          let finalizedDelta = '';
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const piece = event.results[i][0]?.transcript || '';
+            if (event.results[i].isFinal) {
+              finalizedDelta += piece + ' ';
+            } else {
+              interim += piece + ' ';
+            }
           }
-          const trimmed = current.trim();
-          transcriptRef.current = trimmed;
-          setUserTranscript(trimmed);
+          if (finalizedDelta.trim()) {
+            accumulatedTranscriptRef.current = (
+              accumulatedTranscriptRef.current + ' ' + finalizedDelta
+            ).trim();
+          }
+          const combined = (accumulatedTranscriptRef.current + ' ' + interim).trim();
+          transcriptRef.current = combined;
+          setUserTranscript(combined);
+        };
+
+        recognition.onend = () => {
+          if (isRecordingRef.current) {
+            try {
+              recognition.start();
+            } catch {}
+          }
         };
 
         recognition.onerror = (e: any) => {
-          console.warn('Speech recognition status:', e?.error);
+          if (e?.error !== 'no-speech' && e?.error !== 'aborted') {
+            console.warn('Speech recognition status:', e?.error);
+          }
         };
 
         recognitionRef.current = recognition;
@@ -228,7 +258,9 @@ export default function ShadowingModal({
 
   // Speak single word on click
   const speakSingleWord = (word: string) => {
+    if (!word) return;
     sound.playClick();
+    setIsPlaying(false);
     setSpeakingWord(word);
     speakTextWithGender(
       word,
@@ -245,15 +277,21 @@ export default function ShadowingModal({
   const startRecording = async () => {
     sound.playClick();
     transcriptRef.current = '';
+    accumulatedTranscriptRef.current = '';
+    isRecordingRef.current = true;
     recordStartMsRef.current = Date.now();
     setUserTranscript('');
     setSpeechAnalysis(null);
+    if (userAudioUrl) {
+      try { URL.revokeObjectURL(userAudioUrl); } catch {}
+    }
     setUserAudioUrl(null);
     audioChunksRef.current = [];
     setRecordingSeconds(0);
 
     stopSpeech();
     setIsPlaying(false);
+    setSpeakingWord(null);
 
     // Start speech recognition SYNCHRONOUSLY inside click gesture first
     if (recognitionRef.current) {
@@ -275,12 +313,16 @@ export default function ShadowingModal({
       };
 
       mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm;codecs=opus' });
+        const nativeMime =
+          mediaRecorder.mimeType ||
+          audioChunksRef.current[0]?.type ||
+          'audio/mp4';
+        const audioBlob = new Blob(audioChunksRef.current, { type: nativeMime });
         const url = URL.createObjectURL(audioBlob);
         setUserAudioUrl(url);
       };
 
-      mediaRecorder.start(100);
+      mediaRecorder.start(150);
       setIsRecording(true);
 
       if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
@@ -289,6 +331,8 @@ export default function ShadowingModal({
       }, 1000);
     } catch (err) {
       console.warn('Microphone error:', err);
+      isRecordingRef.current = false;
+      setIsRecording(false);
       if (recognitionRef.current) {
         try { recognitionRef.current.stop(); } catch {}
       }
@@ -299,6 +343,7 @@ export default function ShadowingModal({
   // Stop Recording & Analyze Pronunciation
   const stopRecordingAndAnalyze = () => {
     sound.playClick();
+    isRecordingRef.current = false;
     setIsRecording(false);
 
     if (recordIntervalRef.current) {
@@ -318,11 +363,11 @@ export default function ShadowingModal({
     }
 
     setTimeout(() => {
-      evaluateSpokenWords(transcriptRef.current || '');
-    }, 600);
+      evaluateSpokenWords(transcriptRef.current || accumulatedTranscriptRef.current || '');
+    }, 650);
   };
 
-  // Evaluate REAL pronunciation accuracy word by word
+  // Evaluate REAL pronunciation accuracy word by word (1-to-1 ordered matching)
   const evaluateSpokenWords = (spoken: string) => {
     const targetWords = activePhrase.text.split(/\s+/).filter(Boolean);
     const spokenTokens = (spoken || '')
@@ -334,10 +379,12 @@ export default function ShadowingModal({
     let correctCount = 0;
     let lastMatchIdx = -1;
     let orderedMatches = 0;
+    const usedTokenIndices = new Set<number>();
 
     const evaluatedWords = targetWords.map((original) => {
       const clean = original.toLowerCase().replace(/[^\w]/g, '');
-      const matchIdx = spokenTokens.findIndex((tok) => {
+      const matchIdx = spokenTokens.findIndex((tok, tIdx) => {
+        if (usedTokenIndices.has(tIdx)) return false;
         if (tok === clean) return true;
         if (clean.length >= 4 && Math.abs(tok.length - clean.length) <= 1) {
           let dist = Math.abs(tok.length - clean.length);
@@ -351,6 +398,7 @@ export default function ShadowingModal({
 
       const isCorrect = matchIdx !== -1;
       if (isCorrect) {
+        usedTokenIndices.add(matchIdx);
         correctCount++;
         if (matchIdx >= lastMatchIdx) {
           orderedMatches++;
@@ -672,6 +720,8 @@ export default function ShadowingModal({
                         key={acc}
                         onClick={() => {
                           sound.playClick();
+                          stopSpeech();
+                          setIsPlaying(false);
                           setSelectedAccent(acc);
                         }}
                         className={`px-2 py-1 rounded-lg font-bold transition-all cursor-pointer text-xs ${
@@ -699,7 +749,7 @@ export default function ShadowingModal({
                 <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white leading-relaxed font-sans">
                   &ldquo;
                   {activePhrase.text.split(' ').map((word, wIdx) => {
-                    const cleanW = word.replace(/[^\w]/g, '');
+                    const cleanW = word.replace(/^[^\w']+|[^\w']+$/g, '');
                     const isSpeakingThis = speakingWord === cleanW;
                     return (
                       <span

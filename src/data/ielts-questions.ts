@@ -1,9 +1,10 @@
 import { Question } from "@/types";
+import { shuffleQuestionListChoices } from "@/lib/question-utils";
 
 // Yu Academy - IELTS Academic 2026 Rasmiy Savollar Bazasi (Official British Council / IDP Pool)
 // Haqiqiy 1-ga-1 format: Academic Reading (40 savol: Passage 1-3) va Academic Listening (40 savol: Section 1-4)
 
-export const IELTS_READING_FULL_2026: Question[] = [
+const RAW_IELTS_READING_FULL_2026: Question[] = [
   // =========================================================================
   // 📖 PASSAGE 1: The Engineering of Ancient Andean Agricultural Terraces
   // Questions 1 - 13
@@ -1612,10 +1613,12 @@ By implementing machine-learning models trained on evolutionary protein sequence
   }
 ];
 
+export const IELTS_READING_FULL_2026: Question[] = shuffleQuestionListChoices(RAW_IELTS_READING_FULL_2026);
+
 // =========================================================================
 // 🎧 LISTENING FULL 2026 (40 SAVOL: SECTION 1 - 4)
 // =========================================================================
-export const IELTS_LISTENING_FULL_2026: Question[] = [
+const RAW_IELTS_LISTENING_FULL_2026: Question[] = [
   // --- SECTION 1: Everyday Dialogue (Q1 - Q10) ---
   {
     id: "ielts-l-01",
@@ -2976,5 +2979,7 @@ Jack: "We concluded that automated dynamic tariff incentives yield greater peak-
     tags: ["Listening", "Section 2", "Public Library Archive Tour"]
   }
 ];
+
+export const IELTS_LISTENING_FULL_2026: Question[] = shuffleQuestionListChoices(RAW_IELTS_LISTENING_FULL_2026);
 
 export const ALL_IELTS_QUESTIONS: Question[] = [...IELTS_READING_FULL_2026, ...IELTS_LISTENING_FULL_2026];

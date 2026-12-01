@@ -1,9 +1,10 @@
 import { Question } from "@/types";
+import { shuffleQuestionListChoices } from "@/lib/question-utils";
 
 // Yu Academy - Digital SAT 2026 Rasmiy Savollar Bazasi (Official College Board Pool)
 // Haqiqiy 1-ga-1 format: Math (44 savol = Module 1: 22 + Module 2: 22) va Reading & Writing (54 savol = Module 1: 27 + Module 2: 27)
 
-export const SAT_MATH_FULL_2026: Question[] = [
+const RAW_SAT_MATH_FULL_2026: Question[] = [
   // ==========================================
   // 🧮 MODULE 1 (22 QUESTIONS: Q1 - Q22)
   // ==========================================
@@ -1030,12 +1031,12 @@ export const SAT_MATH_FULL_2026: Question[] = [
     module: "Module 1",
     difficulty: "Easy",
     hasDesmos: true,
-    stimulus: "If 3(2x + 7) - 4x = 35, what is the value of 5x - 2?",
-    question: ["33", "28", "35", "40"],
-    options: 0,
-    correctIndex: "1-Qadam: 6x + 21 - 4x = 35 => 2x = 14 => x = 7.\n2-Qadam: So'ralgan ifoda: 5x - 2 = 5(7) - 2 = 33.\n3-Qadam: To'g'ri javob: 33.\n4-Qadam: Desmosda y = 3(2x + 7) - 4x va y = 35 kesishishini tekshiring.",
-    explanation: ["Algebra", "Linear Equations"],
-    tags: ["Math", "Math: Algebra", "2026 Pool"]
+    stimulus: "Solve the linear equation 3(2x + 7) - 4x = 35.",
+    question: "If 3(2x + 7) - 4x = 35, what is the value of 5x - 2?",
+    options: ["33", "28", "35", "40"],
+    correctIndex: 0,
+    explanation: "1-Qadam: 6x + 21 - 4x = 35 => 2x = 14 => x = 7.\n2-Qadam: So'ralgan ifoda: 5x - 2 = 5(7) - 2 = 33.\n3-Qadam: To'g'ri javob: 33.\n4-Qadam: Desmosda y = 3(2x + 7) - 4x va y = 35 kesishishini tekshiring.",
+    tags: ["Algebra", "Linear Equations", "Math"]
   },
   {
     id: "sat-m-50",
@@ -1078,12 +1079,12 @@ export const SAT_MATH_FULL_2026: Question[] = [
     module: "Module 2",
     difficulty: "Medium",
     hasDesmos: true,
-    stimulus: "The mean of a set of 8 distinct integers is 24. If the number 42 is added to the set, what is the new mean?",
-    question: ["26", "25", "28", "27"],
-    options: 0,
-    correctIndex: "1-Qadam: Dastlabki 8 ta sonning yig'indisi: 8 * 24 = 192.\n2-Qadam: Yangi son 42 qo'shilgach, jami yig'indi: 192 + 42 = 234.\n3-Qadam: Yangi elementlar soni 9 ta. Yangi o'rtacha qiymat: 234 / 9 = 26.\n4-Qadam: To'g'ri javob: 26.",
-    explanation: ["Problem Solving", "Statistics", "Mean"],
-    tags: ["Math", "Math: Problem Solving", "2026 Pool"]
+    stimulus: "A data set consists of 8 distinct integers with an arithmetic mean of 24.",
+    question: "If the number 42 is added to the set, what is the new arithmetic mean?",
+    options: ["26", "25", "28", "27"],
+    correctIndex: 0,
+    explanation: "1-Qadam: Dastlabki 8 ta sonning yig'indisi: 8 * 24 = 192.\n2-Qadam: Yangi son 42 qo'shilgach, jami yig'indi: 192 + 42 = 234.\n3-Qadam: Yangi elementlar soni 9 ta. Yangi o'rtacha qiymat: 234 / 9 = 26.\n4-Qadam: To'g'ri javob: 26.",
+    tags: ["Problem Solving", "Statistics", "Mean"]
   },
   {
     id: "sat-m-53",
@@ -1110,12 +1111,12 @@ export const SAT_MATH_FULL_2026: Question[] = [
     module: "Module 2",
     difficulty: "Hard",
     hasDesmos: true,
-    stimulus: "How many real solutions does the equation √(2x + 15) = x - 3 have?",
-    question: ["Exactly 1", "Exactly 2", "Infinitely many", "No real solutions"],
-    options: 0,
-    correctIndex: "1-Qadam: Ikkala tomonni kvadratga ko'taramiz: 2x + 15 = x² - 6x + 9.\n2-Qadam: x² - 8x - 6 = 0 emas, x² - 8x - 6 = 0 => (x - 7)(x - 1) emas, x² - 8x - 6 da x = [8 ± √(64 + 24)]/2.\n3-Qadam: Lekin x - 3 ≥ 0 (x ≥ 3) bo'lishi shart. Musbat ildiz x = (8 + √88)/2 ≈ 8.69 qanoatlantiradi, manfiy ildiz chet ildizdir.\n4-Qadam: To'g'ri javob: Exactly 1 real solution.",
-    explanation: ["Advanced Math", "Radical Equations", "Extraneous Roots"],
-    tags: ["Math", "Math: Advanced Math", "2026 Pool"]
+    stimulus: "Consider the radical equation √(2x + 15) = x - 3 in the real number system.",
+    question: "How many real solutions does the equation √(2x + 15) = x - 3 have?",
+    options: ["Exactly 1", "Exactly 2", "Infinitely many", "No real solutions"],
+    correctIndex: 0,
+    explanation: "1-Qadam: Ikkala tomonni kvadratga ko'taramiz: 2x + 15 = x² - 6x + 9 => x² - 8x - 6 = 0 => x = [8 ± √(64 + 24)]/2.\n2-Qadam: O'ng tomon x - 3 ≥ 0 (x ≥ 3) bo'lishi shart. Musbat ildiz x = (8 + √88)/2 ≈ 8.69 qanoatlantiradi, manfiy ildiz (≈ -0.69) esa chet ildizdir.\n3-Qadam: Demak, tenglamaning faqat 1 ta haqiqiy yechimi bor.\n4-Qadam: To'g'ri javob: Exactly 1.",
+    tags: ["Advanced Math", "Radical Equations", "Extraneous Roots"]
   },
   {
     id: "sat-m-55",
@@ -1759,10 +1760,12 @@ export const SAT_MATH_FULL_2026: Question[] = [
   }
 ];
 
+export const SAT_MATH_FULL_2026: Question[] = shuffleQuestionListChoices(RAW_SAT_MATH_FULL_2026);
+
 // ==========================================
 // 📖 READING & WRITING FULL 2026 (54 SAVOL)
 // ==========================================
-export const SAT_RW_FULL_2026: Question[] = [
+const RAW_SAT_RW_FULL_2026: Question[] = [
   // Module 1 (27 savol)
   {
     id: "sat-rw-01",
@@ -3214,6 +3217,8 @@ export const SAT_RW_FULL_2026: Question[] = [
     tags: ["Reading & Writing", "Standard English Conventions", "Modifiers"]
   }
 ];
+
+export const SAT_RW_FULL_2026: Question[] = shuffleQuestionListChoices(RAW_SAT_RW_FULL_2026);
 
 // Combine all SAT questions for quick access
 export const ALL_SAT_QUESTIONS: Question[] = [...SAT_MATH_FULL_2026, ...SAT_RW_FULL_2026];

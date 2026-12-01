@@ -368,17 +368,51 @@ function GameArenaRouter({
   }
 }
 
+/* SHARED DETERMINISTIC OPTION SHUFFLER FOR GAMES */
+type McqQuestion = {
+  prompt: string;
+  options: string[];
+  correct: number;
+  explanation: string;
+  category: string;
+};
+
+function getShuffledMcq(q: McqQuestion, salt: number): McqQuestion {
+  const tagged = q.options.map((opt, idx) => ({
+    opt,
+    isCorrect: idx === q.correct,
+  }));
+  let s = ((salt + 1) * 2654435761) >>> 0;
+  for (let i = tagged.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    const tmp = tagged[i];
+    tagged[i] = tagged[j];
+    tagged[j] = tmp;
+  }
+  return {
+    ...q,
+    options: tagged.map((t) => t.opt),
+    correct: Math.max(0, tagged.findIndex((t) => t.isCorrect)),
+  };
+}
+
 /* 1. TUG OF WAR */
 function TugOfWarGame({ onWin }: { onWin: (xp: number, label: string) => void }) {
   const [ropePos, setRopePos] = useState(50);
   const [qIdx, setQIdx] = useState(0);
+  const [pickedIdx, setPickedIdx] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [finished, setFinished] = useState<'won' | 'lost' | null>(null);
 
-  const q = HARD_IELTS_MCQS[qIdx % HARD_IELTS_MCQS.length];
+  const q = useMemo(
+    () => getShuffledMcq(HARD_IELTS_MCQS[qIdx % HARD_IELTS_MCQS.length], qIdx * 13 + 7),
+    [qIdx]
+  );
 
   const handleAnswer = (idx: number) => {
-    if (finished) return;
+    if (finished || pickedIdx !== null) return;
+    setPickedIdx(idx);
     if (idx === q.correct) {
       sound.playSuccess();
       const nextPos = Math.min(100, ropePos + 20);
@@ -395,6 +429,12 @@ function TugOfWarGame({ onWin }: { onWin: (xp: number, label: string) => void })
       setFeedback(`Xato! AI Examiner tortib ketdi (-15%). ${q.explanation}`);
       if (nextPos <= 0) setFinished('lost');
     }
+  };
+
+  const nextQuestion = () => {
+    setPickedIdx(null);
+    setFeedback(null);
+    setQIdx((p) => p + 1);
   };
 
   return (
@@ -419,12 +459,21 @@ function TugOfWarGame({ onWin }: { onWin: (xp: number, label: string) => void })
           <h4 className="text-xl font-black text-slate-900 dark:text-white">
             {finished === 'won' ? "G'alaba! Siz Cambridge AI ni yengdingiz (+180 XP)" : 'AI Examiner ustun keldi! Yana urinib ko‘ring'}
           </h4>
-          <button onClick={() => { setRopePos(50); setQIdx((p) => p + 1); setFeedback(null); setFinished(null); }} className="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs cursor-pointer">
+          <button
+            onClick={() => {
+              setRopePos(50);
+              setQIdx((p) => p + 1);
+              setPickedIdx(null);
+              setFeedback(null);
+              setFinished(null);
+            }}
+            className="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs cursor-pointer"
+          >
             Qaytadan o&apos;ynash
           </button>
         </div>
       ) : (
-        <McqCard q={q} feedback={feedback} onAnswer={handleAnswer} onNext={() => { setFeedback(null); setQIdx((p) => (p + 1) % HARD_IELTS_MCQS.length); }} />
+        <McqCard q={q} pickedIdx={pickedIdx} feedback={feedback} onAnswer={handleAnswer} onNext={nextQuestion} />
       )}
     </div>
   );
@@ -434,7 +483,9 @@ function TugOfWarGame({ onWin }: { onWin: (xp: number, label: string) => void })
 function SpinWheelGame({ onWin }: { onWin: (xp: number, label: string) => void }) {
   const [spinning, setSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
+  const [spinCount, setSpinCount] = useState(0);
   const [activeChallengeIdx, setActiveChallengeIdx] = useState<number | null>(null);
+  const [pickedIdx, setPickedIdx] = useState<number | null>(null);
   const [multiplier, setMultiplier] = useState(1);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -443,15 +494,23 @@ function SpinWheelGame({ onWin }: { onWin: (xp: number, label: string) => void }
     sound.playClick();
     setSpinning(true);
     setFeedback(null);
+    setPickedIdx(null);
     setRotation((prev) => prev + 720 + Math.floor(Math.random() * 360));
     setTimeout(() => {
       setSpinning(false);
+      setSpinCount((c) => c + 1);
       setActiveChallengeIdx(Math.floor(Math.random() * HARD_IELTS_MCQS.length));
       setMultiplier(Math.random() > 0.5 ? 2 : 1);
     }, 900);
   };
 
-  const q = activeChallengeIdx !== null ? HARD_IELTS_MCQS[activeChallengeIdx] : null;
+  const q = useMemo(
+    () =>
+      activeChallengeIdx !== null
+        ? getShuffledMcq(HARD_IELTS_MCQS[activeChallengeIdx], spinCount * 17 + activeChallengeIdx)
+        : null,
+    [activeChallengeIdx, spinCount]
+  );
 
   return (
     <div className="space-y-5">
@@ -482,9 +541,12 @@ function SpinWheelGame({ onWin }: { onWin: (xp: number, label: string) => void }
       {q && (
         <McqCard
           q={q}
+          pickedIdx={pickedIdx}
           badgeText={multiplier > 1 ? `🔥 ${multiplier}x XP BONUS` : undefined}
           feedback={feedback}
           onAnswer={(idx) => {
+            if (pickedIdx !== null) return;
+            setPickedIdx(idx);
             if (idx === q.correct) {
               setFeedback(`To'g'ri! +${80 * multiplier} XP — ${q.explanation}`);
               onWin(80 * multiplier, "IELTS G'ildirak sinovi!");
@@ -494,6 +556,7 @@ function SpinWheelGame({ onWin }: { onWin: (xp: number, label: string) => void }
             }
           }}
           onNext={() => spin()}
+          nextLabel="Yana aylantirish"
         />
       )}
     </div>
@@ -592,7 +655,15 @@ function AnagramGame({ onWin }: { onWin: (xp: number, label: string) => void }) 
   const item = HARD_IELTS_VOCAB[idx % HARD_IELTS_VOCAB.length];
   const letters = useMemo(() => {
     const arr = item.word.split('');
-    return arr.map((ch, i) => ({ ch, sortKey: (i * 7 + idx * 3) % arr.length })).sort((a, b) => a.sortKey - b.sortKey).map((x) => x.ch);
+    const mixed = arr
+      .map((ch, i) => ({ ch, sortKey: (i * 7 + (idx + 1) * 5) % (arr.length * 2 + 1) }))
+      .sort((a, b) => a.sortKey - b.sortKey)
+      .map((x) => x.ch);
+    if (mixed.join('') === item.word && mixed.length > 1) {
+      const first = mixed.shift()!;
+      mixed.push(first);
+    }
+    return mixed;
   }, [item.word, idx]);
 
   const builtWord = pickedIndices.map((i) => letters[i]).join('');
@@ -602,6 +673,7 @@ function AnagramGame({ onWin }: { onWin: (xp: number, label: string) => void }) 
     sound.playClick();
     const next = [...pickedIndices, letterIdx];
     setPickedIndices(next);
+    setStatus('playing');
     const candidate = next.map((i) => letters[i]).join('');
     if (candidate.length === item.word.length) {
       if (candidate === item.word) {
@@ -612,6 +684,13 @@ function AnagramGame({ onWin }: { onWin: (xp: number, label: string) => void }) 
         setStatus('wrong');
       }
     }
+  };
+
+  const handleBackspace = () => {
+    if (pickedIndices.length === 0 || status === 'won') return;
+    sound.playClick();
+    setPickedIndices((prev) => prev.slice(0, -1));
+    setStatus('playing');
   };
 
   return (
@@ -642,10 +721,15 @@ function AnagramGame({ onWin }: { onWin: (xp: number, label: string) => void }) 
           );
         })}
       </div>
-      <div className="flex justify-between items-center pt-2">
-        <button onClick={() => { setPickedIndices([]); setStatus('playing'); }} className="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer">
-          Tozalash
-        </button>
+      <div className="flex flex-wrap justify-between items-center gap-2 pt-2">
+        <div className="flex items-center gap-2">
+          <button onClick={handleBackspace} disabled={pickedIndices.length === 0 || status === 'won'} className="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer disabled:opacity-40">
+            ← Orqaga
+          </button>
+          <button onClick={() => { setPickedIndices([]); setStatus('playing'); }} className="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold cursor-pointer">
+            Tozalash
+          </button>
+        </div>
         {status === 'won' && <span className="text-xs font-black text-emerald-500">✓ To&apos;g&apos;ri! +120 XP</span>}
         {status === 'wrong' && <span className="text-xs font-black text-rose-500">✗ Noto&apos;g&apos;ri tartib! Qayta tering</span>}
         <button onClick={() => { setIdx((p) => (p + 1) % HARD_IELTS_VOCAB.length); setPickedIndices([]); setStatus('playing'); }} className="px-4 py-2 rounded-xl bg-teal-500 text-white text-xs font-bold cursor-pointer">
@@ -659,13 +743,16 @@ function AnagramGame({ onWin }: { onWin: (xp: number, label: string) => void }) 
 /* 5. WHICH STRONGER */
 function WhichStrongerGame({ onWin }: { onWin: (xp: number, label: string) => void }) {
   const [idx, setIdx] = useState(0);
+  const [pickedSide, setPickedSide] = useState<'A' | 'B' | null>(null);
   const [result, setResult] = useState<'ok' | 'err' | null>(null);
   const duel = BAND_9_COMPARISON_DUELS[idx % BAND_9_COMPARISON_DUELS.length];
-  const strongFirst = idx % 2 === 0;
+  const strongFirst = ((idx * 3 + duel.topic.length) % 2) === 1;
   const firstText = strongFirst ? duel.strong : duel.weak;
   const secondText = strongFirst ? duel.weak : duel.strong;
 
-  const choose = (pickedStrong: boolean) => {
+  const choose = (side: 'A' | 'B', pickedStrong: boolean) => {
+    if (result !== null) return;
+    setPickedSide(side);
     if (pickedStrong) {
       setResult('ok');
       onWin(90, 'Band 9 Academic Precision!');
@@ -682,11 +769,31 @@ function WhichStrongerGame({ onWin }: { onWin: (xp: number, label: string) => vo
         Qaysi jumla Cambridge Examiner tomonidan Band 8.5–9.0 ga loyiq deb baholanadi?
       </h4>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <button onClick={() => choose(strongFirst)} className="p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/70 text-left text-sm font-semibold text-slate-800 dark:text-slate-100 transition-all cursor-pointer">
+        <button
+          disabled={result !== null}
+          onClick={() => choose('A', strongFirst)}
+          className={`p-5 rounded-2xl border-2 text-left text-sm font-semibold transition-all cursor-pointer ${
+            result !== null && strongFirst
+              ? 'border-emerald-500 bg-emerald-500/10 text-slate-900 dark:text-white'
+              : pickedSide === 'A' && !strongFirst
+              ? 'border-rose-500 bg-rose-500/10 text-slate-900 dark:text-white'
+              : 'border-slate-200 dark:border-slate-700 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100'
+          }`}
+        >
           <span className="text-xs font-black text-indigo-500 block mb-2">Variant A</span>
           &ldquo;{firstText}&rdquo;
         </button>
-        <button onClick={() => choose(!strongFirst)} className="p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/70 text-left text-sm font-semibold text-slate-800 dark:text-slate-100 transition-all cursor-pointer">
+        <button
+          disabled={result !== null}
+          onClick={() => choose('B', !strongFirst)}
+          className={`p-5 rounded-2xl border-2 text-left text-sm font-semibold transition-all cursor-pointer ${
+            result !== null && !strongFirst
+              ? 'border-emerald-500 bg-emerald-500/10 text-slate-900 dark:text-white'
+              : pickedSide === 'B' && strongFirst
+              ? 'border-rose-500 bg-rose-500/10 text-slate-900 dark:text-white'
+              : 'border-slate-200 dark:border-slate-700 hover:border-indigo-500 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100'
+          }`}
+        >
           <span className="text-xs font-black text-indigo-500 block mb-2">Variant B</span>
           &ldquo;{secondText}&rdquo;
         </button>
@@ -697,7 +804,7 @@ function WhichStrongerGame({ onWin }: { onWin: (xp: number, label: string) => vo
         </div>
       )}
       <div className="flex justify-end">
-        <button onClick={() => { setResult(null); setIdx((p) => (p + 1) % BAND_9_COMPARISON_DUELS.length); }} className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
+        <button onClick={() => { setResult(null); setPickedSide(null); setIdx((p) => (p + 1) % BAND_9_COMPARISON_DUELS.length); }} className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold cursor-pointer">
           Keyingi taqqoslash →
         </button>
       </div>
@@ -708,18 +815,26 @@ function WhichStrongerGame({ onWin }: { onWin: (xp: number, label: string) => vo
 /* 6. MYSTERY BOX */
 function MysteryBoxGame({ onWin }: { onWin: (xp: number, label: string) => void }) {
   const [opened, setOpened] = useState<number[]>([]);
-  const [currentQIdx, setCurrentQIdx] = useState<number | null>(null);
+  const [currentBox, setCurrentBox] = useState<number | null>(null);
+  const [pickedIdx, setPickedIdx] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const openBox = (boxIdx: number) => {
     if (opened.includes(boxIdx)) return;
     sound.playClick();
     setOpened((prev) => [...prev, boxIdx]);
-    setCurrentQIdx((boxIdx * 2) % HARD_IELTS_MCQS.length);
+    setCurrentBox(boxIdx);
+    setPickedIdx(null);
     setFeedback(null);
   };
 
-  const q = currentQIdx !== null ? HARD_IELTS_MCQS[currentQIdx] : null;
+  const q = useMemo(
+    () =>
+      currentBox !== null
+        ? getShuffledMcq(HARD_IELTS_MCQS[(currentBox * 3 + 1) % HARD_IELTS_MCQS.length], currentBox * 23 + 5)
+        : null,
+    [currentBox]
+  );
 
   return (
     <div className="space-y-5">
@@ -743,9 +858,12 @@ function MysteryBoxGame({ onWin }: { onWin: (xp: number, label: string) => void 
       {q ? (
         <McqCard
           q={q}
-          badgeText="🎁 Sirli Quti Sinovi"
+          pickedIdx={pickedIdx}
+          badgeText={`🎁 Quti #${(currentBox ?? 0) + 1} Sinovi`}
           feedback={feedback}
           onAnswer={(idx) => {
+            if (pickedIdx !== null) return;
+            setPickedIdx(idx);
             if (idx === q.correct) {
               setFeedback(`Ajoyib! +110 XP — ${q.explanation}`);
               onWin(110, 'Sirli IELTS Quti yechimi!');
@@ -834,23 +952,42 @@ function WordSearchGame({ onWin }: { onWin: (xp: number, label: string) => void 
 function FishingGame({ onWin }: { onWin: (xp: number, label: string) => void }) {
   const [round, setRound] = useState(0);
   const [score, setScore] = useState(0);
+  const [locked, setLocked] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
   const target = HARD_IELTS_VOCAB[round % HARD_IELTS_VOCAB.length];
   const options = useMemo(() => {
-    const distractors = HARD_IELTS_VOCAB.filter((v) => v.word !== target.word).slice(0, 3).map((v) => ({ label: v.synonym, correct: false }));
-    return [{ label: target.synonym, correct: true }, ...distractors].sort((a, b) => a.label.localeCompare(b.label));
+    const pool = HARD_IELTS_VOCAB.filter((v) => v.word !== target.word);
+    const distractors = [
+      pool[(round * 3) % pool.length],
+      pool[(round * 3 + 4) % pool.length],
+      pool[(round * 3 + 8) % pool.length],
+    ].map((v) => ({ label: v.synonym, correct: false }));
+    const all = [{ label: target.synonym, correct: true }, ...distractors];
+    const rot = (round * 3 + 1) % all.length;
+    return [...all.slice(rot), ...all.slice(0, rot)];
   }, [round, target]);
 
   const catchFish = (isCorrect: boolean, label: string) => {
+    if (locked) return;
+    setLocked(true);
     if (isCorrect) {
-      setScore(score + 1);
+      setScore((s) => s + 1);
       setFeedback(`🎣 Tutildi! "${target.word}" = "${label}" (${target.uz})`);
       onWin(75, `Baliq ovlash: ${target.word}`);
-      setTimeout(() => { setFeedback(null); setRound((r) => r + 1); }, 900);
+      setTimeout(() => {
+        setFeedback(null);
+        setLocked(false);
+        setRound((r) => r + 1);
+      }, 950);
     } else {
       sound.playError();
-      setFeedback(`❌ Noto'g'ri baliq! "${target.word}" so'zining sinonimi "${target.synonym}".`);
+      setFeedback(`❌ Noto'g'ri baliq! "${target.word}" so'zining sinonimi "${target.synonym}". Keyingisi...`);
+      setTimeout(() => {
+        setFeedback(null);
+        setLocked(false);
+        setRound((r) => r + 1);
+      }, 1300);
     }
   };
 
@@ -869,7 +1006,12 @@ function FishingGame({ onWin }: { onWin: (xp: number, label: string) => void }) 
       </div>
       <div className="grid grid-cols-2 gap-3.5">
         {options.map((opt, i) => (
-          <button key={i} onClick={() => catchFish(opt.correct, opt.label)} className="p-5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border-2 border-sky-200 dark:border-sky-800 hover:border-sky-500 hover:scale-[1.03] transition-all flex items-center justify-between cursor-pointer">
+          <button
+            key={i}
+            disabled={locked}
+            onClick={() => catchFish(opt.correct, opt.label)}
+            className="p-5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border-2 border-sky-200 dark:border-sky-800 hover:border-sky-500 hover:scale-[1.03] transition-all flex items-center justify-between cursor-pointer disabled:opacity-70"
+          >
             <span className="text-2xl">🐠</span>
             <span className="text-sm sm:text-base font-black text-slate-900 dark:text-white">{opt.label}</span>
             <span className="text-xs text-sky-500 font-bold">Tutish</span>
@@ -1012,28 +1154,37 @@ function GravityMeteorGame({ onWin }: { onWin: (xp: number, label: string) => vo
 
   const target = HARD_IELTS_VOCAB[idx % HARD_IELTS_VOCAB.length];
   const choices = useMemo(() => {
-    const wrong = HARD_IELTS_VOCAB.filter((v) => v.word !== target.word).slice(0, 3).map((v) => ({ label: v.synonym, ok: false }));
-    return [{ label: target.synonym, ok: true }, ...wrong].sort((a, b) => a.label.localeCompare(b.label));
+    const pool = HARD_IELTS_VOCAB.filter((v) => v.word !== target.word);
+    const wrong = [
+      pool[(idx * 5 + 1) % pool.length],
+      pool[(idx * 5 + 4) % pool.length],
+      pool[(idx * 5 + 7) % pool.length],
+    ].map((v) => ({ label: v.synonym, ok: false }));
+    const all = [{ label: target.synonym, ok: true }, ...wrong];
+    const rot = (idx * 3 + 2) % all.length;
+    return [...all.slice(rot), ...all.slice(0, rot)];
   }, [idx, target]);
 
   useEffect(() => {
     if (gameOver) return;
     const t = setInterval(() => {
-      setAltitude((a) => {
-        if (a >= 100) {
-          sound.playError();
-          setLives((l) => {
-            if (l <= 1) setGameOver(true);
-            return l - 1;
-          });
-          setIdx((i) => i + 1);
-          return 0;
-        }
-        return a + (3.2 + wave * 0.7);
-      });
+      setAltitude((a) => Math.min(100, a + (2.6 + wave * 0.55)));
     }, 240);
     return () => clearInterval(t);
   }, [gameOver, wave]);
+
+  // Separate effect prevents React StrictMode double life-decrement bug
+  useEffect(() => {
+    if (altitude < 100 || gameOver) return;
+    sound.playError();
+    setAltitude(0);
+    setIdx((i) => i + 1);
+    setLives((l) => {
+      const nl = l - 1;
+      if (nl <= 0) setGameOver(true);
+      return nl;
+    });
+  }, [altitude, gameOver]);
 
   const shoot = (ok: boolean) => {
     if (gameOver) return;
@@ -1049,14 +1200,14 @@ function GravityMeteorGame({ onWin }: { onWin: (xp: number, label: string) => vo
       }
     } else {
       sound.playError();
-      setAltitude((a) => Math.min(95, a + 20));
+      setAltitude((a) => Math.min(95, a + 18));
     }
   };
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center text-xs font-black bg-slate-900 text-white p-3.5 rounded-2xl border border-cyan-500/30">
-        <span>❤️ Qalqon: {lives}/3</span>
+        <span>❤️ Qalqon: {Math.max(0, lives)}/3</span>
         <span className="text-amber-300">🌊 To&apos;lqin: {wave}</span>
         <span className="text-cyan-300">☄️ Yo&apos;q qilingan: {stopped}</span>
       </div>
@@ -1189,15 +1340,20 @@ function CrosswordGame({ onWin }: { onWin: (xp: number, label: string) => void }
 /* 13. PRO 3D NITRO RACE */
 function Pro3DRaceGame({ onWin }: { onWin: (xp: number, label: string) => void }) {
   const [qIdx, setQIdx] = useState(0);
+  const [pickedIdx, setPickedIdx] = useState<number | null>(null);
   const [speedKmh, setSpeedKmh] = useState(120);
   const [distancePct, setDistancePct] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [finished, setFinished] = useState(false);
 
-  const q = HARD_IELTS_MCQS[qIdx % HARD_IELTS_MCQS.length];
+  const q = useMemo(
+    () => getShuffledMcq(HARD_IELTS_MCQS[(qIdx + 2) % HARD_IELTS_MCQS.length], qIdx * 19 + 11),
+    [qIdx]
+  );
 
   const handleAnswer = (idx: number) => {
-    if (finished) return;
+    if (finished || pickedIdx !== null) return;
+    setPickedIdx(idx);
     if (idx === q.correct) {
       sound.playSuccess();
       const nextDist = Math.min(100, distancePct + 20);
@@ -1238,12 +1394,12 @@ function Pro3DRaceGame({ onWin }: { onWin: (xp: number, label: string) => void }
         <div className="p-6 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
           <div className="text-4xl">🏆</div>
           <h4 className="text-xl font-black text-emerald-600 dark:text-emerald-300">Marra #1! Siz 3D Nitro poygada g&apos;olib bo&apos;ldingiz (+220 XP)</h4>
-          <button onClick={() => { setDistancePct(0); setSpeedKmh(120); setFinished(false); setFeedback(null); setQIdx((p) => p + 1); }} className="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs cursor-pointer">
+          <button onClick={() => { setDistancePct(0); setSpeedKmh(120); setFinished(false); setPickedIdx(null); setFeedback(null); setQIdx((p) => p + 1); }} className="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs cursor-pointer">
             Yana poyga qilish
           </button>
         </div>
       ) : (
-        <McqCard q={q} feedback={feedback} onAnswer={handleAnswer} onNext={() => { setFeedback(null); setQIdx((p) => (p + 1) % HARD_IELTS_MCQS.length); }} />
+        <McqCard q={q} pickedIdx={pickedIdx} feedback={feedback} onAnswer={handleAnswer} onNext={() => { setPickedIdx(null); setFeedback(null); setQIdx((p) => p + 1); }} />
       )}
     </div>
   );
@@ -1252,20 +1408,26 @@ function Pro3DRaceGame({ onWin }: { onWin: (xp: number, label: string) => void }
 /* 14. PRO LIVE BLITZ LEADERBOARD */
 function ProLiveLeaderboardGame({ onWin }: { onWin: (xp: number, label: string) => void }) {
   const [qIdx, setQIdx] = useState(0);
+  const [pickedIdx, setPickedIdx] = useState<number | null>(null);
   const [myPoints, setMyPoints] = useState(0);
   const [streak, setStreak] = useState(0);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
-  const q = HARD_IELTS_MCQS[qIdx % HARD_IELTS_MCQS.length];
+  const q = useMemo(
+    () => getShuffledMcq(HARD_IELTS_MCQS[(qIdx + 4) % HARD_IELTS_MCQS.length], qIdx * 29 + 3),
+    [qIdx]
+  );
+
   const rivals = [
     { name: 'Siz (Jonli)', pts: myPoints, me: true },
-    { name: 'Madina K. (Band 8.5)', pts: 420, me: false },
-    { name: 'Sardor B. (Band 8.0)', pts: 310, me: false },
+    { name: 'Madina K. (Band 8.5)', pts: 420 + Math.min(80, qIdx * 15), me: false },
+    { name: 'Sardor B. (Band 8.0)', pts: 310 + Math.min(75, qIdx * 10), me: false },
   ].sort((a, b) => b.pts - a.pts);
 
   const handleAnswer = (idx: number) => {
-    if (done) return;
+    if (done || pickedIdx !== null) return;
+    setPickedIdx(idx);
     if (idx === q.correct) {
       sound.playSuccess();
       const nextStreak = streak + 1;
@@ -1305,12 +1467,12 @@ function ProLiveLeaderboardGame({ onWin }: { onWin: (xp: number, label: string) 
         <div className="p-6 rounded-3xl bg-indigo-500/15 border border-indigo-500/30 text-center space-y-3">
           <div className="text-4xl">🥇</div>
           <h4 className="text-xl font-black text-indigo-600 dark:text-indigo-300">Jonli Arenada #1 o&apos;rin! (+210 XP)</h4>
-          <button onClick={() => { setMyPoints(0); setStreak(0); setDone(false); setFeedback(null); setQIdx((p) => p + 1); }} className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-black text-xs cursor-pointer">
+          <button onClick={() => { setMyPoints(0); setStreak(0); setDone(false); setPickedIdx(null); setFeedback(null); setQIdx((p) => p + 1); }} className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-black text-xs cursor-pointer">
             Yangi Live Raund
           </button>
         </div>
       ) : (
-        <McqCard q={q} feedback={feedback} onAnswer={handleAnswer} onNext={() => { setFeedback(null); setQIdx((p) => (p + 1) % HARD_IELTS_MCQS.length); }} />
+        <McqCard q={q} pickedIdx={pickedIdx} feedback={feedback} onAnswer={handleAnswer} onNext={() => { setPickedIdx(null); setFeedback(null); setQIdx((p) => p + 1); }} />
       )}
     </div>
   );
@@ -1319,6 +1481,7 @@ function ProLiveLeaderboardGame({ onWin }: { onWin: (xp: number, label: string) 
 /* 15. TRACK / FLASH CARD / MARATHON (FREE) */
 function TrackBlitzGame({ game, onWin }: { game: IeltsGameMeta; onWin: (xp: number, label: string) => void }) {
   const [qIdx, setQIdx] = useState(0);
+  const [pickedIdx, setPickedIdx] = useState<number | null>(null);
   const [streak, setStreak] = useState(0);
   const [progress, setProgress] = useState(0);
   const [timeLeft, setTimeLeft] = useState(60);
@@ -1326,7 +1489,10 @@ function TrackBlitzGame({ game, onWin }: { game: IeltsGameMeta; onWin: (xp: numb
   const [done, setDone] = useState(false);
 
   const totalRounds = 5;
-  const q = HARD_IELTS_MCQS[qIdx % HARD_IELTS_MCQS.length];
+  const q = useMemo(
+    () => getShuffledMcq(HARD_IELTS_MCQS[(qIdx + game.title.length) % HARD_IELTS_MCQS.length], qIdx * 31 + game.title.length),
+    [qIdx, game.title]
+  );
 
   useEffect(() => {
     if (done) return;
@@ -1343,7 +1509,8 @@ function TrackBlitzGame({ game, onWin }: { game: IeltsGameMeta; onWin: (xp: numb
   }, [done]);
 
   const handleAnswer = (idx: number) => {
-    if (done) return;
+    if (done || pickedIdx !== null) return;
+    setPickedIdx(idx);
     if (idx === q.correct) {
       sound.playSuccess();
       const nextProg = progress + 1;
@@ -1382,12 +1549,12 @@ function TrackBlitzGame({ game, onWin }: { game: IeltsGameMeta; onWin: (xp: numb
           <h4 className="text-xl font-black text-slate-900 dark:text-white">
             {progress >= totalRounds ? `${game.title} muvaffaqiyatli yakunlandi!` : `Vaqt tugadi! ${progress}/${totalRounds} bosqich bajarildi.`}
           </h4>
-          <button onClick={() => { setProgress(0); setStreak(0); setTimeLeft(60); setFeedback(null); setDone(false); setQIdx((p) => (p + 1) % HARD_IELTS_MCQS.length); }} className="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer">
+          <button onClick={() => { setProgress(0); setStreak(0); setTimeLeft(60); setPickedIdx(null); setFeedback(null); setDone(false); setQIdx((p) => p + 1); }} className="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer">
             Qayta o&apos;ynash
           </button>
         </div>
       ) : (
-        <McqCard q={q} feedback={feedback} onAnswer={handleAnswer} onNext={() => { setFeedback(null); setQIdx((p) => (p + 1) % HARD_IELTS_MCQS.length); }} />
+        <McqCard q={q} pickedIdx={pickedIdx} feedback={feedback} onAnswer={handleAnswer} onNext={() => { setPickedIdx(null); setFeedback(null); setQIdx((p) => p + 1); }} />
       )}
     </div>
   );
@@ -1396,17 +1563,22 @@ function TrackBlitzGame({ game, onWin }: { game: IeltsGameMeta; onWin: (xp: numb
 /* SHARED HARD IELTS MCQ CARD */
 function McqCard({
   q,
+  pickedIdx,
   badgeText,
   feedback,
   onAnswer,
   onNext,
+  nextLabel = 'Keyingi savol',
 }: {
   q: { prompt: string; options: string[]; correct: number; explanation: string; category: string };
+  pickedIdx: number | null;
   badgeText?: string;
   feedback: string | null;
   onAnswer: (idx: number) => void;
   onNext?: () => void;
+  nextLabel?: string;
 }) {
+  const answered = pickedIdx !== null;
   return (
     <div className="p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-4">
       <div className="flex items-center justify-between text-xs">
@@ -1415,17 +1587,43 @@ function McqCard({
       </div>
       <p className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">{q.prompt}</p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-        {q.options.map((opt, i) => (
-          <button key={i} onClick={() => onAnswer(i)} className="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:bg-cyan-500/10 text-left transition-all cursor-pointer">
-            {String.fromCharCode(65 + i)}) {opt}
-          </button>
-        ))}
+        {q.options.map((opt, i) => {
+          const isPicked = pickedIdx === i;
+          const isTrue = i === q.correct;
+          let cls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 hover:border-cyan-500 hover:bg-cyan-500/10';
+          if (answered) {
+            if (isTrue) {
+              cls = 'border-emerald-500 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200';
+            } else if (isPicked) {
+              cls = 'border-rose-500 bg-rose-500/15 text-rose-700 dark:text-rose-200';
+            } else {
+              cls = 'border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 text-slate-400 opacity-70';
+            }
+          }
+          return (
+            <button
+              key={i}
+              disabled={answered}
+              onClick={() => onAnswer(i)}
+              className={`p-3.5 rounded-2xl border-2 text-xs sm:text-sm font-bold text-left transition-all ${answered ? 'cursor-default' : 'cursor-pointer'} ${cls}`}
+            >
+              {String.fromCharCode(65 + i)}) {opt}
+            </button>
+          );
+        })}
       </div>
-      {feedback && <div className="p-3.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-900 dark:text-cyan-200 font-medium">{feedback}</div>}
+      {feedback && (
+        <div className={`p-3.5 rounded-2xl border text-xs font-medium ${pickedIdx === q.correct ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-900 dark:text-rose-200'}`}>
+          {feedback}
+        </div>
+      )}
       {onNext && (
         <div className="flex justify-end">
-          <button onClick={() => { sound.playClick(); onNext(); }} className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs flex items-center gap-1.5 cursor-pointer">
-            <span>Keyingi savol</span>
+          <button
+            onClick={() => { sound.playClick(); onNext(); }}
+            className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs flex items-center gap-1.5 cursor-pointer hover:brightness-105"
+          >
+            <span>{nextLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>

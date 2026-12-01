@@ -1,4 +1,5 @@
 import { Question } from '@/types';
+import { shuffleQuestionChoices } from '@/lib/question-utils';
 import { SAT_MATH_FULL_2026, SAT_RW_FULL_2026 } from './sat-questions';
 import { IELTS_READING_FULL_2026, IELTS_LISTENING_FULL_2026 } from './ielts-questions';
 import {
@@ -275,12 +276,14 @@ export function getQuestionsForPackage(pkg: MockTestPackage): Question[] {
 
   for (let i = 0; i < count; i++) {
     const origQ = basePool[(shift + i) % basePool.length];
-    rotated.push({
-      ...origQ,
-      id: `${pkg.id}-q-${i + 1}`,
-      examSession: `${pkg.title}`,
-      tags: [...(origQ.tags || []), pkg.topic, pkg.badge],
-    });
+    rotated.push(
+      shuffleQuestionChoices({
+        ...origQ,
+        id: `${pkg.id}-q-${i + 1}`,
+        examSession: `${pkg.title}`,
+        tags: [...(origQ.tags || []), pkg.topic, pkg.badge],
+      })
+    );
   }
 
   return rotated;

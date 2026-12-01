@@ -20,7 +20,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
-import { speakTextWithGender, stopSpeech, registerAudioElement } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, preloadSpeechAudio, registerAudioElement } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import {
@@ -75,6 +75,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
   const recognitionRef = useRef<any>(null);
   const recordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const transcriptRef = useRef<string>('');
+  const accumulatedTranscriptRef = useRef<string>('');
+  const isRecordingRef = useRef<boolean>(false);
   const recordStartMsRef = useRef<number>(0);
 
   // Filtered Phrases
@@ -108,18 +110,32 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     return filteredPhrases.findIndex((p) => p.id === activePhrase.id);
   }, [filteredPhrases, activePhrase]);
 
+  // Preload Studio Neural Audio (both Female and Male) whenever active phrase or accent changes
+  useEffect(() => {
+    if (!activePhrase?.text) return;
+    preloadSpeechAudio(activePhrase.text, voiceGender, selectedAccent);
+    preloadSpeechAudio(activePhrase.text, voiceGender === 'female' ? 'male' : 'female', selectedAccent);
+  }, [activePhrase.id, activePhrase.text, selectedAccent, voiceGender]);
+
   // Cleanup on unmount
   useEffect(() => {
     return () => {
+      isRecordingRef.current = false;
       stopSpeech();
       if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        try {
+          mediaRecorderRef.current.stop();
+          mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
+        } catch {}
+      }
       if (userAudioPlayerRef.current) {
         userAudioPlayerRef.current.pause();
       }
     };
   }, []);
 
-  // Initialize Speech Recognition (continuous + accent-aware + real ref tracking)
+  // Initialize Speech Recognition (continuous + accent-aware + auto-resume while recording)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const SpeechRecognition =
@@ -132,17 +148,38 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         recognition.lang = selectedAccent;
 
         recognition.onresult = (event: any) => {
-          let current = '';
-          for (let i = 0; i < event.results.length; i++) {
-            current += event.results[i][0].transcript + ' ';
+          let finalizedDelta = '';
+          let interim = '';
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const piece = event.results[i][0]?.transcript || '';
+            if (event.results[i].isFinal) {
+              finalizedDelta += piece + ' ';
+            } else {
+              interim += piece + ' ';
+            }
           }
-          const trimmed = current.trim();
-          transcriptRef.current = trimmed;
-          setUserTranscript(trimmed);
+          if (finalizedDelta.trim()) {
+            accumulatedTranscriptRef.current = (
+              accumulatedTranscriptRef.current + ' ' + finalizedDelta
+            ).trim();
+          }
+          const combined = (accumulatedTranscriptRef.current + ' ' + interim).trim();
+          transcriptRef.current = combined;
+          setUserTranscript(combined);
+        };
+
+        recognition.onend = () => {
+          if (isRecordingRef.current) {
+            try {
+              recognition.start();
+            } catch {}
+          }
         };
 
         recognition.onerror = (e: any) => {
-          console.warn('Speech recognition status:', e?.error);
+          if (e?.error !== 'no-speech' && e?.error !== 'aborted') {
+            console.warn('Speech recognition status:', e?.error);
+          }
         };
 
         recognitionRef.current = recognition;
@@ -189,7 +226,9 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
   // Speak single word on click
   const speakSingleWord = (word: string) => {
+    if (!word) return;
     sound.playClick();
+    setIsPlaying(false);
     setSpeakingWord(word);
     speakTextWithGender(
       word,
@@ -206,9 +245,14 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
   const startRecording = async () => {
     sound.playClick();
     transcriptRef.current = '';
+    accumulatedTranscriptRef.current = '';
+    isRecordingRef.current = true;
     recordStartMsRef.current = Date.now();
     setUserTranscript('');
     setSpeechAnalysis(null);
+    if (userAudioUrl) {
+      try { URL.revokeObjectURL(userAudioUrl); } catch {}
+    }
     setUserAudioUrl(null);
     audioChunksRef.current = [];
     setRecordingSeconds(0);
@@ -216,6 +260,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     // Stop native speech if playing
     stopSpeech();
     setIsPlaying(false);
+    setSpeakingWord(null);
 
     // Start speech recognition SYNCHRONOUSLY inside click gesture first (Safari/Chrome compatibility)
     if (recognitionRef.current) {
@@ -237,21 +282,27 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
       };
 
       mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm;codecs=opus' });
+        // Use native container MIME type (audio/mp4 on Safari, audio/webm on Chrome)
+        const nativeMime =
+          mediaRecorder.mimeType ||
+          audioChunksRef.current[0]?.type ||
+          'audio/mp4';
+        const audioBlob = new Blob(audioChunksRef.current, { type: nativeMime });
         const url = URL.createObjectURL(audioBlob);
         setUserAudioUrl(url);
       };
 
-      mediaRecorder.start(100);
+      mediaRecorder.start(150);
       setIsRecording(true);
 
-      // Start recording seconds timer
       if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
       recordIntervalRef.current = setInterval(() => {
         setRecordingSeconds((prev) => prev + 1);
       }, 1000);
     } catch (err) {
       console.warn('Microphone error:', err);
+      isRecordingRef.current = false;
+      setIsRecording(false);
       if (recognitionRef.current) {
         try { recognitionRef.current.stop(); } catch {}
       }
@@ -262,6 +313,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
   // Stop Recording & Analyze Pronunciation
   const stopRecordingAndAnalyze = () => {
     sound.playClick();
+    isRecordingRef.current = false;
     setIsRecording(false);
 
     if (recordIntervalRef.current) {
@@ -282,11 +334,11 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
     // Wait briefly for final SpeechRecognition flush then evaluate real spoken transcript
     setTimeout(() => {
-      evaluateSpokenWords(transcriptRef.current || '');
-    }, 600);
+      evaluateSpokenWords(transcriptRef.current || accumulatedTranscriptRef.current || '');
+    }, 650);
   };
 
-  // Evaluate REAL pronunciation & fluency accuracy word by word (no fake floor)
+  // Evaluate REAL pronunciation & fluency accuracy word by word (1-to-1 ordered token matching)
   const evaluateSpokenWords = (spoken: string) => {
     const targetWords = activePhrase.text.split(/\s+/).filter(Boolean);
     const spokenTokens = (spoken || '')
@@ -298,12 +350,13 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     let correctCount = 0;
     let lastMatchIdx = -1;
     let orderedMatches = 0;
+    const usedTokenIndices = new Set<number>();
 
     const evaluatedWords = targetWords.map((original) => {
       const clean = original.toLowerCase().replace(/[^\w]/g, '');
       const matchIdx = spokenTokens.findIndex((tok, tIdx) => {
+        if (usedTokenIndices.has(tIdx)) return false;
         if (tok === clean) return true;
-        // Strict fuzzy match only for words >= 4 chars (1 typo allowed)
         if (clean.length >= 4 && Math.abs(tok.length - clean.length) <= 1) {
           let dist = Math.abs(tok.length - clean.length);
           for (let i = 0; i < Math.min(tok.length, clean.length); i++) {
@@ -316,6 +369,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
       const isCorrect = matchIdx !== -1;
       if (isCorrect) {
+        usedTokenIndices.add(matchIdx);
         correctCount++;
         if (matchIdx >= lastMatchIdx) {
           orderedMatches++;
@@ -575,6 +629,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                       key={acc}
                       onClick={() => {
                         sound.playClick();
+                        stopSpeech();
+                        setIsPlaying(false);
                         setSelectedAccent(acc);
                       }}
                       className={`px-2 py-1 rounded-lg font-bold transition-all cursor-pointer text-xs ${
@@ -602,7 +658,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
               <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white leading-relaxed font-sans">
                 &ldquo;
                 {activePhrase.text.split(' ').map((word, wIdx) => {
-                  const cleanW = word.replace(/[^\w]/g, '');
+                  const cleanW = word.replace(/^[^\w']+|[^\w']+$/g, '');
                   const isSpeakingThis = speakingWord === cleanW;
                   return (
                     <span

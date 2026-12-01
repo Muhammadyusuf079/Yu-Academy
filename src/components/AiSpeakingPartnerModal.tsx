@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useGamification } from '@/lib/xp-store';
-import { speakTextWithGender, stopSpeech } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, preloadSpeechAudio } from '@/lib/speech';
 import confetti from 'canvas-confetti';
 
 interface AiSpeakingPartnerModalProps {
@@ -118,26 +118,30 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
 
   const prompt = SPEAKING_PROMPTS[currentPromptIdx];
 
-  // Preload and cache browser voices
+  // Preload browser voices & Neural /api/tts MP3 for active prompt
   useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-
+    if (typeof window === 'undefined') return;
     const loadVoices = () => {
-      const v = window.speechSynthesis.getVoices();
-      if (v && v.length > 0) {
-        setBrowserVoices(v);
-      }
+      const v = window.speechSynthesis?.getVoices?.();
+      if (v && v.length > 0) setBrowserVoices(v);
     };
-
-    loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
+    }
     return () => {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    preloadSpeechAudio(prompt.examinerPrompt, voiceGender, 'en-US');
+    preloadSpeechAudio(prompt.examinerPrompt, voiceGender === 'female' ? 'male' : 'female', 'en-US');
+    preloadSpeechAudio(prompt.modelAnswer, voiceGender, 'en-US');
+  }, [isOpen, prompt.examinerPrompt, prompt.modelAnswer, voiceGender]);
 
   // Initialize Speech Recognition if supported
   useEffect(() => {
@@ -244,24 +248,38 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     }
     setIsListening(false);
 
-    // AI Evaluation Algorithm
+    // AI Evaluation Algorithm (real spoken validation)
     const userWords = transcript.toLowerCase().split(/\s+/).filter(Boolean);
     const wordCount = userWords.length;
+
+    if (wordCount === 0) {
+      sound.playError();
+      setEvaluation({
+        bandScore: 0,
+        fluency: "Nutq aniqlanmadi. Mikrofon tugmasini bosib kamida 1–2 ta gap gapiring.",
+        lexical: "Ovoz yozib olinganidan keyin leksik tahlil chiqadi.",
+        grammar: "Javob bo'sh bo'lgani uchun baholanmadi.",
+        suggestions: [
+          "Brauzeringizda mikrofonga ruxsat berilganini tekshiring va balandroq gapiring.",
+        ],
+      });
+      return;
+    }
 
     let matchedVocab = prompt.suggestedVocab.filter(v =>
       transcript.toLowerCase().includes(v.toLowerCase())
     );
 
-    // Calculate dynamic band score
-    let score = 6.0;
-    if (wordCount >= 20) score += 0.5;
-    if (wordCount >= 40) score += 0.5;
+    // Calculate realistic dynamic band score from actual transcript length & lexical richness
+    let score = 5.0;
+    if (wordCount >= 12) score += 0.5;
+    if (wordCount >= 25) score += 0.5;
+    if (wordCount >= 45) score += 0.5;
     if (wordCount >= 70) score += 0.5;
     if (matchedVocab.length >= 1) score += 0.5;
     if (matchedVocab.length >= 2) score += 0.5;
     if (matchedVocab.length >= 3) score += 0.5;
-
-    score = Math.min(9.0, Math.max(5.5, score));
+    score = Math.min(9.0, Math.max(4.5, score));
 
     const evalResult = {
       bandScore: Number(score.toFixed(1)),

@@ -1,4 +1,5 @@
 import { Question } from '@/types';
+import { shuffleQuestionListChoices } from '@/lib/question-utils';
 import { ALL_SAT_QUESTIONS } from './sat-questions';
 import { ALL_IELTS_QUESTIONS } from './ielts-questions';
 
@@ -259,7 +260,7 @@ export function generateExpanded5000Questions(): Question[] {
           'They restricted empirical data collection strictly to high-latitude polar ice sheets.',
         ],
         correctIndex: 0,
-        explanation: `The passage explicitly notes that previous macro-level models 'erroneously characterized as random anomalies' what were actually 'cyclical adaptations revealed by subtle micro-oscillations', validating Option A.`,
+        explanation: `The passage explicitly notes that previous macro-level models 'erroneously characterized as random anomalies' what were actually 'cyclical adaptations revealed by subtle micro-oscillations', validating this choice.`,
         tags: [domain, 'IELTS Academic', 'Cambridge 19 Hard', 'Band 8.5–9.0'],
       });
     }
@@ -267,7 +268,7 @@ export function generateExpanded5000Questions(): Question[] {
     currentId++;
   }
 
-  return generated;
+  return shuffleQuestionListChoices(generated);
 }
 
 // Global cached question bank (5,000+ items)

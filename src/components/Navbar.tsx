@@ -275,21 +275,24 @@ export default function Navbar({
             className="capsule-brand-group flex items-center gap-2 shrink-0 cursor-pointer text-decoration-none select-none"
             title="YU Academy 2026 Asosiy Sahifa"
           >
-            <div className="w-[32px] h-[32px] rounded-[10px] p-0.5 bg-gradient-to-tr from-cyan-500 via-sky-400 to-blue-600 border border-sky-400 shadow-sm flex items-center justify-center shrink-0">
+            <div className="w-[34px] h-[34px] rounded-[10px] bg-white border border-slate-200 dark:border-slate-700 shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
               <Image 
                 src="/icons/icon.svg" 
                 alt="YU Academy" 
-                width={26} 
-                height={26} 
+                width={32} 
+                height={32} 
                 className="w-full h-full object-contain" 
                 priority 
               />
             </div>
             <div className="flex items-center gap-1.5 whitespace-nowrap">
-              <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
-                Yu Academy
+              <span
+                className="font-extrabold text-sm sm:text-base tracking-[0.05em] text-[#0E1E40] dark:text-[#8FB0C3]"
+                style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
+              >
+                YU ACADEMY
               </span>
-              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 rounded-full">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono font-bold text-[#4B6E82] dark:text-[#96B9CC] bg-[#6F90A2]/15 border border-[#6F90A2]/30 rounded-full">
                 2026
               </span>
             </div>
