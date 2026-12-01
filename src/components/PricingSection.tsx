@@ -118,11 +118,11 @@ export default function PricingSection() {
       featured: false,
       isVip: false,
       theme: 'sky',
-      cardClass: 'border-2 border-sky-500/50 bg-gradient-to-b from-sky-500/[0.05] via-white to-white dark:from-sky-950/25 dark:via-slate-900 dark:to-slate-900 shadow-xl shadow-sky-500/10',
-      badgeClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
-      btnClass: 'bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-600 hover:to-blue-700 text-white shadow-sky-500/30',
-      priceClass: 'text-sky-600 dark:text-sky-400',
-      xpPrice: 7000,
+      cardClass: 'border-2 border-[#6F90A2]/45 bg-gradient-to-b from-[#6F90A2]/[0.08] via-white to-white dark:from-[#0E1E40]/60 dark:via-slate-900 dark:to-slate-900 shadow-xl shadow-[#0E1E40]/10',
+      badgeClass: 'bg-[#6F90A2]/15 text-[#0E1E40] dark:text-[#A9C6D6] border-[#6F90A2]/35',
+      btnClass: 'bg-gradient-to-r from-[#557A8E] to-[#0E1E40] hover:brightness-110 text-white shadow-[#0E1E40]/25',
+      priceClass: 'text-[#496A7D] dark:text-[#8FB0C3]',
+      xpPrice: 15000,
       features: [
         { text: '1,500+ SAT Hard Module 2 & IELTS testlar paketi', ok: true },
         { text: 'Test yakunida har bir savol uchun to\'liq yechim', ok: true },
@@ -146,11 +146,11 @@ export default function PricingSection() {
       featured: true,
       isVip: false,
       theme: 'indigo',
-      cardClass: 'border-2 border-indigo-500 ring-4 ring-indigo-500/20 bg-gradient-to-b from-indigo-500/[0.08] via-purple-500/[0.03] to-white dark:from-indigo-950/40 dark:via-slate-900 dark:to-slate-900 shadow-2xl shadow-indigo-500/25 scale-[1.03]',
-      badgeClass: 'bg-indigo-500 text-white font-black shadow-md',
-      btnClass: 'bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 hover:from-indigo-500 hover:to-purple-500 text-white shadow-indigo-600/35',
-      priceClass: 'text-indigo-600 dark:text-indigo-400',
-      xpPrice: 11000,
+      cardClass: 'border-2 border-[#0E1E40] dark:border-[#6F90A2] ring-4 ring-[#6F90A2]/25 bg-gradient-to-b from-[#0E1E40]/[0.08] via-[#6F90A2]/[0.05] to-white dark:from-[#0E1E40]/85 dark:via-[#142952]/70 dark:to-slate-900 shadow-2xl shadow-[#0E1E40]/30 scale-[1.03]',
+      badgeClass: 'bg-[#0E1E40] dark:bg-[#6F90A2] text-white dark:text-[#081022] font-black shadow-md',
+      btnClass: 'bg-gradient-to-r from-[#0E1E40] via-[#1B355C] to-[#557A8E] hover:brightness-110 text-white shadow-[#0E1E40]/35',
+      priceClass: 'text-[#0E1E40] dark:text-[#9EC0D3]',
+      xpPrice: 20000,
       features: [
         { text: 'Cheksiz 5,250+ Bluebook SAT & Cambridge IELTS 10–19', ok: true },
         { text: '200+ Multfilm & Akademik Shadowing (UK/US/AU ovozlar)', ok: true },
@@ -178,7 +178,7 @@ export default function PricingSection() {
       badgeClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black shadow-md',
       btnClass: 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:brightness-110 text-slate-950 font-black shadow-amber-500/35',
       priceClass: 'text-amber-600 dark:text-amber-400',
-      xpPrice: 15000,
+      xpPrice: 25000,
       features: [
         { text: 'YU AI 2026 Shaxsiy Murabbiy (24/7 individual o\'quv rejasi)', ok: true },
         { text: 'IELTS Writing Task 1 & 2 insholarini Band 9 tahlili', ok: true },
@@ -335,7 +335,7 @@ export default function PricingSection() {
               >
                 {/* Popular / VIP Badge */}
                 {plan.featured && (
-                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg shadow-indigo-500/30">
+                  <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#0E1E40] via-[#1E3B6E] to-[#557A8E] text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg shadow-[#0E1E40]/35 border border-[#8FB0C3]/40">
                     ★ Tavsiya Etilgan
                   </div>
                 )}

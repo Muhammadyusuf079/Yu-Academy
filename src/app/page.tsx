@@ -28,6 +28,7 @@ import {
   BookA,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
+import { YuBookEmblem } from '@/components/YuLogo';
 import Footer from '@/components/Footer';
 import DailyChallenge from '@/components/DailyChallenge';
 import GrantCalculator from '@/components/GrantCalculator';
@@ -153,9 +154,12 @@ export default function HomePage() {
             <div className="hero-ambient-orb-2" />
             <div className="hero-ambient-orb-3" />
 
-            {/* Top Pill Badge */}
+            {/* Top Pill Badge with Official YU Academy Crest */}
             <div className="topqir-hero-badge">
-              {t('hero_badge', '✨ YU ACADEMY — 2026 DIGITAL SAT & IELTS #1 EKOTIZIMI')}
+              <span className="w-6 h-6 rounded-lg overflow-hidden bg-white inline-flex items-center justify-center shadow-sm">
+                <YuBookEmblem className="w-full h-full" />
+              </span>
+              <span>{t('hero_badge', 'YU ACADEMY — 2026 DIGITAL SAT & IELTS #1 EKOTIZIMI')}</span>
             </div>
 
             {/* Bold Headline with translucent frosted pill word */}

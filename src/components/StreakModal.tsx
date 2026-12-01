@@ -218,51 +218,51 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
             {/* Plus */}
             <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-col justify-between">
               <div>
-                <span className="text-xs font-bold text-cyan-400 block">Plus Tarifi</span>
-                <span className="text-lg font-black text-white font-mono my-1 block">7,000 XP</span>
-                <p className="text-[11px] text-slate-400 mb-3">50+ testlar va xatolar ustida ishlash</p>
+                <span className="text-xs font-bold text-[#8FB0C3] block">Plus Tarifi</span>
+                <span className="text-lg font-black text-white font-mono my-1 block">15,000 XP</span>
+                <p className="text-[11px] text-slate-400 mb-3">1,500+ Hard testlar va to&apos;liq yechimlar</p>
               </div>
               <button
-                onClick={() => handleClaim('plus', 7000)}
-                disabled={xp < 7000 || activePlan === 'plus'}
-                className="w-full py-2 rounded-lg text-xs font-bold bg-cyan-400 text-slate-950 hover:bg-cyan-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                onClick={() => handleClaim('plus', 15000)}
+                disabled={xp < 15000 || activePlan === 'plus'}
+                className="w-full py-2 rounded-lg text-xs font-bold bg-[#6F90A2] text-slate-950 hover:bg-[#8FB0C3] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
-                {activePlan === 'plus' ? 'Faol' : '7,000 XP ga Olish'}
+                {activePlan === 'plus' ? 'Faol' : '15,000 XP ga Olish'}
               </button>
             </div>
 
             {/* Pro */}
-            <div className="p-4 rounded-xl bg-slate-800/80 border border-cyan-500/40 flex flex-col justify-between relative overflow-hidden">
-              <div className="absolute top-0 right-0 bg-cyan-500 text-slate-950 text-[9px] font-extrabold px-2 py-0.5 rounded-bl">
+            <div className="p-4 rounded-xl bg-slate-800/80 border border-[#6F90A2]/60 flex flex-col justify-between relative overflow-hidden">
+              <div className="absolute top-0 right-0 bg-[#6F90A2] text-slate-950 text-[9px] font-extrabold px-2 py-0.5 rounded-bl">
                 Tavsiya
               </div>
               <div>
-                <span className="text-xs font-bold text-sky-400 block">Pro Tarifi</span>
-                <span className="text-lg font-black text-white font-mono my-1 block">11,000 XP</span>
-                <p className="text-[11px] text-slate-400 mb-3">Cheksiz Bluebook va AI xatolar tahlili</p>
+                <span className="text-xs font-bold text-sky-300 block">Pro Tarifi</span>
+                <span className="text-lg font-black text-white font-mono my-1 block">20,000 XP</span>
+                <p className="text-[11px] text-slate-400 mb-3">Cheksiz Bluebook, Shadowing va 5 PRO o&apos;yin</p>
               </div>
               <button
-                onClick={() => handleClaim('pro', 11000)}
-                disabled={xp < 11000 || activePlan === 'pro'}
+                onClick={() => handleClaim('pro', 20000)}
+                disabled={xp < 20000 || activePlan === 'pro'}
                 className="w-full py-2 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 hover:bg-sky-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
-                {activePlan === 'pro' ? 'Faol' : '11,000 XP ga Olish'}
+                {activePlan === 'pro' ? 'Faol' : '20,000 XP ga Olish'}
               </button>
             </div>
 
             {/* Premium */}
-            <div className="p-4 rounded-xl bg-slate-800/80 border border-purple-500/40 flex flex-col justify-between">
+            <div className="p-4 rounded-xl bg-slate-800/80 border border-amber-500/40 flex flex-col justify-between">
               <div>
-                <span className="text-xs font-bold text-purple-400 block">Premium VIP</span>
-                <span className="text-lg font-black text-white font-mono my-1 block">15,000 XP</span>
-                <p className="text-[11px] text-slate-400 mb-3">24/7 AI murabbiy va xalqaro sertifikat</p>
+                <span className="text-xs font-bold text-amber-400 block">Premium VIP</span>
+                <span className="text-lg font-black text-white font-mono my-1 block">25,000 XP</span>
+                <p className="text-[11px] text-slate-400 mb-3">24/7 AI murabbiy va xalqaro VIP sertifikat</p>
               </div>
               <button
-                onClick={() => handleClaim('premium', 15000)}
-                disabled={xp < 15000 || activePlan === 'premium'}
-                className="w-full py-2 rounded-lg text-xs font-bold bg-purple-400 text-slate-950 hover:bg-purple-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                onClick={() => handleClaim('premium', 25000)}
+                disabled={xp < 25000 || activePlan === 'premium'}
+                className="w-full py-2 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
-                {activePlan === 'premium' ? 'Faol' : '15,000 XP ga Olish'}
+                {activePlan === 'premium' ? 'Faol' : '25,000 XP ga Olish'}
               </button>
             </div>
           </div>

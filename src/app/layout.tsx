@@ -72,16 +72,16 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icons/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/icons/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/icons/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico?v=4', sizes: 'any' },
+      { url: '/icons/favicon-32x32.png?v=4', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/favicon-16x16.png?v=4', sizes: '16x16', type: 'image/png' },
+      { url: '/icons/favicon.svg?v=4', type: 'image/svg+xml' },
     ],
     apple: [
-      { url: '/icons/apple-touch-icon.png', sizes: '180x180' },
+      { url: '/icons/apple-touch-icon.png?v=4', sizes: '180x180' },
     ],
   },
-  manifest: '/manifest.json',
+  manifest: '/manifest.json?v=4',
   robots: {
     index: true,
     follow: true,

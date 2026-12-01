@@ -3806,11 +3806,11 @@ body.dark-theme .offline-canvas-area {
   transform: translateY(-1px);
 }
 
-/* Vibrant 3D Crystal Sapphire & Cyan Hero Banner (Matched to Official Logo) */
+/* Prestigious Navy & Steel-Blue Hero Banner (Matched to YU Academy Official Logo) */
 .topqir-hero-banner {
-  background: radial-gradient(circle at 85% 18%, rgba(0, 229, 255, 0.28) 0%, transparent 45%),
-              radial-gradient(circle at 12% 82%, rgba(37, 99, 235, 0.35) 0%, transparent 55%),
-              linear-gradient(135deg, #0A192F 0%, #0F2D59 32%, #173B6C 68%, #0284C7 100%);
+  background: radial-gradient(circle at 86% 18%, rgba(111, 144, 162, 0.34) 0%, transparent 48%),
+              radial-gradient(circle at 12% 84%, rgba(14, 30, 64, 0.72) 0%, transparent 56%),
+              linear-gradient(135deg, #071022 0%, #0E1E40 42%, #19315B 74%, #3D5F75 100%);
   border-radius: 36px;
   padding: 56px 40px 42px 40px;
   color: #FFFFFF;
@@ -3819,8 +3819,8 @@ body.dark-theme .offline-canvas-area {
   margin-bottom: 44px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 20px 50px -10px rgba(2, 132, 199, 0.38), 0 0 35px rgba(56, 189, 248, 0.2);
-  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 24px 56px -12px rgba(14, 30, 64, 0.55), 0 0 36px rgba(111, 144, 162, 0.22);
+  border: 1.5px solid rgba(111, 144, 162, 0.45);
 }
 
 .topqir-hero-banner::before {
@@ -3830,7 +3830,7 @@ body.dark-theme .offline-canvas-area {
   right: -60px;
   width: 380px;
   height: 380px;
-  background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, rgba(0, 229, 255, 0.08) 50%, transparent 75%);
+  background: radial-gradient(circle, rgba(143, 176, 195, 0.25) 0%, rgba(111, 144, 162, 0.08) 50%, transparent 75%);
   pointer-events: none;
 }
 
@@ -3838,17 +3838,17 @@ body.dark-theme .offline-canvas-area {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(14, 165, 233, 0.18);
+  background: rgba(111, 144, 162, 0.22);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  border: 1.5px solid rgba(169, 198, 214, 0.5);
   padding: 6px 18px;
   border-radius: 9999px;
   font-size: 13px;
   font-weight: 700;
   margin-bottom: 24px;
-  color: #E0F2FE;
-  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.25);
+  color: #EDF4F8;
+  box-shadow: 0 4px 16px rgba(14, 30, 64, 0.35);
 }
 
 .topqir-hero-title {
@@ -5501,7 +5501,7 @@ html {
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(0, 229, 255, 0.35) 0%, rgba(56, 189, 248, 0.12) 45%, transparent 70%);
+  background: radial-gradient(circle, rgba(169, 198, 214, 0.32) 0%, rgba(111, 144, 162, 0.12) 45%, transparent 70%);
   pointer-events: none;
   animation: floatSlow1 9s ease-in-out infinite;
   z-index: 1;
@@ -5514,7 +5514,7 @@ html {
   width: 380px;
   height: 380px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.42) 0%, rgba(2, 132, 199, 0.15) 50%, transparent 75%);
+  background: radial-gradient(circle, rgba(111, 144, 162, 0.34) 0%, rgba(14, 30, 64, 0.18) 50%, transparent 75%);
   pointer-events: none;
   animation: floatSlow2 12s ease-in-out infinite;
   z-index: 1;

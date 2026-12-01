@@ -1,22 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect x="16" y="16" width="480" height="480" rx="112" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="12" />
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="#FFFFFF" stroke="#DCE5EC" stroke-width="10" />
   <g stroke-linejoin="round" stroke-linecap="round">
-    <!-- Reader Shoulders -->
     <path
-      d="M 164 268 C 176 222 214 202 256 202 C 298 202 336 222 348 268 Z"
+      d="M 164 268 C 176 220 214 198 256 198 C 298 198 336 220 348 268 Z"
       fill="#0E1E40"
     />
-    <!-- Reader Head with crisp white cutout separation -->
-    <circle cx="256" cy="146" r="56" fill="#0E1E40" stroke="#FFFFFF" stroke-width="12" />
-    <!-- Open Book with crisp white cutout separation -->
+    <circle cx="256" cy="144" r="56" fill="#0E1E40" stroke="#FFFFFF" stroke-width="12" />
     <path
-      d="M 256 244 C 216 226 170 222 124 236 L 136 378 C 178 366 220 370 256 392 C 292 370 334 366 376 378 L 388 236 C 342 222 296 226 256 244 Z"
+      d="M 256 244 C 216 225 172 222 128 236 L 140 376 C 180 364 220 368 256 390 C 292 368 332 364 372 376 L 384 236 C 340 222 296 225 256 244 Z"
       fill="#0E1E40"
       stroke="#FFFFFF"
       stroke-width="14"
     />
-    <!-- Left & Right Holding Hands -->
-    <circle cx="122" cy="306" r="24" fill="#0E1E40" stroke="#FFFFFF" stroke-width="10" />
-    <circle cx="390" cy="306" r="24" fill="#0E1E40" stroke="#FFFFFF" stroke-width="10" />
+    <circle cx="136" cy="306" r="24" fill="#0E1E40" stroke="#FFFFFF" stroke-width="10" />
+    <circle cx="376" cy="306" r="24" fill="#0E1E40" stroke="#FFFFFF" stroke-width="10" />
   </g>
 </svg>

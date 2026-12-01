@@ -2,14 +2,14 @@
  * YU Academy - High-Fidelity Dual-Gender Zero-Latency Speech Synthesis Engine
  *
  * Features:
- * 1. Studio Neural Blob Preloading & 0ms Playback:
- *    Preloads /api/tts MP3 blobs (Jenny/Guy for US, Sonia/Ryan for UK, Natasha/William for AU)
- *    so playback starts in 0ms inside the user's click gesture with 100% accurate gender & accent.
- * 2. Strict Gender-Locked Web Speech Fallback:
- *    If a cached neural blob isn't ready yet, browser SpeechSynthesis NEVER falls back to an
- *    opposite-gender voice or null OS default across en-US / en-GB / en-AU.
- * 3. Instant Audio Stream Fallback if no matching browser voice exists.
- * 4. Instant Synchronous Stop across routes/modals.
+ * 1. Studio Neural MP3 Preload & 0ms Playback:
+ *    Preloads /api/tts MP3 blobs (US/UK/AU authentic Female & Male neural voices)
+ *    so playback starts instantaneously on click with exact gender and accent.
+ * 2. Strict Gender & Accent Isolation:
+ *    Uses whole-word boundary matching so e.g. "Samantha" never matches "man",
+ *    and if an accent (such as en-AU Male) has no native browser male voice,
+ *    plays the server Neural Male audio rather than falling back to OS female voices.
+ * 3. Instant Synchronous Stop across routes/modals.
  */
 
 let activeUtterance: SpeechSynthesisUtterance | null = null;
@@ -22,7 +22,7 @@ let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 let watchdogTimeout: ReturnType<typeof setTimeout> | null = null;
 let globalListenersAttached = false;
 
-// Studio Neural MP3 Blob Cache: key -> objectURL
+const TTS_API_VERSION = 'v3';
 const MAX_BLOB_CACHE = 80;
 const ttsBlobCache = new Map<string, string>();
 const ttsInFlight = new Map<string, Promise<string | null>>();
@@ -32,7 +32,12 @@ function getTtsCacheKey(
   gender: 'female' | 'male',
   accent: 'en-US' | 'en-GB' | 'en-AU'
 ): string {
-  return `${accent}|${gender}|${text.slice(0, 480).trim()}`;
+  return `${TTS_API_VERSION}|${accent}|${gender}|${text.slice(0, 480).trim()}`;
+}
+
+function hasWordToken(voiceNameLower: string, token: string): boolean {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z])${escaped}([^a-z]|$)`, 'i').test(voiceNameLower);
 }
 
 function refreshVoiceCache(): SpeechSynthesisVoice[] {
@@ -69,14 +74,12 @@ function attachGlobalAudioCleanup(): void {
   }
 }
 
-// Truly distorted/musical novelty voices to always skip
 const ROBOTIC_NOVELTY_VOICES = [
   'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos',
   'deranged', 'good news', 'hysterical', 'jester', 'organ', 'superstar',
   'trinoids', 'whisper', 'zarvox', 'wobble'
 ];
 
-// High-fidelity natural female voices first, then secondary macOS/Edge female voices
 const PRIORITY_FEMALE = [
   'microsoft jenny',
   'microsoft aria',
@@ -90,6 +93,8 @@ const PRIORITY_FEMALE = [
   'kate',
   'martha',
   'karen',
+  'matilda',
+  'hayley',
   'catherine',
   'victoria',
   'nicky',
@@ -109,7 +114,6 @@ const PRIORITY_FEMALE = [
   'grandma',
 ];
 
-// High-fidelity natural male voices first, then macOS fallback male voices
 const PRIORITY_MALE = [
   'microsoft guy',
   'microsoft ryan',
@@ -122,6 +126,10 @@ const PRIORITY_MALE = [
   'aaron',
   'rishi',
   'ryan',
+  'lee',
+  'gordon',
+  'william',
+  'mitchell',
   'microsoft christopher',
   'microsoft david',
   'george',
@@ -129,9 +137,7 @@ const PRIORITY_MALE = [
   'tom',
   'jamie',
   'malcolm',
-  'lee',
   'nathan',
-  'gordon',
   'fred',
   'ralph',
   'junior',
@@ -146,15 +152,23 @@ const KNOWN_MALE_TOKENS = [
   'junior', 'boy', 'guy', 'male', 'man', 'albert', 'fred', 'ralph', 'daniel', 'alex',
   'david', 'oliver', 'arthur', 'rishi', 'ryan', 'george', 'mark', 'tom', 'aaron',
   'jamie', 'malcolm', 'reed', 'rocko', 'eddy', 'christopher', 'gordon', 'grandpa',
-  'william', 'nathan', 'lee', 'martin', 'liam', 'thomas', 'charles', 'andrew'
+  'william', 'mitchell', 'nathan', 'lee', 'martin', 'liam', 'thomas', 'charles', 'andrew'
 ];
 
 const KNOWN_FEMALE_TOKENS = [
   'female', 'woman', 'girl', 'jenny', 'aria', 'sonia', 'libby', 'natasha', 'samantha',
-  'serena', 'kate', 'martha', 'karen', 'catherine', 'victoria', 'nicky', 'ava',
-  'allison', 'susan', 'moira', 'tessa', 'fiona', 'stephanie', 'kathy', 'helen',
-  'zira', 'shelley', 'flo', 'sandy', 'grandma', 'hazel', 'emma', 'claire', 'amy'
+  'serena', 'kate', 'martha', 'karen', 'matilda', 'hayley', 'catherine', 'victoria',
+  'nicky', 'ava', 'allison', 'susan', 'moira', 'tessa', 'fiona', 'stephanie', 'kathy',
+  'helen', 'zira', 'shelley', 'flo', 'sandy', 'grandma', 'hazel', 'emma', 'claire', 'amy', 'molly'
 ];
+
+function buildTtsUrl(
+  text: string,
+  gender: 'female' | 'male',
+  accent: 'en-US' | 'en-GB' | 'en-AU'
+): string {
+  return `/api/tts?text=${encodeURIComponent(text.slice(0, 480))}&gender=${encodeURIComponent(gender)}&accent=${encodeURIComponent(accent)}&v=${TTS_API_VERSION}`;
+}
 
 /**
  * Preload browser voices AND cache Neural /api/tts MP3 Blob in background for 0ms playback.
@@ -175,10 +189,13 @@ export function preloadSpeechAudio(
   const key = getTtsCacheKey(clean, gender, accent);
   if (ttsBlobCache.has(key) || ttsInFlight.has(key)) return;
 
-  const url = `/api/tts?text=${encodeURIComponent(clean)}&gender=${encodeURIComponent(gender)}&accent=${encodeURIComponent(accent)}`;
+  const url = buildTtsUrl(clean, gender, accent);
   const promise = fetch(url)
     .then(async (res) => {
       if (!res.ok) return null;
+      const serverGender = res.headers.get('x-tts-gender');
+      if (serverGender && serverGender !== gender) return null;
+
       const blob = await res.blob();
       if (!blob || blob.size < 256) return null;
       const objUrl = URL.createObjectURL(blob);
@@ -267,14 +284,14 @@ export function stopSpeech(): void {
 }
 
 /**
- * Select strictly gender-matched browser voice. Never returns an opposite-gender voice.
+ * Strictly select gender-matched browser voice. Tracks whether exact accent matched.
  */
 export function selectBestVoice(
   voices: SpeechSynthesisVoice[],
   gender: 'female' | 'male',
   accent: 'en-US' | 'en-GB' | 'en-AU' = 'en-US'
-): { voice: SpeechSynthesisVoice | null; isExplicit: boolean } {
-  if (!voices || voices.length === 0) return { voice: null, isExplicit: false };
+): { voice: SpeechSynthesisVoice | null; accentMatched: boolean } {
+  if (!voices || voices.length === 0) return { voice: null, accentMatched: false };
 
   const cleanVoices = voices.filter((v) => {
     const n = (v.name || '').toLowerCase();
@@ -291,41 +308,48 @@ export function selectBestVoice(
   const accentPool = basePool.filter((v) =>
     (v.lang || '').toLowerCase().replace('_', '-').startsWith(accentPrefix)
   );
-  const pools = accentPool.length > 0 ? [accentPool, basePool] : [basePool];
 
-  for (const pool of pools) {
+  const matchInPool = (pool: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null => {
     if (gender === 'female') {
       for (const name of PRIORITY_FEMALE) {
         const match = pool.find((v) => {
           const n = (v.name || '').toLowerCase();
-          return n.includes(name) && !KNOWN_MALE_TOKENS.some((tok) => n.includes(tok));
+          return n.includes(name) && !KNOWN_MALE_TOKENS.some((tok) => hasWordToken(n, tok));
         });
-        if (match) return { voice: match, isExplicit: true };
+        if (match) return match;
       }
 
       const explicitFemale = pool.find((v) => {
         const n = (v.name || '').toLowerCase();
-        return KNOWN_FEMALE_TOKENS.some((tok) => n.includes(tok)) && !KNOWN_MALE_TOKENS.some((tok) => n.includes(tok));
+        return KNOWN_FEMALE_TOKENS.some((tok) => hasWordToken(n, tok)) && !KNOWN_MALE_TOKENS.some((tok) => hasWordToken(n, tok));
       });
-      if (explicitFemale) return { voice: explicitFemale, isExplicit: true };
+      return explicitFemale || null;
     } else {
       for (const name of PRIORITY_MALE) {
         const match = pool.find((v) => {
           const n = (v.name || '').toLowerCase();
-          return n.includes(name) && !n.includes('female') && !KNOWN_FEMALE_TOKENS.some((tok) => n.includes(tok));
+          return n.includes(name) && !hasWordToken(n, 'female') && !KNOWN_FEMALE_TOKENS.some((tok) => hasWordToken(n, tok));
         });
-        if (match) return { voice: match, isExplicit: true };
+        if (match) return match;
       }
 
       const explicitMale = pool.find((v) => {
         const n = (v.name || '').toLowerCase();
-        return KNOWN_MALE_TOKENS.some((tok) => n.includes(tok)) && !n.includes('female') && !KNOWN_FEMALE_TOKENS.some((tok) => n.includes(tok));
+        return KNOWN_MALE_TOKENS.some((tok) => hasWordToken(n, tok)) && !hasWordToken(n, 'female') && !KNOWN_FEMALE_TOKENS.some((tok) => hasWordToken(n, tok));
       });
-      if (explicitMale) return { voice: explicitMale, isExplicit: true };
+      return explicitMale || null;
     }
+  };
+
+  if (accentPool.length > 0) {
+    const exact = matchInPool(accentPool);
+    if (exact) return { voice: exact, accentMatched: true };
   }
 
-  return { voice: null, isExplicit: false };
+  const anyEng = matchInPool(basePool);
+  if (anyEng) return { voice: anyEng, accentMatched: false };
+
+  return { voice: null, accentMatched: false };
 }
 
 function playAudioUrlSynchronously(
@@ -358,11 +382,12 @@ function playAudioUrlSynchronously(
 }
 
 /**
- * Main Speech Synthesizer (0ms SYNCHRONOUS Playback):
- * 1. Uses preloaded studio Neural MP3 blob from /api/tts if cached (100% accurate gender & accent).
- * 2. Otherwise kicks off /api/tts preload for replay and speaks instantaneously with a strictly
- *    gender-matched browser voice (NEVER picks opposite-gender OS default).
- * 3. If no gender-matched browser voice exists at all, streams /api/tts directly via Audio.
+ * Main Speech Synthesizer:
+ * 1. Plays preloaded Studio Neural MP3 Blob at 0ms when cached (exact US/UK/AU Female vs Male).
+ * 2. If accent+gender has a matching browser voice, speaks via SpeechSynthesis at 0ms while
+ *    preloading Neural MP3 in background.
+ * 3. If requested accent+gender has NO exact browser match (e.g. en-AU Male on macOS where only Karen Female exists),
+ *    streams /api/tts Neural voice directly so neither wrong gender nor wrong accent ever plays.
  */
 export function speakTextWithGender(
   text: string,
@@ -385,7 +410,7 @@ export function speakTextWithGender(
     return;
   }
 
-  // 1. Check preloaded Studio Neural MP3 Blob Cache (0ms + 100% accurate Female/Male & Accent)
+  // 1. Preloaded Neural MP3 Blob Cache -> 0ms exact studio voice
   const cacheKey = getTtsCacheKey(clean, gender, accent);
   const cachedUrl = ttsBlobCache.get(cacheKey);
   if (cachedUrl) {
@@ -393,10 +418,10 @@ export function speakTextWithGender(
     return;
   }
 
-  // Prefetch neural audio for instant high-fidelity playback on repeat/subsequent plays
+  // Start background neural prefetch for future clicks
   preloadSpeechAudio(clean, gender, accent);
 
-  // 2. Try strictly gender-matched browser SpeechSynthesis voice (0ms user-gesture safe)
+  // 2. Strictly matched browser Web Speech API when exact accent + gender is available
   if ('speechSynthesis' in window) {
     const liveVoices = refreshVoiceCache();
     const allVoices =
@@ -404,12 +429,13 @@ export function speakTextWithGender(
         ? liveVoices
         : browserVoices || liveVoices;
 
-    const { voice: matchedVoice } = selectBestVoice(allVoices, gender, accent);
+    const { voice: matchedVoice, accentMatched } = selectBestVoice(allVoices, gender, accent);
 
-    if (matchedVoice) {
+    // Only use Web Speech immediately when exact accent+gender matches; otherwise stream Neural /api/tts directly
+    // (or fallback cleanly if accent isn't en-AU) so en-AU Male never falls back to female/wrong voice!
+    if (matchedVoice && (accentMatched || accent === 'en-US')) {
       const utterance = new SpeechSynthesisUtterance(clean);
       utterance.voice = matchedVoice;
-      // Always follow matchedVoice.lang so macOS never switches away to an opposite-gender default voice
       utterance.lang = matchedVoice.lang || accent;
       utterance.rate = Math.max(0.5, Math.min(1.5, speed || 1.0));
       utterance.pitch = gender === 'female' ? 1.08 : 0.88;
@@ -479,7 +505,7 @@ export function speakTextWithGender(
     }
   }
 
-  // 3. No strictly gender-matched browser voice available -> stream exact Neural /api/tts MP3 directly
-  const streamUrl = `/api/tts?text=${encodeURIComponent(clean.slice(0, 480))}&gender=${encodeURIComponent(gender)}&accent=${encodeURIComponent(accent)}`;
+  // 3. Stream strict Neural /api/tts MP3 directly (en-AU Male WilliamNeural / MitchellNeural, en-GB, en-US)
+  const streamUrl = buildTtsUrl(clean, gender, accent);
   playAudioUrlSynchronously(streamUrl, speed, thisSession, onEnd, onError);
 }
