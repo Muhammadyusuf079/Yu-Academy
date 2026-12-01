@@ -74,6 +74,7 @@ function TestsPageContent() {
   const [dictOpen, setDictOpen] = useState(false);
   const [certModalOpen, setCertModalOpen] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const [earned3000Bonus, setEarned3000Bonus] = useState(false);
   const submitRef = useRef<() => void>(() => {});
 
   const { addXP } = useGamification();
@@ -176,10 +177,37 @@ function TestsPageContent() {
     setIsAudioPlaying(false);
     sound.playSuccess();
     setIsSubmitted(true);
-    addXP(450, "Rasmiy 2026 Mock Test yakunlandi!");
+
+    const qualifies3000 = scoreData.wrong <= 3;
+    setEarned3000Bonus(qualifies3000);
+    if (qualifies3000) {
+      addXP(3000, `🏆 GRANDMASTER BONUS (≤ 3 xato): +3,000 XP!`);
+    } else {
+      addXP(450, "Rasmiy 2026 Mock Test yakunlandi!");
+    }
+
     try {
-      confetti({ particleCount: 120, spread: 90, origin: { y: 0.55 } });
+      confetti({ particleCount: qualifies3000 ? 180 : 120, spread: 95, origin: { y: 0.55 } });
     } catch {}
+
+    // Report test completion to server telemetry for Admin analytics
+    fetch('/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'increment_test',
+        count: scoreData.total,
+        exam: currentPkg.exam,
+        category: currentPkg.category,
+        title: currentPkg.title,
+        studentName: user?.name || 'Mehmon O‘quvchi',
+        studentEmail: user?.email || 'guest@yuacademy.uz',
+        scoreDisplay: scoreData.scoreDisplayLabel,
+        percentage: scoreData.percentage,
+        wrong: scoreData.wrong,
+        bonus3000: qualifies3000,
+      }),
+    }).catch(() => {});
 
     // Save test result to localStorage for dynamic account analytics
     if (typeof window !== 'undefined') {
@@ -194,6 +222,8 @@ function TestsPageContent() {
           percentage: scoreData.percentage,
           correct: scoreData.correct,
           total: scoreData.total,
+          wrong: scoreData.wrong,
+          bonus3000: qualifies3000,
           date: new Date().toLocaleDateString('uz-UZ'),
           timestamp: Date.now(),
         };
@@ -222,6 +252,7 @@ function TestsPageContent() {
       setShowPackageCatalog(false);
       setReviewFilter('all');
       setAiExpanded({});
+      setEarned3000Bonus(false);
       setTimeLeft(pkg.timeMinutes * 60);
     }
   };
@@ -703,9 +734,20 @@ function TestsPageContent() {
               <h2 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white mb-2 font-mono">
                 {scoreData.scoreDisplayLabel}
               </h2>
-              <p className="text-slate-500 dark:text-slate-400 text-sm mb-8">
+              <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">
                 {scoreData.examTitleLabel} • {scoreData.percentileRank}
               </p>
+
+              {/* 3,000 XP Grandmaster Bonus Banner */}
+              {earned3000Bonus ? (
+                <div className="max-w-xl mx-auto mb-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-emerald-500/20 border-2 border-amber-500/50 text-amber-800 dark:text-amber-200 font-black text-xs sm:text-sm shadow-lg">
+                  🏆 TABRIKLAYMIZ! Siz {scoreData.wrong} ta xato bilan (≤ 3 ta xato) testni yakunladingiz va +3,000 XP GRANDMASTER BONUS oldingiz!
+                </div>
+              ) : (
+                <div className="max-w-xl mx-auto mb-6 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs">
+                  ⚡ Keyingi urinishda 3 tadan ko&apos;p xato qilmasangiz (≤ 3 xato), darhol <b>+3,000 XP</b> bonus beriladi! (+450 XP qo&apos;shildi)
+                </div>
+              )}
 
               {/* 3 Metric Stat Boxes */}
               <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto mb-8">
@@ -924,10 +966,15 @@ function TestsPageContent() {
             {/* Right Column: Question & Multiple Choice */}
             <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-xl min-h-[440px]">
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="text-sm font-extrabold text-slate-900 dark:text-white">
-                    Savol #{currentIdx + 1}
-                  </span>
+                <div className="flex items-center justify-between mb-4 gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-extrabold text-slate-900 dark:text-white">
+                      Savol #{currentIdx + 1}
+                    </span>
+                    <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black">
+                      🏆 ≤ 3 xato = +3,000 XP
+                    </span>
+                  </div>
                   
                   <button
                     onClick={toggleFlag}

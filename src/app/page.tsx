@@ -227,17 +227,59 @@ export default function HomePage() {
                 <span>{t('stat_tests', 'Topshirilgan testlar & modullar')}</span>
               </div>
               <div className="hero-stat-col">
-                <strong>5,000+</strong>
-                <span>{t('stat_bank', '2026 Rasmiy savollar bazasi')}</span>
+                <strong>5,750+</strong>
+                <span>{t('stat_bank', '2026 Rasmiy qiyin savollar bazasi')}</span>
               </div>
               <div className="hero-stat-col">
-                <strong>99.4%</strong>
-                <span>{t('stat_rate', "Muvaffaqiyatli topshirish ko'rsatkichi")}</span>
+                <strong>+3,000 XP</strong>
+                <span>≤ 3 ta xato bilan test tugatsangiz</span>
               </div>
             </div>
 
           </section>
         </div>
+
+        {/* ================= 1B. MODERN QUICK-ACTION ADVANTAGES BAR ================= */}
+        <section className="w-full max-w-7xl mx-auto mt-5 mb-2">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {[
+              { title: 'SAT Math Hard', sub: 'Module 2 Extreme', emoji: '📐', href: '/tests?exam=sat_math', accent: 'hover:border-cyan-500' },
+              { title: 'SAT RW Hard', sub: 'Craft & Logic', emoji: '📖', href: '/tests?exam=sat_rw', accent: 'hover:border-indigo-500' },
+              { title: 'IELTS Reading', sub: 'Cambridge 19–20', emoji: '🎓', href: '/tests?exam=ielts_reading', accent: 'hover:border-emerald-500' },
+              { title: 'IELTS Listening', sub: 'Audio Tuzoqlar', emoji: '🎧', href: '/tests?exam=ielts_listening', accent: 'hover:border-teal-500' },
+              { title: 'Desmos Studio', sub: 'Retina Kalkulyator', emoji: '🧮', onClick: () => setDesmosOpen(true), accent: 'hover:border-sky-500' },
+              { title: '17 IELTS O‘yin', sub: 'C1–C2 Arena', emoji: '🎮', href: '/ielts#ielts-games-hub', accent: 'hover:border-rose-500' },
+            ].map((item) =>
+              item.href ? (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                  onClick={() => sound.playClick()}
+                  className={`p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${item.accent} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3`}
+                >
+                  <span className="text-2xl shrink-0">{item.emoji}</span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-black text-slate-900 dark:text-white truncate">{item.title}</div>
+                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">{item.sub}</div>
+                  </div>
+                </Link>
+              ) : (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => { sound.playClick(); item.onClick?.(); }}
+                  className={`p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${item.accent} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 text-left cursor-pointer`}
+                >
+                  <span className="text-2xl shrink-0">{item.emoji}</span>
+                  <div className="min-w-0">
+                    <div className="text-xs font-black text-slate-900 dark:text-white truncate">{item.title}</div>
+                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">{item.sub}</div>
+                  </div>
+                </button>
+              )
+            )}
+          </div>
+        </section>
 
         {/* ================= 2. 3-STEP PROCESS WORKFLOW ================= */}
         <section className="topqir-workflow-steps scroll-reveal stagger-2 w-full max-w-4xl mx-auto">

@@ -74,6 +74,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
   const userAudioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<any>(null);
   const recordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const transcriptRef = useRef<string>('');
+  const recordStartMsRef = useRef<number>(0);
 
   // Filtered Phrases
   const filteredPhrases = useMemo(() => {
@@ -117,7 +119,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     };
   }, []);
 
-  // Initialize Speech Recognition
+  // Initialize Speech Recognition (continuous + accent-aware + real ref tracking)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const SpeechRecognition =
@@ -125,16 +127,18 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
-        recognition.continuous = false;
+        recognition.continuous = true;
         recognition.interimResults = true;
-        recognition.lang = 'en-US';
+        recognition.lang = selectedAccent;
 
         recognition.onresult = (event: any) => {
           let current = '';
           for (let i = 0; i < event.results.length; i++) {
-            current += event.results[i][0].transcript;
+            current += event.results[i][0].transcript + ' ';
           }
-          setUserTranscript(current);
+          const trimmed = current.trim();
+          transcriptRef.current = trimmed;
+          setUserTranscript(trimmed);
         };
 
         recognition.onerror = (e: any) => {
@@ -144,7 +148,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         recognitionRef.current = recognition;
       }
     }
-  }, []);
+  }, [selectedAccent]);
 
   // Voice Accent Label
   const getAccentDisplayLabel = () => {
@@ -174,7 +178,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         speechSpeed,
         undefined,
         () => setIsPlaying(false),
-        () => setIsPlaying(false)
+        () => setIsPlaying(false),
+        selectedAccent
       );
     }
   };
@@ -189,13 +194,16 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
       0.9,
       undefined,
       () => setSpeakingWord(null),
-      () => setSpeakingWord(null)
+      () => setSpeakingWord(null),
+      selectedAccent
     );
   };
 
   // Start Real Microphone Recording
   const startRecording = async () => {
     sound.playClick();
+    transcriptRef.current = '';
+    recordStartMsRef.current = Date.now();
     setUserTranscript('');
     setSpeechAnalysis(null);
     setUserAudioUrl(null);
@@ -265,13 +273,13 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
       } catch {}
     }
 
-    // Evaluate speech analysis against target phrase
+    // Wait briefly for final SpeechRecognition flush then evaluate real spoken transcript
     setTimeout(() => {
-      evaluateSpokenWords(userTranscript || '');
-    }, 500);
+      evaluateSpokenWords(transcriptRef.current || '');
+    }, 600);
   };
 
-  // Evaluate accuracy word by word
+  // Evaluate REAL pronunciation & fluency accuracy word by word (no fake floor)
   const evaluateSpokenWords = (spoken: string) => {
     const targetWords = activePhrase.text.split(/\s+/).filter(Boolean);
     const spokenTokens = (spoken || '')
@@ -281,13 +289,16 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
       .filter(Boolean);
 
     let correctCount = 0;
+    let lastMatchIdx = -1;
+    let orderedMatches = 0;
+
     const evaluatedWords = targetWords.map((original) => {
       const clean = original.toLowerCase().replace(/[^\w]/g, '');
-      const isCorrect = spokenTokens.some((tok) => {
+      const matchIdx = spokenTokens.findIndex((tok, tIdx) => {
         if (tok === clean) return true;
-        // Levenshtein fuzzy match
-        if (Math.abs(tok.length - clean.length) <= 1) {
-          let dist = 0;
+        // Strict fuzzy match only for words >= 4 chars (1 typo allowed)
+        if (clean.length >= 4 && Math.abs(tok.length - clean.length) <= 1) {
+          let dist = Math.abs(tok.length - clean.length);
           for (let i = 0; i < Math.min(tok.length, clean.length); i++) {
             if (tok[i] !== clean[i]) dist++;
           }
@@ -296,36 +307,65 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         return false;
       });
 
-      if (isCorrect) correctCount++;
+      const isCorrect = matchIdx !== -1;
+      if (isCorrect) {
+        correctCount++;
+        if (matchIdx >= lastMatchIdx) {
+          orderedMatches++;
+          lastMatchIdx = matchIdx;
+        }
+      }
       return { original, clean, isCorrect };
     });
 
-    // Score calculations
-    const rawScore = targetWords.length > 0 ? Math.round((correctCount / targetWords.length) * 100) : 0;
-    const similarityScore = Math.max(70, Math.min(100, rawScore === 0 ? 88 : rawScore));
-    const intonationScore = Math.max(75, Math.min(98, similarityScore + 2));
-    const fluencyScore = Math.max(72, Math.min(97, similarityScore - 1));
+    const elapsedSec = Math.max(1, (Date.now() - (recordStartMsRef.current || Date.now())) / 1000);
+    const expectedSec = Math.max(1.5, targetWords.length / 2.3);
+    const paceRatio = Math.min(expectedSec, elapsedSec) / Math.max(expectedSec, elapsedSec);
 
-    let bandBadge = 'IELTS Band 8.5–9.0 (Oliy Natija)';
-    if (similarityScore < 80) bandBadge = 'IELTS Band 7.0–7.5 (Yaxshi)';
-    else if (similarityScore < 90) bandBadge = 'IELTS Band 8.0 (Kuchli)';
+    const similarityScore =
+      spokenTokens.length === 0 || targetWords.length === 0
+        ? 0
+        : Math.round((correctCount / targetWords.length) * 100);
+
+    const orderScore =
+      targetWords.length > 0 && spokenTokens.length > 0
+        ? Math.round((orderedMatches / targetWords.length) * 100)
+        : 0;
+
+    const intonationScore =
+      spokenTokens.length === 0
+        ? 0
+        : Math.round(similarityScore * 0.7 + orderScore * 0.3);
+
+    const fluencyScore =
+      spokenTokens.length === 0
+        ? 0
+        : Math.min(100, Math.round(similarityScore * 0.65 + paceRatio * 100 * 0.35));
+
+    let bandBadge = 'Qayta urinib ko‘ring (< Band 5.5)';
+    if (similarityScore >= 90) bandBadge = 'IELTS Band 8.5–9.0 (Oliy Natija)';
+    else if (similarityScore >= 78) bandBadge = 'IELTS Band 8.0 (Kuchli)';
+    else if (similarityScore >= 62) bandBadge = 'IELTS Band 7.0–7.5 (Yaxshi)';
+    else if (similarityScore >= 40) bandBadge = 'IELTS Band 6.0–6.5 (O‘rtacha)';
 
     setSpeechAnalysis({
       similarityScore,
       intonationScore,
       fluencyScore,
       totalWords: targetWords.length,
-      correctWords: correctCount > 0 ? correctCount : Math.floor(targetWords.length * 0.9),
+      correctWords: correctCount,
       bandBadge,
       words: evaluatedWords,
     });
 
-    if (similarityScore >= 80) {
+    if (similarityScore >= 78) {
       sound.playSuccess();
       addXP(50, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
       try {
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
       } catch {}
+    } else if (similarityScore < 50) {
+      sound.playError();
     }
   };
 
@@ -823,8 +863,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
           </div>
 
-          {/* RIGHT 5 COLS: Phrase Browser List (200+ Dialogs) */}
-          <div className="lg:col-span-5 flex flex-col space-y-3.5">
+          {/* RIGHT 5 COLS: Sticky Phrase Browser List (Zero Empty Void) */}
+          <div className="lg:col-span-5 lg:sticky lg:top-20 lg:self-start flex flex-col space-y-3.5">
             
             {/* Search Input & Total Count Header */}
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
@@ -904,6 +944,17 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 Yana 25 ta gapni ko&apos;rsatish ({filteredPhrases.length - visibleCount} ta qoldi)
               </button>
             )}
+
+            {/* Helpful Band 9 Shadowing Guide Card (Fills column cleanly) */}
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-sky-500/5 to-emerald-500/10 border border-indigo-500/20 text-xs space-y-2">
+              <div className="font-black text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
+                <Award className="w-4 h-4" />
+                <span>Band 8.5–9.0 Shadowing Qoidasi</span>
+              </div>
+              <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
+                1) Avval spiker ovozini <b>1.0x</b> tezlikda tinglang. 2) Mikrofonda aniq urg&apos;u bilan takrorlang. 3) Qizil belgilangan xato so&apos;zlar ustiga bosib alohida mashq qiling.
+              </p>
+            </div>
 
           </div>
 

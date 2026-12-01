@@ -290,6 +290,60 @@ export const CLEAN_HARD_SAT_MATH: Question[] = [
       '1-Qadam: Chiziqli almashtirish Y = 3X - 10 da o‘rta qiymat ham ko‘paytirilib ayriladi: Mean(B) = 3(24) - 10 = 72 - 10 = 62.\n2-Qadam: Standart og‘ish (SD) esa faqat ko‘paytirish masshtabidan o‘zgaradi (doimiy son qo‘shish/ayirish tarqoqlikni o‘zgartirmaydi!): SD(B) = |3| · 4.2 = 12.6.',
     tags: ['Hard Module 2', 'Standard Deviation', 'Linear Transformations'],
   },
+  {
+    id: 'hsat-m-11',
+    exam: 'SAT',
+    year: '2026',
+    examSession: 'Digital SAT 2026 Extreme 800 Band',
+    section: 'Math: Advanced Math',
+    module: 'Module 2 (Hard)',
+    difficulty: 'Hard',
+    hasDesmos: true,
+    stimulus:
+      'The quadratic equation 2x² - 10x + 7 = 0 has two distinct real roots r and s.',
+    question: 'What is the exact value of 1/r² + 1/s²?',
+    options: ['72/49', '100/49', '58/49', '86/49'],
+    correctIndex: 0,
+    explanation:
+      '1-Qadam: Vieta teoremasi bo‘yicha: r + s = -(-10)/2 = 5 va r·s = 7/2.\n2-Qadam: 1/r² + 1/s² = (r² + s²) / (r·s)².\n3-Qadam: r² + s² = (r + s)² - 2rs = 5² - 2(7/2) = 25 - 7 = 18.\n4-Qadam: (r·s)² = (7/2)² = 49/4.\nDemak: 18 / (49/4) = 72/49.',
+    tags: ['Extreme 800', 'Vieta Formulas', 'Quadratics'],
+  },
+  {
+    id: 'hsat-m-12',
+    exam: 'SAT',
+    year: '2026',
+    examSession: 'Digital SAT 2026 Extreme 800 Band',
+    section: 'Math: Geometry & Trigonometry',
+    module: 'Module 2 (Hard)',
+    difficulty: 'Hard',
+    hasDesmos: true,
+    stimulus:
+      'A solid right circular cylinder has volume 250π cubic centimeters. A sphere is inscribed inside the cylinder so that it touches both circular bases and the lateral surface.',
+    question: 'What is the surface area of the inscribed sphere, in square centimeters?',
+    options: ['100π', '125π', '200π', '50π'],
+    correctIndex: 0,
+    explanation:
+      '1-Qadam: Silindr ichiga shar aniq sig‘ishi uchun silindr balandligi h = 2r bo‘lishi shart.\n2-Qadam: Silindr hajmi V = πr²h = πr²(2r) = 2πr³ = 250π  ⇒  r³ = 125  ⇒  r = 5 sm.\n3-Qadam: Sharning sirt yuzasi: S = 4πr² = 4π(5²) = 100π sm².',
+    tags: ['Extreme 800', 'Inscribed Sphere', '3D Geometry'],
+  },
+  {
+    id: 'hsat-m-13',
+    exam: 'SAT',
+    year: '2026',
+    examSession: 'Digital SAT 2026 Extreme 800 Band',
+    section: 'Math: Advanced Math',
+    module: 'Module 2 (Hard)',
+    difficulty: 'Hard',
+    hasDesmos: true,
+    stimulus:
+      'Consider the rational equation:\n2 / (x - 3) + x / (x + 3) = (x² + k) / (x² - 9)\nwhere k is a constant with k < 5. For this value of k, the equation has NO real solution.',
+    question: 'What is the value of k?',
+    options: ['3', '15', '-3', '6'],
+    correctIndex: 0,
+    explanation:
+      '1-Qadam: Ikkala tomonni umumiy maxraj (x - 3)(x + 3) = x² - 9 ga ko‘paytiramiz:\n2(x + 3) + x(x - 3) = x² + k\n2x + 6 + x² - 3x = x² + k  ⇒  -x + 6 = k  ⇒  x = 6 - k.\n2-Qadam: Yechim bo‘lmasligi uchun chiqadigan yagona nomzod x maxrajni nolga aylantirishi kerak (x = 3 yoki x = -3).\n3-Qadam: x = 3 bo‘lsa k = 3; x = -3 bo‘lsa k = 9. Shartga ko‘ra k < 5, demak k = 3.',
+    tags: ['Extreme 800', 'Rational Equations', 'Extraneous Trap'],
+  },
 ];
 
 export const HARD_IELTS_WRITING_2026: Question[] = [
@@ -435,5 +489,137 @@ Lecturer: "When analyzing Antarctic ice cores, laymen assume trapped air bubbles
     explanation:
       '1-Qadam: Ma’ruzachi havo pufakchalari nega atrofdagi muzdan yoshroq ekanini tushuntiradi.\n2-Qadam: "snow remains porous down to roughly seventy meters... atmospheric gases continue diffusing through this permeable firn layer until pore close-off occurs" — ya’ni g‘ovak qor qatlami (firn) yopilgunicha havo aylanishda davom etadi.',
     tags: ['Listening', 'Section 4', 'Academic Lecture'],
+  },
+  {
+    id: 'hielts-l-03',
+    exam: 'IELTS',
+    year: '2026',
+    examSession: 'Cambridge IELTS 19 Hard Listening Simulation',
+    section: 'Listening Section 3: Architectural Acoustics Debate',
+    difficulty: 'Band 9.0',
+    stimulus: `AUDIO TRANSCRIPT (Section 3):
+Liam: "So for our concert hall reverberation model, Professor Vance advised avoiding synthetic fiberglass panels."
+Nora: "Right, she claimed wool baffles absorb mid-frequencies better—though actually, when I checked the 2025 acoustic audit, recycled timber diffusers outperformed wool in halls exceeding two thousand seats."
+Liam: "True, yet timber exceeds our prototype budget by forty percent. Let's compromise: keep timber strictly along the side balconies while lining the rear wall with compressed mycelium tiles."`,
+    question: 'Which material do Liam and Nora FINALLY decide to install on the rear wall of their concert hall model?',
+    options: [
+      'Compressed mycelium tiles',
+      'Recycled timber diffusers',
+      'Woven wool baffles',
+      'Synthetic fiberglass panels',
+    ],
+    correctIndex: 0,
+    explanation:
+      '1-Qadam: Fiberglass rad etildi, wool haqida gapirildi, timber esa faqat yon balkonlar ("side balconies") uchun qoldirildi.\n2-Qadam: Orqa devor ("rear wall") uchun ular yakunda "lining the rear wall with compressed mycelium tiles" qaroriga kelishdi.',
+    tags: ['Listening', 'Section 3', 'Agreement Distractor'],
+  },
+];
+
+export const EXTREME_SAT_RW_ADDITIONS: Question[] = [
+  {
+    id: 'hsat-rw-01',
+    exam: 'SAT',
+    year: '2026',
+    examSession: 'Digital SAT 2026 Adaptive Hard Module 2',
+    section: 'Reading & Writing: Information & Ideas',
+    module: 'Module 2 (Hard)',
+    difficulty: 'Hard',
+    hasDesmos: false,
+    stimulus:
+      'Text 1: Paleobotanist Dr. Lin contends that Triassic fern diversity collapsed abruptly due to volcanic sulfur aerosols blocking photosynthesis across Pangaea.\nText 2: Analyzing fossilized spore morphology from Greenland and Argentina, Dr. Patel found that while canopy conifers suffered acute die-offs, ground-dwelling fern spores actually proliferated during peak volcanic strata, indicating that ferns exploited sunlit forest gaps rather than perishing in darkness.',
+    question: 'Based on the texts, how would Dr. Patel (Text 2) most likely respond to Dr. Lin’s contention (Text 1)?',
+    options: [
+      'By challenging the claim of a Triassic fern collapse with fossil spore evidence showing ferns expanded as conifers died back.',
+      'By agreeing that volcanic aerosols caused total extinction of all terrestrial plant spores in Greenland.',
+      'By arguing that sulfur emissions increased global photosynthesis rates across Pangaean forests.',
+      'By proposing that conifer trees evolved directly from subterranean Triassic ferns.',
+    ],
+    correctIndex: 0,
+    explanation:
+      '1-Qadam: 1-matnda Dr. Lin qirqquloqlar (ferns) vulqon tufayli yo‘qolgan deydi.\n2-Qadam: 2-matnda Dr. Patel spora dalillari qirqquloqlar aksincha ko‘payganini ("proliferated") ko‘rsatishini aytadi.\n3-Qadam: A varianti bu ziddiyatni aniq ifodalaydi.',
+    tags: ['Extreme 800', 'Cross-Text Connections', 'Hard Module 2'],
+  },
+  {
+    id: 'hsat-rw-02',
+    exam: 'SAT',
+    year: '2026',
+    examSession: 'Digital SAT 2026 Adaptive Hard Module 2',
+    section: 'Reading & Writing: Standard English Conventions',
+    module: 'Module 2 (Hard)',
+    difficulty: 'Hard',
+    hasDesmos: false,
+    stimulus:
+      'Designed by acoustic physicist Sabine Meyer to isolate sub-hertz seismic tremors from urban subway vibrations, the subterranean observatory’s dual-pendulum __________ calibrated to a sensitivity of one nanometer.',
+    question: 'Which choice completes the text so that it conforms to the conventions of Standard English?',
+    options: [
+      'array—along with three cryogenic laser interferometers—is',
+      'array, along with three cryogenic laser interferometers are',
+      'array—along with three cryogenic laser interferometers, is',
+      'array along with three cryogenic laser interferometers—are',
+    ],
+    correctIndex: 0,
+    explanation:
+      '1-Qadam: Asosiy ega — "array" (birlikda!).\n2-Qadam: "along with three cryogenic laser interferometers" qo‘shimcha izohlovchi (nonessential parenthetical element) bo‘lib, ikkala tomonidan bir xil tinish belgisi (em-dash — ... —) bilan ajratilishi shart.\n3-Qadam: Ega birlikda bo‘lgani uchun fe’l ham birlikda ("is") bo‘ladi.',
+    tags: ['Extreme 800', 'Punctuation Pairs', 'Subject-Verb Agreement'],
+  },
+  {
+    id: 'hsat-rw-03',
+    exam: 'SAT',
+    year: '2026',
+    examSession: 'Digital SAT 2026 Adaptive Hard Module 2',
+    section: 'Reading & Writing: Craft & Structure',
+    module: 'Module 2 (Hard)',
+    difficulty: 'Hard',
+    hasDesmos: false,
+    stimulus:
+      'Far from delivering the __________ rebuttal his supporters anticipated, the senator’s measured concession acknowledged the fiscal constraints raised by his detractors.',
+    question: 'Which choice completes the text with the most logical and precise word?',
+    options: ['trenchant', 'conciliatory', 'perfunctory', 'equivocal'],
+    correctIndex: 0,
+    explanation:
+      '"Far from delivering..." qarama-qarshilikni bildiradi: senator "measured concession" (yumshoq yon bosish) qilgani uchun tarafdorlari kutgan keskin, o‘tkir raddiya ("trenchant rebuttal") bermagan.',
+    tags: ['Extreme 800', 'Vocabulary in Context', 'Hard Module 2'],
+  },
+];
+
+export const EXTREME_IELTS_READING_ADDITIONS: Question[] = [
+  {
+    id: 'hielts-r-01',
+    exam: 'IELTS',
+    year: '2026',
+    examSession: 'Cambridge IELTS 20 Band 9.0 Extreme Pool',
+    section: 'Academic Reading: Passage 3 (Epigenetics & Inheritance)',
+    passageNum: 3,
+    difficulty: 'Band 9.0',
+    stimulus: `READING PASSAGE 3 EXCERPT:
+"Transgenerational epigenetic inheritance challenges strict Mendelian orthodoxy by demonstrating that environmental stressors—such as famine or chronic hypoxia—can alter DNA methylation patterns in mammalian gametes without mutating the underlying nucleotide sequence. Nevertheless, evolutionary geneticists remain divided: whereas murine experiments confirm persistent methylation marks across three generations, human epidemiological cohorts struggle to disentangle biological epigenetic transmission from shared familial diets and socio-behavioral conditioning."`,
+    question: 'Statement: "Scientists have definitively proven that famine-induced DNA methylation patterns in humans persist unchanged for at least three biological generations."',
+    options: ['FALSE', 'TRUE', 'NOT GIVEN'],
+    correctIndex: 0,
+    explanation:
+      '1-Qadam: Matnda uch avlod davomida saqlanish sichqonlar tajribasida ("murine experiments") tasdiqlangani aytilgan.\n2-Qadam: Odamlar ("human epidemiological cohorts") bo‘yicha esa biologik merosni oziqlanish va ijtimoiy omillardan ajratish hanuz qiyinligi ("struggle to disentangle") yozilgan — ya’ni odamda qat’iy isbotlanmagan! Demak bayonot matnga zid (FALSE).',
+    tags: ['Reading', 'Band 9.0', 'True/False/Not Given Trap'],
+  },
+  {
+    id: 'hielts-r-02',
+    exam: 'IELTS',
+    year: '2026',
+    examSession: 'Cambridge IELTS 20 Band 9.0 Extreme Pool',
+    section: 'Academic Reading: Passage 3 (Epistemology of AI)',
+    passageNum: 3,
+    difficulty: 'Band 9.0',
+    stimulus: `READING PASSAGE 3 EXCERPT:
+"Contemporary transformer architectures achieve formidable statistical fluency across vast textual corpora, yet critics note an epistemic chasm: predicting the highest-probability subsequent token is functionally distinct from grounding symbols in embodied causal reality."`,
+    question: 'What fundamental limitation of transformer models does the author highlight with the phrase "epistemic chasm"?',
+    options: [
+      'Statistical next-word prediction does not equate to genuine conceptual grounding in real-world causality.',
+      'Neural networks lack sufficient server memory to store historical dictionaries.',
+      'Transformer models deliberately fabricate citations to deceive computer scientists.',
+      'Embodied robotics has already rendered linguistic probability models obsolete.',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Matnda "predicting the highest-probability subsequent token is functionally distinct from grounding symbols in embodied causal reality" deb aniq tushuntirilgan: statistik keyingi so‘zni topish haqiqiy sababiy idrokka teng emas.',
+    tags: ['Reading', 'Band 9.0', 'Inference'],
   },
 ];

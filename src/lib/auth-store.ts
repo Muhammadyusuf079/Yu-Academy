@@ -47,6 +47,25 @@ export function useAuth() {
   const login = useCallback((profile: UserProfile) => {
     try {
       localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(profile));
+      const existingRaw = localStorage.getItem('yu_registered_users');
+      const existing: UserProfile[] = existingRaw ? JSON.parse(existingRaw) : [];
+      if (!existing.some((u) => u.email === profile.email)) {
+        existing.unshift(profile);
+        localStorage.setItem('yu_registered_users', JSON.stringify(existing.slice(0, 100)));
+        fetch('/api/analytics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'new_student',
+            id: profile.id,
+            name: profile.name,
+            email: profile.email,
+            role: profile.role,
+            targetExam: profile.targetExam,
+            xp: profile.xp,
+          }),
+        }).catch(() => {});
+      }
     } catch {}
     setUser(profile);
     sound.playSuccess();

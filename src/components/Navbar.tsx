@@ -263,10 +263,10 @@ export default function Navbar({
   return (
     <>
       {/* Spacer for fixed floating capsule navbar */}
-      <div className="h-[64px] sm:h-[70px] w-full shrink-0" aria-hidden="true" />
-      {/* ================= 1. COMPACT FLOATING CAPSULE NAVBAR ================= */}
-      <header className="topqir-floating-header fixed top-2 sm:top-3 left-0 right-0 z-50 w-full max-w-[1240px] mx-auto px-2 sm:px-4">
-        <div className="header-capsule-container bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-sky-200/80 dark:border-slate-800 rounded-full shadow-lg shadow-sky-500/10 !h-12 sm:!h-[52px] px-3 sm:px-4 flex items-center justify-between gap-2 transition-all">
+      <div className="h-[64px] sm:h-[72px] w-full shrink-0" aria-hidden="true" />
+      {/* ================= 1. EXECUTIVE COMPACT FLOATING CAPSULE NAVBAR ================= */}
+      <header className="topqir-floating-header fixed top-2 sm:top-3 left-0 right-0 z-50 w-full max-w-[1320px] mx-auto px-2 sm:px-4">
+        <div className="header-capsule-container bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/90 dark:border-slate-800/90 rounded-full shadow-[0_8px_30px_rgba(15,23,42,0.08)] !h-12 sm:!h-[54px] !px-3.5 sm:!px-5 flex items-center justify-between !gap-3 lg:!gap-5 transition-all">
           
           {/* Brand Logo & Name (Compact Left Zone) */}
           <Link 
@@ -295,8 +295,8 @@ export default function Navbar({
             </div>
           </Link>
 
-          {/* Center Nav Tabs (Clean, Compact, Professional 5-Item Bar) */}
-          <nav className="hidden lg:flex items-center gap-1 min-w-0">
+          {/* Center Nav Tabs (Clean, Compact, Non-Overlapping 5-Item Bar) */}
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5 shrink-0">
             <Link
               href="/"
               onClick={handleNavClick}
@@ -355,8 +355,10 @@ export default function Navbar({
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <span>{t('nav_tools', 'Trenajyorlar')}</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${toolsDropdownOpen ? 'rotate-180 text-cyan-500' : 'text-slate-400'}`} />
+                <div className="flex items-center gap-1.5">
+                  <span>{t('nav_tools', 'Trenajyorlar')}</span>
+                  <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${toolsDropdownOpen ? 'rotate-180 text-cyan-500' : 'text-slate-400'}`} />
+                </div>
               </button>
 
               {/* Trenajyorlar Popover Menu */}
@@ -461,22 +463,14 @@ export default function Navbar({
                       <span className="text-[10px] text-slate-400 block font-normal">Cheksiz testlar va AI tahlili</span>
                     </div>
                   </button>
-
-                  <button
-                    onClick={handleOpenAdminModal}
-                    className="w-full flex items-center gap-2.5 p-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-left cursor-pointer"
-                  >
-                    <ShieldAlert className="w-4 h-4 text-slate-400 shrink-0" />
-                    <span>Admin Reestr &amp; Sozlamalar</span>
-                  </button>
                 </div>
               )}
             </div>
 
           </nav>
 
-          {/* Compact Right Controls Group */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Right Controls Group (with hairline divider so nav never collides with XP pill) */}
+          <div className="flex items-center gap-2 shrink-0 pl-1 lg:border-l lg:border-slate-200/80 dark:lg:border-slate-800 lg:pl-4">
             
             {/* Compact Streak & XP Pill */}
             <button

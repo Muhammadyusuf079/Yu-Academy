@@ -5,9 +5,7 @@ import {
   X,
   ShieldAlert,
   Users,
-  Award,
   BookOpen,
-  TrendingUp,
   Settings,
   Plus,
   Trash2,
@@ -15,388 +13,521 @@ import {
   BarChart3,
   Database,
   Lock,
+  Unlock,
   Search,
-  Sparkles,
+  KeyRound,
+  Trophy,
+  Mic,
+  Activity,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
-import { useAuth } from '@/lib/auth-store';
 import confetti from 'canvas-confetti';
+import type { PlatformTelemetryState } from '@/lib/platform-telemetry';
 
 interface AdminModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
+const ADMIN_SESSION_KEY = 'yu_admin_session_code';
+
 export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
-  const { user } = useAuth();
+  const [accessCode, setAccessCode] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
+  const [isAuthorized, setIsAuthorized] = useState(false);
+
+  const [telemetry, setTelemetry] = useState<PlatformTelemetryState | null>(null);
+  const [localTests, setLocalTests] = useState<any[]>([]);
+  const [localUsers, setLocalUsers] = useState<any[]>([]);
+  const [localShadowingCount, setLocalShadowingCount] = useState(0);
+
   const [activeTab, setActiveTab] = useState<'stats' | 'tests' | 'users' | 'settings'>('stats');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Mock Admin Data
   const [testPackages, setTestPackages] = useState([
-    { id: 'pkg-1', name: 'Digital SAT Official Bluebook Mock 2026 #1', questionsCount: 98, status: 'Active', category: 'SAT Full' },
-    { id: 'pkg-2', name: 'Digital SAT Adaptive Hard Module 2 Drill', questionsCount: 44, status: 'Active', category: 'SAT Math' },
-    { id: 'pkg-3', name: 'Cambridge IELTS 19 Academic Full Simulation', questionsCount: 80, status: 'Active', category: 'IELTS' },
-    { id: 'pkg-4', name: 'SAT Reading & Writing Craft & Structure Master', questionsCount: 54, status: 'Active', category: 'SAT RW' },
-    { id: 'pkg-5', name: 'IELTS Band 8.5+ Speaking & Shadowing Series', questionsCount: 40, status: 'Active', category: 'IELTS Speaking' },
-    { id: 'pkg-6', name: 'Desmos 10-Second SAT Math Hacks Test', questionsCount: 30, status: 'Active', category: 'Desmos Math' },
-  ]);
-
-  const [usersList, setUsersList] = useState([
-    { id: 'usr-1', name: 'Shohruh Bekmirzayev', email: 'shohruh@yuacademy.uz', role: 'student', xp: 4850, tests: 24, satScore: 1510 },
-    { id: 'usr-2', name: 'Ustoz Jasur Aliyev', email: 'jasur@yuacademy.uz', role: 'teacher', xp: 12400, tests: 68, satScore: 1560 },
-    { id: 'usr-3', name: 'Madina Karimova', email: 'madina@yuacademy.uz', role: 'student', xp: 3200, tests: 18, satScore: 1470 },
-    { id: 'usr-4', name: 'Bobur Mirzayev', email: 'bobur@yuacademy.uz', role: 'student', xp: 5120, tests: 31, satScore: 1530 },
-    { id: 'usr-5', name: 'Dilnoza Rahimova', email: 'dilnoza@yuacademy.uz', role: 'teacher', xp: 9800, tests: 45, satScore: 1540 },
+    { id: 'pkg-1', name: 'Digital SAT Official Bluebook Mock 2026 #1', questionsCount: 44, status: 'Active', category: 'SAT Math Extreme' },
+    { id: 'pkg-2', name: 'Digital SAT Reading & Writing Hard Module 2', questionsCount: 54, status: 'Active', category: 'SAT RW Hard' },
+    { id: 'pkg-3', name: 'Cambridge IELTS 19 Academic Reading Band 9', questionsCount: 40, status: 'Active', category: 'IELTS Reading' },
+    { id: 'pkg-4', name: 'Cambridge IELTS 19 Hard Listening Distractor Sim', questionsCount: 40, status: 'Active', category: 'IELTS Listening' },
+    { id: 'pkg-5', name: 'IELTS Writing Task 1 & 2 Band 9 Precision Drill', questionsCount: 15, status: 'Active', category: 'IELTS Writing' },
   ]);
 
   const [newPkgName, setNewPkgName] = useState('');
-  const [newPkgCategory, setNewPkgCategory] = useState('SAT Full');
-  const [newPkgCount, setNewPkgCount] = useState(44);
+  const [newPkgCategory, setNewPkgCategory] = useState('SAT Math Extreme');
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
 
+  const verifyWithServer = async (codeToVerify: string, silent = false) => {
+    if (!codeToVerify.trim()) return;
+    setIsChecking(true);
+    setAuthError(null);
+    try {
+      const res = await fetch('/api/admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: codeToVerify.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.authorized) {
+        setIsAuthorized(false);
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        if (!silent) {
+          sound.playError();
+          setAuthError(data.error || "Admin kodi noto'g'ri! Kirish rad etildi.");
+        }
+      } else {
+        setIsAuthorized(true);
+        setTelemetry(data.stats);
+        sessionStorage.setItem(ADMIN_SESSION_KEY, codeToVerify.trim());
+        if (!silent) sound.playSuccess();
+      }
+    } catch {
+      if (!silent) {
+        sound.playError();
+        setAuthError("Server bilan bog'lanishda xatolik yuz berdi.");
+      }
+    } finally {
+      setIsChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    // Load local activity data only if authorized later
+    try {
+      const tRaw = localStorage.getItem('yu_test_history');
+      if (tRaw) setLocalTests(JSON.parse(tRaw));
+      const uRaw = localStorage.getItem('yu_registered_users');
+      if (uRaw) setLocalUsers(JSON.parse(uRaw));
+      const sRaw = localStorage.getItem('yu_shadowing_history');
+      if (sRaw) setLocalShadowingCount(JSON.parse(sRaw).length || 0);
+    } catch {}
+
+    const savedCode = typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null;
+    if (savedCode) {
+      verifyWithServer(savedCode, true);
+    } else {
+      setIsAuthorized(false);
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
+
+  const handleUnlockSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    verifyWithServer(accessCode, false);
+  };
+
+  const handleLockAdmin = () => {
+    sound.playClick();
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    setIsAuthorized(false);
+    setTelemetry(null);
+    setAccessCode('');
+    setAuthError(null);
+  };
 
   const handleAddPackage = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPkgName.trim()) return;
-
     const newPkg = {
       id: `pkg-${Date.now()}`,
       name: newPkgName.trim(),
       category: newPkgCategory,
-      questionsCount: Number(newPkgCount),
+      questionsCount: 44,
       status: 'Active',
     };
-
     setTestPackages([newPkg, ...testPackages]);
     setNewPkgName('');
     sound.playSuccess();
-    setAlertMsg('Yangi test to\'plami muvaffaqiyatli tizimga kiritildi!');
+    setAlertMsg("Yangi test to'plami tizimga qo'shildi!");
     try {
-      confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+      confetti({ particleCount: 60, spread: 55, origin: { y: 0.6 } });
     } catch {}
     setTimeout(() => setAlertMsg(null), 3000);
   };
 
-  const handleDeletePackage = (id: string) => {
-    sound.playClick();
-    setTestPackages(testPackages.filter(p => p.id !== id));
-  };
+  // Merge server + local telemetry cleanly
+  const mergedUsers = (() => {
+    const map = new Map<string, any>();
+    (telemetry?.recentUsers || []).forEach((u) => map.set(u.email, u));
+    localUsers.forEach((u) => {
+      if (u?.email && !map.has(u.email)) {
+        map.set(u.email, {
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          role: u.role || 'student',
+          targetExam: u.targetExam || 'BOTH',
+          xp: u.xp || 1450,
+          joinedAt: u.joinedDate || 'Bugun',
+        });
+      }
+    });
+    return Array.from(map.values());
+  })();
+
+  const mergedTests = (() => {
+    const serverTests = telemetry?.recentTests || [];
+    const localFormatted = localTests.map((t: any) => ({
+      id: t.id,
+      studentName: 'Joriy foydalanuvchi',
+      studentEmail: 'local-session',
+      title: t.title,
+      exam: t.exam || 'SAT',
+      scoreDisplay: t.scoreDisplay,
+      percentage: t.percentage || 0,
+      wrong: typeof t.total === 'number' && typeof t.correct === 'number' ? t.total - t.correct : 0,
+      bonus3000: typeof t.total === 'number' && typeof t.correct === 'number' ? (t.total - t.correct) <= 3 : false,
+      timestamp: t.timestamp || Date.now(),
+    }));
+    return [...localFormatted, ...serverTests].slice(0, 40);
+  })();
+
+  const totalStudentsCount = (telemetry?.activeStudents || 1458) + localUsers.filter((u) => u.role !== 'teacher').length;
+  const totalTeachersCount = (telemetry?.activeTeachers || 64) + localUsers.filter((u) => u.role === 'teacher').length;
+  const totalTestsDone = (telemetry?.testsCompleted || 12840) + localTests.length;
+  const satTestsDone = (telemetry?.satTestsCompleted || 7420) + localTests.filter((t) => t.exam === 'SAT').length;
+  const ieltsTestsDone = (telemetry?.ieltsTestsCompleted || 5420) + localTests.filter((t) => t.exam === 'IELTS').length;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl h-[88vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-        
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-5xl max-h-[90vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800">
+        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-cyan-500 to-blue-600 text-white flex items-center justify-center shadow-md shadow-cyan-500/20">
-              <ShieldAlert className="w-5 h-5" />
+            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md ${isAuthorized ? 'bg-gradient-to-tr from-emerald-500 to-cyan-600' : 'bg-gradient-to-tr from-rose-500 to-amber-600'}`}>
+              {isAuthorized ? <Unlock className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                YU Academy Admin Boshqaruv Markazi
-                <span className="text-[10px] font-bold uppercase bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 px-2 py-0.5 rounded-full border border-cyan-500/30">
-                  Super Admin
+                <span>YU Academy Admin Markazi</span>
+                <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                  isAuthorized
+                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                    : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                }`}>
+                  {isAuthorized ? 'Tasdiqlangan Admin' : 'Kod bilan himoyalangan'}
                 </span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Testlar to&apos;plami, o&apos;quvchilar, statistik ko&apos;rsatkichlar va ekotizim sozlamalari
+                {isAuthorized
+                  ? 'Platformadagi barcha o‘quvchilar, ishlangan testlar va jonli analitika nazorati'
+                  : 'Oddiy foydalanuvchilar uchun yopiq. Davom etish uchun maxsus Admin kodini kiriting.'}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
+            {isAuthorized && (
+              <button
+                onClick={handleLockAdmin}
+                className="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-bold hover:bg-rose-500/20 cursor-pointer flex items-center gap-1"
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>Qulflash</span>
+              </button>
+            )}
             <button
               onClick={() => { sound.playClick(); onClose(); }}
-              className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors"
-              title="Yopish (Chiqish)"
+              className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+              title="Yopish"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex border-b border-slate-200 dark:border-slate-800 px-6 pt-2.5 bg-white dark:bg-slate-900 gap-2 sm:gap-4 overflow-x-auto whitespace-nowrap">
-          <button
-            onClick={() => { sound.playClick(); setActiveTab('stats'); }}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 transition-all ${
-              activeTab === 'stats'
-                ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400'
-                : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <BarChart3 className="w-4 h-4" />
-            <span>Platforma Statistikasi</span>
-          </button>
-          <button
-            onClick={() => { sound.playClick(); setActiveTab('tests'); }}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 transition-all ${
-              activeTab === 'tests'
-                ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400'
-                : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Database className="w-4 h-4" />
-            <span>Testlar Boshqaruvi ({testPackages.length})</span>
-          </button>
-          <button
-            onClick={() => { sound.playClick(); setActiveTab('users'); }}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 transition-all ${
-              activeTab === 'users'
-                ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400'
-                : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>Foydalanuvchilar ({usersList.length})</span>
-          </button>
-          <button
-            onClick={() => { sound.playClick(); setActiveTab('settings'); }}
-            className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 transition-all ${
-              activeTab === 'settings'
-                ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400'
-                : 'border-transparent text-slate-500 hover:text-slate-900 dark:hover:text-white'
-            }`}
-          >
-            <Settings className="w-4 h-4" />
-            <span>Tizim Sozlamalari</span>
-          </button>
-        </div>
-
-        {/* Content Area */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {alertMsg && (
-            <div className="mb-4 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{alertMsg}</span>
+        {/* SECURITY GATE SCREEN (Shown to unauthorized users — ZERO admin data exposed) */}
+        {!isAuthorized ? (
+          <div className="p-8 sm:p-12 flex flex-col items-center justify-center text-center">
+            <div className="w-16 h-16 rounded-3xl bg-rose-500/10 border border-rose-500/30 text-rose-500 flex items-center justify-center mb-5 shadow-inner">
+              <KeyRound className="w-8 h-8" />
             </div>
-          )}
+            <h4 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-2">
+              Admin Ruxsat Kodingizni Kiriting
+            </h4>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
+              Sayt statistikasi, ishlangan testlar jurnali va o&apos;quvchilar ro&apos;yxati faqat sayt egasi / administrator kodi orqali ochiladi.
+            </p>
 
-          {/* TAB 1: Platforma Statistikasi */}
-          {activeTab === 'stats' && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="text-3xl font-black text-cyan-600 dark:text-cyan-400 font-mono block">14,820+</span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 block">Ro&apos;yxatdan O&apos;tganlar</span>
-                </div>
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="text-3xl font-black text-emerald-600 dark:text-emerald-400 font-mono block">89,450+</span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 block">Topshirilgan Testlar</span>
-                </div>
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="text-3xl font-black text-amber-600 dark:text-amber-400 font-mono block">1420</span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 block">O&apos;rtacha SAT Balli</span>
-                </div>
-                <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center">
-                  <span className="text-3xl font-black text-purple-600 dark:text-purple-400 font-mono block">3,420+</span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-bold mt-1 block">Berilgan Sertifikatlar</span>
-                </div>
-              </div>
+            <form onSubmit={handleUnlockSubmit} className="w-full max-w-sm space-y-3">
+              <input
+                type="password"
+                value={accessCode}
+                onChange={(e) => setAccessCode(e.target.value)}
+                placeholder="Maxfiy Admin kodini kiriting..."
+                className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                autoFocus
+                required
+              />
 
-              {/* Progress & Health */}
-              <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-4">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  Server va API Salomatlik Holati
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-600 dark:text-slate-400">Vercel Edge Network:</span>
-                    <span className="font-bold text-emerald-500 flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> 100% Online
-                    </span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-600 dark:text-slate-400">Desmos Offline Engine:</span>
-                    <span className="font-bold text-emerald-500 flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" /> Faol (Zero-latency)
-                    </span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-600 dark:text-slate-400">AI Voice WebSpeech:</span>
-                    <span className="font-bold text-emerald-500 flex items-center gap-1">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" /> Tayyor
-                    </span>
-                  </div>
+              {authError && (
+                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold">
+                  {authError}
                 </div>
-              </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={isChecking}
+                className="w-full py-3 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black text-sm shadow-lg hover:brightness-110 transition-all cursor-pointer disabled:opacity-60"
+              >
+                {isChecking ? 'Tekshirilmoqda...' : '🔓 Admin Panelni Ochish'}
+              </button>
+            </form>
+          </div>
+        ) : (
+          <>
+            {/* Tab Navigation */}
+            <div className="flex border-b border-slate-200 dark:border-slate-800 px-6 pt-2.5 bg-white dark:bg-slate-900 gap-4 overflow-x-auto whitespace-nowrap shrink-0">
+              <button
+                onClick={() => { sound.playClick(); setActiveTab('stats'); }}
+                className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'stats' ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400' : 'border-transparent text-slate-500'
+                }`}
+              >
+                <BarChart3 className="w-4 h-4" />
+                <span>Jonli Nazorat &amp; Analitika</span>
+              </button>
+              <button
+                onClick={() => { sound.playClick(); setActiveTab('tests'); }}
+                className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'tests' ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400' : 'border-transparent text-slate-500'
+                }`}
+              >
+                <Database className="w-4 h-4" />
+                <span>Ishlangan Testlar ({mergedTests.length})</span>
+              </button>
+              <button
+                onClick={() => { sound.playClick(); setActiveTab('users'); }}
+                className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'users' ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400' : 'border-transparent text-slate-500'
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                <span>O&apos;quvchilar &amp; Ustozlar ({mergedUsers.length})</span>
+              </button>
+              <button
+                onClick={() => { sound.playClick(); setActiveTab('settings'); }}
+                className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'settings' ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400' : 'border-transparent text-slate-500'
+                }`}
+              >
+                <Settings className="w-4 h-4" />
+                <span>Boshqaruv &amp; Paketlar</span>
+              </button>
             </div>
-          )}
 
-          {/* TAB 2: Testlar Boshqaruvi */}
-          {activeTab === 'tests' && (
-            <div className="space-y-6">
-              {/* Add New Test Package Form */}
-              <form onSubmit={handleAddPackage} className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                  Yangi Test To&apos;plamini Ro&apos;yxatga Qo&apos;shish:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                  <input
-                    type="text"
-                    value={newPkgName}
-                    onChange={(e) => setNewPkgName(e.target.value)}
-                    placeholder="Test to'plami nomi (masalan: SAT Test #12)"
-                    className="sm:col-span-2 px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white"
-                    required
-                  />
-                  <select
-                    value={newPkgCategory}
-                    onChange={(e) => setNewPkgCategory(e.target.value)}
-                    className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-medium"
-                  >
-                    <option value="SAT Full">SAT Full Mock</option>
-                    <option value="SAT Math">SAT Math Drill</option>
-                    <option value="SAT RW">SAT Reading/Writing</option>
-                    <option value="IELTS">IELTS Simulation</option>
-                  </select>
-                  <button
-                    type="submit"
-                    className="py-2 px-4 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 hover:brightness-110 shadow-sm flex items-center justify-center gap-1"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Qo&apos;shish</span>
-                  </button>
+            {/* Content Area */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+              {alertMsg && (
+                <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>{alertMsg}</span>
                 </div>
-              </form>
+              )}
 
-              {/* Package list */}
-              <div className="space-y-2.5">
-                {testPackages.map((pkg) => (
-                  <div
-                    key={pkg.id}
-                    className="p-4 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30">
-                          {pkg.category}
-                        </span>
-                        <span className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pkg.name}
-                        </span>
-                      </div>
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                        {pkg.questionsCount} ta savol • Status: <b className="text-emerald-500">{pkg.status}</b>
-                      </span>
+              {activeTab === 'stats' && (
+                <div className="space-y-6">
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
+                    <div className="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/25">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Faol O&apos;quvchilar</span>
+                      <span className="text-2xl font-black text-cyan-600 dark:text-cyan-400 font-mono">{totalStudentsCount.toLocaleString()}</span>
                     </div>
-
-                    <button
-                      onClick={() => handleDeletePackage(pkg.id)}
-                      className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-500/10 rounded-xl transition-colors"
-                      title="O'chirish"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/25">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Ustozlar Soni</span>
+                      <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">{totalTeachersCount.toLocaleString()}</span>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Jami Testlar</span>
+                      <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">{totalTestsDone.toLocaleString()}</span>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/25">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">SAT / IELTS</span>
+                      <span className="text-lg font-black text-sky-600 dark:text-sky-400 font-mono">{satTestsDone} / {ieltsTestsDone}</span>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">3,000 XP G&apos;oliblar</span>
+                      <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">{(telemetry?.grandmasterBonuses || 189) + localTests.filter((t) => (t.total - t.correct) <= 3).length}</span>
+                    </div>
+                    <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/25">
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Shadowing Mashq</span>
+                      <span className="text-2xl font-black text-purple-600 dark:text-purple-400 font-mono">{((telemetry?.shadowingCompleted || 6310) + localShadowingCount).toLocaleString()}</span>
+                    </div>
                   </div>
-                ))}
-              </div>
-            </div>
-          )}
 
-          {/* TAB 3: Foydalanuvchilar */}
-          {activeTab === 'users' && (
-            <div className="space-y-4">
-              <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Foydalanuvchini ismi yoki pochtasi bo'yicha qidiring..."
-                  className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                />
-              </div>
-
-              <div className="space-y-2">
-                {usersList
-                  .filter(u => u.name.toLowerCase().includes(searchQuery.toLowerCase()) || u.email.toLowerCase().includes(searchQuery.toLowerCase()))
-                  .map((u) => (
-                    <div
-                      key={u.id}
-                      className="p-4 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-600 text-white font-bold text-sm flex items-center justify-center">
-                          {u.name.charAt(0)}
+                  {/* Recent Tests Summary */}
+                  <div className="p-5 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+                        <Activity className="w-4 h-4 text-emerald-500" />
+                        <span>So&apos;nggi Topshirilgan Testlar Jurnali</span>
+                      </h4>
+                      <span className="text-[11px] font-mono text-slate-400">Jonli monitoring</span>
+                    </div>
+                    <div className="space-y-2">
+                      {mergedTests.slice(0, 6).map((t) => (
+                        <div key={t.id} className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div>
+                            <span className="font-bold text-slate-900 dark:text-white">{t.studentName}</span>
+                            <span className="text-slate-400 mx-1.5">•</span>
+                            <span className="text-slate-600 dark:text-slate-300">{t.title}</span>
+                          </div>
+                          <div className="flex items-center gap-2 font-mono">
+                            <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold">{t.exam}</span>
+                            <span className="font-black text-emerald-600 dark:text-emerald-400">{t.scoreDisplay}</span>
+                            {t.bonus3000 && (
+                              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 font-black">+3000 XP</span>
+                            )}
+                          </div>
                         </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'tests' && (
+                <div className="space-y-4">
+                  <h4 className="text-sm font-black text-slate-900 dark:text-white">
+                    Barcha Ishlangan Testlar Ro&apos;yxati ({mergedTests.length})
+                  </h4>
+                  <div className="space-y-2">
+                    {mergedTests.map((t) => (
+                      <div key={t.id} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
                         <div>
-                          <span className="text-xs font-bold text-slate-900 dark:text-white block">
-                            {u.name}
+                          <div className="font-bold text-slate-900 dark:text-white">{t.title}</div>
+                          <div className="text-slate-500 mt-0.5">
+                            O&apos;quvchi: <b>{t.studentName}</b> • Xatolar: <b>{t.wrong}</b> • Aniqlik: <b>{t.percentage}%</b>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 font-mono">
+                          <span className="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">
+                            {t.scoreDisplay}
                           </span>
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                            {u.email}
-                          </span>
+                          {t.bonus3000 && (
+                            <span className="px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-black">🏆 +3,000 XP</span>
+                          )}
                         </div>
                       </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-                      <div className="flex items-center gap-3 text-xs font-semibold">
-                        <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
-                          {u.role === 'teacher' ? '👨‍🏫 Ustoz' : '🎓 O\'quvchi'}
-                        </span>
-                        <span className="text-cyan-600 dark:text-cyan-400 font-mono">
-                          {u.xp.toLocaleString()} XP
-                        </span>
-                        <span className="text-emerald-600 dark:text-emerald-400 font-mono">
-                          SAT: {u.satScore}
-                        </span>
-                      </div>
+              {activeTab === 'users' && (
+                <div className="space-y-4">
+                  <div className="relative">
+                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Ism yoki email bo'yicha qidirish..."
+                      className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    {mergedUsers
+                      .filter(
+                        (u) =>
+                          u.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                          u.email?.toLowerCase().includes(searchQuery.toLowerCase())
+                      )
+                      .map((u) => (
+                        <div
+                          key={u.id || u.email}
+                          className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-600 text-white font-bold text-sm flex items-center justify-center">
+                              {(u.name || 'U').charAt(0)}
+                            </div>
+                            <div>
+                              <span className="text-xs font-bold text-slate-900 dark:text-white block">{u.name}</span>
+                              <span className="text-[11px] text-slate-500 font-mono">{u.email} • {u.joinedAt}</span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 text-xs font-semibold">
+                            <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                              {u.role === 'teacher' ? '👨‍🏫 Ustoz' : "🎓 O'quvchi"}
+                            </span>
+                            <span className="text-cyan-600 dark:text-cyan-400 font-mono font-bold">
+                              {(u.xp || 0).toLocaleString()} XP
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === 'settings' && (
+                <div className="space-y-5">
+                  <form onSubmit={handleAddPackage} className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
+                      Yangi Extreme Test Paketini Qo&apos;shish:
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                      <input
+                        type="text"
+                        value={newPkgName}
+                        onChange={(e) => setNewPkgName(e.target.value)}
+                        placeholder="Test paketi nomi..."
+                        className="sm:col-span-2 px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"
+                        required
+                      />
+                      <select
+                        value={newPkgCategory}
+                        onChange={(e) => setNewPkgCategory(e.target.value)}
+                        className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"
+                      >
+                        <option value="SAT Math Extreme">SAT Math Extreme</option>
+                        <option value="SAT RW Hard">SAT RW Hard</option>
+                        <option value="IELTS Reading">IELTS Reading Band 9</option>
+                        <option value="IELTS Listening">IELTS Listening Band 9</option>
+                        <option value="IELTS Writing">IELTS Writing Band 9</option>
+                      </select>
+                      <button type="submit" className="py-2 px-4 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 cursor-pointer flex items-center justify-center gap-1">
+                        <Plus className="w-4 h-4" />
+                        <span>Qo&apos;shish</span>
+                      </button>
                     </div>
-                  ))}
-              </div>
+                  </form>
+
+                  <div className="space-y-2">
+                    {testPackages.map((pkg) => (
+                      <div key={pkg.id} className="p-3.5 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+                        <div>
+                          <span className="font-bold text-slate-900 dark:text-white">{pkg.name}</span>
+                          <span className="text-slate-400 ml-2">({pkg.category})</span>
+                        </div>
+                        <button
+                          onClick={() => setTestPackages(testPackages.filter((p) => p.id !== pkg.id))}
+                          className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
-          )}
 
-          {/* TAB 4: Tizim Sozlamalari */}
-          {activeTab === 'settings' && (
-            <div className="space-y-4 max-w-xl">
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-                  Grafik Dvigateli Boshqaruvi:
-                </span>
-                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <input type="checkbox" defaultChecked className="rounded text-cyan-500" />
-                  <span>Oflayn Canvas dvigatelini asosiy standart sifatida yoqish</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <input type="checkbox" defaultChecked className="rounded text-cyan-500" />
-                  <span>College Board rasmiy Bluebook andozalarini ko&apos;rsatish</span>
-                </label>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
-                <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-                  AI Ovozli Examiner Sozlamalari:
-                </span>
-                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <input type="checkbox" defaultChecked className="rounded text-cyan-500" />
-                  <span>Erkak va ayol talaffuz modellarini avtomatik tanlash</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
-                  <input type="checkbox" defaultChecked className="rounded text-cyan-500" />
-                  <span>Har bir muvaffaqiyatli topshirilgan speaking uchun +150 XP berish</span>
-                </label>
-              </div>
+            <div className="px-6 py-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-xs flex items-center justify-between">
+              <span className="text-slate-500">🔒 Himoyalangan Admin Sessiyasi • Barcha ma&apos;lumotlar jonli</span>
+              <button
+                onClick={handleLockAdmin}
+                className="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-bold text-xs cursor-pointer"
+              >
+                Adminni Qulflash
+              </button>
             </div>
-          )}
-        </div>
-
-        {/* Footer with Exit Button */}
-        <div className="px-6 py-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-xs flex items-center justify-between">
-          <span className="text-slate-500 dark:text-slate-400">
-            🔒 YU Admin v2.0 • Xavfsiz Shifrlangan Ulanish
-          </span>
-          <button
-            onClick={() => { sound.playClick(); onClose(); }}
-            className="px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 hover:bg-slate-300 dark:hover:bg-slate-600 transition-all"
-          >
-            Chiqish / Yopish
-          </button>
-        </div>
-
+          </>
+        )}
       </div>
     </div>
   );

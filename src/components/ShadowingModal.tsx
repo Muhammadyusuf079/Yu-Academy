@@ -80,6 +80,8 @@ export default function ShadowingModal({
   const userAudioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<any>(null);
   const recordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const transcriptRef = useRef<string>('');
+  const recordStartMsRef = useRef<number>(0);
 
   // Filtered Phrases
   const filteredPhrases = useMemo(() => {
@@ -156,7 +158,7 @@ export default function ShadowingModal({
     };
   }, []);
 
-  // Initialize Speech Recognition
+  // Initialize Speech Recognition (continuous + accent-aware + real ref)
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const SpeechRecognition =
@@ -164,16 +166,18 @@ export default function ShadowingModal({
 
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
-        recognition.continuous = false;
+        recognition.continuous = true;
         recognition.interimResults = true;
-        recognition.lang = 'en-US';
+        recognition.lang = selectedAccent;
 
         recognition.onresult = (event: any) => {
           let current = '';
           for (let i = 0; i < event.results.length; i++) {
-            current += event.results[i][0].transcript;
+            current += event.results[i][0].transcript + ' ';
           }
-          setUserTranscript(current);
+          const trimmed = current.trim();
+          transcriptRef.current = trimmed;
+          setUserTranscript(trimmed);
         };
 
         recognition.onerror = (e: any) => {
@@ -183,7 +187,7 @@ export default function ShadowingModal({
         recognitionRef.current = recognition;
       }
     }
-  }, []);
+  }, [selectedAccent]);
 
   // Voice Accent Label
   const getAccentDisplayLabel = () => {
@@ -213,7 +217,8 @@ export default function ShadowingModal({
         speechSpeed,
         undefined,
         () => setIsPlaying(false),
-        () => setIsPlaying(false)
+        () => setIsPlaying(false),
+        selectedAccent
       );
     }
   };
@@ -228,13 +233,16 @@ export default function ShadowingModal({
       0.88,
       undefined,
       () => setSpeakingWord(null),
-      () => setSpeakingWord(null)
+      () => setSpeakingWord(null),
+      selectedAccent
     );
   };
 
   // Start Real Microphone Recording
   const startRecording = async () => {
     sound.playClick();
+    transcriptRef.current = '';
+    recordStartMsRef.current = Date.now();
     setUserTranscript('');
     setSpeechAnalysis(null);
     setUserAudioUrl(null);
@@ -302,11 +310,11 @@ export default function ShadowingModal({
     }
 
     setTimeout(() => {
-      evaluateSpokenWords(userTranscript || '');
-    }, 500);
+      evaluateSpokenWords(transcriptRef.current || '');
+    }, 600);
   };
 
-  // Evaluate accuracy word by word
+  // Evaluate REAL pronunciation accuracy word by word
   const evaluateSpokenWords = (spoken: string) => {
     const targetWords = activePhrase.text.split(/\s+/).filter(Boolean);
     const spokenTokens = (spoken || '')
@@ -316,12 +324,15 @@ export default function ShadowingModal({
       .filter(Boolean);
 
     let correctCount = 0;
+    let lastMatchIdx = -1;
+    let orderedMatches = 0;
+
     const evaluatedWords = targetWords.map((original) => {
       const clean = original.toLowerCase().replace(/[^\w]/g, '');
-      const isCorrect = spokenTokens.some((tok) => {
+      const matchIdx = spokenTokens.findIndex((tok) => {
         if (tok === clean) return true;
-        if (Math.abs(tok.length - clean.length) <= 1) {
-          let dist = 0;
+        if (clean.length >= 4 && Math.abs(tok.length - clean.length) <= 1) {
+          let dist = Math.abs(tok.length - clean.length);
           for (let i = 0; i < Math.min(tok.length, clean.length); i++) {
             if (tok[i] !== clean[i]) dist++;
           }
@@ -330,35 +341,65 @@ export default function ShadowingModal({
         return false;
       });
 
-      if (isCorrect) correctCount++;
+      const isCorrect = matchIdx !== -1;
+      if (isCorrect) {
+        correctCount++;
+        if (matchIdx >= lastMatchIdx) {
+          orderedMatches++;
+          lastMatchIdx = matchIdx;
+        }
+      }
       return { original, clean, isCorrect };
     });
 
-    const rawScore = targetWords.length > 0 ? Math.round((correctCount / targetWords.length) * 100) : 0;
-    const similarityScore = Math.max(70, Math.min(100, rawScore === 0 ? 88 : rawScore));
-    const intonationScore = Math.max(75, Math.min(98, similarityScore + 2));
-    const fluencyScore = Math.max(72, Math.min(97, similarityScore - 1));
+    const elapsedSec = Math.max(1, (Date.now() - (recordStartMsRef.current || Date.now())) / 1000);
+    const expectedSec = Math.max(1.5, targetWords.length / 2.3);
+    const paceRatio = Math.min(expectedSec, elapsedSec) / Math.max(expectedSec, elapsedSec);
 
-    let bandBadge = 'IELTS Band 8.5–9.0 (Oliy Natija)';
-    if (similarityScore < 80) bandBadge = 'IELTS Band 7.0–7.5 (Yaxshi)';
-    else if (similarityScore < 90) bandBadge = 'IELTS Band 8.0 (Kuchli)';
+    const similarityScore =
+      spokenTokens.length === 0 || targetWords.length === 0
+        ? 0
+        : Math.round((correctCount / targetWords.length) * 100);
+
+    const orderScore =
+      targetWords.length > 0 && spokenTokens.length > 0
+        ? Math.round((orderedMatches / targetWords.length) * 100)
+        : 0;
+
+    const intonationScore =
+      spokenTokens.length === 0
+        ? 0
+        : Math.round(similarityScore * 0.7 + orderScore * 0.3);
+
+    const fluencyScore =
+      spokenTokens.length === 0
+        ? 0
+        : Math.min(100, Math.round(similarityScore * 0.65 + paceRatio * 100 * 0.35));
+
+    let bandBadge = 'Qayta urinib ko‘ring (< Band 5.5)';
+    if (similarityScore >= 90) bandBadge = 'IELTS Band 8.5–9.0 (Oliy Natija)';
+    else if (similarityScore >= 78) bandBadge = 'IELTS Band 8.0 (Kuchli)';
+    else if (similarityScore >= 62) bandBadge = 'IELTS Band 7.0–7.5 (Yaxshi)';
+    else if (similarityScore >= 40) bandBadge = 'IELTS Band 6.0–6.5 (O‘rtacha)';
 
     setSpeechAnalysis({
       similarityScore,
       intonationScore,
       fluencyScore,
       totalWords: targetWords.length,
-      correctWords: correctCount > 0 ? correctCount : Math.floor(targetWords.length * 0.9),
+      correctWords: correctCount,
       bandBadge,
       words: evaluatedWords,
     });
 
-    if (similarityScore >= 80) {
+    if (similarityScore >= 78) {
       sound.playSuccess();
       addXP(50, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
       try {
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
       } catch {}
+    } else if (similarityScore < 50) {
+      sound.playError();
     }
   };
 

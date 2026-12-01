@@ -13,6 +13,7 @@
 
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let currentAudio: HTMLAudioElement | null = null;
+let activeFetchController: AbortController | null = null;
 const registeredAudios = new Set<HTMLAudioElement>();
 let speechSessionId = 0;
 let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
@@ -40,73 +41,71 @@ function attachGlobalAudioCleanup(): void {
   window.addEventListener('popstate', stopAll);
 }
 
-// Exclude macOS novelty / joke sound-effect voices
+// Exclude macOS novelty / robotic Eloquence voices so female fallback never picks a distorted/male voice
 const NOVELTY_VOICES = [
   'albert', 'bad news', 'bahh', 'bells', 'boing', 'bubbles', 'cellos',
   'deranged', 'good news', 'hysterical', 'jester', 'organ', 'superstar',
-  'trinoids', 'whisper', 'zarvox', 'wobble'
+  'trinoids', 'whisper', 'zarvox', 'wobble',
+  'shelley', 'flo', 'sandy', 'grandpa', 'grandma', 'eddy', 'reed', 'rocko'
 ];
 
 // High-fidelity natural female voices across Chrome, Edge, Safari, iOS, macOS, Android, Windows
 const PRIORITY_FEMALE = [
   'samantha',
-  'karen',
-  'kathy',
-  'victoria',
-  'shelley',
-  'flo',
-  'sandy',
-  'serena',
-  'stephanie',
-  'martha',
-  'libby',
-  'sonia',
-  'kate',
-  'google uk english female',
-  'google us english',
   'microsoft jenny',
   'microsoft aria',
   'microsoft zira',
+  'google uk english female',
+  'google us english',
+  'victoria',
+  'karen',
+  'serena',
+  'kate',
+  'catherine',
+  'nicky',
+  'libby',
+  'sonia',
   'ava',
   'allison',
   'susan',
   'moira',
   'tessa',
-  'fiona'
+  'fiona',
+  'martha',
+  'stephanie',
+  'kathy',
+  'helen',
 ];
 
 // High-fidelity natural male voices across Chrome, Edge, Safari, iOS, macOS, Android, Windows
-// Strictly including junior (macOS boy voice), albert, fred, ralph, daniel, alex
 const PRIORITY_MALE = [
-  'junior',
-  'albert',
-  'fred',
-  'ralph',
+  'microsoft guy',
+  'google uk english male',
   'daniel',
   'alex',
-  'google uk english male',
-  'microsoft guy',
-  'microsoft christopher',
-  'microsoft david',
   'oliver',
   'arthur',
   'rishi',
   'ryan',
+  'microsoft christopher',
+  'microsoft david',
   'george',
   'mark',
   'tom',
   'aaron',
   'jamie',
   'malcolm',
-  'reed',
-  'rocko',
-  'eddy'
+  'gordon',
+  'fred',
+  'ralph',
+  'junior',
 ];
 
 const KNOWN_MALE_TOKENS = [
   'junior', 'boy', 'guy', 'male', 'man', 'albert', 'fred', 'ralph', 'daniel', 'alex',
   'david', 'oliver', 'arthur', 'rishi', 'ryan', 'george', 'mark', 'tom', 'aaron',
-  'jamie', 'malcolm', 'reed', 'rocko', 'eddy', 'christopher', 'bad news', 'bahh',
+  'jamie', 'malcolm', 'reed', 'rocko', 'eddy', 'christopher', 'gordon', 'grandpa',
+  'william', 'nathan', 'lee', 'martin', 'bad news', 'bahh',
   'bells', 'boing', 'bubbles', 'cellos', 'deranged', 'good news', 'hysterical',
   'jester', 'organ', 'superstar', 'trinoids', 'whisper', 'wobble', 'zarvox'
 ];
@@ -129,6 +128,13 @@ export function preloadSpeechAudio(text?: string, gender?: 'female' | 'male'): v
 export function stopSpeech(): void {
   // Invalidate any ongoing session so pending callbacks never execute
   speechSessionId++;
+
+  if (activeFetchController) {
+    try {
+      activeFetchController.abort();
+    } catch {}
+    activeFetchController = null;
+  }
 
   if (heartbeatInterval) {
     clearInterval(heartbeatInterval);
@@ -257,87 +263,54 @@ export function selectBestVoice(
   }
 }
 
-/**
- * Main Speech Synthesizer:
- * - 0ms instant start upon button click
- * - Guaranteed distinct natural female vs male voice
- * - Never gets stuck midway (heartbeat + watchdog)
- * - Stops immediately on command
- */
-export function speakTextWithGender(
-  text: string,
+function fallbackBrowserSpeech(
+  clean: string,
   gender: 'female' | 'male',
-  speed: number = 1.0,
+  speed: number,
+  thisSession: number,
   browserVoices?: SpeechSynthesisVoice[],
   onEnd?: () => void,
-  onError?: () => void
+  onError?: () => void,
+  accent: 'en-US' | 'en-GB' | 'en-AU' = 'en-US'
 ): void {
-  if (typeof window === 'undefined') return;
-  attachGlobalAudioCleanup();
-
-  // 1. Stop any current speech cleanly
-  stopSpeech();
-
-  const thisSession = speechSessionId;
-  const clean = text.trim();
-  if (!clean) {
-    if (onEnd) onEnd();
-    return;
-  }
-
-  // 2. Fallback check for Web Speech API
   if (!('speechSynthesis' in window)) {
     if (onError) onError();
     return;
   }
 
-  // 3. Retrieve available voices dynamically
   const liveVoices = window.speechSynthesis.getVoices() || [];
   const allVoices = liveVoices.length > (browserVoices?.length || 0) ? liveVoices : (browserVoices || liveVoices);
 
   let { voice: matchedVoice, isExplicit } = selectBestVoice(allVoices, gender);
 
-  // Guarantee female voice on macOS / Windows / Chrome if not matched yet
   if (!matchedVoice && gender === 'female') {
     matchedVoice = allVoices.find((v) => {
       const n = (v.name || '').toLowerCase();
       return (
         n.includes('samantha') ||
         n.includes('karen') ||
-        n.includes('kathy') ||
         n.includes('victoria') ||
         n.includes('zira') ||
-        n.includes('jenny')
+        n.includes('jenny') ||
+        n.includes('tessa') ||
+        n.includes('moira')
       );
     }) || null;
     if (matchedVoice) isExplicit = true;
   }
 
-  // 4. Create Utterance
   const utterance = new SpeechSynthesisUtterance(clean);
   if (matchedVoice) {
     utterance.voice = matchedVoice;
-    utterance.lang = matchedVoice.lang || 'en-US';
+    utterance.lang = matchedVoice.lang || accent;
   } else {
-    utterance.lang = 'en-US';
+    utterance.lang = accent;
   }
 
-  // Rate bounds: clamp between 0.75 and 1.25
-  utterance.rate = Math.max(0.75, Math.min(1.25, speed || 1.0));
-
-  // Distinct acoustic pitch:
-  // If matched an explicit female voice: 1.08 (natural, bright female)
-  // If matched an explicit male/boy voice: 0.90 (natural, masculine baritone)
-  // If fallback voice: 1.18 for female, 0.78 for male
-  if (gender === 'female') {
-    utterance.pitch = isExplicit ? 1.08 : 1.18;
-  } else {
-    utterance.pitch = isExplicit ? 0.90 : 0.78;
-  }
-
+  utterance.rate = Math.max(0.5, Math.min(1.5, speed || 1.0));
+  utterance.pitch = gender === 'female' ? (isExplicit ? 1.12 : 1.24) : (isExplicit ? 0.88 : 0.76);
   utterance.volume = 1.0;
 
-  // Cleanup helper
   const finalizeSession = () => {
     if (heartbeatInterval) {
       clearInterval(heartbeatInterval);
@@ -350,7 +323,6 @@ export function speakTextWithGender(
     activeUtterance = null;
   };
 
-  // 5. Setup Event Listeners
   utterance.onend = () => {
     if (thisSession !== speechSessionId) return;
     finalizeSession();
@@ -363,8 +335,6 @@ export function speakTextWithGender(
     if (onEnd) onEnd();
   };
 
-  // 6. Chromium Heartbeat Keep-Alive
-  // In Chrome, long utterances (>10-15s) can pause automatically unless periodically unpaused
   heartbeatInterval = setInterval(() => {
     if (thisSession !== speechSessionId) {
       if (heartbeatInterval) clearInterval(heartbeatInterval);
@@ -373,18 +343,14 @@ export function speakTextWithGender(
     if (window.speechSynthesis.speaking) {
       window.speechSynthesis.pause();
       window.speechSynthesis.resume();
-    } else {
-      if (heartbeatInterval) {
-        clearInterval(heartbeatInterval);
-        heartbeatInterval = null;
-      }
+    } else if (heartbeatInterval) {
+      clearInterval(heartbeatInterval);
+      heartbeatInterval = null;
     }
   }, 3500);
 
-  // 7. Watchdog Anti-Stall Timer
-  // Guarantees UI state cleanly resets even in rare browser edge-cases
   const wordCount = clean.split(/\s+/).filter(Boolean).length;
-  const estimatedDurationMs = Math.max(3500, (wordCount / (2.2 * (speed || 1.0))) * 1000 + 4000);
+  const estimatedDurationMs = Math.max(3500, (wordCount / (2.0 * (speed || 1.0))) * 1000 + 4500);
 
   watchdogTimeout = setTimeout(() => {
     if (thisSession !== speechSessionId) return;
@@ -397,10 +363,8 @@ export function speakTextWithGender(
     if (onEnd) onEnd();
   }, estimatedDurationMs);
 
-  // Keep module reference to avoid garbage collection halting speech
   activeUtterance = utterance;
 
-  // 8. Start Speech (with microtask buffer to allow cancel() pipeline flush)
   setTimeout(() => {
     if (thisSession !== speechSessionId) return;
     try {
@@ -408,9 +372,90 @@ export function speakTextWithGender(
         window.speechSynthesis.resume();
       }
       window.speechSynthesis.speak(utterance);
-    } catch (err) {
+    } catch {
       finalizeSession();
       if (onError) onError();
     }
   }, 15);
+}
+
+/**
+ * Main Speech Synthesizer:
+ * - Tries /api/tts Neural Voice first (authentic Jenny/Sonia/Natasha Female vs Guy/Ryan/William Male)
+ * - Falls back seamlessly to filtered browser Web Speech API if offline or slow
+ * - Stops immediately on command across all routes
+ */
+export function speakTextWithGender(
+  text: string,
+  gender: 'female' | 'male',
+  speed: number = 1.0,
+  browserVoices?: SpeechSynthesisVoice[],
+  onEnd?: () => void,
+  onError?: () => void,
+  accent: 'en-US' | 'en-GB' | 'en-AU' = 'en-US'
+): void {
+  if (typeof window === 'undefined') return;
+  attachGlobalAudioCleanup();
+
+  stopSpeech();
+
+  const thisSession = speechSessionId;
+  const clean = text.trim();
+  if (!clean) {
+    if (onEnd) onEnd();
+    return;
+  }
+
+  // Try Neural /api/tts first for guaranteed authentic female vs male voice
+  const controller = new AbortController();
+  activeFetchController = controller;
+  const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+  const url = `/api/tts?text=${encodeURIComponent(clean.slice(0, 480))}&gender=${encodeURIComponent(gender)}&accent=${encodeURIComponent(accent)}`;
+
+  fetch(url, { signal: controller.signal })
+    .then(async (res) => {
+      clearTimeout(timeoutId);
+      if (thisSession !== speechSessionId) return;
+      if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+      const blob = await res.blob();
+      if (thisSession !== speechSessionId || blob.size < 200) return;
+
+      const objUrl = URL.createObjectURL(blob);
+      const audio = new Audio(objUrl);
+      audio.playbackRate = Math.max(0.5, Math.min(1.5, speed || 1.0));
+      currentAudio = audio;
+      registerAudioElement(audio);
+
+      audio.onended = () => {
+        URL.revokeObjectURL(objUrl);
+        unregisterAudioElement(audio);
+        if (currentAudio === audio) currentAudio = null;
+        if (thisSession !== speechSessionId) return;
+        if (onEnd) onEnd();
+      };
+
+      audio.onerror = () => {
+        URL.revokeObjectURL(objUrl);
+        unregisterAudioElement(audio);
+        if (currentAudio === audio) currentAudio = null;
+        if (thisSession !== speechSessionId) return;
+        fallbackBrowserSpeech(clean, gender, speed, thisSession, browserVoices, onEnd, onError, accent);
+      };
+
+      try {
+        await audio.play();
+      } catch {
+        URL.revokeObjectURL(objUrl);
+        unregisterAudioElement(audio);
+        if (currentAudio === audio) currentAudio = null;
+        if (thisSession !== speechSessionId) return;
+        fallbackBrowserSpeech(clean, gender, speed, thisSession, browserVoices, onEnd, onError, accent);
+      }
+    })
+    .catch(() => {
+      clearTimeout(timeoutId);
+      if (thisSession !== speechSessionId) return;
+      fallbackBrowserSpeech(clean, gender, speed, thisSession, browserVoices, onEnd, onError, accent);
+    });
 }

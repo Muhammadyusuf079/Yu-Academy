@@ -5,6 +5,8 @@ import {
   CLEAN_HARD_SAT_MATH,
   HARD_IELTS_WRITING_2026,
   HARD_IELTS_LISTENING_ADDITIONS,
+  EXTREME_SAT_RW_ADDITIONS,
+  EXTREME_IELTS_READING_ADDITIONS,
 } from './hard-exam-pools';
 
 export interface MockTestPackage {
@@ -256,9 +258,9 @@ export function getQuestionsForPackage(pkg: MockTestPackage): Question[] {
     basePool = [...CLEAN_HARD_SAT_MATH, ...sortByDifficultyHardFirst(nonEasy)];
   } else if (pkg.category === 'sat_rw') {
     const nonEasy = SAT_RW_FULL_2026.filter((q) => (q.difficulty || '').toLowerCase() !== 'easy');
-    basePool = sortByDifficultyHardFirst(nonEasy);
+    basePool = [...EXTREME_SAT_RW_ADDITIONS, ...sortByDifficultyHardFirst(nonEasy)];
   } else if (pkg.category === 'ielts_reading') {
-    basePool = sortByDifficultyHardFirst(IELTS_READING_FULL_2026);
+    basePool = [...EXTREME_IELTS_READING_ADDITIONS, ...sortByDifficultyHardFirst(IELTS_READING_FULL_2026)];
   } else if (pkg.category === 'ielts_writing') {
     const academicReadingHigh = sortByDifficultyHardFirst(IELTS_READING_FULL_2026).slice(0, 15);
     basePool = [...HARD_IELTS_WRITING_2026, ...academicReadingHigh];

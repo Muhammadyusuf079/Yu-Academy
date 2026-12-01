@@ -44,6 +44,7 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const text = searchParams.get('text');
   const gender = searchParams.get('gender') || 'female';
+  const accent = searchParams.get('accent') || 'en-US';
 
   if (!text) {
     return NextResponse.json({ error: 'Text is required' }, { status: 400 });
@@ -51,8 +52,14 @@ export async function GET(request: NextRequest) {
 
   const cleanText = text.slice(0, 500).trim();
 
-  // Try High-Definition Neural Voice (Jenny for female, Guy for male)
-  const targetVoice = gender === 'female' ? 'en-US-JennyNeural' : 'en-US-GuyNeural';
+  // Select authentic Neural Female vs Male voice per accent
+  const voiceMap: Record<string, { female: string; male: string }> = {
+    'en-US': { female: 'en-US-JennyNeural', male: 'en-US-GuyNeural' },
+    'en-GB': { female: 'en-GB-SoniaNeural', male: 'en-GB-RyanNeural' },
+    'en-AU': { female: 'en-AU-NatashaNeural', male: 'en-AU-WilliamNeural' },
+  };
+  const pair = voiceMap[accent] || voiceMap['en-US'];
+  const targetVoice = gender === 'female' ? pair.female : pair.male;
 
   try {
     const edgeAudioBuffer = await generateEdgeTts(cleanText, targetVoice);

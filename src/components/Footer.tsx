@@ -1,13 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Globe, Sparkles, Shield, Heart, Award, Headphones, BookOpen, ShieldAlert } from 'lucide-react';
+import { MapPin, Globe, Sparkles, Shield, Lock } from 'lucide-react';
 import YuLogo from '@/components/YuLogo';
+import AdminModal from '@/components/AdminModal';
 
 export default function Footer() {
+  const [adminOpen, setAdminOpen] = useState(false);
+
   return (
     <footer className="w-full bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800/80 pt-16 pb-12 mt-20 relative overflow-hidden transition-colors">
+      <AdminModal isOpen={adminOpen} onClose={() => setAdminOpen(false)} />
       {/* Decorative Gradient glow */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent" />
       
@@ -109,8 +113,17 @@ export default function Footer() {
           <div>
             &copy; 2026 YU Academy. Barcha huquqlar himoyalangan.
           </div>
-          <div className="flex items-center gap-1 text-slate-400">
+          <div className="flex items-center gap-3 text-slate-400">
             <span>Designed for ambitious SAT 1500+ &amp; IELTS 8.5+ scholars</span>
+            <button
+              type="button"
+              onClick={() => setAdminOpen(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-500 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+              title="Faqat administrator kodi bilan kirish"
+            >
+              <Lock className="w-3 h-3" />
+              <span>Admin</span>
+            </button>
           </div>
         </div>
 
