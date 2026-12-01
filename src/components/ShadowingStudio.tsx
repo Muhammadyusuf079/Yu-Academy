@@ -146,6 +146,9 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         };
 
         recognitionRef.current = recognition;
+        return () => {
+          try { recognition.stop(); } catch {}
+        };
       }
     }
   }, [selectedAccent]);
@@ -214,6 +217,14 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     stopSpeech();
     setIsPlaying(false);
 
+    // Start speech recognition SYNCHRONOUSLY inside click gesture first (Safari/Chrome compatibility)
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.lang = selectedAccent;
+        recognitionRef.current.start();
+      } catch {}
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mediaRecorder = new MediaRecorder(stream);
@@ -239,15 +250,11 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
       recordIntervalRef.current = setInterval(() => {
         setRecordingSeconds((prev) => prev + 1);
       }, 1000);
-
-      // Start speech recognition
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.start();
-        } catch {}
-      }
     } catch (err) {
       console.warn('Microphone error:', err);
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch {}
+      }
       alert("Mikrofonga ruxsat berilmadi. Iltimos, brauzerda mikrofon tugmasiga ruxsat bering.");
     }
   };
@@ -721,6 +728,15 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                   <span>{isPlayingUserAudio ? "To'xtatish" : "▶️ O'z Ovozimni Eshitish"}</span>
                 </button>
               </div>
+
+              {isRecording && (
+                <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-indigo-400/50 text-xs flex items-center gap-2.5 animate-in fade-in">
+                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0" />
+                  <span className="text-slate-700 dark:text-slate-200 font-medium">
+                    {userTranscript ? `🎙️ "${userTranscript}"` : "🎙️ Mikrofon yoqildi — gapni aniq o'qing..."}
+                  </span>
+                </div>
+              )}
 
               {/* YU AI PRONUNCIATION & SPEECH RECOGNIZER CARD (Image 2 Replica) */}
               {speechAnalysis && (

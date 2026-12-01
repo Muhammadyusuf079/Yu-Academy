@@ -2,6 +2,8 @@ export interface IeltsGameMeta {
   id: string;
   title: string;
   subtitle: string;
+  howToPlay: string;
+  isPro?: boolean;
   badge: 'BEPUL' | '• Jonli' | 'C1-C2' | 'PRO';
   leftBadge?: string;
   emoji: string;
@@ -33,6 +35,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'tug_of_war',
     title: 'Arqon tortish',
     subtitle: 'Band 8.5 tezlik va sinonim dueli',
+    howToPlay:
+      "Cambridge Examiner AI bilan arqon tortish bellashuvi! Har bir to'g'ri C1–C2 javobingiz arqonni siz tomonga +20% tortadi, xato javob esa raqibga -15% beradi. Marra (100%) ga birinchi bo'lib yeting!",
     badge: 'BEPUL',
     emoji: '🪢',
     accentEmoji: '🎓',
@@ -44,6 +48,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'wheel',
     title: "G'ildirak",
     subtitle: 'Tasodifiy C1–C2 IELTS sinov charxi',
+    howToPlay:
+      "Charxpalakni aylantiring! G'ildirak to'xtagan sektorga qarab sizga murakkab IELTS Reading TFNG, Listening tuzoq yoki Band 9 Grammatika savoli va 2x XP bonusi tushadi.",
     badge: 'BEPUL',
     emoji: '🎡',
     accentEmoji: '✨',
@@ -55,6 +61,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'memory',
     title: 'Xotira',
     subtitle: 'Band 9 akademik juftliklarni eslash',
+    howToPlay:
+      "12 ta yopiq karta orasidan C2 akademik so'z va uning aniq sinonimi (masalan: UBIQUITOUS ↔ Omnipresent) juftliklarini eng kam urinishda toping.",
     badge: 'BEPUL',
     emoji: '🧠',
     accentEmoji: '🃏',
@@ -66,6 +74,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'race',
     title: 'Poyga',
     subtitle: 'Grammar Inversion & C2 poygasi',
+    howToPlay:
+      "60 soniyalik poyga! Ketma-ket 5 ta C2 inversiya va akademik savolga to'g'ri javob berib, mashinangizni marra chizig'iga olib chiqing.",
     badge: 'BEPUL',
     emoji: '🏎️',
     accentEmoji: '⚡',
@@ -77,7 +87,11 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'live_blitz',
     title: 'IELTS Live',
     subtitle: 'Cambridge 19 jonli blits bellashuvi',
-    badge: '• Jonli',
+    howToPlay:
+      "PRO Jonli Arena: Vaqt bosimi ostida top-o'quvchilar bilan jonli reytingda bellashing! Har bir ketma-ket to'g'ri javob seriyangizni oshirib, +200 XP gacha keltiradi.",
+    isPro: true,
+    badge: 'PRO',
+    leftBadge: '• Jonli',
     emoji: '📱',
     accentEmoji: '🔥',
     gradient: 'from-indigo-500 to-violet-600',
@@ -88,6 +102,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'anagram',
     title: "So'z topish",
     subtitle: "C2 akademik so'zlarni harfdan yig'ing",
+    howToPlay:
+      "Berilgan C2 akademik ta'rif va sinonim yordamida aralashgan harflarni to'g'ri tartibda bosib asl IELTS so'zini yig'ing.",
     badge: 'BEPUL',
     emoji: '🔤',
     accentEmoji: '🧩',
@@ -99,6 +115,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'which_stronger',
     title: 'Qaysi kuchliroq?',
     subtitle: 'Band 6.5 vs Band 9.0 iboralarni ajrating',
+    howToPlay:
+      "Ikkita variantdan qay biri Cambridge Examiner mezonlari bo'yicha haqiqiy Band 8.5–9.0 akademik uslubda yozilganini tanlang.",
     badge: 'BEPUL',
     emoji: '⚖️',
     accentEmoji: '🏆',
@@ -110,6 +128,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'mystery_box',
     title: 'Quti ochish',
     subtitle: "Sirli qutidagi og'ir IELTS tuzoqlari",
+    howToPlay:
+      "6 ta sirli qutidan birini tanlang. Har bir quti ichida Listening/Reading tuzoqli savoli yashiringan — yechib +110 XP yuting!",
     badge: 'BEPUL',
     emoji: '🎁',
     accentEmoji: '❓',
@@ -121,6 +141,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'word_search',
     title: "So'z qidirish",
     subtitle: "Izoh bo'yicha matritsadan C2 so'z toping",
+    howToPlay:
+      "O'ng tomondagi izohlarni o'qing va 8×8 harflar jadvalidan yashiringan 6 ta C2 akademik so'zning harflarini ketma-ket belgilab toping.",
     badge: 'BEPUL',
     emoji: '🔍',
     accentEmoji: '📝',
@@ -132,6 +154,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'flash_card',
     title: 'IELTS Card',
     subtitle: 'True / False / Not Given tezkor kartalar',
+    howToPlay:
+      "Tezkor Reading & Grammar kartochkalarini ketma-ket yeching, seriyangizni saqlang va Band 9 aniqlikka erishing!",
     badge: '• Jonli',
     emoji: '🪪',
     accentEmoji: '🎯',
@@ -143,6 +167,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'fishing',
     title: 'Baliq Ovlash',
     subtitle: "To'g'ri C2 sinonimli baliqni tuting!",
+    howToPlay:
+      "Yuqorida ko'rsatilgan C2 so'zining aniq sinonimini ko'tarib yurgan to'g'ri baliqni bosing va ovlang!",
     badge: 'BEPUL',
     emoji: '🎣',
     accentEmoji: '🐟',
@@ -154,6 +180,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'basket',
     title: 'Savat',
     subtitle: 'Linking words & Collocations saralash',
+    howToPlay:
+      "Yuqorida chiqqan akademik iboraning ma'nosiga qarab uni to'g'ri savatga (Ziddiyat, Sabab, Hedging yoki Kuchaytirish) joylashtiring.",
     badge: 'BEPUL',
     emoji: '🧺',
     accentEmoji: '📚',
@@ -165,7 +193,11 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'caravan',
     title: 'Karvon',
     subtitle: 'Band 9 insho mantiqiy ketma-ketligi',
-    badge: 'BEPUL',
+    howToPlay:
+      "PRO Coherence Arena: Aralashib ketgan 4 ta ilmiy gapni Band 9 insho mantiqiga mos ravishda 1 → 2 → 3 → 4 tartibida ketma-ket bosing!",
+    isPro: true,
+    badge: 'PRO',
+    leftBadge: 'BAND 9',
     emoji: '🐪',
     accentEmoji: '📜',
     gradient: 'from-rose-600 to-red-700',
@@ -176,6 +208,8 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'marathon',
     title: 'IELTS musobaqa',
     subtitle: "Marra sari 4 ko'nikmali qiyin marafon",
+    howToPlay:
+      "60 soniya ichida 5 ta aralash IELTS Reading, Listening va Grammar bosqichidan o'tib, marafon chempioni bo'ling!",
     badge: 'BEPUL',
     emoji: '🏅',
     accentEmoji: '🚩',
@@ -187,7 +221,10 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'turbo_race',
     title: 'IELTS 3D poyga',
     subtitle: 'Paraphrase tezlik trassasida poyga',
-    badge: 'BEPUL',
+    howToPlay:
+      "PRO 3D Nitro Trassa: Qiyin Cambridge parafraz savollariga tez javob berib, mashinangiz tezligini 240 km/soatgacha oshiring va raqiblardan o'zing!",
+    isPro: true,
+    badge: 'PRO',
     leftBadge: '3D',
     emoji: '🚘',
     accentEmoji: '💨',
@@ -199,6 +236,9 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'gravity',
     title: 'Gravitatsiya',
     subtitle: "Tushayotgan C2 meteoritlarni to'xtating",
+    howToPlay:
+      "PRO Kosmik Himoya: Yuqoridan tushib kelayotgan C2 akademik meteorit yerga urilmasidan oldin uning to'g'ri sinonimini bosib portlating! Sizda 3 ta jon bor.",
+    isPro: true,
     badge: 'PRO',
     leftBadge: 'HARD',
     emoji: '🚀',
@@ -211,6 +251,9 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     id: 'crossword',
     title: 'Krossvord',
     subtitle: 'Akademik IELTS C1–C2 krossvordi',
+    howToPlay:
+      "PRO Akademik Krossvord: O'ngdagi C1–C2 izohlar bo'yicha katakchalarga inglizcha akademik so'zlarni yozib chiqing va 'Tekshirish' tugmasini bosing.",
+    isPro: true,
     badge: 'PRO',
     leftBadge: 'C1-C2',
     emoji: '⬛',

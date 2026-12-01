@@ -185,6 +185,9 @@ export default function ShadowingModal({
         };
 
         recognitionRef.current = recognition;
+        return () => {
+          try { recognition.stop(); } catch {}
+        };
       }
     }
   }, [selectedAccent]);
@@ -252,6 +255,14 @@ export default function ShadowingModal({
     stopSpeech();
     setIsPlaying(false);
 
+    // Start speech recognition SYNCHRONOUSLY inside click gesture first
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.lang = selectedAccent;
+        recognitionRef.current.start();
+      } catch {}
+    }
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const mediaRecorder = new MediaRecorder(stream);
@@ -276,14 +287,11 @@ export default function ShadowingModal({
       recordIntervalRef.current = setInterval(() => {
         setRecordingSeconds((prev) => prev + 1);
       }, 1000);
-
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.start();
-        } catch {}
-      }
     } catch (err) {
       console.warn('Microphone error:', err);
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch {}
+      }
       alert("Mikrofonga ruxsat berilmadi. Iltimos, brauzerda mikrofon tugmasiga ruxsat bering.");
     }
   };
@@ -817,6 +825,18 @@ export default function ShadowingModal({
                     <span>{isPlayingUserAudio ? "To'xtatish" : "▶️ O'z Ovozimni Eshitish"}</span>
                   </button>
                 </div>
+
+                {/* Live Transcript Indicator while Recording */}
+                {isRecording && (
+                  <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-500/30 text-center">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-rose-500 mb-1">
+                      🎙️ Mikrofon yoqildi — gapiring (tahlil real vaqtda ketmoqda)...
+                    </p>
+                    <p className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 italic min-h-[20px]">
+                      {userTranscript ? `"${userTranscript}"` : 'Ovoz kutilmoqda...'}
+                    </p>
+                  </div>
+                )}
 
                 {/* YU AI Pronunciation & Speech Recognizer Result Card */}
                 {speechAnalysis && (

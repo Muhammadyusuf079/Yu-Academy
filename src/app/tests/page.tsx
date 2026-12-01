@@ -940,7 +940,57 @@ function TestsPageContent() {
           </div>
         ) : (
           /* Active Examination Workspace (2-Column Interface) */
-          <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Permanent Question Count & Direct Clickable Navigator */}
+            <div className="col-span-1 lg:col-span-12 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900">
+                    Jami: {questions.length} ta savol
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30">
+                    Bajarilgan: {Object.keys(userAnswers).length} ta
+                  </span>
+                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    Qoldi: {Math.max(0, questions.length - Object.keys(userAnswers).length)} ta
+                  </span>
+                </div>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  Istalgan savol raqamiga bosing (masalan, 1 → {questions.length})
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
+                {questions.map((_, i) => {
+                  const isAnswered = userAnswers[i] !== undefined && userAnswers[i] !== '';
+                  const isCurrent = i === currentIdx;
+                  const isFlagged = flagged[i];
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setCurrentIdx(i);
+                      }}
+                      title={`${i + 1}-savolga o'tish`}
+                      className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer relative ${
+                        isCurrent
+                          ? 'bg-cyan-600 text-white ring-2 ring-cyan-400 ring-offset-1 dark:ring-offset-slate-900 shadow-sm scale-105'
+                          : isAnswered
+                          ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {i + 1}
+                      {isFlagged && (
+                        <span className="w-2 h-2 rounded-full bg-amber-400 border border-white dark:border-slate-900 absolute -top-0.5 -right-0.5" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Left Column: Stimulus */}
             <div className="lg:col-span-6 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 h-full min-h-[440px] overflow-y-auto shadow-sm">
               <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800 text-xs">
