@@ -3425,19 +3425,6 @@ body.dark-theme .offline-canvas-area {
   font-weight: 700;
 }
 
-.capsule-nav-item.active::after {
-  content: "";
-  position: absolute;
-  bottom: 2px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 18px;
-  height: 2.5px;
-  background: #0284C7;
-  border-radius: 9999px;
-  box-shadow: 0 0 8px rgba(2, 132, 199, 0.6);
-}
-
 .brand-emblem-img {
   width: 38px;
   height: 38px;

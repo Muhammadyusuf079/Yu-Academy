@@ -263,130 +263,98 @@ export default function Navbar({
   return (
     <>
       {/* Spacer for fixed floating capsule navbar */}
-      <div className="h-[68px] sm:h-[76px] w-full shrink-0" aria-hidden="true" />
-      {/* ================= 1. FLOATING CAPSULE NAVBAR (FIXED ON SCROLL) ================= */}
-      <header className="topqir-floating-header fixed top-2 sm:top-3 left-0 right-0 z-50 w-full max-w-[1420px] mx-auto px-2 sm:px-4">
-        <div className="header-capsule-container bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-sky-200/90 dark:border-slate-800 rounded-full shadow-lg shadow-sky-500/10 h-14 sm:h-[58px] px-4 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 transition-all">
+      <div className="h-[64px] sm:h-[70px] w-full shrink-0" aria-hidden="true" />
+      {/* ================= 1. COMPACT FLOATING CAPSULE NAVBAR ================= */}
+      <header className="topqir-floating-header fixed top-2 sm:top-3 left-0 right-0 z-50 w-full max-w-[1240px] mx-auto px-2 sm:px-4">
+        <div className="header-capsule-container bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-sky-200/80 dark:border-slate-800 rounded-full shadow-lg shadow-sky-500/10 !h-12 sm:!h-[52px] px-3 sm:px-4 flex items-center justify-between gap-2 transition-all">
           
-          {/* Brand Logo & Name (Left Zone) */}
+          {/* Brand Logo & Name (Compact Left Zone) */}
           <Link 
             href="/" 
             onClick={handleNavClick}
             className="capsule-brand-group flex items-center gap-2 shrink-0 cursor-pointer text-decoration-none select-none"
             title="YU Academy 2026 Asosiy Sahifa"
           >
-            <div className="w-[36px] h-[36px] sm:w-[38px] sm:h-[38px] rounded-[11px] p-0.5 bg-gradient-to-tr from-cyan-500 via-sky-400 to-blue-600 border-2 border-sky-400 shadow-md shadow-sky-500/40 flex items-center justify-center shrink-0">
+            <div className="w-[32px] h-[32px] rounded-[10px] p-0.5 bg-gradient-to-tr from-cyan-500 via-sky-400 to-blue-600 border border-sky-400 shadow-sm flex items-center justify-center shrink-0">
               <Image 
                 src="/icons/icon.svg" 
                 alt="YU Academy" 
-                width={30} 
-                height={30} 
-                className="w-full h-full object-contain filter drop-shadow-[0_0_6px_rgba(56,189,248,0.7)]" 
+                width={26} 
+                height={26} 
+                className="w-full h-full object-contain" 
                 priority 
               />
             </div>
             <div className="flex items-center gap-1.5 whitespace-nowrap">
-              <span className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">
+              <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
                 Yu Academy
               </span>
-              <span className="px-1.5 py-0.5 text-[9.5px] font-mono font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 rounded-full">
+              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono font-bold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/15 border border-sky-200 dark:border-sky-500/30 rounded-full">
                 2026
               </span>
             </div>
           </Link>
 
-          {/* Center Nav Tabs (Exact Screenshot Match: Asosiy, Mocklar, Savollar, Shadowing, Trenajyorlar) */}
-          <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1.5 min-w-0">
-            
-            {/* 🏠 Asosiy sahifa */}
+          {/* Center Nav Tabs (Clean, Compact, Professional 5-Item Bar) */}
+          <nav className="hidden lg:flex items-center gap-1 min-w-0">
             <Link
               href="/"
               onClick={handleNavClick}
-              className={`capsule-nav-item flex items-center gap-1.5 px-3 py-1.5 text-xs xl:text-sm font-semibold rounded-full transition-all relative ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap ${
                 pathname === '/'
-                  ? 'active text-cyan-600 dark:text-cyan-400 font-bold'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-sky-500/12 text-sky-600 dark:bg-cyan-500/15 dark:text-cyan-300 font-bold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <span>🏠</span>
-              <span>{t('nav_home', 'Asosiy sahifa')}</span>
-              {pathname === '/' && (
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-cyan-500 rounded-full shadow-sm" />
-              )}
+              {t('nav_home_short', 'Asosiy')}
             </Link>
 
-            {/* ⏱️ SAT Mock (Replaced Mock Imtihonlar + Separated from IELTS) */}
             <Link
               href="/tests?exam=sat_math"
               onClick={handleNavClick}
-              className={`capsule-nav-item flex items-center gap-1.5 px-3 py-1.5 text-xs xl:text-sm font-semibold rounded-full transition-all relative ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap ${
                 pathname === '/tests'
-                  ? 'active text-cyan-600 dark:text-cyan-400 font-bold'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <span>⏱️</span>
-              <span>{t('nav_mock', 'SAT Mock')}</span>
-              {pathname === '/tests' && (
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-cyan-500 rounded-full shadow-sm" />
-              )}
+              {t('nav_mock', 'SAT Mock')}
             </Link>
 
-            {/* 🎓 IELTS Tayyorgarlik (Separate from SAT) */}
             <Link
               href="/ielts"
               onClick={handleNavClick}
-              className={`capsule-nav-item flex items-center gap-1.5 px-3 py-1.5 text-xs xl:text-sm font-semibold rounded-full transition-all relative ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap ${
                 pathname === '/ielts'
-                  ? 'active text-emerald-600 dark:text-emerald-400 font-bold'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <span>🎓</span>
-              <span>{t('nav_ielts', 'IELTS')}</span>
-              {pathname === '/ielts' && (
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-emerald-500 rounded-full shadow-sm" />
-              )}
+              {t('nav_ielts', 'IELTS')}
             </Link>
 
-            {/* 📚 Savollar Bazasi */}
             <Link
               href="/questions"
               onClick={handleNavClick}
-              className={`capsule-nav-item flex items-center gap-1.5 px-3 py-1.5 text-xs xl:text-sm font-semibold rounded-full transition-all relative ${
+              className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap ${
                 pathname === '/questions'
-                  ? 'active text-cyan-600 dark:text-cyan-400 font-bold'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-sky-500/12 text-sky-600 dark:bg-cyan-500/15 dark:text-cyan-300 font-bold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <span>📚</span>
-              <span>{t('nav_bank', 'Savollar Bazasi')}</span>
-              {pathname === '/questions' && (
-                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-cyan-500 rounded-full shadow-sm" />
-              )}
+              {t('nav_bank_short', 'Savollar')}
             </Link>
 
-            {/* 🎙️ Shadowing (Prominent Capsule Pill as in Screenshot) */}
-            <button
-              onClick={scrollToShadowing}
-              className="capsule-nav-shadowing-pill inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs xl:text-sm font-bold rounded-full transition-all cursor-pointer"
-              title="200+ Multfilm & IELTS Shadowing Studio"
-            >
-              <span>🎙️</span>
-              <span>{t('nav_shadowing', 'Shadowing')}</span>
-            </button>
-
-            {/* 🎮 Trenajyorlar (Interactive Dropdown) */}
+            {/* Trenajyorlar (Compact Dropdown with Shadowing, Desmos, AI Speaking, Games, Dictionary, Pricing) */}
             <div className="relative shrink-0" ref={toolsDropdownRef}>
               <button
                 onClick={() => { sound.playClick(); setToolsDropdownOpen(!toolsDropdownOpen); }}
-                className={`capsule-nav-item flex items-center gap-1.5 px-3 py-1.5 text-xs xl:text-sm font-semibold rounded-full transition-all cursor-pointer ${
+                className={`flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap ${
                   toolsDropdownOpen
                     ? 'text-cyan-600 dark:text-cyan-400 font-bold bg-slate-100 dark:bg-slate-800'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                <span>🎮</span>
                 <span>{t('nav_tools', 'Trenajyorlar')}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${toolsDropdownOpen ? 'rotate-180 text-cyan-500' : 'text-slate-400'}`} />
               </button>
@@ -397,6 +365,17 @@ export default function Navbar({
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 block">
                     AI &amp; IELTS Mashqlar
                   </span>
+
+                  <button
+                    onClick={() => { setToolsDropdownOpen(false); scrollToShadowing(); }}
+                    className="w-full flex items-center gap-2.5 p-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-sky-50 dark:hover:bg-sky-950/40 hover:text-sky-600 dark:hover:text-sky-400 transition-all text-left cursor-pointer"
+                  >
+                    <Mic className="w-4 h-4 text-sky-500 shrink-0" />
+                    <div>
+                      <span className="font-bold block">Shadowing Studio (200+)</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">UK/US talaffuz va mikrofon tahlili</span>
+                    </div>
+                  </button>
 
                   <button
                     onClick={handleOpenAiSpeaking}
@@ -496,23 +475,22 @@ export default function Navbar({
 
           </nav>
 
-          {/* Right Controls Group (Streak Pill + Flag + Ro'yxatdan o'tish + Kirish) */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Compact Right Controls Group */}
+          <div className="flex items-center gap-1.5 shrink-0">
             
-            {/* 🔥 3 Kun • ⚡️ 1,450 XP Pill */}
+            {/* Compact Streak & XP Pill */}
             <button
               onClick={() => {
                 sound.playClick();
                 setStreakModalOpen(true);
               }}
-              title="Faol o'qish seriyasi: Kunlik Streak va XP"
-              className="header-streak-pill inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 text-xs font-bold text-amber-700 dark:text-amber-300 hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0"
+              title={`Faol seriya: ${streak} kun • ${xp.toLocaleString()} XP`}
+              className="header-streak-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-amber-500/35 bg-amber-500/10 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0"
             >
-              <span className="font-extrabold">🔥 {streak} {t('streak_days', 'Kun')}</span>
-              <span className="text-amber-400/80">•</span>
-              <span className="text-cyan-600 dark:text-cyan-400 font-mono flex items-center gap-0.5">
-                <span>⚡</span>
-                <span>{xp.toLocaleString()} XP</span>
+              <span className="font-extrabold">🔥{streak}</span>
+              <span className="text-amber-400/70">•</span>
+              <span className="text-cyan-600 dark:text-cyan-400 font-mono font-bold">
+                ⚡{xp.toLocaleString()}
               </span>
             </button>
 
@@ -703,7 +681,7 @@ export default function Navbar({
             )}
 
             {/* Mobile Hamburger Trigger */}
-            <div className="flex xl:hidden items-center shrink-0">
+            <div className="flex lg:hidden items-center shrink-0">
               <button
                 onClick={() => { sound.playClick(); setMobileMenuOpen(!mobileMenuOpen); }}
                 className="h-8 w-8 inline-flex items-center justify-center rounded-xl text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
@@ -719,7 +697,7 @@ export default function Navbar({
 
         {/* Mobile Menu Drawer */}
         {mobileMenuOpen && (
-          <div className="xl:hidden mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-4 animate-in slide-in-from-top-2 max-h-[82vh] overflow-y-auto">
+          <div className="lg:hidden mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-4 animate-in slide-in-from-top-2 max-h-[82vh] overflow-y-auto">
             {/* Mobile Language Switcher (UZ, RU, EN) */}
             <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-750">
               <div className="flex items-center justify-between mb-2">

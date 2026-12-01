@@ -55,7 +55,8 @@ export default function IeltsGamesHub() {
               key={game.id}
               type="button"
               onClick={() => handleLaunchGame(game)}
-              className={`group relative rounded-[24px] bg-gradient-to-br ${game.gradient} p-4 sm:p-5 text-white text-center shadow-lg hover:shadow-2xl hover:-translate-y-1.5 active:scale-[0.98] transition-all duration-200 flex flex-col items-center justify-between min-h-[205px] sm:min-h-[225px] overflow-hidden cursor-pointer border border-white/20`}
+              style={{ background: game.bgCss }}
+              className="group relative rounded-[24px] p-4 sm:p-5 text-white text-center shadow-lg hover:shadow-2xl hover:-translate-y-1.5 active:scale-[0.98] transition-all duration-200 flex flex-col items-center justify-between min-h-[205px] sm:min-h-[225px] overflow-hidden cursor-pointer border border-white/20"
             >
               {/* Soft Ambient Shine */}
               <div className="absolute -top-10 -left-10 w-28 h-28 rounded-full bg-white/15 blur-xl pointer-events-none group-hover:scale-125 transition-transform" />

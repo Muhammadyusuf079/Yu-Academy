@@ -39,9 +39,11 @@ export const LANGUAGES: LanguageItem[] = [
 export const YU_TRANSLATIONS: Record<Language, Record<string, string>> = {
   uz: {
     nav_home: 'Asosiy sahifa',
+    nav_home_short: 'Asosiy',
     nav_mock: 'SAT Mock',
     nav_ielts: 'IELTS',
     nav_bank: 'Savollar Bazasi',
+    nav_bank_short: 'Savollar',
     nav_shadowing: 'Shadowing',
     nav_tools: 'Trenajyorlar',
     btn_register: "Ro'yxatdan o'tish",
@@ -66,9 +68,11 @@ export const YU_TRANSLATIONS: Record<Language, Record<string, string>> = {
   },
   ru: {
     nav_home: 'Главная',
+    nav_home_short: 'Главная',
     nav_mock: 'SAT Mock',
     nav_ielts: 'IELTS',
     nav_bank: 'База вопросов',
+    nav_bank_short: 'Вопросы',
     nav_shadowing: 'Shadowing',
     nav_tools: 'Тренажеры',
     btn_register: 'Регистрация',
@@ -93,9 +97,11 @@ export const YU_TRANSLATIONS: Record<Language, Record<string, string>> = {
   },
   en: {
     nav_home: 'Home',
+    nav_home_short: 'Home',
     nav_mock: 'SAT Mock',
     nav_ielts: 'IELTS',
     nav_bank: 'Question Bank',
+    nav_bank_short: 'Questions',
     nav_shadowing: 'Shadowing',
     nav_tools: 'Practice Labs',
     btn_register: 'Sign Up',

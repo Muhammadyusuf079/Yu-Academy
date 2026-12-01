@@ -7,6 +7,7 @@ export interface IeltsGameMeta {
   emoji: string;
   accentEmoji: string;
   gradient: string;
+  bgCss: string;
   mechanic:
     | 'tug_of_war'
     | 'wheel'
@@ -36,6 +37,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🪢',
     accentEmoji: '🎓',
     gradient: 'from-blue-500 to-indigo-600',
+    bgCss: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
     mechanic: 'tug_of_war',
   },
   {
@@ -46,6 +48,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🎡',
     accentEmoji: '✨',
     gradient: 'from-pink-500 to-rose-600',
+    bgCss: 'linear-gradient(135deg, #EC4899 0%, #DB2777 100%)',
     mechanic: 'wheel',
   },
   {
@@ -56,6 +59,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🧠',
     accentEmoji: '🃏',
     gradient: 'from-amber-500 to-orange-600',
+    bgCss: 'linear-gradient(135deg, #F59E0B 0%, #D97706 100%)',
     mechanic: 'memory',
   },
   {
@@ -66,6 +70,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🏎️',
     accentEmoji: '⚡',
     gradient: 'from-emerald-500 to-green-600',
+    bgCss: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
     mechanic: 'race',
   },
   {
@@ -76,6 +81,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '📱',
     accentEmoji: '🔥',
     gradient: 'from-indigo-500 to-violet-600',
+    bgCss: 'linear-gradient(135deg, #6366F1 0%, #4F46E5 100%)',
     mechanic: 'live_blitz',
   },
   {
@@ -86,6 +92,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🔤',
     accentEmoji: '🧩',
     gradient: 'from-teal-500 to-emerald-600',
+    bgCss: 'linear-gradient(135deg, #14B8A6 0%, #0D9488 100%)',
     mechanic: 'anagram',
   },
   {
@@ -96,16 +103,18 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '⚖️',
     accentEmoji: '🏆',
     gradient: 'from-blue-600 to-indigo-700',
+    bgCss: 'linear-gradient(135deg, #4F46E5 0%, #4338CA 100%)',
     mechanic: 'which_stronger',
   },
   {
     id: 'mystery_box',
     title: 'Quti ochish',
-    subtitle: 'Sirli qutidagi og\'ir IELTS tuzoqlari',
+    subtitle: "Sirli qutidagi og'ir IELTS tuzoqlari",
     badge: 'BEPUL',
     emoji: '🎁',
     accentEmoji: '❓',
     gradient: 'from-sky-500 to-blue-600',
+    bgCss: 'linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%)',
     mechanic: 'mystery_box',
   },
   {
@@ -116,6 +125,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🔍',
     accentEmoji: '📝',
     gradient: 'from-emerald-600 to-teal-700',
+    bgCss: 'linear-gradient(135deg, #16A34A 0%, #15803D 100%)',
     mechanic: 'word_search',
   },
   {
@@ -126,6 +136,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🪪',
     accentEmoji: '🎯',
     gradient: 'from-purple-500 to-violet-700',
+    bgCss: 'linear-gradient(135deg, #9333EA 0%, #7E22CE 100%)',
     mechanic: 'flash_card',
   },
   {
@@ -136,6 +147,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🎣',
     accentEmoji: '🐟',
     gradient: 'from-sky-400 to-cyan-600',
+    bgCss: 'linear-gradient(135deg, #0284C7 0%, #0369A1 100%)',
     mechanic: 'fishing',
   },
   {
@@ -146,6 +158,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🧺',
     accentEmoji: '📚',
     gradient: 'from-orange-500 to-amber-600',
+    bgCss: 'linear-gradient(135deg, #EA580C 0%, #C2410C 100%)',
     mechanic: 'basket',
   },
   {
@@ -156,16 +169,18 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🐪',
     accentEmoji: '📜',
     gradient: 'from-rose-600 to-red-700',
+    bgCss: 'linear-gradient(135deg, #DC2626 0%, #B91C1C 100%)',
     mechanic: 'caravan',
   },
   {
     id: 'marathon',
     title: 'IELTS musobaqa',
-    subtitle: 'Marra sari 4 ko\'nikmali qiyin marafon',
+    subtitle: "Marra sari 4 ko'nikmali qiyin marafon",
     badge: 'BEPUL',
     emoji: '🏅',
     accentEmoji: '🚩',
     gradient: 'from-indigo-600 to-blue-700',
+    bgCss: 'linear-gradient(135deg, #4338CA 0%, #3730A3 100%)',
     mechanic: 'marathon',
   },
   {
@@ -177,17 +192,19 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '🚘',
     accentEmoji: '💨',
     gradient: 'from-emerald-500 to-teal-600',
+    bgCss: 'linear-gradient(135deg, #059669 0%, #047857 100%)',
     mechanic: 'turbo_race',
   },
   {
     id: 'gravity',
     title: 'Gravitatsiya',
-    subtitle: 'Tushayotgan C2 meteoritlarni to\'xtating',
+    subtitle: "Tushayotgan C2 meteoritlarni to'xtating",
     badge: 'PRO',
     leftBadge: 'HARD',
     emoji: '🚀',
     accentEmoji: '☄️',
     gradient: 'from-cyan-700 to-slate-800',
+    bgCss: 'linear-gradient(135deg, #0E7490 0%, #155E75 100%)',
     mechanic: 'gravity',
   },
   {
@@ -199,6 +216,7 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     emoji: '⬛',
     accentEmoji: '✍️',
     gradient: 'from-violet-700 to-purple-900',
+    bgCss: 'linear-gradient(135deg, #6D28D9 0%, #4C1D95 100%)',
     mechanic: 'crossword',
   },
 ];

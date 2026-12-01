@@ -118,7 +118,8 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
                     sound.playClick();
                     setActiveGameId(g.id);
                   }}
-                  className={`relative rounded-2xl bg-gradient-to-br ${g.gradient} p-4 text-white text-center shadow-md hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col items-center justify-between min-h-[165px] cursor-pointer border border-white/20`}
+                  style={{ background: g.bgCss }}
+                  className="relative rounded-2xl p-4 text-white text-center shadow-md hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col items-center justify-between min-h-[165px] cursor-pointer border border-white/20"
                 >
                   <span className="self-end text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-black/30">
                     {g.badge}
