@@ -33,6 +33,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
+import { stopSpeech } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import { useTheme } from '@/lib/theme-provider';
 import { useAuth } from '@/lib/auth-store';
@@ -131,6 +132,7 @@ export default function Navbar({
 
   const handleNavClick = () => {
     sound.playClick();
+    stopSpeech();
     setMobileMenuOpen(false);
   };
 
@@ -202,15 +204,9 @@ export default function Navbar({
 
   const scrollToIelts = () => {
     sound.playClick();
-    if (pathname !== '/') {
-      router.push('/#ielts-hub');
-      return;
-    }
-    const el = document.getElementById('ielts-hub');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    stopSpeech();
     setMobileMenuOpen(false);
+    router.push('/ielts');
   };
 
   const scrollToShadowing = () => {
@@ -266,8 +262,10 @@ export default function Navbar({
 
   return (
     <>
-      {/* ================= 1. FLOATING CAPSULE NAVBAR (EXACT REPLICA OF USER SCREENSHOT) ================= */}
-      <header className="topqir-floating-header sticky top-2 sm:top-3 z-50 w-full max-w-[1420px] mx-auto px-2 sm:px-4">
+      {/* Spacer for fixed floating capsule navbar */}
+      <div className="h-[68px] sm:h-[76px] w-full shrink-0" aria-hidden="true" />
+      {/* ================= 1. FLOATING CAPSULE NAVBAR (FIXED ON SCROLL) ================= */}
+      <header className="topqir-floating-header fixed top-2 sm:top-3 left-0 right-0 z-50 w-full max-w-[1420px] mx-auto px-2 sm:px-4">
         <div className="header-capsule-container bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-sky-200/90 dark:border-slate-800 rounded-full shadow-lg shadow-sky-500/10 h-14 sm:h-[58px] px-4 sm:px-5 flex items-center justify-between gap-2 sm:gap-4 transition-all">
           
           {/* Brand Logo & Name (Left Zone) */}
@@ -317,9 +315,9 @@ export default function Navbar({
               )}
             </Link>
 
-            {/* ⏱️ Mock Imtihonlar */}
+            {/* ⏱️ SAT Mock (Replaced Mock Imtihonlar + Separated from IELTS) */}
             <Link
-              href="/tests"
+              href="/tests?exam=sat_math"
               onClick={handleNavClick}
               className={`capsule-nav-item flex items-center gap-1.5 px-3 py-1.5 text-xs xl:text-sm font-semibold rounded-full transition-all relative ${
                 pathname === '/tests'
@@ -328,9 +326,26 @@ export default function Navbar({
               }`}
             >
               <span>⏱️</span>
-              <span>{t('nav_mock', 'Mock Imtihonlar')}</span>
+              <span>{t('nav_mock', 'SAT Mock')}</span>
               {pathname === '/tests' && (
                 <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-cyan-500 rounded-full shadow-sm" />
+              )}
+            </Link>
+
+            {/* 🎓 IELTS Tayyorgarlik (Separate from SAT) */}
+            <Link
+              href="/ielts"
+              onClick={handleNavClick}
+              className={`capsule-nav-item flex items-center gap-1.5 px-3 py-1.5 text-xs xl:text-sm font-semibold rounded-full transition-all relative ${
+                pathname === '/ielts'
+                  ? 'active text-emerald-600 dark:text-emerald-400 font-bold'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <span>🎓</span>
+              <span>{t('nav_ielts', 'IELTS')}</span>
+              {pathname === '/ielts' && (
+                <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-emerald-500 rounded-full shadow-sm" />
               )}
             </Link>
 
@@ -704,7 +719,7 @@ export default function Navbar({
 
         {/* Mobile Menu Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-4 animate-in slide-in-from-top-2 max-h-[82vh] overflow-y-auto">
+          <div className="xl:hidden mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 shadow-2xl space-y-4 animate-in slide-in-from-top-2 max-h-[82vh] overflow-y-auto">
             {/* Mobile Language Switcher (UZ, RU, EN) */}
             <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-750">
               <div className="flex items-center justify-between mb-2">
@@ -797,13 +812,24 @@ export default function Navbar({
               </Link>
 
               <Link
-                href="/tests"
+                href="/tests?exam=sat_math"
                 onClick={handleNavClick}
                 className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               >
                 <div className="flex items-center gap-2">
                   <span>⏱️</span>
-                  <span>{t('nav_mock', 'Mock Imtihonlar')} (SAT &amp; IELTS)</span>
+                  <span>{t('nav_mock', 'SAT Mock')} (Bluebook 2026)</span>
+                </div>
+              </Link>
+
+              <Link
+                href="/ielts"
+                onClick={handleNavClick}
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50/70 dark:bg-emerald-950/30 hover:bg-emerald-100 dark:hover:bg-emerald-950/50"
+              >
+                <div className="flex items-center gap-2">
+                  <span>🎓</span>
+                  <span>{t('nav_ielts', 'IELTS')} Tayyorgarlik &amp; Testlar</span>
                 </div>
               </Link>
 

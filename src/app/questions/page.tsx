@@ -406,11 +406,11 @@ export default function QuestionsPage() {
                       </button>
 
                       <Link
-                        href="/tests"
+                        href={q.exam === 'IELTS' ? '/tests?exam=ielts_reading' : '/tests?exam=sat_math'}
                         onClick={() => sound.playClick()}
                         className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1"
                       >
-                        <span>Mock testda topshirish</span>
+                        <span>{q.exam === 'IELTS' ? 'IELTS Mockda topshirish' : 'SAT Mockda topshirish'}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>

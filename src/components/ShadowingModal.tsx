@@ -22,7 +22,7 @@ import {
   ListFilter,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
-import { speakTextWithGender, stopSpeech } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, registerAudioElement } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import {
@@ -112,9 +112,34 @@ export default function ShadowingModal({
     return filteredPhrases.findIndex((p) => p.id === activePhrase.id);
   }, [filteredPhrases, activePhrase]);
 
-  // Sync initialPhraseId when modal opens
+  // Sync initialPhraseId when modal opens; immediately stop all audio when modal closes
   useEffect(() => {
-    if (isOpen && initialPhraseId) {
+    if (!isOpen) {
+      stopSpeech();
+      setIsPlaying(false);
+      setSpeakingWord(null);
+      setIsPlayingUserAudio(false);
+      if (recordIntervalRef.current) {
+        clearInterval(recordIntervalRef.current);
+        recordIntervalRef.current = null;
+      }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+        try {
+          mediaRecorderRef.current.stop();
+          mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
+        } catch {}
+      }
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch {}
+      }
+      setIsRecording(false);
+      if (userAudioPlayerRef.current) {
+        userAudioPlayerRef.current.pause();
+        userAudioPlayerRef.current.currentTime = 0;
+      }
+      return;
+    }
+    if (initialPhraseId) {
       setActivePhraseId(initialPhraseId);
       resetPhraseStates();
     }
@@ -352,6 +377,7 @@ export default function ShadowingModal({
     }
 
     const audio = new Audio(userAudioUrl);
+    registerAudioElement(audio);
     userAudioPlayerRef.current = audio;
     setIsPlayingUserAudio(true);
 

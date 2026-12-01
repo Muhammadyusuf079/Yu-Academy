@@ -40,6 +40,7 @@ import FormulaSheetModal from '@/components/FormulaSheetModal';
 import IeltsHubSection from '@/components/IeltsHubSection';
 import AiSpeakingPartnerModal from '@/components/AiSpeakingPartnerModal';
 import IeltsGameModal from '@/components/IeltsGameModal';
+import IeltsGamesHub from '@/components/IeltsGamesHub';
 import CertificateModal from '@/components/CertificateModal';
 import AdminModal from '@/components/AdminModal';
 import { sound } from '@/lib/sound';
@@ -111,7 +112,7 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col relative overflow-hidden transition-colors duration-200">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col relative overflow-x-clip transition-colors duration-200">
       
       {/* Modals */}
       <ShadowingModal isOpen={shadowingModalOpen} onClose={() => setShadowingModalOpen(false)} />
@@ -172,14 +173,22 @@ export default function HomePage() {
               )}
             </p>
 
-            {/* Call-to-action & Live Student Counter row */}
+            {/* Call-to-action & Live Student Counter row (SAT & IELTS Separated) */}
             <div className="topqir-cta-social-row">
               <Link
-                href="/tests"
+                href="/tests?exam=sat_math"
                 onClick={() => sound.playClick()}
                 className="btn-topqir-white-pill"
               >
-                <span>{t('hero_mock_btn', '🚀 5,000+ Mock Testlar →')}</span>
+                <span>{t('hero_mock_btn', '🎯 SAT Mock Testlar →')}</span>
+              </Link>
+
+              <Link
+                href="/ielts"
+                onClick={() => sound.playClick()}
+                className="px-6 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/30 transition-all hover:-translate-y-0.5 inline-flex items-center gap-2"
+              >
+                <span>{t('hero_ielts_btn', '🎓 IELTS Tayyorgarlik →')}</span>
               </Link>
 
               {/* Prominent Unmissable Shadowing Studio Hero CTA Button */}
@@ -196,15 +205,8 @@ export default function HomePage() {
                 <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
               </button>
 
-              {/* Live Student Counter Pill with Overlapping Avatars & Pulsing Green Dot */}
-              <div
-                className="topqir-students-counter-pill"
-                onClick={() => {
-                  sound.playClick();
-                  setShadowingModalOpen(true);
-                }}
-                title="IELTS Speaking & Shadowing Studiyasini ochish"
-              >
+              {/* Static Student Counter Pill (Non-interactive) */}
+              <div className="topqir-students-counter-pill select-none pointer-events-none">
                 <div className="avatar-stack-circles">
                   <span className="av-circle av-1">Z</span>
                   <span className="av-circle av-2">E</span>
@@ -214,7 +216,7 @@ export default function HomePage() {
                 <span className="counter-text">
                   <strong>1,450+</strong> {t('active_students', "faol o'quvchilar")}
                 </span>
-                <span className="pulse-live-dot" title="Jonli o'quvchilar" />
+                <span className="pulse-live-dot" />
               </div>
             </div>
 
@@ -265,6 +267,98 @@ export default function HomePage() {
             </div>
             <h4>3. Natijaga erishing!</h4>
             <p>Rasmiy Bluebook simulyatori bilan eng yuqori ball oling</p>
+          </div>
+        </section>
+
+        {/* ================= 2B. SEPARATED TRACK SELECTOR (SAT vs IELTS) ================= */}
+        <section className="w-full max-w-7xl mx-auto mt-6 mb-4 scroll-reveal stagger-2">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Digital SAT 2026 Track Card */}
+            <div className="relative rounded-[28px] p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border border-cyan-500/30 shadow-xl overflow-hidden flex flex-col justify-between">
+              <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none" />
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-xs font-black uppercase tracking-wider">
+                    🎯 Yo&apos;nalish 1 • Digital SAT 2026
+                  </span>
+                  <span className="font-mono text-xs font-bold text-cyan-400">400 – 1600 Ball</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-2">
+                  Digital SAT Bluebook Ekotizimi
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                  Faqat SAT uchun ajratilgan: Hard Module 2 Matematika, Reading &amp; Writing, o&apos;rnatilgan Retina Desmos kalkulyatori, College Board formulalari va har bir savolning batafsil yechimi.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/tests?exam=sat_math"
+                  onClick={() => sound.playClick()}
+                  className="px-5 py-2.5 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black text-xs inline-flex items-center gap-1.5 transition-all"
+                >
+                  <span>SAT Math Hard</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/tests?exam=sat_rw"
+                  onClick={() => sound.playClick()}
+                  className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs inline-flex items-center gap-1.5 transition-all"
+                >
+                  <span>SAT Reading &amp; Writing</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => { sound.playClick(); setDesmosOpen(true); }}
+                  className="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 font-bold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Calculator className="w-3.5 h-3.5" />
+                  <span>Desmos</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Cambridge IELTS 2026 Track Card */}
+            <div className="relative rounded-[28px] p-6 sm:p-8 bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 text-white border border-emerald-500/35 shadow-xl overflow-hidden flex flex-col justify-between">
+              <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none" />
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-black uppercase tracking-wider">
+                    🎓 Yo&apos;nalish 2 • Cambridge IELTS 19
+                  </span>
+                  <span className="font-mono text-xs font-bold text-emerald-400">Band 6.5 – 9.0</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-2">
+                  IELTS Tayyorgarlik &amp; O&apos;yinlar Hubi
+                </h2>
+                <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed mb-6">
+                  SAT dan to&apos;liq alohida IELTS ekotizimi: Listening audio simulyatsiyasi, Cambridge 19 Reading, Writing Task 1/2, AI Speaking hamda 17 ta qiyin C1–C2 o&apos;yinlari.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/ielts"
+                  onClick={() => sound.playClick()}
+                  className="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs inline-flex items-center gap-1.5 transition-all"
+                >
+                  <span>IELTS Hubga O&apos;tish</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+                <Link
+                  href="/tests?exam=ielts_reading"
+                  onClick={() => sound.playClick()}
+                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs transition-all"
+                >
+                  IELTS Reading
+                </Link>
+                <Link
+                  href="/tests?exam=ielts_listening"
+                  onClick={() => sound.playClick()}
+                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs transition-all"
+                >
+                  IELTS Listening
+                </Link>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -416,7 +510,11 @@ export default function HomePage() {
           <ShadowingStudio onOpenModal={() => setShadowingModalOpen(true)} />
         </div>
 
-        {/* ================= 7. IELTS 4 SKILLS HUB COMPONENT ================= */}
+        {/* ================= 7. IELTS 4 SKILLS HUB & 17 HARD GAMES ARENA ================= */}
+        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
+          <IeltsGamesHub />
+        </div>
+
         <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
           <IeltsHubSection />
         </div>

@@ -20,7 +20,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
-import { speakTextWithGender, stopSpeech } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, registerAudioElement } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import {
@@ -344,6 +344,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     }
 
     const audio = new Audio(userAudioUrl);
+    registerAudioElement(audio);
     userAudioPlayerRef.current = audio;
     setIsPlayingUserAudio(true);
 

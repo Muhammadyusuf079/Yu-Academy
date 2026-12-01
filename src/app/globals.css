@@ -138,7 +138,7 @@ body {
   background-color: var(--bg-canvas);
   color: var(--slate-700);
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.5;
 }
 
@@ -3313,11 +3313,13 @@ body.dark-theme .offline-canvas-area {
    16. TOPQIR.UZ STYLE DESIGN SYSTEM (VIBRANT & CAPSULE UI)
    ======================================================== */
 
-/* Floating Capsule Navbar */
+/* Floating Capsule Navbar - Fixed at top on scroll */
 .topqir-floating-header {
-  position: sticky;
-  top: 12px;
-  z-index: 40;
+  position: fixed;
+  top: 10px;
+  left: 0;
+  right: 0;
+  z-index: 50;
   width: 100%;
   max-width: 1420px;
   margin: 0 auto;
@@ -3926,7 +3928,8 @@ body.dark-theme .offline-canvas-area {
   border: 1.5px solid rgba(255, 255, 255, 0.35) !important;
   padding: 6px 18px 6px 12px !important;
   border-radius: 9999px !important;
-  cursor: pointer !important;
+  cursor: default !important;
+  user-select: none !important;
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
   white-space: nowrap !important;
@@ -3935,10 +3938,8 @@ body.dark-theme .offline-canvas-area {
 }
 
 .topqir-students-counter-pill:hover {
-  background: rgba(255, 255, 255, 0.24) !important;
-  border-color: rgba(56, 189, 248, 0.7) !important;
-  transform: translateY(-2px) !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), 0 0 20px rgba(56, 189, 248, 0.4) !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
 }
 
 .avatar-stack-circles {

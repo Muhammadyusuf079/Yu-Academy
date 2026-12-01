@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
@@ -38,7 +38,7 @@ import CertificateModal from '@/components/CertificateModal';
 import { getAll5200MockTestPackages, getQuestionsForPackage, MockTestPackage } from '@/data/mock-test-catalog';
 import { Question } from '@/types';
 import { sound } from '@/lib/sound';
-import { speakTextWithGender } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import { useAuth } from '@/lib/auth-store';
 
@@ -68,13 +68,31 @@ function TestsPageContent() {
   const [catalogPage, setCatalogPage] = useState<number>(1);
   const CATALOG_PAGE_SIZE = 12;
 
-  // Modals
+  // Modals & Audio state
   const [desmosOpen, setDesmosOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [dictOpen, setDictOpen] = useState(false);
   const [certModalOpen, setCertModalOpen] = useState(false);
+  const [isAudioPlaying, setIsAudioPlaying] = useState(false);
+  const submitRef = useRef<() => void>(() => {});
 
   const { addXP } = useGamification();
+
+  // Stop any playing audio on unmount or when global speech stops
+  useEffect(() => {
+    const onStopped = () => setIsAudioPlaying(false);
+    window.addEventListener('yu_speech_stopped', onStopped);
+    return () => {
+      window.removeEventListener('yu_speech_stopped', onStopped);
+      stopSpeech();
+    };
+  }, []);
+
+  // Stop audio whenever user switches question
+  useEffect(() => {
+    stopSpeech();
+    setIsAudioPlaying(false);
+  }, [currentIdx, selectedPackageId]);
 
   // Handle URL parameters for direct exam routing
   useEffect(() => {
@@ -90,6 +108,9 @@ function TestsPageContent() {
       } else if (examParam === 'ielts_listening') {
         handleSwitchPackage('ielts-listening-pkg-1');
         setCatalogCategory('ielts_listening');
+      } else if (examParam === 'ielts_writing') {
+        handleSwitchPackage('ielts-writing-pkg-1');
+        setCatalogCategory('ielts_writing');
       } else if (examParam === 'sat_rw') {
         handleSwitchPackage('sat-rw-pkg-1');
         setCatalogCategory('sat_rw');
@@ -111,14 +132,14 @@ function TestsPageContent() {
 
   const currentQ = questions[currentIdx] || questions[0];
 
-  // Timer countdown
+  // Timer countdown (uses ref so handleSubmit always reads fresh userAnswers)
   useEffect(() => {
     if (isSubmitted) return;
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          handleSubmit();
+          submitRef.current();
           return 0;
         }
         return prev - 1;
@@ -151,6 +172,8 @@ function TestsPageContent() {
   };
 
   const handleSubmit = () => {
+    stopSpeech();
+    setIsAudioPlaying(false);
     sound.playSuccess();
     setIsSubmitted(true);
     addXP(450, "Rasmiy 2026 Mock Test yakunlandi!");
@@ -181,8 +204,11 @@ function TestsPageContent() {
       } catch {}
     }
   };
+  submitRef.current = handleSubmit;
 
   const handleSwitchPackage = (pkgId: string) => {
+    stopSpeech();
+    setIsAudioPlaying(false);
     sound.playClick();
     const pkg = allPackages.find(p => p.id === pkgId);
     if (pkg) {
@@ -201,8 +227,11 @@ function TestsPageContent() {
   };
 
   const handleRandomHardTest = () => {
+    stopSpeech();
     sound.playClick();
-    const hardPackages = allPackages.filter(p => p.difficulty === 'Hard Module 2' || p.difficulty === 'Extreme');
+    const hardPackages = allPackages.filter(
+      p => p.exam === currentPkg.exam && (p.difficulty === 'Hard Module 2' || p.difficulty === 'Extreme' || p.difficulty === 'Cambridge 19')
+    );
     const randomPkg = hardPackages[Math.floor(Math.random() * hardPackages.length)] || allPackages[0];
     handleSwitchPackage(randomPkg.id);
   };
@@ -219,6 +248,8 @@ function TestsPageContent() {
       list = list.filter(p => p.category === 'ielts_reading');
     } else if (catalogCategory === 'ielts_listening') {
       list = list.filter(p => p.category === 'ielts_listening');
+    } else if (catalogCategory === 'ielts_writing') {
+      list = list.filter(p => p.category === 'ielts_writing');
     } else if (catalogCategory === 'hard_module') {
       list = list.filter(p => p.difficulty === 'Hard Module 2' || p.difficulty === 'Extreme');
     }
@@ -328,13 +359,17 @@ function TestsPageContent() {
       <div className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2.5 transition-colors">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
           
-          {/* Left: Exit to Home & Package Title */}
+          {/* Left: Exit to Home/IELTS & Package Title */}
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             <Link
-              href="/"
-              onClick={() => sound.playClick()}
+              href={currentPkg.exam === 'IELTS' ? '/ielts' : '/'}
+              onClick={() => {
+                stopSpeech();
+                setIsAudioPlaying(false);
+                sound.playClick();
+              }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700"
-              title="Asosiy sahifaga qaytish (Chiqish)"
+              title={currentPkg.exam === 'IELTS' ? 'IELTS Hubga qaytish (Chiqish)' : 'Asosiy sahifaga qaytish (Chiqish)'}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Chiqish</span>
@@ -413,22 +448,35 @@ function TestsPageContent() {
               </button>
             )}
 
-            {/* Cambridge Audio Player for IELTS */}
+            {/* Cambridge Audio Player for IELTS (Play / Stop Toggle) */}
             {currentPkg.exam === 'IELTS' && (
               <button
                 onClick={() => {
                   sound.playClick();
-                  speakTextWithGender(
-                    currentQ.stimulus ? currentQ.stimulus.substring(0, 400) : currentQ.question,
-                    'female',
-                    0.95
-                  );
+                  if (isAudioPlaying) {
+                    stopSpeech();
+                    setIsAudioPlaying(false);
+                  } else {
+                    setIsAudioPlaying(true);
+                    speakTextWithGender(
+                      currentQ.stimulus ? currentQ.stimulus.substring(0, 600) : currentQ.question,
+                      'female',
+                      0.95,
+                      undefined,
+                      () => setIsAudioPlaying(false),
+                      () => setIsAudioPlaying(false)
+                    );
+                  }
                 }}
-                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/35 rounded-xl text-xs font-extrabold transition-all cursor-pointer shadow-sm"
-                title="Cambridge IELTS matnini rasmiy diktor ovozida tinglash"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer shadow-sm border ${
+                  isAudioPlaying
+                    ? 'bg-rose-500 text-white border-rose-400 animate-pulse'
+                    : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
+                }`}
+                title={isAudioPlaying ? "Audioni to'xtatish" : "Cambridge IELTS matnini tinglash"}
               >
                 <Headphones className="w-3.5 h-3.5" />
-                <span>IELTS Audio</span>
+                <span>{isAudioPlaying ? '⏹️ Audio To‘xtatish' : '🔊 IELTS Audio'}</span>
               </button>
             )}
 
@@ -497,6 +545,7 @@ function TestsPageContent() {
                   { id: 'sat_rw', label: '📖 SAT Reading & Writing (1,650)' },
                   { id: 'ielts_reading', label: '🎓 IELTS Reading (1,000)' },
                   { id: 'ielts_listening', label: '🎧 IELTS Listening (1,000)' },
+                  { id: 'ielts_writing', label: '✍️ IELTS Writing (500)' },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -711,34 +760,140 @@ function TestsPageContent() {
               </div>
             </div>
 
-            {/* Questions Review Detailed List */}
-            <div className="space-y-4">
-              {reviewQuestions.map(({ q, idx, uAns, isCorrect, isFlag }) => (
-                <div
-                  key={idx}
-                  className={`p-6 rounded-3xl border transition-all ${
-                    isCorrect
-                      ? 'bg-white dark:bg-slate-900/70 border-emerald-500/30'
-                      : 'bg-white dark:bg-slate-900/70 border-rose-500/40'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-3 text-xs font-bold">
-                    <span className="text-slate-500">Savol #{idx + 1} • {q.section}</span>
-                    <span className={isCorrect ? 'text-emerald-500' : 'text-rose-500'}>
-                      {isCorrect ? '✓ To\'g\'ri' : '✗ Xato'}
-                    </span>
-                  </div>
+            {/* Review Filter Bar (Shown ONLY After Test Completion) */}
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div>
+                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
+                  Barcha Savollar &amp; Batafsil Yechimlar ({questions.length} ta)
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Har bir savolning to&apos;g&apos;ri javobi va qadamma-qadam yechimi test yakunlangandan keyin ochildi
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5 flex-wrap text-xs">
+                {[
+                  { id: 'all', label: `Barchasi (${questions.length})` },
+                  { id: 'wrong', label: `Xatolar (${scoreData.wrong})` },
+                  { id: 'correct', label: `To'g'ri (${scoreData.correct})` },
+                  { id: 'flagged', label: '🚩 Belgilangan' },
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => {
+                      sound.playClick();
+                      setReviewFilter(f.id as ReviewFilter);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
+                      reviewFilter === f.id
+                        ? 'bg-cyan-500 text-slate-950 shadow-sm'
+                        : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                  <h4 className="text-base font-bold text-slate-900 dark:text-white mb-3">
-                    {q.question}
-                  </h4>
+            {/* Questions Review Detailed List (Every question + options + user answer + solution) */}
+            <div className="space-y-5">
+              {reviewQuestions.map(({ q, idx, uAns, isCorrect }) => {
+                const hasOptions = Array.isArray(q.options) && q.options.length > 0;
+                const correctLetter =
+                  hasOptions && typeof q.correctIndex === 'number'
+                    ? String.fromCharCode(65 + q.correctIndex)
+                    : null;
 
-                  <div className="p-4 rounded-2xl bg-sky-50 dark:bg-cyan-950/30 border border-sky-200 dark:border-cyan-800/40 text-xs sm:text-sm text-slate-900 dark:text-slate-100 shadow-sm">
-                    <span className="font-bold text-cyan-700 dark:text-cyan-300 block mb-1">Yechim &amp; Desmos usuli:</span>
-                    <p className="leading-relaxed whitespace-pre-line font-medium">{q.explanation}</p>
+                return (
+                  <div
+                    key={idx}
+                    className={`p-5 sm:p-6 rounded-3xl border transition-all ${
+                      isCorrect
+                        ? 'bg-white dark:bg-slate-900/80 border-emerald-500/35'
+                        : 'bg-white dark:bg-slate-900/80 border-rose-500/40'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs font-bold">
+                      <div className="flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                          Savol #{idx + 1}
+                        </span>
+                        <span className="text-slate-500">{q.section}</span>
+                        {q.difficulty && (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                            {q.difficulty}
+                          </span>
+                        )}
+                      </div>
+                      <span
+                        className={`px-2.5 py-1 rounded-full ${
+                          isCorrect
+                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                            : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                        }`}
+                      >
+                        {isCorrect ? '✓ To‘g‘ri javob' : uAns === undefined ? '○ Belgilanmagan' : '✗ Xato javob'}
+                      </span>
+                    </div>
+
+                    {q.stimulus && (
+                      <div className="mb-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed max-h-48 overflow-y-auto">
+                        {q.stimulus}
+                      </div>
+                    )}
+
+                    <h4 className="text-base font-bold text-slate-900 dark:text-white mb-4">
+                      {q.question}
+                    </h4>
+
+                    {hasOptions ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">
+                        {q.options!.map((opt: string, optIdx: number) => {
+                          const isRightOpt = optIdx === q.correctIndex;
+                          const isUserOpt = uAns === optIdx;
+                          return (
+                            <div
+                              key={optIdx}
+                              className={`p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-2 ${
+                                isRightOpt
+                                  ? 'bg-emerald-500/15 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold'
+                                  : isUserOpt
+                                  ? 'bg-rose-500/15 border-rose-500 text-rose-900 dark:text-rose-200 font-bold'
+                                  : 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400'
+                              }`}
+                            >
+                              <span className="font-mono font-black shrink-0">
+                                {String.fromCharCode(65 + optIdx)})
+                              </span>
+                              <span className="flex-1">{String(opt)}</span>
+                              {isRightOpt && <span className="text-emerald-600 dark:text-emerald-400 shrink-0">✓</span>}
+                              {isUserOpt && !isRightOpt && <span className="text-rose-600 dark:text-rose-400 shrink-0">Siz</span>}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="mb-4 flex flex-wrap gap-3 text-xs font-mono">
+                        <span className="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                          Sizning javobingiz: <b>{uAns !== undefined ? String(uAns) : '—'}</b>
+                        </span>
+                        <span className="px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                          To&apos;g&apos;ri javob: <b>{q.correctAnswer}</b>
+                        </span>
+                      </div>
+                    )}
+
+                    <div className="p-4 rounded-2xl bg-sky-50 dark:bg-cyan-950/30 border border-sky-200 dark:border-cyan-800/40 text-xs sm:text-sm text-slate-900 dark:text-slate-100 shadow-sm">
+                      <span className="font-bold text-cyan-700 dark:text-cyan-300 block mb-1">
+                        📘 Qadamma-qadam Yechim &amp; Tahlil {correctLetter ? `(To'g'ri javob: ${correctLetter})` : ''}:
+                      </span>
+                      <p className="leading-relaxed whitespace-pre-line font-medium">
+                        {q.explanation || 'Ushbu savol uchun ilmiy tahlil: savol shartidagi asosiy kalit so‘zlar va formulalar asosida to‘g‘ri variant aniqlanadi.'}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         ) : (

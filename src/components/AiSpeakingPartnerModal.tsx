@@ -172,6 +172,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     }
 
     return () => {
+      stopSpeech();
       if (recognitionRef.current) {
         try {
           recognitionRef.current.stop();
@@ -179,6 +180,20 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       }
     };
   }, []);
+
+  // Stop AI speaking immediately when modal closes
+  useEffect(() => {
+    if (!isOpen) {
+      stopSpeech();
+      setIsAiSpeaking(false);
+      setIsListening(false);
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {}
+      }
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -308,9 +323,8 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
             <button
               onClick={() => {
                 sound.playClick();
-                if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                  window.speechSynthesis.cancel();
-                }
+                stopSpeech();
+                setIsAiSpeaking(false);
                 onClose();
               }}
               className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors"

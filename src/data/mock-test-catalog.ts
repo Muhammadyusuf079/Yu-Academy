@@ -1,12 +1,17 @@
 import { Question } from '@/types';
 import { SAT_MATH_FULL_2026, SAT_RW_FULL_2026 } from './sat-questions';
 import { IELTS_READING_FULL_2026, IELTS_LISTENING_FULL_2026 } from './ielts-questions';
+import {
+  CLEAN_HARD_SAT_MATH,
+  HARD_IELTS_WRITING_2026,
+  HARD_IELTS_LISTENING_ADDITIONS,
+} from './hard-exam-pools';
 
 export interface MockTestPackage {
   id: string;
   testNumber: number;
   title: string;
-  category: 'sat_math' | 'sat_rw' | 'ielts_reading' | 'ielts_listening';
+  category: 'sat_math' | 'sat_rw' | 'ielts_reading' | 'ielts_listening' | 'ielts_writing';
   exam: 'SAT' | 'IELTS';
   questionsCount: number;
   timeMinutes: number;
@@ -187,16 +192,35 @@ export function generateAll5200MockTestPackages(): MockTestPackage[] {
     packages.push({
       id: `ielts-listening-pkg-${i}`,
       testNumber: packages.length + 1,
-      title: `Cambridge IELTS ${volNum} Listening Simulation #${i}: ${IELTS_LISTENING_TOPICS[topicIdx]}`,
+      title: `Cambridge IELTS ${volNum} Hard Listening Simulation #${i}: ${IELTS_LISTENING_TOPICS[topicIdx]}`,
       category: 'ielts_listening',
       exam: 'IELTS',
       questionsCount: 40,
       timeMinutes: 35,
-      difficulty: volNum >= 18 ? 'Cambridge 19' : 'Standard',
+      difficulty: 'Cambridge 19',
       topic: IELTS_LISTENING_TOPICS[topicIdx],
-      badge: `Audio Stream ${volNum}`,
+      badge: `Band 8.5 Audio ${volNum}`,
       attempts: 1100 + ((i * 61) % 3800),
       rating: 4.9,
+    });
+  }
+
+  // 5. Cambridge IELTS Academic Writing & Precision Packages: 500 tests
+  for (let i = 1; i <= 500; i++) {
+    const volNum = 19 - (i % 4);
+    packages.push({
+      id: `ielts-writing-pkg-${i}`,
+      testNumber: packages.length + 1,
+      title: `Cambridge IELTS ${volNum} Writing Task 1 & 2 Band 9.0 Drill #${i}`,
+      category: 'ielts_writing',
+      exam: 'IELTS',
+      questionsCount: 15,
+      timeMinutes: 45,
+      difficulty: 'Extreme',
+      topic: 'Academic Task 1 Data Overview, Task 2 Hedging, Inversion & C2 Cohesion',
+      badge: `Writing Band 9.0`,
+      attempts: 640 + ((i * 29) % 2100),
+      rating: 4.95,
     });
   }
 
@@ -213,20 +237,38 @@ export function getAll5200MockTestPackages(): MockTestPackage[] {
   return cachedPackages;
 }
 
-// Generate test questions pool for any selected package
-export function getQuestionsForPackage(pkg: MockTestPackage): Question[] {
-  const basePool =
-    pkg.category === 'sat_math'
-      ? SAT_MATH_FULL_2026
-      : pkg.category === 'sat_rw'
-      ? SAT_RW_FULL_2026
-      : pkg.category === 'ielts_reading'
-      ? IELTS_READING_FULL_2026
-      : IELTS_LISTENING_FULL_2026;
+function sortByDifficultyHardFirst(pool: Question[]): Question[] {
+  const scoreDiff = (q: Question) => {
+    const d = (q.difficulty || '').toLowerCase();
+    if (d.includes('9.0') || d.includes('8.5') || d.includes('extreme') || d.includes('hard')) return 0;
+    if (d.includes('8.0') || d.includes('7.5') || d.includes('advanced')) return 1;
+    if (d.includes('medium') || d.includes('7.0')) return 2;
+    return 3;
+  };
+  return [...pool].sort((a, b) => scoreDiff(a) - scoreDiff(b));
+}
 
-  // We rotate questions dynamically based on testNumber to make each package distinct
+// Generate test questions pool for any selected package (always prioritizing Hard / Band 8.0-9.0 questions)
+export function getQuestionsForPackage(pkg: MockTestPackage): Question[] {
+  let basePool: Question[];
+  if (pkg.category === 'sat_math') {
+    const nonEasy = SAT_MATH_FULL_2026.filter((q) => (q.difficulty || '').toLowerCase() !== 'easy');
+    basePool = [...CLEAN_HARD_SAT_MATH, ...sortByDifficultyHardFirst(nonEasy)];
+  } else if (pkg.category === 'sat_rw') {
+    const nonEasy = SAT_RW_FULL_2026.filter((q) => (q.difficulty || '').toLowerCase() !== 'easy');
+    basePool = sortByDifficultyHardFirst(nonEasy);
+  } else if (pkg.category === 'ielts_reading') {
+    basePool = sortByDifficultyHardFirst(IELTS_READING_FULL_2026);
+  } else if (pkg.category === 'ielts_writing') {
+    const academicReadingHigh = sortByDifficultyHardFirst(IELTS_READING_FULL_2026).slice(0, 15);
+    basePool = [...HARD_IELTS_WRITING_2026, ...academicReadingHigh];
+  } else {
+    basePool = [...HARD_IELTS_LISTENING_ADDITIONS, ...sortByDifficultyHardFirst(IELTS_LISTENING_FULL_2026)];
+  }
+
+  // Rotate slightly per testNumber while keeping hardest questions upfront
   const count = Math.min(pkg.questionsCount, basePool.length);
-  const shift = (pkg.testNumber * 3) % basePool.length;
+  const shift = ((pkg.testNumber - 1) * 2) % Math.max(1, basePool.length);
   const rotated: Question[] = [];
 
   for (let i = 0; i < count; i++) {

@@ -44,16 +44,16 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link href="/tests" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">Digital SAT Mock Testlar</Link>
+                <Link href="/tests?exam=sat_math" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">Digital SAT Mock Testlar</Link>
               </li>
               <li>
-                <Link href="/tests" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">Cambridge IELTS 19 Simulyatsiya</Link>
+                <Link href="/ielts" className="hover:text-emerald-500 dark:hover:text-emerald-400 transition-colors">Cambridge IELTS 19 Hub &amp; Testlar</Link>
               </li>
               <li>
                 <Link href="/questions" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">5,000+ Savollar Bazasi</Link>
               </li>
               <li>
-                <Link href="/tests" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">College Board Bluebook Baholash</Link>
+                <Link href="/tests?exam=sat_rw" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">Digital SAT Reading &amp; Writing</Link>
               </li>
             </ul>
           </div>

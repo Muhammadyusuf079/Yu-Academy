@@ -13,9 +13,32 @@
 
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let currentAudio: HTMLAudioElement | null = null;
+const registeredAudios = new Set<HTMLAudioElement>();
 let speechSessionId = 0;
 let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 let watchdogTimeout: ReturnType<typeof setTimeout> | null = null;
+let globalListenersAttached = false;
+
+export function registerAudioElement(audio: HTMLAudioElement): void {
+  registeredAudios.add(audio);
+}
+
+export function unregisterAudioElement(audio: HTMLAudioElement): void {
+  registeredAudios.delete(audio);
+}
+
+function attachGlobalAudioCleanup(): void {
+  if (typeof window === 'undefined' || globalListenersAttached) return;
+  globalListenersAttached = true;
+
+  const stopAll = () => {
+    stopSpeech();
+  };
+
+  window.addEventListener('pagehide', stopAll);
+  window.addEventListener('beforeunload', stopAll);
+  window.addEventListener('popstate', stopAll);
+}
 
 // Exclude macOS novelty / joke sound-effect voices
 const NOVELTY_VOICES = [
@@ -129,6 +152,18 @@ export function stopSpeech(): void {
     currentAudio = null;
   }
 
+  if (registeredAudios.size > 0) {
+    registeredAudios.forEach((audio) => {
+      try {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.pause();
+        audio.currentTime = 0;
+      } catch {}
+    });
+    registeredAudios.clear();
+  }
+
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       if (activeUtterance) {
@@ -137,6 +172,12 @@ export function stopSpeech(): void {
         activeUtterance = null;
       }
       window.speechSynthesis.cancel();
+    } catch {}
+  }
+
+  if (typeof window !== 'undefined') {
+    try {
+      window.dispatchEvent(new CustomEvent('yu_speech_stopped'));
     } catch {}
   }
 }
@@ -232,6 +273,7 @@ export function speakTextWithGender(
   onError?: () => void
 ): void {
   if (typeof window === 'undefined') return;
+  attachGlobalAudioCleanup();
 
   // 1. Stop any current speech cleanly
   stopSpeech();

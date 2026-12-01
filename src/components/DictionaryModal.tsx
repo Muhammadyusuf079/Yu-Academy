@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Sparkles, Volume2, BookA, GraduationCap, Globe, Lightbulb, Filter, Layers, CreditCard, RotateCw } from 'lucide-react';
 import { getAll10000DictionaryWords, DICTIONARY_TOPICS, CefrLevel } from '@/data/dictionary-expanded-generator';
 import { sound } from '@/lib/sound';
@@ -22,6 +22,15 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
   const [viewMode, setViewMode] = useState<'list' | 'flashcard'>('list');
   const [cardIndex, setCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) {
+      stopSpeech();
+    }
+    return () => {
+      stopSpeech();
+    };
+  }, [isOpen]);
 
   const allWords = useMemo(() => getAll10000DictionaryWords(), []);
 
@@ -200,7 +209,7 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
               </div>
 
               <button
-                onClick={() => { sound.playClick(); onClose(); }}
+                onClick={() => { sound.playClick(); stopSpeech(); onClose(); }}
                 className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors"
                 title="Yopish"
               >
