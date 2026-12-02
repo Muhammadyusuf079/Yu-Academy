@@ -9243,6 +9243,15 @@ body.dark-theme .skill-track {
 }
 
 @media print {
+  @page {
+    size: landscape;
+    margin: 8mm;
+  }
+  html, body {
+    height: auto !important;
+    overflow: hidden !important;
+    background: #FFFFFF !important;
+  }
   body * {
     visibility: hidden;
   }
@@ -9250,27 +9259,34 @@ body.dark-theme .skill-track {
     visibility: visible;
   }
   .certificate-modal-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: none;
-    padding: 0;
-    backdrop-filter: none;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    backdrop-filter: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .certificate-dialog {
-    box-shadow: none;
-    max-width: 100%;
-    width: 100%;
-    padding: 0;
+    box-shadow: none !important;
+    border: none !important;
+    background: transparent !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
   .cert-actions-bar, .modal-close-btn {
     display: none !important;
   }
   .certificate-paper {
     border-width: 6px;
-    padding: 30px;
+    padding: 24px !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }
 

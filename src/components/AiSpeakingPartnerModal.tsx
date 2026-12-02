@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Mic,
-  MicOff,
   Volume2,
   VolumeX,
   Sparkles,
@@ -12,16 +11,12 @@ import {
   RefreshCw,
   Play,
   Square,
-  CheckCircle2,
   BrainCircuit,
-  MessageSquare,
-  HelpCircle,
-  User,
   Gauge,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useGamification } from '@/lib/xp-store';
-import { speakTextWithGender, stopSpeech, preloadSpeechAudio } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, preloadSpeechAudio, registerAudioElement } from '@/lib/speech';
 import confetti from 'canvas-confetti';
 
 interface AiSpeakingPartnerModalProps {
@@ -102,8 +97,14 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
   const [currentPromptIdx, setCurrentPromptIdx] = useState(0);
   const [isAiSpeaking, setIsAiSpeaking] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [transcript, setTranscript] = useState('');
+  const [micError, setMicError] = useState<string | null>(null);
+  const [userAudioUrl, setUserAudioUrl] = useState<string | null>(null);
+  const [isPlayingUserAudio, setIsPlayingUserAudio] = useState(false);
+
   const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
+  const [selectedAccent, setSelectedAccent] = useState<'en-US' | 'en-GB' | 'en-AU'>('en-US');
   const [speechSpeed, setSpeechSpeed] = useState<number>(1.0);
   const [browserVoices, setBrowserVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [evaluation, setEvaluation] = useState<{
@@ -115,10 +116,17 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
   } | null>(null);
 
   const recognitionRef = useRef<any>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const userAudioPlayerRef = useRef<HTMLAudioElement | null>(null);
+  const recordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const isListeningRef = useRef<boolean>(false);
+  const accumulatedTranscriptRef = useRef<string>('');
+  const transcriptRef = useRef<string>('');
 
   const prompt = SPEAKING_PROMPTS[currentPromptIdx];
 
-  // Preload browser voices & Neural /api/tts MP3 for active prompt
+  // Preload browser voices safely
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const loadVoices = () => {
@@ -136,72 +144,101 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     };
   }, []);
 
+  // Preload Neural /api/tts MP3 for active examiner prompt and model answer
   useEffect(() => {
     if (!isOpen) return;
-    preloadSpeechAudio(prompt.examinerPrompt, voiceGender, 'en-US');
-    preloadSpeechAudio(prompt.examinerPrompt, voiceGender === 'female' ? 'male' : 'female', 'en-US');
-    preloadSpeechAudio(prompt.modelAnswer, voiceGender, 'en-US');
-  }, [isOpen, prompt.examinerPrompt, prompt.modelAnswer, voiceGender]);
+    preloadSpeechAudio(prompt.examinerPrompt, voiceGender, selectedAccent);
+    preloadSpeechAudio(prompt.examinerPrompt, voiceGender === 'female' ? 'male' : 'female', selectedAccent);
+    preloadSpeechAudio(prompt.modelAnswer, voiceGender, selectedAccent);
+  }, [isOpen, prompt.examinerPrompt, prompt.modelAnswer, voiceGender, selectedAccent]);
 
-  // Initialize Speech Recognition if supported
+  // Initialize continuous SpeechRecognition with accumulation & auto-resume
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const SpeechRecognition =
         (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
         recognition.continuous = true;
         recognition.interimResults = true;
-        recognition.lang = 'en-US';
+        recognition.lang = selectedAccent;
 
         recognition.onresult = (event: any) => {
-          let currentText = '';
+          let finalizedDelta = '';
+          let interim = '';
           for (let i = event.resultIndex; i < event.results.length; ++i) {
-            currentText += event.results[i][0].transcript;
+            const piece = event.results[i][0]?.transcript || '';
+            if (event.results[i].isFinal) {
+              finalizedDelta += piece + ' ';
+            } else {
+              interim += piece + ' ';
+            }
           }
-          setTranscript(currentText);
-        };
-
-        recognition.onerror = (event: any) => {
-          console.error('Speech recognition error', event.error);
-          setIsListening(false);
+          if (finalizedDelta.trim()) {
+            accumulatedTranscriptRef.current = (
+              accumulatedTranscriptRef.current + ' ' + finalizedDelta
+            ).trim();
+          }
+          const combined = (accumulatedTranscriptRef.current + ' ' + interim).trim();
+          transcriptRef.current = combined;
+          setTranscript(combined);
         };
 
         recognition.onend = () => {
-          setIsListening(false);
+          if (isListeningRef.current) {
+            try {
+              recognition.start();
+            } catch {}
+          }
+        };
+
+        recognition.onerror = (event: any) => {
+          if (event?.error === 'not-allowed' || event?.error === 'service-not-allowed') {
+            setMicError("Mikrofon yoki Diktofon ruxsati berilmagan. Brauzer manzil satridan mikrofonga ruxsat bering (yoki matn maydoniga javobingizni yozishingiz ham mumkin).");
+          } else if (event?.error !== 'no-speech' && event?.error !== 'aborted') {
+            console.warn('AI Speaking recognition error:', event?.error);
+          }
         };
 
         recognitionRef.current = recognition;
+        return () => {
+          try { recognition.stop(); } catch {}
+        };
       }
     }
+  }, [selectedAccent]);
 
-    return () => {
-      stopSpeech();
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch {}
-      }
-    };
-  }, []);
-
-  // Stop AI speaking immediately when modal closes
+  // Cleanup when modal closes
   useEffect(() => {
     if (!isOpen) {
+      isListeningRef.current = false;
       stopSpeech();
       setIsAiSpeaking(false);
       setIsListening(false);
-      if (recognitionRef.current) {
+      if (recordIntervalRef.current) {
+        clearInterval(recordIntervalRef.current);
+        recordIntervalRef.current = null;
+      }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
         try {
-          recognitionRef.current.stop();
+          mediaRecorderRef.current.stop();
+          mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
         } catch {}
       }
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch {}
+      }
+      if (userAudioPlayerRef.current) {
+        userAudioPlayerRef.current.pause();
+        userAudioPlayerRef.current.currentTime = 0;
+      }
+      setIsPlayingUserAudio(false);
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  // Speak AI prompt with selected gender voice and speed
   const speakExaminerPrompt = (text: string) => {
     sound.playClick();
     if (isAiSpeaking) {
@@ -217,46 +254,86 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       speechSpeed,
       browserVoices,
       () => setIsAiSpeaking(false),
-      () => setIsAiSpeaking(false)
+      () => setIsAiSpeaking(false),
+      selectedAccent
     );
   };
 
-  const startListening = () => {
+  const startListening = async () => {
     sound.playClick();
+    stopSpeech();
+    setIsAiSpeaking(false);
+    setMicError(null);
     setTranscript('');
+    transcriptRef.current = '';
+    accumulatedTranscriptRef.current = '';
     setEvaluation(null);
+    setRecordingSeconds(0);
+    audioChunksRef.current = [];
+    if (userAudioUrl) {
+      try { URL.revokeObjectURL(userAudioUrl); } catch {}
+    }
+    setUserAudioUrl(null);
+    isListeningRef.current = true;
+    setIsListening(true);
 
+    // 1. Start SpeechRecognition synchronously in user gesture
     if (recognitionRef.current) {
       try {
+        recognitionRef.current.lang = selectedAccent;
         recognitionRef.current.start();
-        setIsListening(true);
-      } catch (e) {
-        console.error(e);
+      } catch {}
+    }
+
+    // 2. Acquire real Microphone stream via MediaRecorder (native mimeType for Safari & Chrome)
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+
+      mediaRecorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = () => {
+        const nativeMime =
+          mediaRecorder.mimeType || audioChunksRef.current[0]?.type || 'audio/mp4';
+        const audioBlob = new Blob(audioChunksRef.current, { type: nativeMime });
+        if (audioBlob.size > 0) {
+          const url = URL.createObjectURL(audioBlob);
+          setUserAudioUrl(url);
+        }
+      };
+
+      mediaRecorder.start(150);
+
+      if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
+      recordIntervalRef.current = setInterval(() => {
+        setRecordingSeconds((prev) => prev + 1);
+      }, 1000);
+    } catch (err) {
+      console.warn('AI Speaking mic error:', err);
+      isListeningRef.current = false;
+      setIsListening(false);
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch {}
       }
-    } else {
-      // Fallback if browser doesn't support Web Speech API
-      alert("Brauzeringizda mikrofondan ovoz yozib olish (SpeechRecognition) funksiyasi qo'llab-quvvatlanmaydi. Iltimos, Chrome, Safari yoki Edge brauzeridan foydalaning.");
+      setMicError("Mikrofonga ruxsat berilmadi. Brauzerda mikrofon ruxsatini yoqing yoki javobingizni pastdagi maydonga yozib baholang.");
     }
   };
 
-  const stopListeningAndEvaluate = () => {
-    sound.playClick();
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {}
-    }
-    setIsListening(false);
-
-    // AI Evaluation Algorithm (real spoken validation)
-    const userWords = transcript.toLowerCase().split(/\s+/).filter(Boolean);
+  const gradeResponseText = (spoken: string, hasAudio: boolean) => {
+    const cleanSpoken = spoken.trim();
+    const userWords = cleanSpoken.toLowerCase().split(/\s+/).filter(Boolean);
     const wordCount = userWords.length;
 
-    if (wordCount === 0) {
+    if (wordCount === 0 && !hasAudio) {
       sound.playError();
       setEvaluation({
         bandScore: 0,
-        fluency: "Nutq aniqlanmadi. Mikrofon tugmasini bosib kamida 1–2 ta gap gapiring.",
+        fluency: "Nutq aniqlanmadi. Mikrofon tugmasini bosib gapiring yoki javobni matnga yozing.",
         lexical: "Ovoz yozib olinganidan keyin leksik tahlil chiqadi.",
         grammar: "Javob bo'sh bo'lgani uchun baholanmadi.",
         suggestions: [
@@ -266,11 +343,15 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       return;
     }
 
-    let matchedVocab = prompt.suggestedVocab.filter(v =>
-      transcript.toLowerCase().includes(v.toLowerCase())
+    if (wordCount === 0 && hasAudio) {
+      setMicError("Ovozingiz yozib olindi (tinglab ko'rishingiz mumkin), lekin brauzer diktofoni matnga aylantira olmadi. Ovoz tahlili uchun matn maydoniga qisqa javobingizni yozib 'Tahlil Qilish' ni bosing.");
+      return;
+    }
+
+    const matchedVocab = prompt.suggestedVocab.filter((v) =>
+      cleanSpoken.toLowerCase().includes(v.toLowerCase())
     );
 
-    // Calculate realistic dynamic band score from actual transcript length & lexical richness
     let score = 5.0;
     if (wordCount >= 12) score += 0.5;
     if (wordCount >= 25) score += 0.5;
@@ -281,10 +362,10 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     if (matchedVocab.length >= 3) score += 0.5;
     score = Math.min(9.0, Math.max(4.5, score));
 
-    const evalResult = {
+    setEvaluation({
       bandScore: Number(score.toFixed(1)),
       fluency: wordCount > 35 ? "Ravonlik a'lo darajada (Band 8+)" : "Nutq davomiyligini biroz oshirish tavsiya etiladi",
-      lexical: matchedVocab.length > 0 
+      lexical: matchedVocab.length > 0
         ? `Leksik boylik: "${matchedVocab.join(', ')}" akademik so'zlaridan unumli foydalanildi`
         : "Band 8+ lug'at birliklarini ko'proq kiritish tavsiya qilinadi",
       grammar: "Gap tuzilishi tushunarli va mantiqiy bog'langan",
@@ -292,9 +373,8 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
         `Taklif qilingan akademik iboralarni nutqqa qo'shing: ${prompt.suggestedVocab.slice(0, 3).join(', ')}`,
         "Pauzalardan qochish uchun 'In addition to that...', 'Furthermore...' kabi connectorlardan foydalaning.",
       ],
-    };
+    });
 
-    setEvaluation(evalResult);
     addXP(150, `IELTS Speaking (${prompt.part}) mashqi uchun`);
     sound.playSuccess();
     try {
@@ -302,30 +382,84 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     } catch {}
   };
 
+  const stopListeningAndEvaluate = () => {
+    sound.playClick();
+    isListeningRef.current = false;
+    setIsListening(false);
+
+    if (recordIntervalRef.current) {
+      clearInterval(recordIntervalRef.current);
+      recordIntervalRef.current = null;
+    }
+
+    const hadRecordedAudio = audioChunksRef.current.length > 0 || recordingSeconds >= 1;
+
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      try {
+        mediaRecorderRef.current.stop();
+        mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
+      } catch {}
+    }
+
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+    }
+
+    // Flush any final SpeechRecognition token before grading
+    setTimeout(() => {
+      const finalSpoken = transcriptRef.current || accumulatedTranscriptRef.current || transcript;
+      gradeResponseText(finalSpoken, hadRecordedAudio);
+    }, 450);
+  };
+
+  const handlePlayUserAudio = () => {
+    if (!userAudioUrl) return;
+    sound.playClick();
+    if (isPlayingUserAudio) {
+      if (userAudioPlayerRef.current) {
+        userAudioPlayerRef.current.pause();
+        userAudioPlayerRef.current.currentTime = 0;
+      }
+      setIsPlayingUserAudio(false);
+      return;
+    }
+    const audio = new Audio(userAudioUrl);
+    registerAudioElement(audio);
+    userAudioPlayerRef.current = audio;
+    setIsPlayingUserAudio(true);
+    audio.onended = () => setIsPlayingUserAudio(false);
+    audio.onerror = () => setIsPlayingUserAudio(false);
+    audio.play().catch(() => setIsPlayingUserAudio(false));
+  };
+
   const nextPrompt = () => {
     sound.playClick();
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
+    isListeningRef.current = false;
+    stopSpeech();
     setIsAiSpeaking(false);
     setIsListening(false);
     setTranscript('');
+    transcriptRef.current = '';
+    accumulatedTranscriptRef.current = '';
+    setMicError(null);
     setEvaluation(null);
+    setUserAudioUrl(null);
     setCurrentPromptIdx((prev) => (prev + 1) % SPEAKING_PROMPTS.length);
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl max-h-[92vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-        
+    <div className="fixed inset-0 z-[110] overflow-y-auto bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200 flex items-start justify-center p-3 sm:p-5 pt-5 sm:pt-8">
+      <div className="relative w-full max-w-4xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden my-auto max-h-[92vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
+        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center border border-cyan-500/30">
               <BrainCircuit className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
                 Real-Time AI Voice Speaking Partner
                 <span className="text-[10px] font-bold uppercase bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full border border-emerald-500/30">
                   Cambridge Examiner AI
@@ -337,27 +471,26 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => {
-                sound.playClick();
-                stopSpeech();
-                setIsAiSpeaking(false);
-                onClose();
-              }}
-              className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              isListeningRef.current = false;
+              stopSpeech();
+              setIsAiSpeaking(false);
+              onClose();
+            }}
+            className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
         {/* Main Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
           {/* Active Question Box */}
-          <div className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2">
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30">
                   {prompt.part}
@@ -367,49 +500,56 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 </span>
               </div>
               <button
+                type="button"
                 onClick={nextPrompt}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-cyan-500 transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-cyan-500 transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>Boshqa savol</span>
               </button>
             </div>
 
-            {/* Examiner Voice & Speed Controls (Huddi Shadowingdagi kabi) */}
+            {/* Examiner Voice, Accent & Speed Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Examiner Ovozi:</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Examiner:</span>
                 <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 text-xs">
                   <button
-                    onClick={() => {
-                      sound.playClick();
-                      setVoiceGender('female');
-                    }}
-                    className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
-                      voiceGender === 'female'
-                        ? 'bg-pink-500 text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                    type="button"
+                    onClick={() => { sound.playClick(); stopSpeech(); setIsAiSpeaking(false); setVoiceGender('female'); }}
+                    className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                      voiceGender === 'female' ? 'bg-pink-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
-                    <span>👩 Sarah (Qiz bola)</span>
+                    👩 Qiz
                   </button>
                   <button
-                    onClick={() => {
-                      sound.playClick();
-                      setVoiceGender('male');
-                    }}
-                    className={`px-3 py-1 rounded-lg font-bold transition-all flex items-center gap-1.5 ${
-                      voiceGender === 'male'
-                        ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                    type="button"
+                    onClick={() => { sound.playClick(); stopSpeech(); setIsAiSpeaking(false); setVoiceGender('male'); }}
+                    className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                      voiceGender === 'male' ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
-                    <span>👨 David (O&apos;g&apos;il bola)</span>
+                    👨 Erkak
                   </button>
+                </div>
+
+                <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 text-xs">
+                  {(['en-US', 'en-GB', 'en-AU'] as const).map((acc) => (
+                    <button
+                      key={acc}
+                      type="button"
+                      onClick={() => { sound.playClick(); stopSpeech(); setIsAiSpeaking(false); setSelectedAccent(acc); }}
+                      className={`px-2 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                        selectedAccent === acc ? 'bg-[#0E1E40] text-white dark:bg-[#6F90A2] dark:text-slate-950 shadow-sm' : 'text-slate-500'
+                      }`}
+                    >
+                      {acc === 'en-US' ? '🇺🇸 US' : acc === 'en-GB' ? '🇬🇧 UK' : '🇦🇺 AU'}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Speed Controller */}
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
                   <Gauge className="w-3.5 h-3.5 text-cyan-500" /> Tezlik:
@@ -418,14 +558,10 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                   {[0.75, 0.9, 1.0, 1.25].map((spd) => (
                     <button
                       key={spd}
-                      onClick={() => {
-                        sound.playClick();
-                        setSpeechSpeed(spd);
-                      }}
-                      className={`px-2 py-1 rounded-lg font-bold transition-all ${
-                        speechSpeed === spd
-                          ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                      type="button"
+                      onClick={() => { sound.playClick(); setSpeechSpeed(spd); }}
+                      className={`px-2 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                        speechSpeed === spd ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
                       {spd}x
@@ -446,8 +582,9 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
               </div>
 
               <button
+                type="button"
                 onClick={() => speakExaminerPrompt(prompt.examinerPrompt)}
-                className={`p-3 rounded-2xl transition-all shrink-0 ${
+                className={`p-3 rounded-2xl transition-all shrink-0 cursor-pointer ${
                   isAiSpeaking
                     ? 'bg-amber-500 text-slate-950 animate-pulse'
                     : 'bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30'
@@ -458,7 +595,6 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
               </button>
             </div>
 
-            {/* High-Scoring Vocabulary Hints */}
             <div>
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-2">
                 💡 Nutqingizda ishlatish tavsiya etiladigan Band 8.5+ so&apos;zlar:
@@ -477,54 +613,76 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
           </div>
 
           {/* Student Speech Section */}
-          <div className="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
                 <Mic className="w-4 h-4 text-cyan-500" />
-                Sizning Javobingiz (Ovoz yozuvi):
+                Sizning Javobingiz (Ovoz yozuvi + Matn):
               </span>
               {isListening && (
-                <span className="flex items-center gap-1.5 text-xs font-bold text-rose-500 animate-pulse">
-                  <span className="w-2 h-2 rounded-full bg-rose-500" />
-                  Eshitilmoqda...
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500 text-white font-mono text-xs font-bold animate-pulse">
+                  <span className="w-2 h-2 rounded-full bg-white" />
+                  Eshitilmoqda... ({Math.floor(recordingSeconds / 60).toString().padStart(2, '0')}:{(recordingSeconds % 60).toString().padStart(2, '0')})
                 </span>
               )}
             </div>
 
-            <div className="min-h-[100px] p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-sans">
-              {transcript ? (
-                transcript
-              ) : (
-                <span className="text-slate-400 italic">
-                  &ldquo;Mikrofonni Yoqish&rdquo; tugmasini bosing va ingliz tilida o&apos;z javobingizni gapiring. AI nutqingizni eshitib, avtomatik tahlil qiladi...
-                </span>
-              )}
-            </div>
+            <textarea
+              rows={3}
+              value={transcript}
+              onChange={(e) => {
+                transcriptRef.current = e.target.value;
+                accumulatedTranscriptRef.current = e.target.value;
+                setTranscript(e.target.value);
+              }}
+              placeholder='"Mikrofonni Yoqish & Gapirish" tugmasini bosing va ingliz tilida javob bering (yoki bu yerga yozishingiz ham mumkin)...'
+              className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-sans focus:outline-none focus:border-cyan-500"
+            />
+
+            {micError && (
+              <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs font-semibold text-amber-700 dark:text-amber-300">
+                ⚠️ {micError}
+              </div>
+            )}
 
             {/* Controls */}
             <div className="flex flex-wrap items-center gap-3">
               {!isListening ? (
                 <button
+                  type="button"
                   onClick={startListening}
-                  className="px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-gradient-to-r from-cyan-400 to-sky-300 text-slate-950 hover:brightness-110 shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2"
+                  className="px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-gradient-to-r from-cyan-400 to-sky-300 text-slate-950 hover:brightness-110 shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Mic className="w-4 h-4" />
                   <span>Mikrofonni Yoqish &amp; Gapirish</span>
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={stopListeningAndEvaluate}
-                  className="px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/25 transition-all flex items-center gap-2"
+                  className="px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/25 transition-all flex items-center gap-2 cursor-pointer animate-pulse"
                 >
                   <Square className="w-4 h-4" />
                   <span>Javobni Yakunlash &amp; AI Bahosini Olish</span>
                 </button>
               )}
 
-              {transcript && !isListening && !evaluation && (
+              {userAudioUrl && (
                 <button
-                  onClick={stopListeningAndEvaluate}
-                  className="px-5 py-3 rounded-2xl font-bold text-xs bg-emerald-500 text-slate-950 hover:brightness-110 transition-all flex items-center gap-1.5"
+                  type="button"
+                  onClick={handlePlayUserAudio}
+                  className="px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center gap-2 cursor-pointer"
+                >
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>{isPlayingUserAudio ? "To'xtatish" : "O'z Ovozimni Eshitish"}</span>
+                </button>
+              )}
+
+              {transcript.trim() && !isListening && (
+                <button
+                  type="button"
+                  onClick={() => gradeResponseText(transcript, Boolean(userAudioUrl))}
+                  className="px-5 py-3 rounded-2xl font-bold text-xs bg-emerald-500 text-slate-950 hover:brightness-110 transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Tahlil Qilish</span>
@@ -566,7 +724,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 </div>
               </div>
 
-              {/* Band 9 Model Answer Accordion */}
+              {/* Band 9 Model Answer */}
               <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 block mb-1">
                   🌟 Namuna: Band 9.0 Ideal Javob:
@@ -575,25 +733,17 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                   &ldquo;{prompt.modelAnswer}&rdquo;
                 </p>
                 <button
+                  type="button"
                   onClick={() => speakExaminerPrompt(prompt.modelAnswer)}
-                  className="mt-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
+                  className="mt-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Volume2 className="w-3.5 h-3.5" />
                   <span>Band 9 javobni audio tarzida eshitish</span>
                 </button>
               </div>
-
             </div>
           )}
-
         </div>
-
-        {/* Footer */}
-        <div className="px-6 py-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between">
-          <span>🎯 Har bir muvaffaqiyatli topshirilgan speaking javobi uchun +150 XP beriladi!</span>
-          <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">AI Examiner 2026</span>
-        </div>
-
       </div>
     </div>
   );

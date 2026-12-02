@@ -15,6 +15,37 @@ interface CertificateModalProps {
   initialCandidateName?: string;
 }
 
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function loadImg(src: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new window.Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
 export default function CertificateModal({
   isOpen,
   onClose,
@@ -31,9 +62,9 @@ export default function CertificateModal({
   const [issueDate, setIssueDate] = useState('');
   const [certTheme, setCertTheme] = useState<'ivory' | 'royal_dark'>('ivory');
   const [verifiedInfo, setVerifiedInfo] = useState<string | null>(null);
+  const [downloadMsg, setDownloadMsg] = useState<string | null>(null);
   const [downloadingPng, setDownloadingPng] = useState(false);
 
-  // Dynamic font-size & width fitting so even long unspaced usernames fit 100% inside the underline
   const containerRef = useRef<HTMLDivElement | null>(null);
   const measureRef = useRef<HTMLSpanElement | null>(null);
   const [nameFontPx, setNameFontPx] = useState<number>(36);
@@ -50,6 +81,7 @@ export default function CertificateModal({
     const randomNum = Math.floor(100000 + Math.random() * 900000);
     setCertCode(`YU-2026-CERT-${randomNum}`);
     setVerifiedInfo(null);
+    setDownloadMsg(null);
 
     const now = new Date();
     const formatted = now.toLocaleDateString('en-US', {
@@ -98,7 +130,11 @@ export default function CertificateModal({
 
   const handlePrint = () => {
     sound.playClick();
-    window.print();
+    try {
+      window.print();
+    } catch {
+      setDownloadMsg("Chop etish oynasini ochib bo'lmadi — 'Rasm (PNG) Yuklab Olish' tugmasidan foydalaning.");
+    }
   };
 
   const handleVerifyInline = async () => {
@@ -125,6 +161,7 @@ export default function CertificateModal({
   const handleDownloadPng = async () => {
     sound.playClick();
     setDownloadingPng(true);
+    setDownloadMsg(null);
     try {
       const canvas = document.createElement('canvas');
       canvas.width = 1600;
@@ -154,93 +191,139 @@ export default function CertificateModal({
       ctx.lineWidth = 3;
       ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
 
+      // Draw brand icon badge at top center
+      const logoImg = await loadImg('/icons/yu-reader-192.png');
+      if (logoImg) {
+        ctx.save();
+        drawRoundedRect(ctx, canvas.width / 2 - 48, 72, 96, 96, 20);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#D97706';
+        ctx.stroke();
+        ctx.clip();
+        ctx.drawImage(logoImg, canvas.width / 2 - 44, 76, 88, 88);
+        ctx.restore();
+      }
+
       ctx.fillStyle = isIvory ? '#B45309' : '#FBBF24';
       ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('YU ACADEMY  •  OFFICIAL STANDARDIZED ASSESSMENT', canvas.width / 2, 145);
+      ctx.fillText('YU ACADEMY  •  OFFICIAL STANDARDIZED ASSESSMENT', canvas.width / 2, 202);
 
       ctx.fillStyle = isIvory ? '#0E1E40' : '#FFFFFF';
-      ctx.font = 'bold 58px Georgia, serif';
-      ctx.fillText('Certificate of Achievement', canvas.width / 2, 225);
+      ctx.font = 'bold 56px Georgia, serif';
+      ctx.fillText('Certificate of Achievement', canvas.width / 2, 272);
 
       ctx.fillStyle = isIvory ? '#475569' : '#94A3B8';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('THIS OFFICIAL CREDENTIAL CONFIRMS THAT', canvas.width / 2, 295);
+      ctx.fillText('THIS OFFICIAL CREDENTIAL CONFIRMS THAT', canvas.width / 2, 332);
 
-      // Fit full name cleanly and draw exact auto-sized underline underneath
       let fontPx = 56;
       ctx.font = `bold ${fontPx}px Georgia, serif`;
-      while (ctx.measureText(cleanName).width > 1260 && fontPx > 22) {
+      while (ctx.measureText(cleanName).width > 1260 && fontPx > 20) {
         fontPx -= 2;
         ctx.font = `bold ${fontPx}px Georgia, serif`;
       }
       ctx.fillStyle = isIvory ? '#0E1E40' : '#FCD34D';
-      ctx.fillText(cleanName, canvas.width / 2, 392);
+      ctx.fillText(cleanName, canvas.width / 2, 418);
 
       const textW = ctx.measureText(cleanName).width;
       const lineW = Math.max(240, Math.min(1320, textW + 64));
       ctx.strokeStyle = isIvory ? '#B45309' : '#F59E0B';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo((canvas.width - lineW) / 2, 416);
-      ctx.lineTo((canvas.width + lineW) / 2, 416);
+      ctx.moveTo((canvas.width - lineW) / 2, 442);
+      ctx.lineTo((canvas.width + lineW) / 2, 442);
       ctx.stroke();
 
       ctx.fillStyle = isIvory ? '#334155' : '#CBD5E1';
       ctx.font = '24px sans-serif';
-      ctx.fillText('has successfully completed the standardized assessment for', canvas.width / 2, 488);
+      ctx.fillText('has successfully completed the standardized assessment for', canvas.width / 2, 505);
       ctx.fillStyle = isIvory ? '#0F172A' : '#FFFFFF';
       ctx.font = 'bold 28px sans-serif';
-      ctx.fillText(examTitle, canvas.width / 2, 534);
+      ctx.fillText(examTitle, canvas.width / 2, 550);
 
+      // Rounded score container (compatible with all Safari/Chrome versions)
+      drawRoundedRect(ctx, canvas.width / 2 - 360, 595, 720, 145, 24);
       ctx.fillStyle = isIvory ? 'rgba(254, 243, 199, 0.55)' : 'rgba(15, 23, 42, 0.9)';
+      ctx.fill();
       ctx.strokeStyle = isIvory ? '#F59E0B' : 'rgba(245, 158, 11, 0.45)';
       ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(canvas.width / 2 - 360, 585, 720, 145, 24);
-      ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = isIvory ? '#B45309' : '#FBBF24';
       ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('OFFICIAL SCORE', canvas.width / 2 - 180, 635);
-      ctx.fillText('PERCENTILE STATUS', canvas.width / 2 + 180, 635);
+      ctx.fillText('OFFICIAL SCORE', canvas.width / 2 - 180, 645);
+      ctx.fillText('PERCENTILE STATUS', canvas.width / 2 + 180, 645);
 
       ctx.fillStyle = isIvory ? '#0E1E40' : '#FFFFFF';
       ctx.font = 'bold 40px monospace';
-      ctx.fillText(scoreDisplay, canvas.width / 2 - 180, 692);
+      ctx.fillText(scoreDisplay, canvas.width / 2 - 180, 702);
       ctx.fillStyle = isIvory ? '#059669' : '#34D399';
       ctx.font = 'bold 28px monospace';
-      ctx.fillText(percentile.slice(0, 26), canvas.width / 2 + 180, 692);
+      ctx.fillText(percentile.slice(0, 26), canvas.width / 2 + 180, 702);
+
+      // Draw signatures cleanly
+      const [sig1, sig2] = await Promise.all([
+        loadImg('/assets/images/signatures/signature_academic_director.png'),
+        loadImg('/assets/images/signatures/signature_lead_examiner.png'),
+      ]);
+      if (sig1) ctx.drawImage(sig1, 240, 770, 220, 100);
+      if (sig2) ctx.drawImage(sig2, 1140, 770, 220, 100);
+
+      ctx.strokeStyle = isIvory ? '#475569' : '#64748B';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(210, 878);
+      ctx.lineTo(490, 878);
+      ctx.moveTo(1110, 878);
+      ctx.lineTo(1390, 878);
+      ctx.stroke();
 
       ctx.fillStyle = isIvory ? '#0F172A' : '#E2E8F0';
       ctx.font = 'bold 22px sans-serif';
-      ctx.fillText('Head of Academic Board', 350, 910);
-      ctx.fillText('Chief Assessment Officer', 1250, 910);
+      ctx.fillText('Head of Academic Board', 350, 912);
+      ctx.fillText('Chief Assessment Officer', 1250, 912);
       ctx.fillStyle = isIvory ? '#64748B' : '#94A3B8';
       ctx.font = '18px sans-serif';
-      ctx.fillText('Prof. D. Campbell, Ph.D.', 350, 942);
-      ctx.fillText('Dr. E. Harrison, M.Ed.', 1250, 942);
+      ctx.fillText('Prof. D. Campbell, Ph.D.', 350, 944);
+      ctx.fillText('Dr. E. Harrison, M.Ed.', 1250, 944);
 
       ctx.fillStyle = isIvory ? '#0E1E40' : '#93C5FD';
       ctx.font = 'bold 20px monospace';
-      ctx.fillText(certCode, canvas.width / 2, 915);
+      ctx.fillText(certCode, canvas.width / 2, 912);
       ctx.fillStyle = '#10B981';
       ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('VERIFIED OFFICIAL CREDENTIAL', canvas.width / 2, 946);
+      ctx.fillText('VERIFIED OFFICIAL CREDENTIAL', canvas.width / 2, 944);
 
       ctx.fillStyle = isIvory ? '#64748B' : '#94A3B8';
       ctx.font = '18px sans-serif';
       ctx.fillText(`Issue Date: ${issueDate}   •   yuacademy.uz/verify/${certCode}`, canvas.width / 2, 1025);
 
-      const link = document.createElement('a');
-      link.download = `${cleanName.replace(/\s+/g, '_')}_YU_Certificate.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      const fileName = `${cleanName.replace(/\s+/g, '_')}_YU_Certificate.png`;
+      await new Promise<void>((resolve) => {
+        canvas.toBlob((blob) => {
+          const href = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.href = href;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          if (blob) {
+            setTimeout(() => URL.revokeObjectURL(href), 2000);
+          }
+          resolve();
+        }, 'image/png');
+      });
+
       sound.playSuccess();
+      setDownloadMsg(`✓ Sertifikat PNG shaklida yuklab olindi (${fileName})`);
     } catch (e) {
       console.error('PNG certificate export error:', e);
       sound.playError();
+      setDownloadMsg("Sertifikat eksportida xatolik yuz berdi. 'Chop Etish / PDF Saqlash' ni bosing.");
     } finally {
       setDownloadingPng(false);
     }
@@ -326,9 +409,8 @@ export default function CertificateModal({
             This official credential confirms that
           </p>
 
-          {/* Auto-Measuring Name Box: Font shrinks cleanly for long names and underline hugs exact text width */}
+          {/* Auto-Measuring Name Box */}
           <div ref={containerRef} className="relative w-full flex justify-center mb-2 px-1">
-            {/* Hidden accurate measurer */}
             <span
               ref={measureRef}
               aria-hidden="true"
@@ -347,12 +429,24 @@ export default function CertificateModal({
                 fontSize: `${nameFontPx}px`,
                 width: `${nameBoxWidthPx}px`,
               }}
-              className={`max-w-full bg-transparent text-center font-serif font-black pb-1.5 px-2 border-b-2 focus:outline-none transition-[width,font-size] duration-150 leading-tight ${
+              className={`print:hidden max-w-full bg-transparent text-center font-serif font-black pb-1.5 px-2 border-b-2 focus:outline-none transition-[width,font-size] duration-150 leading-tight ${
                 certTheme === 'ivory'
                   ? 'text-[#0E1E40] border-amber-600/80 focus:border-amber-700'
                   : 'text-amber-300 border-amber-400/70 focus:border-amber-300'
               }`}
             />
+
+            {/* Print-safe representation so PDF never clips input text */}
+            <div
+              style={{ fontSize: `${nameFontPx}px` }}
+              className={`hidden print:inline-block font-serif font-black pb-1.5 px-5 border-b-2 leading-tight ${
+                certTheme === 'ivory'
+                  ? 'text-[#0E1E40] border-amber-600/80'
+                  : 'text-amber-300 border-amber-400/70'
+              }`}
+            >
+              {cleanName}
+            </div>
           </div>
 
           <p className="print:hidden text-[11px] text-slate-400 mb-6 italic">
@@ -496,9 +590,9 @@ export default function CertificateModal({
           </div>
         </div>
 
-        {verifiedInfo && (
+        {(verifiedInfo || downloadMsg) && (
           <div className="print:hidden mt-4 p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold text-center">
-            {verifiedInfo}
+            {downloadMsg || verifiedInfo}
           </div>
         )}
 
