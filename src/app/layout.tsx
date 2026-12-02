@@ -57,7 +57,7 @@ export const metadata: Metadata = {
       '1500+ SAT va 8.5 IELTS natijasiga erishish uchun rasmiy College Board va British Council imtihon simulyatori.',
     images: [
       {
-        url: '/icons/favicon-512.png',
+        url: '/icons/yu-reader-512.png?v=5',
         width: 512,
         height: 512,
         alt: 'YU Academy Logo',
@@ -68,20 +68,21 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'YU Academy - 2026 Digital SAT & IELTS Platform',
     description: '1500+ SAT va 8.5 IELTS rasmiy simulyatori va savollar banki.',
-    images: ['/icons/favicon-512.png'],
+    images: ['/icons/yu-reader-512.png?v=5'],
   },
   icons: {
     icon: [
-      { url: '/favicon.ico?v=4', sizes: 'any' },
-      { url: '/icons/favicon-32x32.png?v=4', sizes: '32x32', type: 'image/png' },
-      { url: '/icons/favicon-16x16.png?v=4', sizes: '16x16', type: 'image/png' },
-      { url: '/icons/favicon.svg?v=4', type: 'image/svg+xml' },
+      { url: '/icons/yu-reader-32.png?v=5', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/yu-reader-192.png?v=5', sizes: '192x192', type: 'image/png' },
+      { url: '/icons/yu-reader.svg?v=5', type: 'image/svg+xml' },
+      { url: '/favicon.ico?v=5', sizes: 'any' },
     ],
+    shortcut: ['/icons/yu-reader-32.png?v=5'],
     apple: [
-      { url: '/icons/apple-touch-icon.png?v=4', sizes: '180x180' },
+      { url: '/icons/yu-reader-apple.png?v=5', sizes: '180x180' },
     ],
   },
-  manifest: '/manifest.json?v=4',
+  manifest: '/manifest.json?v=5',
   robots: {
     index: true,
     follow: true,

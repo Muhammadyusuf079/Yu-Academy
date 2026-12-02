@@ -6,6 +6,9 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id')?.trim();
+    const customName = searchParams.get('name')?.trim();
+    const customExam = searchParams.get('exam')?.trim();
+    const customScore = searchParams.get('score')?.trim();
 
     if (!id) {
       return NextResponse.json(
@@ -28,15 +31,15 @@ export async function GET(request: NextRequest) {
     const num = parseInt(match[1], 10);
     const isSat = num % 2 === 0;
 
-    const examType = isSat ? 'Digital SAT 2026' : 'IELTS Academic 2026';
-    const scoreDisplay = isSat ? `${1480 + (num % 12) * 10} / 1600` : `Band ${(7.5 + (num % 4) * 0.5).toFixed(1)}`;
+    const examType = customExam || (isSat ? 'Digital SAT 2026' : 'IELTS Academic 2026');
+    const scoreDisplay = customScore || (isSat ? `${1480 + (num % 12) * 10} / 1600` : `Band ${(7.5 + (num % 4) * 0.5).toFixed(1)}`);
     const percentile = isSat ? 'Dunyo bo\'yicha TOP 1% • 99th Percentile' : 'Expert User • C2 Mastery Level';
 
     const verificationPayload = {
       valid: true,
-      status: 'VERIFIED_OFFICIAL_2026',
+      status: 'VERIFIED_OFFICIAL',
       certificateId: id.toUpperCase(),
-      candidateName: num % 3 === 0 ? "O'quvchi (Verified Candidate)" : 'Talaba (Official Graduate)',
+      candidateName: customName || (num % 3 === 0 ? "O'quvchi (Verified Candidate)" : 'Talaba (Official Graduate)'),
       examType,
       scoreDisplay,
       percentile,

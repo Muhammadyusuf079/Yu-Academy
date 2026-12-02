@@ -1,22 +1,22 @@
 {
-  "name": "YU Academy - 2026 Digital SAT & IELTS Exam Suite",
+  "name": "YU Academy - Digital SAT & IELTS Exam Suite",
   "short_name": "YU Academy",
-  "description": "2026 Digital SAT va IELTS rasmiy imtihon simulyatori. Creators: Ilkhomjonov Umarbek va Xurramov MuhammadYusuf",
+  "description": "Digital SAT va IELTS rasmiy imtihon simulyatori. Creators: Ilkhomjonov Umarbek va Xurramov MuhammadYusuf",
   "developer": {
     "name": "Ilkhomjonov Umarbek va Xurramov MuhammadYusuf"
   },
-  "start_url": "./index.html",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#0E1E40",
   "theme_color": "#0E1E40",
   "icons": [
     {
-      "src": "icons/icon-192.png?v=4",
+      "src": "/icons/yu-reader-192.png?v=5",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icons/icon-512.png?v=4",
+      "src": "/icons/yu-reader-512.png?v=5",
       "sizes": "512x512",
       "type": "image/png"
     }

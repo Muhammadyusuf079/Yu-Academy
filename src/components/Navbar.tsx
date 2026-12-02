@@ -274,20 +274,17 @@ export default function Navbar({
             href="/" 
             onClick={handleNavClick}
             className="capsule-brand-group flex items-center gap-2 shrink-0 cursor-pointer text-decoration-none select-none"
-            title="YU Academy 2026 Asosiy Sahifa"
+            title="YU Academy Asosiy Sahifa"
           >
             <div className="w-[36px] h-[36px] rounded-[11px] bg-white border border-[#6F90A2]/45 shadow-sm flex items-center justify-center shrink-0 overflow-hidden">
               <YuBookEmblem className="w-full h-full" />
             </div>
-            <div className="flex items-center gap-1.5 whitespace-nowrap">
+            <div className="flex items-center whitespace-nowrap">
               <span
                 className="font-extrabold text-sm sm:text-base tracking-[0.07em] text-[#0E1E40] dark:text-[#96B8CB]"
                 style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
               >
                 YU ACADEMY
-              </span>
-              <span className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono font-bold text-[#4B6E82] dark:text-[#A9C6D6] bg-[#6F90A2]/15 border border-[#6F90A2]/35 rounded-full">
-                2026
               </span>
             </div>
           </Link>
