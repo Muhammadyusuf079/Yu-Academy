@@ -750,7 +750,7 @@ function TestsPageContent() {
               )}
 
               {/* 3 Metric Stat Boxes */}
-              <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 max-w-lg mx-auto mb-8">
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                   <span className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 font-mono block">
                     {scoreData.correct}

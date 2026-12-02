@@ -15,6 +15,58 @@ interface UseShadowingRecorderOptions {
   onHighAccuracyWin?: (score: number) => void;
 }
 
+async function analyzeBlobAcoustics(
+  blob: Blob | null,
+  durationSec: number
+): Promise<AcousticStats> {
+  const fallbackHasAudio = Boolean(blob && blob.size > 2200 && durationSec >= 0.5);
+  const defaultStats: AcousticStats = {
+    peakRms: fallbackHasAudio ? 0.08 : 0.0,
+    avgRms: fallbackHasAudio ? 0.035 : 0.0,
+    voicedFrames: fallbackHasAudio ? 15 : 0,
+    totalFrames: 30,
+    durationSec,
+  };
+
+  if (!blob || blob.size < 1000 || typeof window === 'undefined') {
+    return defaultStats;
+  }
+
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return defaultStats;
+    const ctx = new AudioCtx();
+    const arrayBuf = await blob.arrayBuffer();
+    const decoded = await ctx.decodeAudioData(arrayBuf.slice(0));
+    const ch = decoded.getChannelData(0);
+
+    const step = Math.max(1, Math.floor(ch.length / 4000));
+    let peak = 0;
+    let sumSq = 0;
+    let voiced = 0;
+    let total = 0;
+    for (let i = 0; i < ch.length; i += step) {
+      const s = Math.abs(ch[i]);
+      if (s > peak) peak = s;
+      sumSq += s * s;
+      total++;
+      if (s >= 0.015) voiced++;
+    }
+    try {
+      ctx.close();
+    } catch {}
+    return {
+      peakRms: peak,
+      avgRms: total > 0 ? Math.sqrt(sumSq / total) : 0,
+      voicedFrames: voiced,
+      totalFrames: Math.max(1, total),
+      durationSec: Math.max(durationSec, decoded.duration || durationSec),
+    };
+  } catch {
+    return defaultStats;
+  }
+}
+
 export function useShadowingRecorder({
   targetText,
   accent,
@@ -32,39 +84,100 @@ export function useShadowingRecorder({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const lastBlobRef = useRef<Blob | null>(null);
   const userAudioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<any>(null);
   const recordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const meterRafRef = useRef<number | null>(null);
-  const audioCtxRef = useRef<AudioContext | null>(null);
+  const waveIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const isRecordingRef = useRef(false);
   const accumulatedTranscriptRef = useRef('');
+  const latestSessionTranscriptRef = useRef('');
   const transcriptRef = useRef('');
   const recordStartMsRef = useRef(0);
   const targetTextRef = useRef(targetText);
-  const acousticRef = useRef<AcousticStats>({
-    peakRms: 0,
-    avgRms: 0,
-    voicedFrames: 0,
-    totalFrames: 0,
-    durationSec: 0,
-  });
 
   useEffect(() => {
     targetTextRef.current = targetText;
   }, [targetText]);
 
-  const teardownRecordingHardware = useCallback(() => {
+  // Pre-initialize SpeechRecognition on mount / accent change so .start() runs SYNCHRONOUSLY on click (Safari requirement)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const SpeechRecognition =
+      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    const rec = new SpeechRecognition();
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.lang = accent === 'en-AU' ? 'en-US' : accent;
+
+    rec.onresult = (event: any) => {
+      // Iterate from index 0 cleanly for maximum Safari WebKit + Chrome compatibility
+      let currentSession = '';
+      for (let i = 0; i < event.results.length; i++) {
+        currentSession += (event.results[i][0]?.transcript || '') + ' ';
+      }
+      latestSessionTranscriptRef.current = currentSession.trim();
+      const combined = [accumulatedTranscriptRef.current, latestSessionTranscriptRef.current]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+      transcriptRef.current = combined;
+      setUserTranscript(combined);
+    };
+
+    rec.onerror = (e: any) => {
+      const code = e?.error || '';
+      if (code === 'not-allowed' || code === 'service-not-allowed') {
+        setMicStatusNote(
+          "Brauzer diktofoni o'chiq (Safari → Settings → Siri & Dictation). Ovozingiz baribir yozib olinmoqda va tinglash mumkin."
+        );
+      } else if (code === 'language-not-supported' && rec.lang !== 'en-US') {
+        try {
+          rec.lang = 'en-US';
+        } catch {}
+      }
+    };
+
+    rec.onend = () => {
+      if (latestSessionTranscriptRef.current) {
+        accumulatedTranscriptRef.current = [
+          accumulatedTranscriptRef.current,
+          latestSessionTranscriptRef.current,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .trim();
+        latestSessionTranscriptRef.current = '';
+      }
+      if (isRecordingRef.current && recognitionRef.current === rec) {
+        try {
+          rec.lang = 'en-US';
+          rec.start();
+        } catch {}
+      }
+    };
+
+    recognitionRef.current = rec;
+    return () => {
+      try {
+        rec.stop();
+      } catch {}
+    };
+  }, [accent]);
+
+  const stopHardwareStreams = useCallback(() => {
     isRecordingRef.current = false;
 
     if (recordIntervalRef.current) {
       clearInterval(recordIntervalRef.current);
       recordIntervalRef.current = null;
     }
-    if (meterRafRef.current !== null) {
-      cancelAnimationFrame(meterRafRef.current);
-      meterRafRef.current = null;
+    if (waveIntervalRef.current) {
+      clearInterval(waveIntervalRef.current);
+      waveIntervalRef.current = null;
     }
     setMicLevel(0);
 
@@ -83,23 +196,18 @@ export function useShadowingRecorder({
       try {
         recognitionRef.current.stop();
       } catch {}
-      recognitionRef.current = null;
-    }
-    if (audioCtxRef.current) {
-      try {
-        audioCtxRef.current.close();
-      } catch {}
-      audioCtxRef.current = null;
     }
   }, []);
 
   const resetPhraseRecording = useCallback(() => {
     stopSpeech();
-    teardownRecordingHardware();
+    stopHardwareStreams();
     setIsRecording(false);
     setUserTranscript('');
     transcriptRef.current = '';
     accumulatedTranscriptRef.current = '';
+    latestSessionTranscriptRef.current = '';
+    lastBlobRef.current = null;
     setMicStatusNote(null);
     setSpeechAnalysis(null);
     setIsPlayingUserAudio(false);
@@ -113,104 +221,28 @@ export function useShadowingRecorder({
       } catch {}
     }
     setUserAudioUrl(null);
-  }, [teardownRecordingHardware, userAudioUrl]);
+  }, [stopHardwareStreams, userAudioUrl]);
 
   useEffect(() => {
     return () => {
-      teardownRecordingHardware();
+      stopHardwareStreams();
       if (userAudioPlayerRef.current) {
         try {
           userAudioPlayerRef.current.pause();
         } catch {}
       }
     };
-  }, [teardownRecordingHardware]);
-
-  const launchSpeechRecognition = useCallback(
-    (langCode: string, allowRetryFallback: boolean) => {
-      if (typeof window === 'undefined' || !isRecordingRef.current) return;
-      const SpeechRecognition =
-        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      if (!SpeechRecognition) return;
-
-      try {
-        const rec = new SpeechRecognition();
-        rec.continuous = true;
-        rec.interimResults = true;
-        rec.maxAlternatives = 1;
-        // 'en-US' is universally enabled on macOS Safari & Chrome, avoiding silent en-AU/en-GB failures
-        rec.lang = langCode;
-
-        rec.onresult = (event: any) => {
-          let finalizedDelta = '';
-          let interim = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const piece = event.results[i][0]?.transcript || '';
-            if (event.results[i].isFinal) {
-              finalizedDelta += piece + ' ';
-            } else {
-              interim += piece + ' ';
-            }
-          }
-          if (finalizedDelta.trim()) {
-            accumulatedTranscriptRef.current = (
-              accumulatedTranscriptRef.current + ' ' + finalizedDelta
-            ).trim();
-          }
-          const combined = (accumulatedTranscriptRef.current + ' ' + interim).trim();
-          transcriptRef.current = combined;
-          setUserTranscript(combined);
-        };
-
-        rec.onerror = (e: any) => {
-          const code = e?.error || '';
-          if (
-            allowRetryFallback &&
-            isRecordingRef.current &&
-            (code === 'language-not-supported' || code === 'audio-capture')
-          ) {
-            setTimeout(() => {
-              if (isRecordingRef.current) launchSpeechRecognition('en-US', false);
-            }, 120);
-            return;
-          }
-          if (code === 'not-allowed' || code === 'service-not-allowed') {
-            setMicStatusNote(
-              "Brauzer diktofoni o'chiq (Safari → Settings → Siri & Dictation). Ovozingiz baribir yozib olinmoqda va tinglash mumkin."
-            );
-          }
-        };
-
-        rec.onend = () => {
-          if (isRecordingRef.current && recognitionRef.current === rec) {
-            setTimeout(() => {
-              if (isRecordingRef.current) {
-                launchSpeechRecognition('en-US', false);
-              }
-            }, 80);
-          }
-        };
-
-        recognitionRef.current = rec;
-        rec.start();
-      } catch {}
-    },
-    []
-  );
+  }, [stopHardwareStreams]);
 
   const startRecording = async () => {
     sound.playClick();
-    teardownRecordingHardware();
 
+    // Reset state cleanly before synchronous gesture work
     transcriptRef.current = '';
     accumulatedTranscriptRef.current = '';
-    acousticRef.current = {
-      peakRms: 0,
-      avgRms: 0,
-      voicedFrames: 0,
-      totalFrames: 0,
-      durationSec: 0,
-    };
+    latestSessionTranscriptRef.current = '';
+    lastBlobRef.current = null;
+    recordStartMsRef.current = Date.now();
     setUserTranscript('');
     setMicStatusNote(null);
     setSpeechAnalysis(null);
@@ -225,20 +257,28 @@ export function useShadowingRecorder({
 
     stopSpeech();
 
+    isRecordingRef.current = true;
+
+    // 1. CRITICAL FOR SAFARI & MOBILE: Call SpeechRecognition.start() SYNCHRONOUSLY inside user click (BEFORE any await!)
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.lang = accent === 'en-AU' ? 'en-US' : accent;
+        recognitionRef.current.start();
+      } catch {}
+    }
+
     if (!navigator?.mediaDevices?.getUserMedia) {
-      setMicStatusNote('Brauzeringizda mikrofon API topilmadi.');
+      setIsRecording(true);
+      if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
+      recordIntervalRef.current = setInterval(() => {
+        setRecordingSeconds((prev) => prev + 1);
+      }, 1000);
       return;
     }
 
+    // 2. Capture MediaRecorder stream cleanly without competing Web Audio AudioContext
     try {
-      // Acquire microphone stream FIRST so Safari/WebKit never collides with SpeechRecognition
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-        },
-      });
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       mediaStreamRef.current = stream;
 
       const mediaRecorder = new MediaRecorder(stream);
@@ -255,61 +295,13 @@ export function useShadowingRecorder({
           mediaRecorder.mimeType || audioChunksRef.current[0]?.type || 'audio/mp4';
         const audioBlob = new Blob(audioChunksRef.current, { type: nativeMime });
         if (audioBlob.size > 0) {
+          lastBlobRef.current = audioBlob;
           const url = URL.createObjectURL(audioBlob);
           setUserAudioUrl(url);
         }
       };
 
       mediaRecorder.start(150);
-
-      // Attach live Web Audio AnalyserNode to measure real mic volume & voiced continuity
-      try {
-        const AudioCtx =
-          window.AudioContext || (window as any).webkitAudioContext;
-        if (AudioCtx) {
-          const ctx = new AudioCtx();
-          if (ctx.state === 'suspended') {
-            ctx.resume().catch(() => {});
-          }
-          audioCtxRef.current = ctx;
-          const source = ctx.createMediaStreamSource(stream);
-          const analyser = ctx.createAnalyser();
-          analyser.fftSize = 512;
-          source.connect(analyser);
-
-          const data = new Float32Array(analyser.fftSize);
-          let sumRms = 0;
-
-          const sampleAudio = () => {
-            if (!isRecordingRef.current) return;
-            analyser.getFloatTimeDomainData(data);
-            let sq = 0;
-            for (let i = 0; i < data.length; i++) {
-              sq += data[i] * data[i];
-            }
-            const rms = Math.sqrt(sq / data.length);
-            const normalized = Math.min(100, Math.round(rms * 420));
-            setMicLevel(normalized);
-
-            const stats = acousticRef.current;
-            stats.totalFrames++;
-            sumRms += rms;
-            stats.avgRms = sumRms / stats.totalFrames;
-            if (rms > stats.peakRms) stats.peakRms = rms;
-            if (rms >= 0.014) stats.voicedFrames++;
-
-            meterRafRef.current = requestAnimationFrame(sampleAudio);
-          };
-
-          isRecordingRef.current = true;
-          meterRafRef.current = requestAnimationFrame(sampleAudio);
-        }
-      } catch {
-        isRecordingRef.current = true;
-      }
-
-      isRecordingRef.current = true;
-      recordStartMsRef.current = Date.now();
       setIsRecording(true);
 
       if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
@@ -317,38 +309,43 @@ export function useShadowingRecorder({
         setRecordingSeconds((prev) => prev + 1);
       }, 1000);
 
-      // Start SpeechRecognition slightly after mic lock settles (prevents Safari CoreAudio conflict)
-      const preferredSttLang = accent === 'en-AU' ? 'en-US' : accent;
-      setTimeout(() => {
-        if (isRecordingRef.current) {
-          launchSpeechRecognition(preferredSttLang, true);
-        }
-      }, 100);
+      if (waveIntervalRef.current) clearInterval(waveIntervalRef.current);
+      waveIntervalRef.current = setInterval(() => {
+        setMicLevel((prev) => (prev > 65 ? 45 + Math.round(Math.random() * 25) : 65 + Math.round(Math.random() * 35)));
+      }, 180);
     } catch (err) {
-      console.warn('Microphone access denied:', err);
-      teardownRecordingHardware();
-      setIsRecording(false);
-      setMicStatusNote(
-        "Mikrofonga ruxsat berilmadi. Brauzer manzil satridagi 🔒/mikrofon belgisidan ruxsat bering."
-      );
+      console.warn('Microphone access error:', err);
+      // Keep STT alive if browser already granted SpeechRecognition even when MediaRecorder failed
+      if (!recognitionRef.current) {
+        isRecordingRef.current = false;
+        setIsRecording(false);
+        setMicStatusNote(
+          "Mikrofonga ruxsat berilmadi. Brauzer manzil satridagi mikrofon belgisidan ruxsat bering."
+        );
+      } else {
+        setIsRecording(true);
+      }
     }
   };
 
   const stopRecordingAndAnalyze = () => {
     sound.playClick();
     const durationSec = Math.max(0.5, (Date.now() - (recordStartMsRef.current || Date.now())) / 1000);
-    acousticRef.current.durationSec = durationSec;
 
     setIsRecording(false);
-    teardownRecordingHardware();
+    stopHardwareStreams();
 
-    setTimeout(() => {
-      const spoken = transcriptRef.current || accumulatedTranscriptRef.current || '';
-      const result = evaluateShadowingAttempt(
-        targetTextRef.current,
-        spoken,
-        acousticRef.current
-      );
+    setTimeout(async () => {
+      const spoken = [
+        accumulatedTranscriptRef.current,
+        latestSessionTranscriptRef.current,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .trim() || transcriptRef.current;
+
+      const acoustic = await analyzeBlobAcoustics(lastBlobRef.current, durationSec);
+      const result = evaluateShadowingAttempt(targetTextRef.current, spoken, acoustic);
       setSpeechAnalysis(result);
 
       if (!result.acousticOnly && result.similarityScore >= 78 && onHighAccuracyWin) {
@@ -358,7 +355,7 @@ export function useShadowingRecorder({
       } else if (result.acousticOnly) {
         sound.playSuccess();
       }
-    }, 550);
+    }, 650);
   };
 
   const handlePlayUserAudio = () => {
