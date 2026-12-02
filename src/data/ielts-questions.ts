@@ -1,5 +1,6 @@
 import { Question } from "@/types";
 import { shuffleQuestionListChoices } from "@/lib/question-utils";
+import { generateExpandedIeltsQuestions } from "@/data/ielts-expanded-bank";
 
 // Yu Academy - IELTS Academic 2026 Rasmiy Savollar Bazasi (Official British Council / IDP Pool)
 // Haqiqiy 1-ga-1 format: Academic Reading (40 savol: Passage 1-3) va Academic Listening (40 savol: Section 1-4)
@@ -1613,7 +1614,12 @@ By implementing machine-learning models trained on evolutionary protein sequence
   }
 ];
 
-export const IELTS_READING_FULL_2026: Question[] = shuffleQuestionListChoices(RAW_IELTS_READING_FULL_2026);
+const EXPANDED_IELTS_DATA = generateExpandedIeltsQuestions();
+
+export const IELTS_READING_FULL_2026: Question[] = [
+  ...shuffleQuestionListChoices(RAW_IELTS_READING_FULL_2026),
+  ...EXPANDED_IELTS_DATA.reading,
+];
 
 // =========================================================================
 // 🎧 LISTENING FULL 2026 (40 SAVOL: SECTION 1 - 4)
@@ -2980,6 +2986,15 @@ Jack: "We concluded that automated dynamic tariff incentives yield greater peak-
   }
 ];
 
-export const IELTS_LISTENING_FULL_2026: Question[] = shuffleQuestionListChoices(RAW_IELTS_LISTENING_FULL_2026);
+export const IELTS_LISTENING_FULL_2026: Question[] = [
+  ...shuffleQuestionListChoices(RAW_IELTS_LISTENING_FULL_2026),
+  ...EXPANDED_IELTS_DATA.listening,
+];
 
-export const ALL_IELTS_QUESTIONS: Question[] = [...IELTS_READING_FULL_2026, ...IELTS_LISTENING_FULL_2026];
+export const IELTS_WRITING_FULL_2026: Question[] = EXPANDED_IELTS_DATA.writing;
+
+export const ALL_IELTS_QUESTIONS: Question[] = [
+  ...IELTS_READING_FULL_2026,
+  ...IELTS_LISTENING_FULL_2026,
+  ...IELTS_WRITING_FULL_2026,
+];

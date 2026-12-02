@@ -20,7 +20,8 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
-import { speakTextWithGender, stopSpeech, preloadSpeechAudio, registerAudioElement } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, preloadSpeechAudio } from '@/lib/speech';
+import { useShadowingRecorder } from '@/lib/use-shadowing-recorder';
 import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import {
@@ -48,36 +49,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
 
-  // Audio Recording & Evaluation States
-  const [isRecording, setIsRecording] = useState<boolean>(false);
-  const [recordingSeconds, setRecordingSeconds] = useState<number>(0);
-  const [userAudioUrl, setUserAudioUrl] = useState<string | null>(null);
-  const [isPlayingUserAudio, setIsPlayingUserAudio] = useState<boolean>(false);
-  const [userTranscript, setUserTranscript] = useState<string>('');
-
-  const [speechAnalysis, setSpeechAnalysis] = useState<{
-    similarityScore: number;
-    intonationScore: number;
-    fluencyScore: number;
-    totalWords: number;
-    correctWords: number;
-    bandBadge: string;
-    words: { original: string; clean: string; isCorrect: boolean }[];
-  } | null>(null);
-
   // Pagination for Phrases list
   const [visibleCount, setVisibleCount] = useState<number>(20);
-
-  // MediaRecorder & SpeechRecognition Refs
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
-  const userAudioPlayerRef = useRef<HTMLAudioElement | null>(null);
-  const recognitionRef = useRef<any>(null);
-  const recordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const transcriptRef = useRef<string>('');
-  const accumulatedTranscriptRef = useRef<string>('');
-  const isRecordingRef = useRef<boolean>(false);
-  const recordStartMsRef = useRef<number>(0);
 
   // Filtered Phrases
   const filteredPhrases = useMemo(() => {
@@ -110,6 +83,32 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     return filteredPhrases.findIndex((p) => p.id === activePhrase.id);
   }, [filteredPhrases, activePhrase]);
 
+  // Shared Safari/Chrome Microphone & Pronunciation Recorder Hook
+  const {
+    isRecording,
+    recordingSeconds,
+    micLevel,
+    micStatusNote,
+    userAudioUrl,
+    isPlayingUserAudio,
+    userTranscript,
+    speechAnalysis,
+    startRecording,
+    stopRecordingAndAnalyze,
+    handlePlayUserAudio,
+    resetPhraseRecording,
+  } = useShadowingRecorder({
+    targetText: activePhrase.text,
+    accent: selectedAccent,
+    onHighAccuracyWin: () => {
+      sound.playSuccess();
+      addXP(50, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
+      try {
+        confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
+      } catch {}
+    },
+  });
+
   // Preload Studio Neural Audio (both Female and Male) whenever active phrase or accent changes
   useEffect(() => {
     if (!activePhrase?.text) return;
@@ -117,78 +116,12 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     preloadSpeechAudio(activePhrase.text, voiceGender === 'female' ? 'male' : 'female', selectedAccent);
   }, [activePhrase.id, activePhrase.text, selectedAccent, voiceGender]);
 
-  // Cleanup on unmount
+  // Cleanup native speech on unmount
   useEffect(() => {
     return () => {
-      isRecordingRef.current = false;
       stopSpeech();
-      if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
-      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-        try {
-          mediaRecorderRef.current.stop();
-          mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
-        } catch {}
-      }
-      if (userAudioPlayerRef.current) {
-        userAudioPlayerRef.current.pause();
-      }
     };
   }, []);
-
-  // Initialize Speech Recognition (continuous + accent-aware + auto-resume while recording)
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const SpeechRecognition =
-        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-
-      if (SpeechRecognition) {
-        const recognition = new SpeechRecognition();
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.lang = selectedAccent;
-
-        recognition.onresult = (event: any) => {
-          let finalizedDelta = '';
-          let interim = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
-            const piece = event.results[i][0]?.transcript || '';
-            if (event.results[i].isFinal) {
-              finalizedDelta += piece + ' ';
-            } else {
-              interim += piece + ' ';
-            }
-          }
-          if (finalizedDelta.trim()) {
-            accumulatedTranscriptRef.current = (
-              accumulatedTranscriptRef.current + ' ' + finalizedDelta
-            ).trim();
-          }
-          const combined = (accumulatedTranscriptRef.current + ' ' + interim).trim();
-          transcriptRef.current = combined;
-          setUserTranscript(combined);
-        };
-
-        recognition.onend = () => {
-          if (isRecordingRef.current) {
-            try {
-              recognition.start();
-            } catch {}
-          }
-        };
-
-        recognition.onerror = (e: any) => {
-          if (e?.error !== 'no-speech' && e?.error !== 'aborted') {
-            console.warn('Speech recognition status:', e?.error);
-          }
-        };
-
-        recognitionRef.current = recognition;
-        return () => {
-          try { recognition.stop(); } catch {}
-        };
-      }
-    }
-  }, [selectedAccent]);
 
   // Voice Accent Label
   const getAccentDisplayLabel = () => {
@@ -241,226 +174,6 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     );
   };
 
-  // Start Real Microphone Recording
-  const startRecording = async () => {
-    sound.playClick();
-    transcriptRef.current = '';
-    accumulatedTranscriptRef.current = '';
-    isRecordingRef.current = true;
-    recordStartMsRef.current = Date.now();
-    setUserTranscript('');
-    setSpeechAnalysis(null);
-    if (userAudioUrl) {
-      try { URL.revokeObjectURL(userAudioUrl); } catch {}
-    }
-    setUserAudioUrl(null);
-    audioChunksRef.current = [];
-    setRecordingSeconds(0);
-
-    // Stop native speech if playing
-    stopSpeech();
-    setIsPlaying(false);
-    setSpeakingWord(null);
-
-    // Start speech recognition SYNCHRONOUSLY inside click gesture first (Safari/Chrome compatibility)
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.lang = selectedAccent;
-        recognitionRef.current.start();
-      } catch {}
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          audioChunksRef.current.push(event.data);
-        }
-      };
-
-      mediaRecorder.onstop = () => {
-        // Use native container MIME type (audio/mp4 on Safari, audio/webm on Chrome)
-        const nativeMime =
-          mediaRecorder.mimeType ||
-          audioChunksRef.current[0]?.type ||
-          'audio/mp4';
-        const audioBlob = new Blob(audioChunksRef.current, { type: nativeMime });
-        const url = URL.createObjectURL(audioBlob);
-        setUserAudioUrl(url);
-      };
-
-      mediaRecorder.start(150);
-      setIsRecording(true);
-
-      if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
-      recordIntervalRef.current = setInterval(() => {
-        setRecordingSeconds((prev) => prev + 1);
-      }, 1000);
-    } catch (err) {
-      console.warn('Microphone error:', err);
-      isRecordingRef.current = false;
-      setIsRecording(false);
-      if (recognitionRef.current) {
-        try { recognitionRef.current.stop(); } catch {}
-      }
-      alert("Mikrofonga ruxsat berilmadi. Iltimos, brauzerda mikrofon tugmasiga ruxsat bering.");
-    }
-  };
-
-  // Stop Recording & Analyze Pronunciation
-  const stopRecordingAndAnalyze = () => {
-    sound.playClick();
-    isRecordingRef.current = false;
-    setIsRecording(false);
-
-    if (recordIntervalRef.current) {
-      clearInterval(recordIntervalRef.current);
-      recordIntervalRef.current = null;
-    }
-
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      mediaRecorderRef.current.stop();
-      mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
-    }
-
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {}
-    }
-
-    // Wait briefly for final SpeechRecognition flush then evaluate real spoken transcript
-    setTimeout(() => {
-      evaluateSpokenWords(transcriptRef.current || accumulatedTranscriptRef.current || '');
-    }, 650);
-  };
-
-  // Evaluate REAL pronunciation & fluency accuracy word by word (1-to-1 ordered token matching)
-  const evaluateSpokenWords = (spoken: string) => {
-    const targetWords = activePhrase.text.split(/\s+/).filter(Boolean);
-    const spokenTokens = (spoken || '')
-      .toLowerCase()
-      .replace(/[^\w\s]/g, '')
-      .split(/\s+/)
-      .filter(Boolean);
-
-    let correctCount = 0;
-    let lastMatchIdx = -1;
-    let orderedMatches = 0;
-    const usedTokenIndices = new Set<number>();
-
-    const evaluatedWords = targetWords.map((original) => {
-      const clean = original.toLowerCase().replace(/[^\w]/g, '');
-      const matchIdx = spokenTokens.findIndex((tok, tIdx) => {
-        if (usedTokenIndices.has(tIdx)) return false;
-        if (tok === clean) return true;
-        if (clean.length >= 4 && Math.abs(tok.length - clean.length) <= 1) {
-          let dist = Math.abs(tok.length - clean.length);
-          for (let i = 0; i < Math.min(tok.length, clean.length); i++) {
-            if (tok[i] !== clean[i]) dist++;
-          }
-          return dist <= 1;
-        }
-        return false;
-      });
-
-      const isCorrect = matchIdx !== -1;
-      if (isCorrect) {
-        usedTokenIndices.add(matchIdx);
-        correctCount++;
-        if (matchIdx >= lastMatchIdx) {
-          orderedMatches++;
-          lastMatchIdx = matchIdx;
-        }
-      }
-      return { original, clean, isCorrect };
-    });
-
-    const elapsedSec = Math.max(1, (Date.now() - (recordStartMsRef.current || Date.now())) / 1000);
-    const expectedSec = Math.max(1.5, targetWords.length / 2.3);
-    const paceRatio = Math.min(expectedSec, elapsedSec) / Math.max(expectedSec, elapsedSec);
-
-    const similarityScore =
-      spokenTokens.length === 0 || targetWords.length === 0
-        ? 0
-        : Math.round((correctCount / targetWords.length) * 100);
-
-    const orderScore =
-      targetWords.length > 0 && spokenTokens.length > 0
-        ? Math.round((orderedMatches / targetWords.length) * 100)
-        : 0;
-
-    const intonationScore =
-      spokenTokens.length === 0
-        ? 0
-        : Math.round(similarityScore * 0.7 + orderScore * 0.3);
-
-    const fluencyScore =
-      spokenTokens.length === 0
-        ? 0
-        : Math.min(100, Math.round(similarityScore * 0.65 + paceRatio * 100 * 0.35));
-
-    let bandBadge = 'Qayta urinib ko‘ring (< Band 5.5)';
-    if (similarityScore >= 90) bandBadge = 'IELTS Band 8.5–9.0 (Oliy Natija)';
-    else if (similarityScore >= 78) bandBadge = 'IELTS Band 8.0 (Kuchli)';
-    else if (similarityScore >= 62) bandBadge = 'IELTS Band 7.0–7.5 (Yaxshi)';
-    else if (similarityScore >= 40) bandBadge = 'IELTS Band 6.0–6.5 (O‘rtacha)';
-
-    setSpeechAnalysis({
-      similarityScore,
-      intonationScore,
-      fluencyScore,
-      totalWords: targetWords.length,
-      correctWords: correctCount,
-      bandBadge,
-      words: evaluatedWords,
-    });
-
-    if (similarityScore >= 78) {
-      sound.playSuccess();
-      addXP(50, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
-      try {
-        confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
-      } catch {}
-    } else if (similarityScore < 50) {
-      sound.playError();
-    }
-  };
-
-  // Play back user's recorded audio
-  const handlePlayUserAudio = () => {
-    if (!userAudioUrl) return;
-    sound.playClick();
-
-    if (isPlayingUserAudio) {
-      if (userAudioPlayerRef.current) {
-        userAudioPlayerRef.current.pause();
-        userAudioPlayerRef.current.currentTime = 0;
-      }
-      setIsPlayingUserAudio(false);
-      return;
-    }
-
-    const audio = new Audio(userAudioUrl);
-    registerAudioElement(audio);
-    userAudioPlayerRef.current = audio;
-    setIsPlayingUserAudio(true);
-
-    audio.onended = () => {
-      setIsPlayingUserAudio(false);
-    };
-    audio.onerror = () => {
-      setIsPlayingUserAudio(false);
-    };
-
-    audio.play().catch(() => {
-      setIsPlayingUserAudio(false);
-    });
-  };
-
   // Navigate to previous / next phrase
   const handlePrevPhrase = () => {
     if (currentIdxInFiltered > 0) {
@@ -481,11 +194,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
   };
 
   const resetPhraseStates = () => {
-    stopSpeech();
     setIsPlaying(false);
-    setUserTranscript('');
-    setSpeechAnalysis(null);
-    setUserAudioUrl(null);
+    resetPhraseRecording();
   };
 
   // Format seconds mm:ss
@@ -786,11 +496,31 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
               </div>
 
               {isRecording && (
-                <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-indigo-400/50 text-xs flex items-center gap-2.5 animate-in fade-in">
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0" />
-                  <span className="text-slate-700 dark:text-slate-200 font-medium">
-                    {userTranscript ? `🎙️ "${userTranscript}"` : "🎙️ Mikrofon yoqildi — gapni aniq o'qing..."}
-                  </span>
+                <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-indigo-400/50 text-xs space-y-2.5 animate-in fade-in">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 font-bold text-rose-500">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0" />
+                      <span>🎙️ Mikrofon faol — gapni aniq o&apos;qing</span>
+                    </div>
+                    <div className="flex items-end gap-0.5 h-4" aria-hidden="true">
+                      {[0.35, 0.65, 1, 0.85, 0.55, 0.9, 0.45, 0.75].map((mult, idx) => (
+                        <span
+                          key={idx}
+                          className="w-1 rounded-full bg-indigo-500 transition-all duration-75"
+                          style={{ height: `${Math.max(20, Math.min(100, micLevel * mult))}%` }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-slate-700 dark:text-slate-200 font-medium italic">
+                    {userTranscript ? `"${userTranscript}"` : 'Ovoz to‘lqini yozilmoqda — gapirishni boshlang...'}
+                  </p>
+                </div>
+              )}
+
+              {micStatusNote && (
+                <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs font-semibold text-amber-800 dark:text-amber-300 text-center">
+                  ⚠️ {micStatusNote}
                 </div>
               )}
 
@@ -814,6 +544,18 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                       {speechAnalysis.bandBadge}
                     </span>
                   </div>
+
+                  {speechAnalysis.sttUnavailable && (
+                    <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-900 dark:text-sky-200 font-medium">
+                      🎧 Ovozingiz mikrofon orqali yozib olindi! &ldquo;O&apos;z Ovozimni Eshitish&rdquo; tugmasi bilan native spikerga solishtirib tinglang. (So&apos;zma-so&apos;z matn tahlili uchun Chrome yoki Safari &rarr; Settings &rarr; Siri &amp; Dictation yoqilgan bo&apos;lishi kerak.)
+                    </div>
+                  )}
+
+                  {speechAnalysis.silenceDetected && (
+                    <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 font-bold text-center">
+                      ⚠️ Mikrofonda tovush eshitilmadi (0%). Iltimos, mikrofonga yaqinroq va balandroq gapiring.
+                    </div>
+                  )}
 
                   {/* 3 Metrics: Spikerga o'xshashlik, Intonatsiya & Ritm, Nutq Ravonligi */}
                   <div className="grid grid-cols-3 gap-3 text-center">

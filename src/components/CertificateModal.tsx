@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { ShieldCheck, Printer, X, Download } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { ShieldCheck, Printer, X, Download, Pencil } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useAuth } from '@/lib/auth-store';
 import { YuBookEmblem } from '@/components/YuLogo';
@@ -36,12 +36,19 @@ function drawRoundedRect(
   ctx.closePath();
 }
 
-function loadImg(src: string): Promise<HTMLImageElement | null> {
+function loadImgSafe(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), 1800);
     const img = new window.Image();
     img.crossOrigin = 'anonymous';
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(img);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      resolve(null);
+    };
     img.src = src;
   });
 }
@@ -62,13 +69,10 @@ export default function CertificateModal({
   const [issueDate, setIssueDate] = useState('');
   const [certTheme, setCertTheme] = useState<'ivory' | 'royal_dark'>('ivory');
   const [verifiedInfo, setVerifiedInfo] = useState<string | null>(null);
-  const [downloadMsg, setDownloadMsg] = useState<string | null>(null);
-  const [downloadingPng, setDownloadingPng] = useState(false);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [exporting, setExporting] = useState<'png' | 'pdf' | null>(null);
 
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const measureRef = useRef<HTMLSpanElement | null>(null);
-  const [nameFontPx, setNameFontPx] = useState<number>(36);
-  const [nameBoxWidthPx, setNameBoxWidthPx] = useState<number>(280);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -81,59 +85,247 @@ export default function CertificateModal({
     const randomNum = Math.floor(100000 + Math.random() * 900000);
     setCertCode(`YU-2026-CERT-${randomNum}`);
     setVerifiedInfo(null);
-    setDownloadMsg(null);
+    setStatusMsg(null);
 
     const now = new Date();
-    const formatted = now.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-    setIssueDate(formatted);
+    setIssueDate(
+      now.toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      })
+    );
   }, [isOpen, user, initialCandidateName]);
-
-  const recalcNameLayout = () => {
-    const wrapper = containerRef.current;
-    const measurer = measureRef.current;
-    if (!wrapper || !measurer) return;
-
-    const maxAvailable = Math.max(220, wrapper.clientWidth - 24);
-    const maxPx = typeof window !== 'undefined' && window.innerWidth < 640 ? 28 : 38;
-    const minPx = 13;
-
-    let size = maxPx;
-    measurer.style.fontSize = `${size}px`;
-    while (size > minPx && measurer.scrollWidth > maxAvailable) {
-      size -= 1;
-      measurer.style.fontSize = `${size}px`;
-    }
-
-    const exactTextW = measurer.scrollWidth;
-    setNameFontPx(size);
-    setNameBoxWidthPx(Math.min(maxAvailable, Math.max(150, exactTextW + 28)));
-  };
-
-  useLayoutEffect(() => {
-    if (!isOpen) return;
-    recalcNameLayout();
-  }, [isOpen, candidateName, certTheme]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    window.addEventListener('resize', recalcNameLayout);
-    return () => window.removeEventListener('resize', recalcNameLayout);
-  }, [isOpen, candidateName]);
 
   if (!isOpen) return null;
 
   const cleanName = candidateName.trim() || "O'quvchi";
+  const nameLen = cleanName.length;
+  const displayNameSizeClass =
+    nameLen > 38
+      ? 'text-sm sm:text-xl'
+      : nameLen > 28
+      ? 'text-base sm:text-2xl'
+      : nameLen > 20
+      ? 'text-lg sm:text-3xl'
+      : 'text-2xl sm:text-4xl';
 
-  const handlePrint = () => {
+  const renderCertificateCanvas = async (): Promise<HTMLCanvasElement> => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1600;
+    canvas.height = 1120;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas unavailable');
+
+    const isIvory = certTheme === 'ivory';
+
+    if (isIvory) {
+      ctx.fillStyle = '#FFFDF7';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else {
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#071022');
+      grad.addColorStop(0.5, '#0E1E40');
+      grad.addColorStop(1, '#09142B');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    ctx.strokeStyle = isIvory ? '#B45309' : '#F59E0B';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(32, 32, canvas.width - 64, canvas.height - 64);
+
+    ctx.strokeStyle = isIvory ? 'rgba(180,83,9,0.4)' : 'rgba(245,158,11,0.35)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
+
+    const [logoImg, sig1, sig2] = await Promise.all([
+      loadImgSafe('/icons/yu-reader-192.png'),
+      loadImgSafe('/assets/images/signatures/signature_academic_director.png'),
+      loadImgSafe('/assets/images/signatures/signature_lead_examiner.png'),
+    ]);
+
+    if (logoImg) {
+      ctx.save();
+      drawRoundedRect(ctx, canvas.width / 2 - 48, 72, 96, 96, 20);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#D97706';
+      ctx.stroke();
+      ctx.clip();
+      ctx.drawImage(logoImg, canvas.width / 2 - 44, 76, 88, 88);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = isIvory ? '#B45309' : '#FBBF24';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('YU ACADEMY  •  OFFICIAL STANDARDIZED ASSESSMENT', canvas.width / 2, 202);
+
+    ctx.fillStyle = isIvory ? '#0E1E40' : '#FFFFFF';
+    ctx.font = 'bold 56px Georgia, serif';
+    ctx.fillText('Certificate of Achievement', canvas.width / 2, 272);
+
+    ctx.fillStyle = isIvory ? '#475569' : '#94A3B8';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('THIS OFFICIAL CREDENTIAL CONFIRMS THAT', canvas.width / 2, 332);
+
+    // Dynamically shrink font until full name fits comfortably and underline hugs exact text
+    let fontPx = 56;
+    ctx.font = `bold ${fontPx}px Georgia, serif`;
+    while (ctx.measureText(cleanName).width > 1280 && fontPx > 18) {
+      fontPx -= 2;
+      ctx.font = `bold ${fontPx}px Georgia, serif`;
+    }
+    ctx.fillStyle = isIvory ? '#0E1E40' : '#FCD34D';
+    ctx.fillText(cleanName, canvas.width / 2, 418);
+
+    const textW = ctx.measureText(cleanName).width;
+    const lineW = Math.max(220, Math.min(1340, textW + 64));
+    ctx.strokeStyle = isIvory ? '#B45309' : '#F59E0B';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo((canvas.width - lineW) / 2, 442);
+    ctx.lineTo((canvas.width + lineW) / 2, 442);
+    ctx.stroke();
+
+    ctx.fillStyle = isIvory ? '#334155' : '#CBD5E1';
+    ctx.font = '24px sans-serif';
+    ctx.fillText('has successfully completed the standardized assessment for', canvas.width / 2, 505);
+    ctx.fillStyle = isIvory ? '#0F172A' : '#FFFFFF';
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillText(examTitle.slice(0, 78), canvas.width / 2, 550);
+
+    drawRoundedRect(ctx, canvas.width / 2 - 360, 595, 720, 145, 24);
+    ctx.fillStyle = isIvory ? 'rgba(254, 243, 199, 0.55)' : 'rgba(15, 23, 42, 0.9)';
+    ctx.fill();
+    ctx.strokeStyle = isIvory ? '#F59E0B' : 'rgba(245, 158, 11, 0.45)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = isIvory ? '#B45309' : '#FBBF24';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.fillText('OFFICIAL SCORE', canvas.width / 2 - 180, 645);
+    ctx.fillText('PERCENTILE STATUS', canvas.width / 2 + 180, 645);
+
+    ctx.fillStyle = isIvory ? '#0E1E40' : '#FFFFFF';
+    ctx.font = 'bold 40px monospace';
+    ctx.fillText(scoreDisplay, canvas.width / 2 - 180, 702);
+    ctx.fillStyle = isIvory ? '#059669' : '#34D399';
+    ctx.font = 'bold 26px monospace';
+    ctx.fillText(percentile.slice(0, 26), canvas.width / 2 + 180, 702);
+
+    if (sig1) ctx.drawImage(sig1, 240, 770, 220, 100);
+    if (sig2) ctx.drawImage(sig2, 1140, 770, 220, 100);
+
+    ctx.strokeStyle = isIvory ? '#475569' : '#64748B';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(210, 878);
+    ctx.lineTo(490, 878);
+    ctx.moveTo(1110, 878);
+    ctx.lineTo(1390, 878);
+    ctx.stroke();
+
+    ctx.fillStyle = isIvory ? '#0F172A' : '#E2E8F0';
+    ctx.font = 'bold 22px sans-serif';
+    ctx.fillText('Head of Academic Board', 350, 912);
+    ctx.fillText('Chief Assessment Officer', 1250, 912);
+    ctx.fillStyle = isIvory ? '#64748B' : '#94A3B8';
+    ctx.font = '18px sans-serif';
+    ctx.fillText('Prof. D. Campbell, Ph.D.', 350, 944);
+    ctx.fillText('Dr. E. Harrison, M.Ed.', 1250, 944);
+
+    ctx.fillStyle = isIvory ? '#0E1E40' : '#93C5FD';
+    ctx.font = 'bold 20px monospace';
+    ctx.fillText(certCode, canvas.width / 2, 912);
+    ctx.fillStyle = '#10B981';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText('VERIFIED OFFICIAL CREDENTIAL', canvas.width / 2, 944);
+
+    ctx.fillStyle = isIvory ? '#64748B' : '#94A3B8';
+    ctx.font = '18px sans-serif';
+    ctx.fillText(`Issue Date: ${issueDate}   •   yuacademy.uz/verify/${certCode}`, canvas.width / 2, 1025);
+
+    return canvas;
+  };
+
+  const handleDownloadPng = async () => {
     sound.playClick();
+    setExporting('png');
+    setStatusMsg(null);
     try {
-      window.print();
+      const canvas = await renderCertificateCanvas();
+      const fileName = `${cleanName.replace(/\s+/g, '_')}_YU_Certificate.png`;
+      await new Promise<void>((resolve) => {
+        canvas.toBlob((blob) => {
+          const href = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
+          const link = document.createElement('a');
+          link.href = href;
+          link.download = fileName;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          if (blob) setTimeout(() => URL.revokeObjectURL(href), 2000);
+          resolve();
+        }, 'image/png');
+      });
+      sound.playSuccess();
+      setStatusMsg(`✓ Sertifikat PNG shaklida yuklab olindi (${fileName})`);
     } catch {
-      setDownloadMsg("Chop etish oynasini ochib bo'lmadi — 'Rasm (PNG) Yuklab Olish' tugmasidan foydalaning.");
+      sound.playError();
+      setStatusMsg("Yuklab olishda xatolik yuz berdi. 'Chop Etish / PDF Saqlash' tugmasini bosing.");
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  const handlePrintPdf = async () => {
+    sound.playClick();
+    setExporting('pdf');
+    setStatusMsg(null);
+    try {
+      const canvas = await renderCertificateCanvas();
+      const dataUrl = canvas.toDataURL('image/png');
+
+      // Print ONLY the crisp 1-page certificate image inside an isolated iframe (zero blank pages!)
+      const iframe = document.createElement('iframe');
+      iframe.style.position = 'fixed';
+      iframe.style.right = '0';
+      iframe.style.bottom = '0';
+      iframe.style.width = '0';
+      iframe.style.height = '0';
+      iframe.style.border = '0';
+      document.body.appendChild(iframe);
+
+      const doc = iframe.contentWindow?.document;
+      if (doc && iframe.contentWindow) {
+        doc.open();
+        doc.write(
+          `<!doctype html><html><head><title>${cleanName} - YU Academy Certificate</title><style>@page{size:landscape;margin:0}html,body{margin:0;padding:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff}img{width:100vw;height:auto;max-height:100vh;object-fit:contain;display:block}</style></head><body><img src="${dataUrl}" /></body></html>`
+        );
+        doc.close();
+        setTimeout(() => {
+          try {
+            iframe.contentWindow?.focus();
+            iframe.contentWindow?.print();
+          } catch {
+            window.print();
+          }
+          setTimeout(() => {
+            try {
+              document.body.removeChild(iframe);
+            } catch {}
+          }, 2500);
+        }, 250);
+      } else {
+        window.print();
+      }
+    } catch {
+      window.print();
+    } finally {
+      setExporting(null);
     }
   };
 
@@ -158,221 +350,69 @@ export default function CertificateModal({
     }
   };
 
-  const handleDownloadPng = async () => {
-    sound.playClick();
-    setDownloadingPng(true);
-    setDownloadMsg(null);
-    try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1600;
-      canvas.height = 1120;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('Canvas unavailable');
-
-      const isIvory = certTheme === 'ivory';
-
-      if (isIvory) {
-        ctx.fillStyle = '#FFFDF7';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      } else {
-        const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-        grad.addColorStop(0, '#071022');
-        grad.addColorStop(0.5, '#0E1E40');
-        grad.addColorStop(1, '#09142B');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      ctx.strokeStyle = isIvory ? '#B45309' : '#F59E0B';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(32, 32, canvas.width - 64, canvas.height - 64);
-
-      ctx.strokeStyle = isIvory ? 'rgba(180,83,9,0.4)' : 'rgba(245,158,11,0.35)';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
-
-      // Draw brand icon badge at top center
-      const logoImg = await loadImg('/icons/yu-reader-192.png');
-      if (logoImg) {
-        ctx.save();
-        drawRoundedRect(ctx, canvas.width / 2 - 48, 72, 96, 96, 20);
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fill();
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = '#D97706';
-        ctx.stroke();
-        ctx.clip();
-        ctx.drawImage(logoImg, canvas.width / 2 - 44, 76, 88, 88);
-        ctx.restore();
-      }
-
-      ctx.fillStyle = isIvory ? '#B45309' : '#FBBF24';
-      ctx.font = 'bold 20px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('YU ACADEMY  •  OFFICIAL STANDARDIZED ASSESSMENT', canvas.width / 2, 202);
-
-      ctx.fillStyle = isIvory ? '#0E1E40' : '#FFFFFF';
-      ctx.font = 'bold 56px Georgia, serif';
-      ctx.fillText('Certificate of Achievement', canvas.width / 2, 272);
-
-      ctx.fillStyle = isIvory ? '#475569' : '#94A3B8';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('THIS OFFICIAL CREDENTIAL CONFIRMS THAT', canvas.width / 2, 332);
-
-      let fontPx = 56;
-      ctx.font = `bold ${fontPx}px Georgia, serif`;
-      while (ctx.measureText(cleanName).width > 1260 && fontPx > 20) {
-        fontPx -= 2;
-        ctx.font = `bold ${fontPx}px Georgia, serif`;
-      }
-      ctx.fillStyle = isIvory ? '#0E1E40' : '#FCD34D';
-      ctx.fillText(cleanName, canvas.width / 2, 418);
-
-      const textW = ctx.measureText(cleanName).width;
-      const lineW = Math.max(240, Math.min(1320, textW + 64));
-      ctx.strokeStyle = isIvory ? '#B45309' : '#F59E0B';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.moveTo((canvas.width - lineW) / 2, 442);
-      ctx.lineTo((canvas.width + lineW) / 2, 442);
-      ctx.stroke();
-
-      ctx.fillStyle = isIvory ? '#334155' : '#CBD5E1';
-      ctx.font = '24px sans-serif';
-      ctx.fillText('has successfully completed the standardized assessment for', canvas.width / 2, 505);
-      ctx.fillStyle = isIvory ? '#0F172A' : '#FFFFFF';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.fillText(examTitle, canvas.width / 2, 550);
-
-      // Rounded score container (compatible with all Safari/Chrome versions)
-      drawRoundedRect(ctx, canvas.width / 2 - 360, 595, 720, 145, 24);
-      ctx.fillStyle = isIvory ? 'rgba(254, 243, 199, 0.55)' : 'rgba(15, 23, 42, 0.9)';
-      ctx.fill();
-      ctx.strokeStyle = isIvory ? '#F59E0B' : 'rgba(245, 158, 11, 0.45)';
-      ctx.lineWidth = 3;
-      ctx.stroke();
-
-      ctx.fillStyle = isIvory ? '#B45309' : '#FBBF24';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('OFFICIAL SCORE', canvas.width / 2 - 180, 645);
-      ctx.fillText('PERCENTILE STATUS', canvas.width / 2 + 180, 645);
-
-      ctx.fillStyle = isIvory ? '#0E1E40' : '#FFFFFF';
-      ctx.font = 'bold 40px monospace';
-      ctx.fillText(scoreDisplay, canvas.width / 2 - 180, 702);
-      ctx.fillStyle = isIvory ? '#059669' : '#34D399';
-      ctx.font = 'bold 28px monospace';
-      ctx.fillText(percentile.slice(0, 26), canvas.width / 2 + 180, 702);
-
-      // Draw signatures cleanly
-      const [sig1, sig2] = await Promise.all([
-        loadImg('/assets/images/signatures/signature_academic_director.png'),
-        loadImg('/assets/images/signatures/signature_lead_examiner.png'),
-      ]);
-      if (sig1) ctx.drawImage(sig1, 240, 770, 220, 100);
-      if (sig2) ctx.drawImage(sig2, 1140, 770, 220, 100);
-
-      ctx.strokeStyle = isIvory ? '#475569' : '#64748B';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(210, 878);
-      ctx.lineTo(490, 878);
-      ctx.moveTo(1110, 878);
-      ctx.lineTo(1390, 878);
-      ctx.stroke();
-
-      ctx.fillStyle = isIvory ? '#0F172A' : '#E2E8F0';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillText('Head of Academic Board', 350, 912);
-      ctx.fillText('Chief Assessment Officer', 1250, 912);
-      ctx.fillStyle = isIvory ? '#64748B' : '#94A3B8';
-      ctx.font = '18px sans-serif';
-      ctx.fillText('Prof. D. Campbell, Ph.D.', 350, 944);
-      ctx.fillText('Dr. E. Harrison, M.Ed.', 1250, 944);
-
-      ctx.fillStyle = isIvory ? '#0E1E40' : '#93C5FD';
-      ctx.font = 'bold 20px monospace';
-      ctx.fillText(certCode, canvas.width / 2, 912);
-      ctx.fillStyle = '#10B981';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('VERIFIED OFFICIAL CREDENTIAL', canvas.width / 2, 944);
-
-      ctx.fillStyle = isIvory ? '#64748B' : '#94A3B8';
-      ctx.font = '18px sans-serif';
-      ctx.fillText(`Issue Date: ${issueDate}   •   yuacademy.uz/verify/${certCode}`, canvas.width / 2, 1025);
-
-      const fileName = `${cleanName.replace(/\s+/g, '_')}_YU_Certificate.png`;
-      await new Promise<void>((resolve) => {
-        canvas.toBlob((blob) => {
-          const href = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
-          const link = document.createElement('a');
-          link.href = href;
-          link.download = fileName;
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          if (blob) {
-            setTimeout(() => URL.revokeObjectURL(href), 2000);
-          }
-          resolve();
-        }, 'image/png');
-      });
-
-      sound.playSuccess();
-      setDownloadMsg(`✓ Sertifikat PNG shaklida yuklab olindi (${fileName})`);
-    } catch (e) {
-      console.error('PNG certificate export error:', e);
-      sound.playError();
-      setDownloadMsg("Sertifikat eksportida xatolik yuz berdi. 'Chop Etish / PDF Saqlash' ni bosing.");
-    } finally {
-      setDownloadingPng(false);
-    }
-  };
-
   return (
-    <div className="certificate-modal-overlay fixed inset-0 z-[9999] overflow-y-auto bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200 pt-6 sm:pt-10 pb-10 px-3 sm:px-6">
-      <div className="certificate-dialog relative w-full max-w-4xl mx-auto bg-slate-900 border border-slate-700/80 rounded-3xl p-4 sm:p-7 shadow-2xl">
-        {/* Always-visible top Controls Bar */}
-        <div className="cert-actions-bar print:hidden flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-800">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-200">Diplom Ko&apos;rinishi:</span>
-            <div className="flex flex-wrap rounded-xl p-1 bg-slate-800 border border-slate-700 gap-1">
-              <button
-                type="button"
-                onClick={() => { sound.playClick(); setCertTheme('ivory'); }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                  certTheme === 'ivory'
-                    ? 'bg-amber-100 text-amber-950 shadow-sm'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                📜 Klassik Fil Suyagi (Tavsiya etiladi)
-              </button>
-              <button
-                type="button"
-                onClick={() => { sound.playClick(); setCertTheme('royal_dark'); }}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                  certTheme === 'royal_dark'
-                    ? 'bg-[#1D396A] text-white shadow-sm'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                🌌 Royal Qora Oltin
-              </button>
+    <div className="certificate-modal-overlay fixed inset-0 z-[9999] overflow-y-auto bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200 pt-6 sm:pt-10 pb-12 px-3 sm:px-6">
+      <div className="certificate-dialog relative w-full max-w-4xl mx-auto bg-slate-900 border border-slate-700/80 rounded-3xl p-4 sm:p-7 shadow-2xl space-y-4">
+        {/* Always-Visible Controls + Full Name Editor Bar */}
+        <div className="cert-actions-bar print:hidden flex flex-col gap-3 pb-4 border-b border-slate-800">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-slate-200">Diplom Ko&apos;rinishi:</span>
+              <div className="flex flex-wrap rounded-xl p-1 bg-slate-800 border border-slate-700 gap-1">
+                <button
+                  type="button"
+                  onClick={() => { sound.playClick(); setCertTheme('ivory'); }}
+                  className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                    certTheme === 'ivory'
+                      ? 'bg-amber-100 text-amber-950 shadow-sm'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  📜 Klassik Fil Suyagi (Tavsiya etiladi)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { sound.playClick(); setCertTheme('royal_dark'); }}
+                  className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
+                    certTheme === 'royal_dark'
+                      ? 'bg-[#1D396A] text-white shadow-sm'
+                      : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  🌌 Royal Qora Oltin
+                </button>
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => { sound.playClick(); onClose(); }}
+              className="modal-close-btn p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-all cursor-pointer shrink-0"
+              title="Yopish"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => { sound.playClick(); onClose(); }}
-            className="modal-close-btn p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-all cursor-pointer shrink-0"
-            title="Yopish (Chiqish)"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          {/* Dedicated Name Input Box so certificate text never clips */}
+          <div className="flex flex-wrap items-center gap-2.5 bg-slate-800/70 border border-slate-700/80 rounded-2xl px-3.5 py-2.5">
+            <label htmlFor="yu-cert-name-input" className="text-xs font-bold text-slate-300 flex items-center gap-1.5 shrink-0">
+              <Pencil className="w-3.5 h-3.5 text-amber-400" />
+              <span>Ism va Familiyangiz:</span>
+            </label>
+            <input
+              id="yu-cert-name-input"
+              ref={nameInputRef}
+              type="text"
+              value={candidateName}
+              onChange={(e) => setCandidateName(e.target.value)}
+              placeholder="To'liq ism-sharifingizni kiriting..."
+              className="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-600 focus:border-amber-400 text-sm font-bold text-white focus:outline-none"
+            />
+          </div>
         </div>
 
-        {/* Certificate Frame */}
+        {/* Visual Certificate Preview Frame */}
         <div
           className={`certificate-paper relative rounded-2xl p-6 sm:p-11 text-center shadow-2xl overflow-hidden transition-all duration-300 ${
             certTheme === 'ivory'
@@ -380,13 +420,11 @@ export default function CertificateModal({
               : 'bg-gradient-to-b from-[#071022] via-[#0E1E40] to-[#071022] text-white border-8 border-amber-500/60 shadow-black/60'
           }`}
         >
-          {/* Decorative Corners */}
           <div className="absolute top-3 left-3 w-12 h-12 border-t-4 border-l-4 border-amber-500/70" />
           <div className="absolute top-3 right-3 w-12 h-12 border-t-4 border-r-4 border-amber-500/70" />
           <div className="absolute bottom-3 left-3 w-12 h-12 border-b-4 border-l-4 border-amber-500/70" />
           <div className="absolute bottom-3 right-3 w-12 h-12 border-b-4 border-r-4 border-amber-500/70" />
 
-          {/* Seal / Official YU Academy Emblem */}
           <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white p-1 shadow-xl mb-4 border-2 border-amber-500/70">
             <YuBookEmblem className="w-full h-full" />
           </div>
@@ -409,51 +447,26 @@ export default function CertificateModal({
             This official credential confirms that
           </p>
 
-          {/* Auto-Measuring Name Box */}
-          <div ref={containerRef} className="relative w-full flex justify-center mb-2 px-1">
-            <span
-              ref={measureRef}
-              aria-hidden="true"
-              className="fixed -left-[9999px] -top-[9999px] invisible whitespace-pre font-serif font-black pointer-events-none"
-            >
-              {candidateName || 'Ism va Familiyangizni kiriting'}
-            </span>
-
-            <input
-              type="text"
-              value={candidateName}
-              onChange={(e) => setCandidateName(e.target.value)}
-              placeholder="Ism va Familiyangizni kiriting"
-              aria-label="Sertifikat egasining to'liq ismi"
-              style={{
-                fontSize: `${nameFontPx}px`,
-                width: `${nameBoxWidthPx}px`,
-              }}
-              className={`print:hidden max-w-full bg-transparent text-center font-serif font-black pb-1.5 px-2 border-b-2 focus:outline-none transition-[width,font-size] duration-150 leading-tight ${
-                certTheme === 'ivory'
-                  ? 'text-[#0E1E40] border-amber-600/80 focus:border-amber-700'
-                  : 'text-amber-300 border-amber-400/70 focus:border-amber-300'
-              }`}
-            />
-
-            {/* Print-safe representation so PDF never clips input text */}
-            <div
-              style={{ fontSize: `${nameFontPx}px` }}
-              className={`hidden print:inline-block font-serif font-black pb-1.5 px-5 border-b-2 leading-tight ${
+          {/* Pure Inline-Block Auto-Expanding Name & Matching Underline (ZERO Clipping Possible) */}
+          <div className="w-full flex justify-center mb-2 px-2">
+            <button
+              type="button"
+              onClick={() => nameInputRef.current?.focus()}
+              title="Ismni o'zgartirish uchun yuqoridagi maydonga yozing"
+              className={`inline-block max-w-full min-w-[160px] px-5 pb-1.5 border-b-2 text-center font-serif font-black break-words [overflow-wrap:anywhere] cursor-text transition-all ${displayNameSizeClass} ${
                 certTheme === 'ivory'
                   ? 'text-[#0E1E40] border-amber-600/80'
                   : 'text-amber-300 border-amber-400/70'
               }`}
             >
               {cleanName}
-            </div>
+            </button>
           </div>
 
           <p className="print:hidden text-[11px] text-slate-400 mb-6 italic">
-            (Ism uzunligiga mos ravishda o&apos;lcham va ostki chiziq avtomatik moslashadi • O&apos;zgartirish uchun bosing)
+            (Ostki chiziq ism uzunligiga avtomatik moslashadi • Yuqoridan ismingizni tahrirlashingiz mumkin)
           </p>
 
-          {/* Achievement Description */}
           <p
             className={`text-xs sm:text-sm max-w-xl mx-auto leading-relaxed mb-6 font-sans ${
               certTheme === 'ivory' ? 'text-slate-700' : 'text-slate-300'
@@ -466,7 +479,7 @@ export default function CertificateModal({
             under strict College Board &amp; Cambridge assessment criteria, exhibiting high academic proficiency and analytical acumen.
           </p>
 
-          {/* Official Score Display */}
+          {/* Score Box */}
           <div
             className={`grid grid-cols-2 gap-4 max-w-md mx-auto p-4 rounded-2xl mb-8 border ${
               certTheme === 'ivory'
@@ -513,8 +526,8 @@ export default function CertificateModal({
                   alt="Academic Director Signature"
                   className={`max-h-16 sm:max-h-20 max-w-[170px] object-contain -rotate-2 ${
                     certTheme === 'royal_dark'
-                      ? 'filter invert brightness-200 contrast-125'
-                      : 'contrast-125'
+                      ? 'filter invert grayscale brightness-200'
+                      : 'mix-blend-multiply contrast-125'
                   }`}
                 />
               </div>
@@ -558,8 +571,8 @@ export default function CertificateModal({
                   alt="Lead Examiner Signature"
                   className={`max-h-16 sm:max-h-20 max-w-[170px] object-contain rotate-1 ${
                     certTheme === 'royal_dark'
-                      ? 'filter invert brightness-200 contrast-125'
-                      : 'contrast-125'
+                      ? 'filter invert grayscale brightness-200'
+                      : 'mix-blend-multiply contrast-125'
                   }`}
                 />
               </div>
@@ -590,31 +603,32 @@ export default function CertificateModal({
           </div>
         </div>
 
-        {(verifiedInfo || downloadMsg) && (
-          <div className="print:hidden mt-4 p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold text-center">
-            {downloadMsg || verifiedInfo}
+        {(verifiedInfo || statusMsg) && (
+          <div className="print:hidden p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-bold text-center">
+            {statusMsg || verifiedInfo}
           </div>
         )}
 
         {/* Action Controls */}
-        <div className="cert-actions-bar print:hidden mt-5 flex flex-wrap items-center justify-center gap-3">
+        <div className="cert-actions-bar print:hidden flex flex-wrap items-center justify-center gap-3 pt-1">
           <button
             type="button"
             onClick={handleDownloadPng}
-            disabled={downloadingPng}
+            disabled={exporting !== null}
             className="px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-50"
           >
             <Download className="w-4 h-4" />
-            <span>{downloadingPng ? 'Tayyorlanmoqda...' : 'Rasm (PNG) Yuklab Olish'}</span>
+            <span>{exporting === 'png' ? 'Tayyorlanmoqda...' : 'Rasm (PNG) Yuklab Olish'}</span>
           </button>
 
           <button
             type="button"
-            onClick={handlePrint}
-            className="px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 shadow-lg shadow-amber-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+            onClick={handlePrintPdf}
+            disabled={exporting !== null}
+            className="px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 shadow-lg shadow-amber-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-50"
           >
             <Printer className="w-4 h-4" />
-            <span>Chop Etish / PDF Saqlash</span>
+            <span>{exporting === 'pdf' ? 'Tayyorlanmoqda...' : 'Chop Etish / PDF Saqlash'}</span>
           </button>
 
           <button

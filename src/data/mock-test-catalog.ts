@@ -1,7 +1,7 @@
 import { Question } from '@/types';
 import { shuffleQuestionChoices } from '@/lib/question-utils';
 import { SAT_MATH_FULL_2026, SAT_RW_FULL_2026 } from './sat-questions';
-import { IELTS_READING_FULL_2026, IELTS_LISTENING_FULL_2026 } from './ielts-questions';
+import { IELTS_READING_FULL_2026, IELTS_LISTENING_FULL_2026, IELTS_WRITING_FULL_2026 } from './ielts-questions';
 import {
   CLEAN_HARD_SAT_MATH,
   HARD_IELTS_WRITING_2026,
@@ -263,15 +263,15 @@ export function getQuestionsForPackage(pkg: MockTestPackage): Question[] {
   } else if (pkg.category === 'ielts_reading') {
     basePool = [...EXTREME_IELTS_READING_ADDITIONS, ...sortByDifficultyHardFirst(IELTS_READING_FULL_2026)];
   } else if (pkg.category === 'ielts_writing') {
-    const academicReadingHigh = sortByDifficultyHardFirst(IELTS_READING_FULL_2026).slice(0, 15);
-    basePool = [...HARD_IELTS_WRITING_2026, ...academicReadingHigh];
+    basePool = [...HARD_IELTS_WRITING_2026, ...IELTS_WRITING_FULL_2026];
   } else {
     basePool = [...HARD_IELTS_LISTENING_ADDITIONS, ...sortByDifficultyHardFirst(IELTS_LISTENING_FULL_2026)];
   }
 
-  // Rotate slightly per testNumber while keeping hardest questions upfront
+  // Spread starting window widely per testNumber so every IELTS & SAT test offers fresh non-overlapping questions
   const count = Math.min(pkg.questionsCount, basePool.length);
-  const shift = ((pkg.testNumber - 1) * 2) % Math.max(1, basePool.length);
+  const stride = pkg.exam === 'IELTS' ? 23 : 7;
+  const shift = ((pkg.testNumber - 1) * stride) % Math.max(1, basePool.length);
   const rotated: Question[] = [];
 
   for (let i = 0; i < count; i++) {

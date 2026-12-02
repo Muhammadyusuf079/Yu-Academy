@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ALL_SAT_QUESTIONS, SAT_MATH_FULL_2026, SAT_RW_FULL_2026 } from '@/data/sat-questions';
-import { ALL_IELTS_QUESTIONS, IELTS_READING_FULL_2026, IELTS_LISTENING_FULL_2026 } from '@/data/ielts-questions';
+import { ALL_IELTS_QUESTIONS, IELTS_READING_FULL_2026, IELTS_LISTENING_FULL_2026, IELTS_WRITING_FULL_2026 } from '@/data/ielts-questions';
 import { Question } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -39,17 +39,18 @@ export async function GET(request: NextRequest) {
         pool = ALL_SAT_QUESTIONS.slice(0, 54);
       }
     } else {
-      // IELTS
+      // IELTS (Supports IELTS_READING, IELTS_LISTENING, IELTS_WRITING, and IELTS_MOCK_1..IELTS_MOCK_15)
       if (mode === 'IELTS_READING') {
         pool = IELTS_READING_FULL_2026;
       } else if (mode === 'IELTS_LISTENING') {
         pool = IELTS_LISTENING_FULL_2026;
-      } else if (mode === 'IELTS_MOCK_2') {
-        pool = ALL_IELTS_QUESTIONS.slice(54, 108);
-      } else if (mode === 'IELTS_MOCK_3') {
-        pool = ALL_IELTS_QUESTIONS.slice(108, 162);
+      } else if (mode === 'IELTS_WRITING') {
+        pool = IELTS_WRITING_FULL_2026;
+      } else if (mode.startsWith('IELTS_MOCK_')) {
+        const mockNum = Math.max(1, parseInt(mode.replace('IELTS_MOCK_', ''), 10) || 1);
+        const start = ((mockNum - 1) * 40) % Math.max(1, ALL_IELTS_QUESTIONS.length - 40);
+        pool = ALL_IELTS_QUESTIONS.slice(start, start + 54);
       } else {
-        // IELTS_MOCK_1 or default
         pool = ALL_IELTS_QUESTIONS.slice(0, 54);
       }
     }
