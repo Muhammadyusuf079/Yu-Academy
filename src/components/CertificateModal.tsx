@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Award, ShieldCheck, Printer, CheckCircle2, X, Download, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
+import { ShieldCheck, Printer, X, Download } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useAuth } from '@/lib/auth-store';
 import { YuBookEmblem } from '@/components/YuLogo';
@@ -33,6 +33,12 @@ export default function CertificateModal({
   const [verifiedInfo, setVerifiedInfo] = useState<string | null>(null);
   const [downloadingPng, setDownloadingPng] = useState(false);
 
+  // Dynamic font-size & width fitting so even long unspaced usernames fit 100% inside the underline
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const measureRef = useRef<HTMLSpanElement | null>(null);
+  const [nameFontPx, setNameFontPx] = useState<number>(36);
+  const [nameBoxWidthPx, setNameBoxWidthPx] = useState<number>(280);
+
   useEffect(() => {
     if (!isOpen) return;
     if (user?.name) {
@@ -54,18 +60,41 @@ export default function CertificateModal({
     setIssueDate(formatted);
   }, [isOpen, user, initialCandidateName]);
 
+  const recalcNameLayout = () => {
+    const wrapper = containerRef.current;
+    const measurer = measureRef.current;
+    if (!wrapper || !measurer) return;
+
+    const maxAvailable = Math.max(220, wrapper.clientWidth - 24);
+    const maxPx = typeof window !== 'undefined' && window.innerWidth < 640 ? 28 : 38;
+    const minPx = 13;
+
+    let size = maxPx;
+    measurer.style.fontSize = `${size}px`;
+    while (size > minPx && measurer.scrollWidth > maxAvailable) {
+      size -= 1;
+      measurer.style.fontSize = `${size}px`;
+    }
+
+    const exactTextW = measurer.scrollWidth;
+    setNameFontPx(size);
+    setNameBoxWidthPx(Math.min(maxAvailable, Math.max(150, exactTextW + 28)));
+  };
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    recalcNameLayout();
+  }, [isOpen, candidateName, certTheme]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    window.addEventListener('resize', recalcNameLayout);
+    return () => window.removeEventListener('resize', recalcNameLayout);
+  }, [isOpen, candidateName]);
+
   if (!isOpen) return null;
 
   const cleanName = candidateName.trim() || "O'quvchi";
-  const nameLength = cleanName.length;
-  const nameSizeClass =
-    nameLength > 42
-      ? 'text-base sm:text-xl leading-snug'
-      : nameLength > 28
-      ? 'text-lg sm:text-2xl leading-snug'
-      : nameLength > 18
-      ? 'text-xl sm:text-3xl leading-tight'
-      : 'text-2xl sm:text-4xl leading-tight';
 
   const handlePrint = () => {
     sound.playClick();
@@ -105,7 +134,6 @@ export default function CertificateModal({
 
       const isIvory = certTheme === 'ivory';
 
-      // Background
       if (isIvory) {
         ctx.fillStyle = '#FFFDF7';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -118,7 +146,6 @@ export default function CertificateModal({
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      // Outer gold frame
       ctx.strokeStyle = isIvory ? '#B45309' : '#F59E0B';
       ctx.lineWidth = 14;
       ctx.strokeRect(32, 32, canvas.width - 64, canvas.height - 64);
@@ -127,7 +154,6 @@ export default function CertificateModal({
       ctx.lineWidth = 3;
       ctx.strokeRect(56, 56, canvas.width - 112, canvas.height - 112);
 
-      // Gold badge header
       ctx.fillStyle = isIvory ? '#B45309' : '#FBBF24';
       ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'center';
@@ -141,25 +167,25 @@ export default function CertificateModal({
       ctx.font = 'bold 18px sans-serif';
       ctx.fillText('THIS OFFICIAL CREDENTIAL CONFIRMS THAT', canvas.width / 2, 295);
 
-      // Candidate Full Name + Auto-sized underline
+      // Fit full name cleanly and draw exact auto-sized underline underneath
       let fontPx = 56;
       ctx.font = `bold ${fontPx}px Georgia, serif`;
-      while (ctx.measureText(cleanName).width > 1220 && fontPx > 26) {
+      while (ctx.measureText(cleanName).width > 1260 && fontPx > 22) {
         fontPx -= 2;
         ctx.font = `bold ${fontPx}px Georgia, serif`;
       }
       ctx.fillStyle = isIvory ? '#0E1E40' : '#FCD34D';
       ctx.fillText(cleanName, canvas.width / 2, 392);
 
-      const nameWidth = Math.max(360, Math.min(1300, ctx.measureText(cleanName).width + 90));
+      const textW = ctx.measureText(cleanName).width;
+      const lineW = Math.max(240, Math.min(1320, textW + 64));
       ctx.strokeStyle = isIvory ? '#B45309' : '#F59E0B';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo((canvas.width - nameWidth) / 2, 416);
-      ctx.lineTo((canvas.width + nameWidth) / 2, 416);
+      ctx.moveTo((canvas.width - lineW) / 2, 416);
+      ctx.lineTo((canvas.width + lineW) / 2, 416);
       ctx.stroke();
 
-      // Exam Title
       ctx.fillStyle = isIvory ? '#334155' : '#CBD5E1';
       ctx.font = '24px sans-serif';
       ctx.fillText('has successfully completed the standardized assessment for', canvas.width / 2, 488);
@@ -167,7 +193,6 @@ export default function CertificateModal({
       ctx.font = 'bold 28px sans-serif';
       ctx.fillText(examTitle, canvas.width / 2, 534);
 
-      // Score Card
       ctx.fillStyle = isIvory ? 'rgba(254, 243, 199, 0.55)' : 'rgba(15, 23, 42, 0.9)';
       ctx.strokeStyle = isIvory ? '#F59E0B' : 'rgba(245, 158, 11, 0.45)';
       ctx.lineWidth = 3;
@@ -188,7 +213,6 @@ export default function CertificateModal({
       ctx.font = 'bold 28px monospace';
       ctx.fillText(percentile.slice(0, 26), canvas.width / 2 + 180, 692);
 
-      // Signatures & Serial
       ctx.fillStyle = isIvory ? '#0F172A' : '#E2E8F0';
       ctx.font = 'bold 22px sans-serif';
       ctx.fillText('Head of Academic Board', 350, 910);
@@ -223,12 +247,12 @@ export default function CertificateModal({
   };
 
   return (
-    <div className="certificate-modal-overlay fixed inset-0 z-[110] overflow-y-auto bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200 flex items-start justify-center p-3 sm:p-6">
-      <div className="certificate-dialog relative w-full max-w-4xl bg-slate-900 border border-slate-700/80 rounded-3xl p-4 sm:p-7 shadow-2xl my-auto">
-        {/* Controls Bar */}
+    <div className="certificate-modal-overlay fixed inset-0 z-[9999] overflow-y-auto bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200 pt-6 sm:pt-10 pb-10 px-3 sm:px-6">
+      <div className="certificate-dialog relative w-full max-w-4xl mx-auto bg-slate-900 border border-slate-700/80 rounded-3xl p-4 sm:p-7 shadow-2xl">
+        {/* Always-visible top Controls Bar */}
         <div className="cert-actions-bar print:hidden flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-800">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold text-slate-300">Diplom Ko&apos;rinishi:</span>
+            <span className="text-xs font-bold text-slate-200">Diplom Ko&apos;rinishi:</span>
             <div className="flex flex-wrap rounded-xl p-1 bg-slate-800 border border-slate-700 gap-1">
               <button
                 type="button"
@@ -236,7 +260,7 @@ export default function CertificateModal({
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   certTheme === 'ivory'
                     ? 'bg-amber-100 text-amber-950 shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 📜 Klassik Fil Suyagi (Tavsiya etiladi)
@@ -246,8 +270,8 @@ export default function CertificateModal({
                 onClick={() => { sound.playClick(); setCertTheme('royal_dark'); }}
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
                   certTheme === 'royal_dark'
-                    ? 'bg-slate-700 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#1D396A] text-white shadow-sm'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
                 🌌 Royal Qora Oltin
@@ -258,14 +282,14 @@ export default function CertificateModal({
           <button
             type="button"
             onClick={() => { sound.playClick(); onClose(); }}
-            className="modal-close-btn p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-all cursor-pointer shrink-0"
+            className="modal-close-btn p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-all cursor-pointer shrink-0"
             title="Yopish (Chiqish)"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Certificate Frame (Optimized for Screen & Print) */}
+        {/* Certificate Frame */}
         <div
           className={`certificate-paper relative rounded-2xl p-6 sm:p-11 text-center shadow-2xl overflow-hidden transition-all duration-300 ${
             certTheme === 'ivory'
@@ -284,7 +308,6 @@ export default function CertificateModal({
             <YuBookEmblem className="w-full h-full" />
           </div>
 
-          {/* Certificate Header */}
           <p className={`text-[11px] sm:text-xs uppercase tracking-[0.35em] font-black mb-1 ${certTheme === 'ivory' ? 'text-amber-700' : 'text-amber-400'}`}>
             YU ACADEMY • OFFICIAL STANDARDIZED ASSESSMENT
           </p>
@@ -303,37 +326,37 @@ export default function CertificateModal({
             This official credential confirms that
           </p>
 
-          {/* Auto-Expanding Full Name Box with Responsive Line */}
-          <div className="flex justify-center w-full mb-2 px-2">
-            <div
-              className={`relative inline-grid items-center justify-items-center min-w-[240px] max-w-full border-b-2 pb-1.5 transition-all duration-150 ${
-                certTheme === 'ivory'
-                  ? 'border-amber-600/80 focus-within:border-amber-700'
-                  : 'border-amber-400/70 focus-within:border-amber-300'
-              }`}
+          {/* Auto-Measuring Name Box: Font shrinks cleanly for long names and underline hugs exact text width */}
+          <div ref={containerRef} className="relative w-full flex justify-center mb-2 px-1">
+            {/* Hidden accurate measurer */}
+            <span
+              ref={measureRef}
+              aria-hidden="true"
+              className="fixed -left-[9999px] -top-[9999px] invisible whitespace-pre font-serif font-black pointer-events-none"
             >
-              {/* Mirror sizer dynamically sets exact width & multi-line wrap height so underline grows with name and nothing clips */}
-              <span
-                aria-hidden="true"
-                className={`col-start-1 row-start-1 invisible whitespace-pre-wrap break-words text-center font-serif font-black px-5 max-w-2xl ${nameSizeClass}`}
-              >
-                {candidateName || 'Ism va Familiyangizni kiriting'}
-              </span>
-              <textarea
-                rows={1}
-                value={candidateName}
-                onChange={(e) => setCandidateName(e.target.value.replace(/\r?\n/g, ' '))}
-                placeholder="Ism va Familiyangizni kiriting"
-                aria-label="Sertifikat egasining to'liq ismi"
-                className={`col-start-1 row-start-1 w-full h-full resize-none overflow-hidden bg-transparent text-center font-serif font-black px-5 focus:outline-none ${nameSizeClass} ${
-                  certTheme === 'ivory' ? 'text-[#0E1E40]' : 'text-amber-300'
-                }`}
-              />
-            </div>
+              {candidateName || 'Ism va Familiyangizni kiriting'}
+            </span>
+
+            <input
+              type="text"
+              value={candidateName}
+              onChange={(e) => setCandidateName(e.target.value)}
+              placeholder="Ism va Familiyangizni kiriting"
+              aria-label="Sertifikat egasining to'liq ismi"
+              style={{
+                fontSize: `${nameFontPx}px`,
+                width: `${nameBoxWidthPx}px`,
+              }}
+              className={`max-w-full bg-transparent text-center font-serif font-black pb-1.5 px-2 border-b-2 focus:outline-none transition-[width,font-size] duration-150 leading-tight ${
+                certTheme === 'ivory'
+                  ? 'text-[#0E1E40] border-amber-600/80 focus:border-amber-700'
+                  : 'text-amber-300 border-amber-400/70 focus:border-amber-300'
+              }`}
+            />
           </div>
 
           <p className="print:hidden text-[11px] text-slate-400 mb-6 italic">
-            (Ismingiz uzunligiga qarab ostki chiziq avtomatik kengayadi • O&apos;zgartirish uchun ustiga bosing)
+            (Ism uzunligiga mos ravishda o&apos;lcham va ostki chiziq avtomatik moslashadi • O&apos;zgartirish uchun bosing)
           </p>
 
           {/* Achievement Description */}
@@ -383,13 +406,12 @@ export default function CertificateModal({
             </div>
           </div>
 
-          {/* Prominent Large Signatures & Verification Grid */}
+          {/* Signatures & Verification Grid */}
           <div
             className={`grid grid-cols-1 sm:grid-cols-3 items-end gap-6 max-w-2xl mx-auto pt-5 border-t ${
               certTheme === 'ivory' ? 'border-amber-300' : 'border-slate-800'
             }`}
           >
-            {/* Signature 1: Academic Director */}
             <div className="flex flex-col items-center">
               <div className="h-16 sm:h-20 flex items-end justify-center mb-1">
                 <img
@@ -416,7 +438,6 @@ export default function CertificateModal({
               </div>
             </div>
 
-            {/* Central Verification Badge */}
             <div className="flex flex-col items-center justify-center">
               <div
                 className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-md mb-1 border ${
@@ -436,7 +457,6 @@ export default function CertificateModal({
               </span>
             </div>
 
-            {/* Signature 2: Chief Assessment Officer */}
             <div className="flex flex-col items-center">
               <div className="h-16 sm:h-20 flex items-end justify-center mb-1">
                 <img
@@ -464,7 +484,6 @@ export default function CertificateModal({
             </div>
           </div>
 
-          {/* Footer Meta */}
           <div className={`mt-6 text-[11px] ${certTheme === 'ivory' ? 'text-slate-500' : 'text-slate-400'}`}>
             Issue Date:{' '}
             <strong className={certTheme === 'ivory' ? 'text-slate-800' : 'text-slate-200'}>

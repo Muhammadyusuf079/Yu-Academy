@@ -57,7 +57,7 @@ export const metadata: Metadata = {
       '1500+ SAT va 8.5 IELTS natijasiga erishish uchun rasmiy College Board va British Council imtihon simulyatori.',
     images: [
       {
-        url: '/icons/yu-reader-512.png?v=5',
+        url: '/icons/yu-reader-512.png?v=6',
         width: 512,
         height: 512,
         alt: 'YU Academy Logo',
@@ -66,23 +66,23 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'YU Academy - 2026 Digital SAT & IELTS Platform',
+    title: 'YU Academy - Digital SAT & IELTS Platform',
     description: '1500+ SAT va 8.5 IELTS rasmiy simulyatori va savollar banki.',
-    images: ['/icons/yu-reader-512.png?v=5'],
+    images: ['/icons/yu-reader-512.png?v=6'],
   },
   icons: {
     icon: [
-      { url: '/icons/yu-reader-32.png?v=5', sizes: '32x32', type: 'image/png' },
-      { url: '/icons/yu-reader-192.png?v=5', sizes: '192x192', type: 'image/png' },
-      { url: '/icons/yu-reader.svg?v=5', type: 'image/svg+xml' },
-      { url: '/favicon.ico?v=5', sizes: 'any' },
+      { url: '/icons/yu-reader.svg?v=6', type: 'image/svg+xml' },
+      { url: '/icons/yu-reader-32.png?v=6', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/yu-reader-192.png?v=6', sizes: '192x192', type: 'image/png' },
+      { url: '/favicon.ico?v=6', sizes: 'any' },
     ],
-    shortcut: ['/icons/yu-reader-32.png?v=5'],
+    shortcut: ['/icons/yu-reader.svg?v=6'],
     apple: [
-      { url: '/icons/yu-reader-apple.png?v=5', sizes: '180x180' },
+      { url: '/icons/yu-reader-apple.png?v=6', sizes: '180x180' },
     ],
   },
-  manifest: '/manifest.json?v=5',
+  manifest: '/manifest.json?v=6',
   robots: {
     index: true,
     follow: true,
@@ -132,6 +132,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+        <link
+          rel="icon"
+          type="image/svg+xml"
+          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='18' r='7' fill='%230E1E40'/%3E%3Cpath d='M20 33c2-6 7-8 12-8s10 2 12 8z' fill='%230E1E40'/%3E%3Cpath d='M32 30c-5-2-10-3-16-1l2 18c5-2 10-1 14 2 4-3 9-4 14-2l2-18c-6-2-11-1-16 1z' fill='%230E1E40' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='17' cy='38' r='3' fill='%230E1E40' stroke='%23ffffff' stroke-width='1.5'/%3E%3Ccircle cx='47' cy='38' r='3' fill='%230E1E40' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E"
+        />
         <SeoSchema />
       </head>
       <body className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased font-sans selection:bg-cyan-500/30 selection:text-cyan-800 dark:selection:text-cyan-200 transition-colors duration-200">
