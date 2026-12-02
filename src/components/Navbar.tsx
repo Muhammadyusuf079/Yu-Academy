@@ -304,10 +304,10 @@ export default function Navbar({
             </Link>
 
             <Link
-              href="/tests?exam=sat_math"
+              href="/sat"
               onClick={handleNavClick}
               className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap ${
-                pathname === '/tests'
+                pathname === '/sat' || pathname === '/tests'
                   ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold'
                   : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
               }`}
@@ -778,7 +778,7 @@ export default function Navbar({
               </Link>
 
               <Link
-                href="/tests?exam=sat_math"
+                href="/sat"
                 onClick={handleNavClick}
                 className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
               >

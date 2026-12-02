@@ -200,16 +200,16 @@ export default function IeltsPage() {
           </div>
         </section>
 
-        {/* Expanded Cambridge IELTS Mock Suite (18 Distinct Instant-Launch Sims + 2,500+ Catalog) */}
+        {/* Expanded Cambridge IELTS Mock Suite (15 Distinct Instant-Launch Sims + 3,000+ Catalog) */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
           <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <span className="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25">
-                  Cambridge 14–20 • 820+ Unikal IELTS Savol
+                  Cambridge 14–20 • 1,600+ Unikal IELTS Savol (1,200+ Reading)
                 </span>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2">
-                  Tezkor IELTS Mock Testlar To&apos;plami (Har biri alohida savollar bilan)
+                  Tezkor IELTS Mock Testlar To&apos;plami (Har biri alohida matn va savollar bilan)
                 </h2>
               </div>
 
@@ -218,7 +218,7 @@ export default function IeltsPage() {
                 onClick={() => sound.playClick()}
                 className="px-5 py-2.5 rounded-full bg-[#0E1E40] dark:bg-emerald-500 text-white dark:text-slate-950 font-black text-xs inline-flex items-center gap-1.5 hover:brightness-110 transition-all shadow-md"
               >
-                <span>Barcha 2,500+ IELTS Testlari</span>
+                <span>Barcha 3,000+ IELTS Testlari</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -229,14 +229,17 @@ export default function IeltsPage() {
                 { pkg: 'ielts-reading-pkg-2', badge: 'Reading #2', title: 'Cambridge 19 Academic Reading #2', meta: '40 savol • Neuroplasticity & Roman Concrete • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
                 { pkg: 'ielts-reading-pkg-3', badge: 'Reading #3', title: 'Cambridge 18 Deep Reading Passage #3', meta: '40 savol • Hydrothermal Vents & Sonar • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
                 { pkg: 'ielts-reading-pkg-4', badge: 'Reading #4', title: 'Band 9.0 Extreme Inference Reading #4', meta: '40 savol • Blue Carbon & Solid-State Batteries • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
+                { pkg: 'ielts-reading-pkg-5', badge: 'Reading #5', title: 'Cambridge 20 Mixed Extreme Mock #5', meta: '40 savol • Epigenetics & Quechua Grammar • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
+                { pkg: 'ielts-reading-pkg-6', badge: 'Reading #6', title: 'Cambridge 20 Bioluminescence & Silk Road #6', meta: '40 savol • Deep-Pelagic Squid & TFNG • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
+                { pkg: 'ielts-reading-pkg-7', badge: 'Reading #7', title: 'Cambridge 19 Permafrost & Wind Turbines #7', meta: '40 savol • Headings & Summary Completion • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
+                { pkg: 'ielts-reading-pkg-8', badge: 'Reading #8', title: 'Cambridge 18 Cuneiform & Desert Badgirs #8', meta: '40 savol • Ancient Architecture & Chronobiology • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
+                { pkg: 'ielts-reading-pkg-9', badge: 'Reading #9', title: 'Cambridge 17 Amazon Biochar & Lake Vostok #9', meta: '40 savol • Graphene Membranes & Inference • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
                 { pkg: 'ielts-listening-pkg-1', badge: 'Listening #1', title: 'Cambridge IELTS Audio Distractor Mock #1', meta: '40 savol • Sections 1–4 Audio + Transcript • 35 daq', color: 'border-emerald-500/30 hover:border-emerald-500' },
                 { pkg: 'ielts-listening-pkg-2', badge: 'Listening #2', title: 'Cambridge 19 University Lab Audio Mock #2', meta: '40 savol • Research Tutorials & Lectures • 35 daq', color: 'border-emerald-500/30 hover:border-emerald-500' },
                 { pkg: 'ielts-listening-pkg-3', badge: 'Listening #3', title: 'Academic Listening Multi-Change Trap #3', meta: '40 savol • Campus & Bio-Acoustics Audio • 35 daq', color: 'border-emerald-500/30 hover:border-emerald-500' },
                 { pkg: 'ielts-listening-pkg-4', badge: 'Listening #4', title: 'Cambridge Band 8.5 Listening Marathon #4', meta: '40 savol • Peatland & Housing Traps • 35 daq', color: 'border-emerald-500/30 hover:border-emerald-500' },
                 { pkg: 'ielts-writing-pkg-1', badge: 'Writing #1', title: 'Writing Task 1 & 2 Band 9 Coherence Drill #1', meta: '15 qiyin savol • Hedging & Inversion • 45 daq', color: 'border-purple-500/30 hover:border-purple-500' },
                 { pkg: 'ielts-writing-pkg-2', badge: 'Writing #2', title: 'Nominalization & Academic Essay Syntax #2', meta: '15 qiyin savol • Band 9 Structures • 45 daq', color: 'border-purple-500/30 hover:border-purple-500' },
-                { pkg: 'ielts-writing-pkg-3', badge: 'Writing #3', title: 'Task 1 Trend Data & Precision Collocations #3', meta: '15 qiyin savol • Mandative Subjunctive • 45 daq', color: 'border-purple-500/30 hover:border-purple-500' },
-                { pkg: 'ielts-reading-pkg-5', badge: 'Reading #5', title: 'Cambridge 20 Mixed Extreme Mock #5', meta: '40 savol • Epigenetics & Quechua Grammar • 60 daq', color: 'border-amber-500/30 hover:border-amber-500' },
               ].map((item) => (
                 <Link
                   key={item.pkg}

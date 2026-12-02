@@ -180,7 +180,7 @@ export default function HomePage() {
             {/* Call-to-action & Live Student Counter row (SAT & IELTS Separated) */}
             <div className="topqir-cta-social-row">
               <Link
-                href="/tests?exam=sat_math"
+                href="/sat"
                 onClick={() => sound.playClick()}
                 className="btn-topqir-white-pill"
               >

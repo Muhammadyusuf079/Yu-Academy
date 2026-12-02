@@ -115,6 +115,150 @@ const READING_TOPICS = [
     trap: 'sodium-ion stationary batteries already power supersonic transatlantic passenger jets',
     unmentioned: 'shareholder dividend payouts announced by European automakers',
   },
+  {
+    title: 'Bioluminescent Symbiosis in Deep-Pelagic Squid',
+    finding: 'Hawaiian bobtail squid selectively culture Vibrio fischeri bacteria inside light-organ crypts to emit downward counter-illumination matching starlit ocean surface brightness',
+    trap: 'bioluminescent organs generate intense ultraviolet heat beams to boil benthic prey',
+    unmentioned: 'aquarium admission fees charged by Hawaiian coastal visitor centers',
+  },
+  {
+    title: 'Silk Road Caravanserais & Overland Trade Credit',
+    finding: 'standardized fortified roadside inns spaced one day’s camel march apart stabilized long-distance bullion exchange and facilitated multi-currency promissory notes',
+    trap: 'caravanserai architects banned all non-military merchants from storing textiles indoors',
+    unmentioned: 'modern highway tollbooth revenue along Central Asian expressways',
+  },
+  {
+    title: 'Permafrost Microbiome Methane Oxidation in Siberia',
+    finding: 'well-drained upland cryosols host methanotrophic bacteria capable of consuming up to half of thawing subsurface methane before it reaches the atmosphere',
+    trap: 'arctic soil bacteria convert atmospheric nitrogen directly into frozen basalt',
+    unmentioned: 'icebreaker fuel subsidies approved by polar shipping syndicates',
+  },
+  {
+    title: 'Kinetic Wind Turbine Blade Recyclability via Thermoplastic Resins',
+    finding: 'infusing glass-fiber rotor spars with reversible acrylic Elium resin enables chemical depolymerization at end-of-life without shredding composite fibers into landfill',
+    trap: 'conventional thermoset epoxy blades naturally dissolve in rainwater within five summers',
+    unmentioned: 'employee pension policies at North Sea turbine manufacturing plants',
+  },
+  {
+    title: 'Mesopotamian Cuneiform Accounting Tablets of Ur',
+    finding: 'unfired clay ledger tablets from Third Dynasty temple workshops tracked barley rations, wool yields, and labor absences with balanced debit-credit tallies',
+    trap: 'cuneiform scribes engraved daily grain inventories exclusively onto solid gold sheets',
+    unmentioned: 'tourist gift shop replicas sold outside European antiquities wings',
+  },
+  {
+    title: 'Chronobiology & Circannual Hibernation in Arctic Ground Squirrels',
+    finding: 'endogenous hypothalamic clocks trigger metabolic torpor bouts dropping core body temperature below freezing while reversible tau phosphorylation protects neuronal synapses',
+    trap: 'hibernating squirrels maintain constant running speeds underground throughout January',
+    unmentioned: 'veterinary licensing quotas for suburban wildlife sanctuaries',
+  },
+  {
+    title: 'Atmospheric Rivers & Orographic Precipitation Extremes',
+    finding: 'narrow tropospheric water-vapor plumes colliding perpendicularly with coastal mountain ranges dump half of California’s annual reservoir inflow during brief winter storms',
+    trap: 'atmospheric rivers form exclusively over flat continental desert basins in July',
+    unmentioned: 'umbrella manufacturing exports from East Asian textile zones',
+  },
+  {
+    title: 'Architectural Passive Cooling in Desert Windcatchers (Badgirs)',
+    finding: 'tall masonry towers oriented toward prevailing breezes channel cooler upper air downward over subterranean water qanats, dropping indoor room temperatures by 9°C without electricity',
+    trap: 'historic desert badgirs relied on high-pressure freon compressors inside mud roofs',
+    unmentioned: 'hotel minibar pricing during summer architectural heritage tours',
+  },
+  {
+    title: 'Phonological Working Memory & Second-Language Vocabulary Acquisition',
+    finding: 'nonword repetition span strongly predicts how rapidly adult learners consolidate unfamiliar phoneme sequences during early immersion before semantic syntax matures',
+    trap: 'adult language learners cannot retain new vocabulary after age twenty-two',
+    unmentioned: 'printing costs of pocket bilingual dictionaries in bookstores',
+  },
+  {
+    title: 'Coral Reef Acoustic Enrichment & Larval Settlement',
+    finding: 'underwater loudspeakers broadcasting healthy reef snapping-shrimp soundscapes doubled pelagic coral-fish larval recruitment onto degraded limestone patches',
+    trap: 'loud shipping-lane sonar increases juvenile coral calcification rates threefold',
+    unmentioned: 'luxury yacht mooring taxes across South Pacific marinas',
+  },
+  {
+    title: 'Renaissance Tempera Egg-Binder Chemistry & Pigment Aging',
+    finding: 'egg-yolk lipoproteins form hydrophobic protective shells around unstable lead-white grains, delaying humidity-driven saponification flaking compared with pure linseed oil',
+    trap: 'fifteenth-century Florentine panel painters refused to use mineral pigments',
+    unmentioned: 'auction house buyer premiums during 2024 Old Masters sales',
+  },
+  {
+    title: 'Autonomous Swarm Robotics in Search-and-Rescue Rubble',
+    finding: 'decentralized ultra-wideband ranging lets centimeter-scale legged robots map collapsed concrete voids collaboratively even when central GPS signals are completely blocked',
+    trap: 'micro-robots require continuous satellite fiber-optic cables tethered to helicopters',
+    unmentioned: 'patent litigation attorney fees among defense contractors',
+  },
+  {
+    title: 'Amazonian Terra Preta Biochar Soil Fertility',
+    finding: 'pre-Columbian horticulturalists incorporated low-temperature charcoal, bone phosphates, and ceramic sherds into acidic rainforest oxisols, sustaining nutrient-retaining dark earths for centuries',
+    trap: 'slash-and-burn ash deposits retain full fertility permanently without charcoal amendments',
+    unmentioned: 'airfare discounts for botanical tourists visiting Manaus',
+  },
+  {
+    title: 'Subglacial Lake Vostok Microbial Isolation & Chemoautotrophy',
+    finding: 'drilling accretion ice four kilometers beneath East Antarctica revealed psychrophilic chemolithoautotrophs sustained by tectonic rock-flour redox reactions after fifteen million years of sealing',
+    trap: 'subglacial waters under Antarctica boil continuously due to shallow atmospheric pressure',
+    unmentioned: 'passport customs delays at Southern Hemisphere airfields',
+  },
+  {
+    title: 'Behavioral Nudge Architecture in Municipal Recycling Programs',
+    finding: 'color-coded transparent sorting bins paired with localized neighborhood feedback cards raised pure paper recovery by 29% more reliably than punitive municipal fines',
+    trap: 'doubling administrative landfill fines eliminated household sorting errors overnight',
+    unmentioned: 'uniform tailoring contracts for municipal sanitation supervisors',
+  },
+  {
+    title: 'Graphene Oxide Membranes for Selective Ion Sieving',
+    finding: 'cross-linked laminar graphene-oxide nanosheets restrict interlayer capillary swelling in water to 9 angstroms, blocking hydrated heavy-metal salts while passing pure water rapidly',
+    trap: 'unmodified raw graphene sheets dissolve into harmless table salt upon seawater contact',
+    unmentioned: 'cafeteria menu prices at European nanotechnology institutes',
+  },
+  {
+    title: 'Norse Clinker-Built Longship Hydrodynamics & Oak Joinery',
+    finding: 'radially split green oak planks overlapping via iron rivets flex elastically across North Atlantic swells, dissipating wave-slamming stress without snapping the shallow keel',
+    trap: 'Viking shipbuilders cast solid granite hulls incapable of entering shallow estuaries',
+    unmentioned: 'ticket sales for Scandinavian maritime reenactment parades',
+  },
+  {
+    title: 'Pollinator Decline & Nocturnal Moth Flora Networks',
+    finding: 'infrared field cameras proved night-flying geometrid moths visit nearly one-third of wildflower species overlooked by daytime bee surveys, buffering pollen networks under heat stress',
+    trap: 'nocturnal moths avoid flowering meadows entirely whenever moonlight is present',
+    unmentioned: 'honey jar glass-bottling tariffs in supermarket chains',
+  },
+  {
+    title: 'Urban Sponge-City Permeable Pavements & Stormwater Attenuation',
+    finding: 'porous concrete sub-bases linked to sunken bioswales slowed peak flash-flood runoff volumes by 58% across dense Asian districts during monsoon cloudbursts',
+    trap: 'impervious asphalt highways absorb twice as much monsoon rain as wetland parks',
+    unmentioned: 'bicycle helmet color preferences among suburban commuters',
+  },
+  {
+    title: 'Tidal Lagoon Gravity Turbines vs Offshore Pile Arrays',
+    finding: 'predictable lunar gravitational cycles allow coastal tidal barrages to schedule baseload electricity output years ahead, offsetting erratic wind-speed troughs',
+    trap: 'oceanic tides reverse direction randomly every thirty-two minutes depending on cloud cover',
+    unmentioned: 'cruise ship buffet staffing schedules in northern harbors',
+  },
+  {
+    title: 'Cognitive Offloading in GPS Wayfinding & Hippocampal Grid Cells',
+    finding: 'fMRI navigation trials showed drivers following turn-by-turn voice prompts exhibited muted entorhinal spatial-map activation compared with self-guided paper-map navigators',
+    trap: 'daily GPS dependency enlarges hippocampal spatial volume by forty percent within a week',
+    unmentioned: 'smartphone screen protector warranty policies in retail stores',
+  },
+  {
+    title: 'Precision Fermentation of Casein Proteins Without Livestock',
+    finding: 'genetically tuned yeast bioreactors synthesize identical micellar dairy caseins using 85% less freshwater and land area than conventional pasture-grazing herds',
+    trap: 'yeast fermentation produces metallic copper ingots rather than edible food proteins',
+    unmentioned: 'cheese packaging cardboard colors preferred by gourmet shoppers',
+  },
+  {
+    title: 'Paleolithic Ochre Processing Workshops in Southern Africa',
+    finding: '100,000-year-old abalone-shell mixing kits coated with crushed hematite, bone marrow fat, and quartz grit demonstrate early planned pigment chemistry',
+    trap: 'prehistoric ochre workshops relied on electric rotary kilns powered by coal seams',
+    unmentioned: 'souvenir postcard sales at archaeological heritage gates',
+  },
+  {
+    title: 'Fiscal Decentralization & Municipal Transit Infrastructure',
+    finding: 'cities retaining dedicated local property-value capture revenues completed light-rail extensions 38% faster than municipalities wholly reliant on unpredictable central grants',
+    trap: 'abolishing local transit budgets guarantees automatic subway expansion every spring',
+    unmentioned: 'advertising billboard font sizes inside suburban train stations',
+  },
 ];
 
 const LISTENING_SCENARIOS = [
@@ -302,13 +446,13 @@ export function generateExpandedIeltsQuestions(): {
   const listening: Question[] = [];
   const writing: Question[] = [];
 
-  // 1. Expand Reading -> 18 topics * 5 distinct question angles * 3 difficulty variants = 270 unique Reading items!
-  const years = ['Cambridge IELTS 18', 'Cambridge IELTS 19', 'Cambridge IELTS 20 Official Simulation'];
-  for (let pass = 0; pass < 3; pass++) {
+  // 1. Expand Reading -> 42 topics * 7 distinct question angles * 4 Cambridge passes = 1,176 unique Reading items!
+  const years = ['Cambridge IELTS 17', 'Cambridge IELTS 18', 'Cambridge IELTS 19', 'Cambridge IELTS 20 Official Simulation'];
+  for (let pass = 0; pass < 4; pass++) {
     READING_TOPICS.forEach((t, idx) => {
       const passageNum = ((idx % 3) + 1) as 1 | 2 | 3;
-      const baseContext = `PASSAGE (${t.title} — Study Cohort ${pass + 1}):\nRecent peer-reviewed investigations into ${t.title.toLowerCase()} establish that ${t.finding}. Critics had earlier hypothesized that ${t.trap}, yet high-resolution longitudinal records contradicted that simplified view.`;
-      const diffBand = pass === 0 ? 'Band 8.0' : pass === 1 ? 'Band 8.5' : 'Band 9.0';
+      const baseContext = `PASSAGE (${t.title} — Study Cohort ${pass + 1}):\nRecent peer-reviewed investigations into ${t.title.toLowerCase()} establish that ${t.finding}. Critics had earlier hypothesized that ${t.trap}, yet high-resolution longitudinal records contradicted that simplified view, underscoring how methodological precision reshapes modern scientific consensus.`;
+      const diffBand = pass === 0 ? 'Band 7.5' : pass === 1 ? 'Band 8.0' : pass === 2 ? 'Band 8.5' : 'Band 9.0';
       const examSession = years[pass];
 
       // Q1: Core Mechanism / Inference
@@ -404,6 +548,50 @@ export function generateExpandedIeltsQuestions(): {
         correctIndex: 0,
         explanation: `Muallif avvalgi soddalashtirilgan qarashni keltirib, uni yangi ilmiy dalillar ("yet high-resolution longitudinal records contradicted...") bilan inkor qiladi.`,
         tags: ['Reading', 'Author Purpose', t.title],
+      });
+
+      // Q6: Matching Heading / Best Paragraph Title
+      reading.push({
+        id: `ielts-exp-r-${pass}-${idx}-6`,
+        exam: 'IELTS',
+        year: '2026',
+        examSession,
+        section: `Academic Reading: Passage ${passageNum}`,
+        passageNum,
+        difficulty: diffBand,
+        stimulus: baseContext,
+        question: `Which heading best summarizes the central idea of this paragraph on ${t.title}?`,
+        options: [
+          `Empirical revision of prior assumptions through longitudinal measurement`,
+          `Commercial profitability and consumer pricing regulations`,
+          `The complete abandonment of empirical testing in modern science`,
+          `Historical biographies of unrelated nineteenth-century explorers`,
+        ],
+        correctIndex: 0,
+        explanation: `Paragrafning asosiy mazmuni — yangi uzun muddatli kuzatuvlar avvalgi soddalashtirilgan qarashni qayta ko‘rib chiqishga olib kelganidir.`,
+        tags: ['Reading', 'Matching Headings', t.title],
+      });
+
+      // Q7: Summary Completion / Methodological Takeaway
+      reading.push({
+        id: `ielts-exp-r-${pass}-${idx}-7`,
+        exam: 'IELTS',
+        year: '2026',
+        examSession,
+        section: `Academic Reading: Passage ${passageNum}`,
+        passageNum,
+        difficulty: diffBand,
+        stimulus: baseContext,
+        question: `Complete the academic summary:\n"High-resolution data on ${t.title.toLowerCase()} demonstrates how _________ reshapes contemporary scientific agreement."`,
+        options: [
+          'methodological precision',
+          'arbitrary speculation',
+          'market deregulation',
+          'unverified folklore',
+        ],
+        correctIndex: 0,
+        explanation: `Matn oxiridagi "underscoring how methodological precision reshapes modern scientific consensus" jumlasidan to'g'ri ibora olinadi.`,
+        tags: ['Reading', 'Summary Completion', t.title],
       });
     });
   }

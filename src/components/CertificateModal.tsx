@@ -216,8 +216,18 @@ export default function CertificateModal({
     ctx.font = 'bold 26px monospace';
     ctx.fillText(percentile.slice(0, 26), canvas.width / 2 + 180, 702);
 
-    if (sig1) ctx.drawImage(sig1, 240, 770, 220, 100);
-    if (sig2) ctx.drawImage(sig2, 1140, 770, 220, 100);
+    if (!isIvory) {
+      // Subtle warm ivory signature plaques on Royal Dark background so ink is crisp across all browsers
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 253, 247, 0.94)';
+      drawRoundedRect(ctx, 220, 770, 260, 102, 16);
+      ctx.fill();
+      drawRoundedRect(ctx, 1120, 770, 260, 102, 16);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (sig1) ctx.drawImage(sig1, 240, 774, 220, 94);
+    if (sig2) ctx.drawImage(sig2, 1140, 774, 220, 94);
 
     ctx.strokeStyle = isIvory ? '#475569' : '#64748B';
     ctx.lineWidth = 2;
@@ -289,24 +299,24 @@ export default function CertificateModal({
       const canvas = await renderCertificateCanvas();
       const dataUrl = canvas.toDataURL('image/png');
 
-      // Print ONLY the crisp 1-page certificate image inside an isolated iframe (zero blank pages!)
+      // Print ONLY the crisp 1-page certificate image inside an isolated iframe after image decode
       const iframe = document.createElement('iframe');
       iframe.style.position = 'fixed';
       iframe.style.right = '0';
       iframe.style.bottom = '0';
-      iframe.style.width = '0';
-      iframe.style.height = '0';
+      iframe.style.width = '2px';
+      iframe.style.height = '2px';
+      iframe.style.opacity = '0.01';
+      iframe.style.pointerEvents = 'none';
       iframe.style.border = '0';
       document.body.appendChild(iframe);
 
       const doc = iframe.contentWindow?.document;
       if (doc && iframe.contentWindow) {
-        doc.open();
-        doc.write(
-          `<!doctype html><html><head><title>${cleanName} - YU Academy Certificate</title><style>@page{size:landscape;margin:0}html,body{margin:0;padding:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff}img{width:100vw;height:auto;max-height:100vh;object-fit:contain;display:block}</style></head><body><img src="${dataUrl}" /></body></html>`
-        );
-        doc.close();
-        setTimeout(() => {
+        let printed = false;
+        const triggerPrint = () => {
+          if (printed) return;
+          printed = true;
           try {
             iframe.contentWindow?.focus();
             iframe.contentWindow?.print();
@@ -315,10 +325,26 @@ export default function CertificateModal({
           }
           setTimeout(() => {
             try {
-              document.body.removeChild(iframe);
+              if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
             } catch {}
-          }, 2500);
-        }, 250);
+          }, 4000);
+        };
+
+        doc.open();
+        doc.write(
+          `<!doctype html><html><head><title>${cleanName} - YU Academy Certificate</title><style>@page{size:landscape;margin:0}html,body{margin:0;padding:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:#fff}img{width:100vw;height:auto;max-height:100vh;object-fit:contain;display:block}</style></head><body><img id="yu-cert-img" src="${dataUrl}" /></body></html>`
+        );
+        doc.close();
+
+        const imgEl = doc.getElementById('yu-cert-img') as HTMLImageElement | null;
+        if (imgEl && !imgEl.complete) {
+          imgEl.onload = () => setTimeout(triggerPrint, 80);
+          imgEl.onerror = () => triggerPrint();
+          setTimeout(triggerPrint, 900);
+        } else {
+          setTimeout(triggerPrint, 120);
+        }
+        setStatusMsg('✓ Chop etish / PDF oynasi tayyorlandi');
       } else {
         window.print();
       }
@@ -351,7 +377,7 @@ export default function CertificateModal({
   };
 
   return (
-    <div className="certificate-modal-overlay fixed inset-0 z-[9999] overflow-y-auto bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200 pt-6 sm:pt-10 pb-12 px-3 sm:px-6">
+    <div className="certificate-modal-overlay active fixed inset-0 z-[100000] overflow-y-auto bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200 pt-6 sm:pt-10 pb-12 px-3 sm:px-6">
       <div className="certificate-dialog relative w-full max-w-4xl mx-auto bg-slate-900 border border-slate-700/80 rounded-3xl p-4 sm:p-7 shadow-2xl space-y-4">
         {/* Always-Visible Controls + Full Name Editor Bar */}
         <div className="cert-actions-bar print:hidden flex flex-col gap-3 pb-4 border-b border-slate-800">

@@ -95,6 +95,26 @@ const IELTS_READING_TOPICS = [
   'Cambridge 14 Academic: Soil Microbiomes & Sustainable Agricultural Yields',
   'Cambridge 13 Academic: Psychological Flow State & High Performance Athleticism',
   'Cambridge 13 Academic: The Linguistic Diversity of Endangered Indigenous Tongues',
+  'Cambridge 20 Academic: Bioluminescent Symbiosis in Deep-Pelagic Squid',
+  'Cambridge 20 Academic: Silk Road Caravanserais & Overland Trade Credit',
+  'Cambridge 20 Academic: Permafrost Microbiome Methane Oxidation in Siberia',
+  'Cambridge 20 Academic: Wind Turbine Blade Recyclability & Thermoplastic Resins',
+  'Cambridge 19 Academic: Mesopotamian Cuneiform Accounting Tablets of Ur',
+  'Cambridge 19 Academic: Circannual Hibernation in Arctic Ground Squirrels',
+  'Cambridge 19 Academic: Atmospheric Rivers & Orographic Precipitation Extremes',
+  'Cambridge 19 Academic: Architectural Passive Cooling in Desert Windcatchers',
+  'Cambridge 18 Academic: Phonological Working Memory in Vocabulary Acquisition',
+  'Cambridge 18 Academic: Coral Reef Acoustic Enrichment & Larval Settlement',
+  'Cambridge 18 Academic: Renaissance Tempera Egg-Binder Chemistry',
+  'Cambridge 18 Academic: Autonomous Swarm Robotics in Search-and-Rescue',
+  'Cambridge 17 Academic: Amazonian Terra Preta Biochar Soil Fertility',
+  'Cambridge 17 Academic: Subglacial Lake Vostok Microbial Chemoautotrophy',
+  'Cambridge 17 Academic: Behavioral Nudge Architecture in Municipal Recycling',
+  'Cambridge 17 Academic: Graphene Oxide Membranes for Selective Ion Sieving',
+  'Cambridge 16 Academic: Norse Clinker-Built Longship Hydrodynamics',
+  'Cambridge 16 Academic: Nocturnal Moth Pollinators & Flora Networks',
+  'Cambridge 16 Academic: Urban Sponge-City Permeable Pavements',
+  'Cambridge 15 Academic: Cognitive Offloading in GPS Navigation & Grid Cells',
 ];
 
 // 20 Cambridge IELTS Listening topics
@@ -168,10 +188,10 @@ export function generateAll5200MockTestPackages(): MockTestPackage[] {
     });
   }
 
-  // 3. Cambridge IELTS Academic Reading Packages: 1,000 tests
-  for (let i = 1; i <= 1000; i++) {
+  // 3. Cambridge IELTS Academic Reading Packages: 1,500 tests
+  for (let i = 1; i <= 1500; i++) {
     const topicIdx = (i - 1) % IELTS_READING_TOPICS.length;
-    const volNum = 19 - (i % 6);
+    const volNum = 20 - (i % 7);
     packages.push({
       id: `ielts-reading-pkg-${i}`,
       testNumber: packages.length + 1,
