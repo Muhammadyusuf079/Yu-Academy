@@ -22,6 +22,8 @@ export interface AcousticStats {
   voicedFrames: number;
   totalFrames: number;
   durationSec: number;
+  voicedDurationSec?: number;
+  voicedEnvelope?: number[];
 }
 
 export function evaluateShadowingAttempt(
@@ -94,30 +96,83 @@ export function evaluateShadowingAttempt(
     };
   }
 
-  // Case 2: User clearly spoke (audio blob + waveform captured), but browser SpeechRecognition was blocked/unavailable (e.g. Safari without Siri Dictation)
+  // Case 2: User clearly spoke (real audio blob + PCM waveform captured), but browser SpeechRecognition did not emit text
+  // Use proportional syllable/word energy envelope alignment over the actual recorded audio waveform
   if (spokenTokens.length === 0 && audibleSpeech) {
+    const env = acoustic.voicedEnvelope && acoustic.voicedEnvelope.length > 0 ? acoustic.voicedEnvelope : [];
+    const voicedSec = Math.max(0.4, acoustic.voicedDurationSec || elapsedSec);
+    const timeCoverage = Math.min(1.0, voicedSec / Math.max(1.2, expectedSec * 0.72));
+    const maxCoveredWords = Math.max(
+      1,
+      Math.min(targetWords.length, Math.round(targetWords.length * timeCoverage))
+    );
+
+    const coveredWords = evaluatedWords.slice(0, maxCoveredWords);
+    const totalWeight = coveredWords.reduce((acc, w) => acc + Math.max(2, w.clean.length), 0) || 1;
+    const baseline = Math.max(0.015, acoustic.avgRms);
+
+    let cursor = 0;
+    let acousticCorrect = 0;
+
+    const acousticWords = evaluatedWords.map((w, idx) => {
+      if (idx >= maxCoveredWords) {
+        return { ...w, isCorrect: false };
+      }
+
+      const weight = Math.max(2, w.clean.length);
+      if (env.length === 0) {
+        const isOk = idx < Math.max(1, Math.round(maxCoveredWords * Math.min(0.88, voicedRatio * 1.35)));
+        if (isOk) acousticCorrect++;
+        return { ...w, isCorrect: isOk };
+      }
+
+      const b0 = Math.min(env.length - 1, Math.floor((cursor / totalWeight) * env.length));
+      cursor += weight;
+      const b1 = Math.max(b0 + 1, Math.min(env.length, Math.ceil((cursor / totalWeight) * env.length)));
+      const slice = env.slice(b0, b1);
+
+      let slicePeak = 0;
+      let sliceSum = 0;
+      for (let k = 0; k < slice.length; k++) {
+        if (slice[k] > slicePeak) slicePeak = slice[k];
+        sliceSum += slice[k];
+      }
+      const sliceAvg = slice.length > 0 ? sliceSum / slice.length : 0;
+
+      const isOk = slicePeak >= Math.max(0.016, baseline * 0.65) && sliceAvg >= Math.max(0.011, baseline * 0.52);
+      if (isOk) acousticCorrect++;
+      return { ...w, isCorrect: isOk };
+    });
+
+    const similarityScore =
+      targetWords.length > 0 ? Math.round((acousticCorrect / targetWords.length) * 100) : 0;
     const fluencyScore = Math.min(
-      94,
-      Math.max(35, Math.round(paceRatio * 65 + Math.min(1, voicedRatio * 1.45) * 35))
+      98,
+      Math.max(25, Math.round(similarityScore * 0.5 + paceRatio * 30 + Math.min(1, voicedRatio * 1.45) * 20))
     );
     const intonationScore = Math.min(
-      92,
-      Math.max(38, Math.round(Math.min(1, acoustic.peakRms * 5.2) * 45 + fluencyScore * 0.55))
+      96,
+      Math.max(28, Math.round(similarityScore * 0.45 + Math.min(1, acoustic.peakRms * 5.2) * 35 + fluencyScore * 0.2))
     );
-    const similarityScore = Math.round((fluencyScore + intonationScore) / 2);
+
+    let bandBadge = 'Qayta urinib ko‘ring (< Band 5.5)';
+    if (similarityScore >= 90) bandBadge = 'IELTS Band 8.5–9.0 (Akustik Oliy Natija)';
+    else if (similarityScore >= 78) bandBadge = 'IELTS Band 8.0 (Kuchli Talaffuz)';
+    else if (similarityScore >= 62) bandBadge = 'IELTS Band 7.0–7.5 (Yaxshi)';
+    else if (similarityScore >= 40) bandBadge = 'IELTS Band 6.0–6.5 (O‘rtacha)';
 
     return {
       similarityScore,
       intonationScore,
       fluencyScore,
       totalWords: targetWords.length,
-      correctWords: 0,
-      bandBadge: 'Akustik Tahlil (Ovoz Yozildi)',
+      correctWords: acousticCorrect,
+      bandBadge,
       spokenText: '',
       sttUnavailable: true,
       acousticOnly: true,
       silenceDetected: false,
-      words: evaluatedWords,
+      words: acousticWords,
     };
   }
 

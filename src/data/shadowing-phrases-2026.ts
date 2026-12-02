@@ -10,14 +10,14 @@ export interface ShadowingPhrase {
 
 export const SHADOWING_CATEGORIES = [
   { id: 'all', label: 'Barchasi (205)', emoji: '📚' },
-  { id: 'ielts_tech', label: '🤖 Texnologiya & AI', emoji: '🤖' },
-  { id: 'ielts_edu', label: '🎓 Ta\'lim & Grantlar', emoji: '🎓' },
-  { id: 'ielts_env', label: '🌍 Ekologiya & Iqlim', emoji: '🌿' },
-  { id: 'ielts_soc', label: '🧠 Jamiyat & Nutq', emoji: '👥' },
-  { id: 'ielts_econ', label: '💼 Iqtisodiyot & Biznes', emoji: '💼' },
-  { id: 'sat_vocab', label: '📐 SAT Critical Reading', emoji: '📐' },
-  { id: 'ielts_speaking', label: '🗣️ IELTS Speaking Band 9.0', emoji: '🗣️' },
-  { id: 'ielts_science', label: '🔬 Fan & Biotibbiyot', emoji: '🔬' },
+  { id: 'ielts_tech', label: 'Texnologiya & AI', emoji: '🤖' },
+  { id: 'ielts_edu', label: 'Ta\'lim & Grantlar', emoji: '🎓' },
+  { id: 'ielts_env', label: 'Ekologiya & Iqlim', emoji: '🌍' },
+  { id: 'ielts_soc', label: 'Jamiyat & Nutq', emoji: '🧠' },
+  { id: 'ielts_econ', label: 'Iqtisodiyot & Biznes', emoji: '💼' },
+  { id: 'sat_vocab', label: 'SAT Critical Reading', emoji: '📐' },
+  { id: 'ielts_speaking', label: 'IELTS Speaking Band 9.0', emoji: '🗣️' },
+  { id: 'ielts_science', label: 'Fan & Biotibbiyot', emoji: '🔬' },
 ];
 
 export const SHADOWING_PHRASES_2026: ShadowingPhrase[] = [

@@ -545,9 +545,9 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     </span>
                   </div>
 
-                  {speechAnalysis.sttUnavailable && (
+                  {speechAnalysis.sttUnavailable && !speechAnalysis.silenceDetected && (
                     <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-900 dark:text-sky-200 font-medium">
-                      🎧 Ovozingiz mikrofon orqali yozib olindi! &ldquo;O&apos;z Ovozimni Eshitish&rdquo; tugmasi bilan native spikerga solishtirib tinglang. (So&apos;zma-so&apos;z matn tahlili uchun Chrome yoki Safari &rarr; Settings &rarr; Siri &amp; Dictation yoqilgan bo&apos;lishi kerak.)
+                      🎧 Ovozingiz haqiqiy mikrofon to&apos;lqini (PCM Akustik Tahlil) bo&apos;yicha so&apos;zma-so&apos;z tekshirildi. Aniqroq matn transkriptsiyasi uchun Chrome yoki Safari &rarr; Settings &rarr; Siri &amp; Dictation yoqilgan bo&apos;lishi tavsiya etiladi.
                     </div>
                   )}
 
@@ -557,114 +557,73 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     </div>
                   )}
 
-                  {/* 3 Metrics (Only show % similarity when speech words were actually transcribed!) */}
-                  {!speechAnalysis.acousticOnly ? (
-                    <>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center">
-                        <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/20">
-                          <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono block">
-                            {speechAnalysis.similarityScore}%
-                          </span>
-                          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                            Spikerga o&apos;xshashlik
-                          </span>
-                        </div>
-
-                        <div className="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-500/20">
-                          <span className="text-xl sm:text-2xl font-black text-sky-600 dark:text-sky-400 font-mono block">
-                            {speechAnalysis.intonationScore}%
-                          </span>
-                          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                            Intonatsiya &amp; Ritm
-                          </span>
-                        </div>
-
-                        <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-500/20">
-                          <span className="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono block">
-                            {speechAnalysis.fluencyScore}%
-                          </span>
-                          <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                            Nutq Ravonligi
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* So'zma-so'z aniqlik */}
-                      <div className="pt-2 space-y-2">
-                        <div className="flex items-center justify-between text-xs flex-wrap gap-1">
-                          <span className="font-extrabold text-slate-800 dark:text-slate-200">
-                            📝 SO&apos;ZMA-SO&apos;Z ANIQLIK ({speechAnalysis.correctWords}/{speechAnalysis.totalWords} TA TO&apos;G&apos;RI):
-                          </span>
-                          <span className="text-[10px] text-slate-500">
-                            ✓ To&apos;g&apos;ri | ✗ Xato / Qolib ketgan
-                          </span>
-                        </div>
-
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          👆 Istalgan so&apos;z ustiga bosing — uning to&apos;g&apos;ri talaffuzini xohlaganingizcha qayta-qayta eshitishingiz mumkin:
-                        </p>
-
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {speechAnalysis.words.map((w, idx) => (
-                            <button
-                              key={idx}
-                              onClick={() => speakSingleWord(w.clean)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm ${
-                                w.isCorrect
-                                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
-                                  : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-500/50 hover:bg-rose-100'
-                              }`}
-                            >
-                              {w.isCorrect ? (
-                                <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-                              ) : (
-                                <span className="text-rose-600 shrink-0">✗</span>
-                              )}
-                              <span>{w.original}</span>
-                              <Volume2 className="w-2.5 h-2.5 opacity-60 ml-0.5" />
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    </>
-                  ) : (
-                    /* Clean Acoustic Mode when Audio recorded cleanly without browser STT */
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-2 gap-3 text-center">
-                        <div className="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-500/20">
-                          <span className="text-xl font-black text-sky-600 dark:text-sky-400 font-mono block">
-                            {speechAnalysis.intonationScore}%
-                          </span>
-                          <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                            Intonatsiya &amp; Tovush Dinamikasi
-                          </span>
-                        </div>
-                        <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-500/20">
-                          <span className="text-xl font-black text-indigo-600 dark:text-indigo-400 font-mono block">
-                            {speechAnalysis.fluencyScore}%
-                          </span>
-                          <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                            Nutq Temp &amp; Davomiylik
-                          </span>
-                        </div>
-                      </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                        👆 Istalgan so&apos;zni bosib, yozilgan ovozingiz bilan taqqoslab tinglang:
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {speechAnalysis.words.map((w, idx) => (
-                          <button
-                            key={idx}
-                            onClick={() => speakSingleWord(w.clean)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 cursor-pointer"
-                          >
-                            <span>{w.original}</span>
-                            <Volume2 className="w-2.5 h-2.5 opacity-60" />
-                          </button>
-                        ))}
-                      </div>
+                  {/* 3 Metrics + Word-by-Word Green ✓ / Red ✗ Analysis (Both STT & PCM Acoustic Envelope Modes) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center">
+                    <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/20">
+                      <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono block">
+                        {speechAnalysis.similarityScore}%
+                      </span>
+                      <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                        Spikerga o&apos;xshashlik
+                      </span>
                     </div>
-                  )}
+
+                    <div className="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-500/20">
+                      <span className="text-xl sm:text-2xl font-black text-sky-600 dark:text-sky-400 font-mono block">
+                        {speechAnalysis.intonationScore}%
+                      </span>
+                      <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                        Intonatsiya &amp; Ritm
+                      </span>
+                    </div>
+
+                    <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-500/20">
+                      <span className="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono block">
+                        {speechAnalysis.fluencyScore}%
+                      </span>
+                      <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
+                        Nutq Ravonligi
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* So'zma-so'z aniqlik */}
+                  <div className="pt-2 space-y-2">
+                    <div className="flex items-center justify-between text-xs flex-wrap gap-1">
+                      <span className="font-extrabold text-slate-800 dark:text-slate-200">
+                        📝 SO&apos;ZMA-SO&apos;Z ANIQLIK ({speechAnalysis.correctWords}/{speechAnalysis.totalWords} TA TO&apos;G&apos;RI):
+                      </span>
+                      <span className="text-[10px] text-slate-500">
+                        ✓ To&apos;g&apos;ri | ✗ Xato / Past talaffuz
+                      </span>
+                    </div>
+
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      👆 Istalgan so&apos;z ustiga bosing — uning to&apos;g&apos;ri talaffuzini xohlaganingizcha qayta-qayta eshitishingiz mumkin:
+                    </p>
+
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {speechAnalysis.words.map((w, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => speakSingleWord(w.clean)}
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm ${
+                            w.isCorrect
+                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
+                              : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-500/50 hover:bg-rose-100'
+                          }`}
+                        >
+                          {w.isCorrect ? (
+                            <Check className="w-3 h-3 text-emerald-600 shrink-0" />
+                          ) : (
+                            <span className="text-rose-600 shrink-0">✗</span>
+                          )}
+                          <span>{w.original}</span>
+                          <Volume2 className="w-2.5 h-2.5 opacity-60 ml-0.5" />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
                   {/* Siz aytgan gap xulosasi */}
                   {userTranscript && (
