@@ -108,6 +108,11 @@ function TestsPageContent() {
   useEffect(() => {
     const examParam = searchParams.get('exam');
     const pkgParam = searchParams.get('pkg');
+    const catalogParam = searchParams.get('catalog');
+
+    if (catalogParam === '1' || catalogParam === 'true') {
+      setShowPackageCatalog(true);
+    }
 
     if (pkgParam) {
       handleSwitchPackage(pkgParam);
@@ -1067,6 +1072,31 @@ function TestsPageContent() {
         ) : (
           /* Active Examination Workspace (2-Column Interface) */
           <div className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Prominent Separated Certificate Databases Quick Strip (6,200+ Mock Tests) */}
+            {!showPackageCatalog && (
+              <div className="col-span-1 lg:col-span-12 rounded-2xl bg-gradient-to-r from-[#0E1E40] via-[#18315c] to-[#0E1E40] text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span className="px-2.5 py-1 rounded-full bg-cyan-400 text-slate-950 font-black">
+                    {allPackages.length.toLocaleString()}+ {tx('Alohida Testlar', 'Отдельных тестов', 'Separated Tests')}
+                  </span>
+                  <span className="text-slate-200 font-semibold">
+                    {tx(
+                      `SAT (${(separatedDBs.sat_math.length + separatedDBs.sat_rw.length).toLocaleString()}) • IELTS (${(separatedDBs.ielts_reading.length + separatedDBs.ielts_listening.length + separatedDBs.ielts_writing.length).toLocaleString()}) • CEFR (${separatedDBs.cefr.length}) • TOEFL (${separatedDBs.toefl.length})`,
+                      `SAT (${(separatedDBs.sat_math.length + separatedDBs.sat_rw.length).toLocaleString()}) • IELTS (${(separatedDBs.ielts_reading.length + separatedDBs.ielts_listening.length + separatedDBs.ielts_writing.length).toLocaleString()}) • CEFR (${separatedDBs.cefr.length}) • TOEFL (${separatedDBs.toefl.length})`,
+                      `SAT (${(separatedDBs.sat_math.length + separatedDBs.sat_rw.length).toLocaleString()}) • IELTS (${(separatedDBs.ielts_reading.length + separatedDBs.ielts_listening.length + separatedDBs.ielts_writing.length).toLocaleString()}) • CEFR (${separatedDBs.cefr.length}) • TOEFL (${separatedDBs.toefl.length})`
+                    )}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => { sound.playClick(); setShowPackageCatalog(true); }}
+                  className="px-3.5 py-1.5 rounded-xl bg-white text-[#0E1E40] font-black text-xs hover:bg-cyan-300 transition-all cursor-pointer shrink-0"
+                >
+                  🗂️ {tx('6,200+ Testlarni Ochish / Tanlash', 'Открыть 6,200+ тестов', 'Browse All 6,200+ Tests')}
+                </button>
+              </div>
+            )}
+
             {/* Permanent Question Count & Direct Clickable Navigator */}
             <div className="col-span-1 lg:col-span-12 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -1148,7 +1178,7 @@ function TestsPageContent() {
                       Savol #{currentIdx + 1}
                     </span>
                     <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-[10px] font-black">
-                      🏆 ≤ 3 xato = +3,000 XP
+                      🏆 ≤ 3 xato = +350 XP
                     </span>
                   </div>
                   

@@ -729,22 +729,146 @@ function defaultBandForLevel(lvl?: string): string {
   }
 }
 
+const ESSENTIAL_CORE_WORDS: Array<[string, string, string, string, string, CertificateDictTrack, CefrLevel, string]> = [
+  ['world', '/wɜːld/', 'Ot (Noun)', 'Dunyo, jahon', 'The earth together with all countries and peoples.', 'cefr', 'A1', 'everyday'],
+  ['work', '/wɜːk/', 'Ot / Fe\'l', 'Ish, mehnat, ishlamoq', 'Activity involving mental or physical effort.', 'cefr', 'A1', 'everyday'],
+  ['time', '/taɪm/', 'Ot (Noun)', 'Vaqt, zamon', 'The indefinite continued progress of existence.', 'cefr', 'A1', 'everyday'],
+  ['water', '/ˈwɔːtər/', 'Ot (Noun)', 'Suv', 'A clear liquid essential for all forms of life.', 'cefr', 'A1', 'environment'],
+  ['people', '/ˈpiːpəl/', 'Ot (Noun)', 'Odamlar, xalq', 'Human beings in general or considered collectively.', 'cefr', 'A1', 'everyday'],
+  ['good', '/ɡʊd/', 'Sifat (Adjective)', 'Yaxshi, sifatli', 'To be desired or approved of; high standard.', 'cefr', 'A1', 'everyday'],
+  ['great', '/ɡreɪt/', 'Sifat (Adjective)', 'Buyuk, ajoyib, katta', 'Of an extent, amount, or intensity considerably above average.', 'cefr', 'A1', 'everyday'],
+  ['computer', '/kəmˈpjuːtər/', 'Ot (Noun)', 'Kompyuter', 'An electronic device for storing and processing data.', 'cefr', 'A1', 'technology'],
+  ['language', '/ˈlæŋɡwɪdʒ/', 'Ot (Noun)', 'Til, nutq', 'The principal method of human communication.', 'ielts', 'A2', 'academic'],
+  ['university', '/ˌjuːnɪˈvɜːsəti/', 'Ot (Noun)', 'Universitet, oliygoh', 'An institution of higher education and research.', 'ielts', 'A2', 'academic'],
+  ['future', '/ˈfjuːtʃər/', 'Ot / Sifat', 'Kelajak, istiqbol', 'The time or events that will exist after the present.', 'cefr', 'A2', 'everyday'],
+  ['success', '/səkˈses/', 'Ot (Noun)', 'Muvaffaqiyat, zafar', 'The accomplishment of an aim or purpose.', 'ielts', 'B1', 'academic'],
+  ['freedom', '/ˈfriːdəm/', 'Ot (Noun)', 'Erkinlik, ozodlik', 'The power or right to act, speak, or think freely.', 'sat', 'B1', 'law'],
+  ['economy', '/ɪˈkɒnəmi/', 'Ot (Noun)', 'Iqtisodiyot', 'The state of a country in terms of production and trade.', 'ielts', 'B2', 'business'],
+  ['society', '/səˈsaɪəti/', 'Ot (Noun)', 'Jamiyat', 'The aggregate of people living together in an ordered community.', 'ielts', 'B1', 'everyday'],
+  ['research', '/rɪˈsɜːtʃ/', 'Ot / Fe\'l', 'Tadqiqot, ilmiy izlanish', 'The systematic investigation into materials and sources.', 'toefl', 'B2', 'academic'],
+  ['science', '/ˈsaɪəns/', 'Ot (Noun)', 'Ilm-fan', 'Systematic study of the physical and natural world.', 'toefl', 'A2', 'science'],
+  ['important', '/ɪmˈpɔːtənt/', 'Sifat (Adjective)', 'Muhim, ahamiyatli', 'Of great significance or value.', 'cefr', 'A2', 'academic'],
+  ['different', '/ˈdɪfrənt/', 'Sifat (Adjective)', 'Turli xil, boshqacha', 'Not the same as another or each other.', 'cefr', 'A1', 'everyday'],
+  ['possible', '/ˈpɒsəbəl/', 'Sifat (Adjective)', 'Mumkin, ehtimoliy', 'Able to be done or achieved.', 'cefr', 'A2', 'academic'],
+  ['algorithm', '/ˈælɡərɪðəm/', 'Ot (Noun)', 'Algoritm, hisoblash qoidasi', 'A process or set of rules followed in calculations.', 'math', 'C1', 'technology'],
+  ['biology', '/baɪˈɒlədʒi/', 'Ot (Noun)', 'Biologiya', 'The scientific study of living organisms.', 'toefl', 'B1', 'science'],
+  ['chemistry', '/ˈkemɪstri/', 'Ot (Noun)', 'Kimyo', 'The branch of science studying substances and reactions.', 'toefl', 'B1', 'science'],
+  ['physics', '/ˈfɪzɪks/', 'Ot (Noun)', 'Fizika', 'The science of matter, energy, and their interactions.', 'math', 'B2', 'science'],
+  ['history', '/ˈhɪstəri/', 'Ot (Noun)', 'Tarix', 'The study of past events and human civilization.', 'sat', 'A2', 'arts'],
+  ['energy', '/ˈenədʒi/', 'Ot (Noun)', 'Energiya, quvvat', 'The strength and vitality required for sustained activity.', 'ielts', 'B1', 'environment'],
+  ['nature', '/ˈneɪtʃər/', 'Ot (Noun)', 'Tabiat', 'The phenomena of the physical world collectively.', 'cefr', 'A2', 'environment'],
+  ['environment', '/ɪnˈvaɪrənmənt/', 'Ot (Noun)', 'Atrof-muhit', 'The surroundings or conditions in which a person or plant lives.', 'ielts', 'B1', 'environment'],
+  ['climate', '/ˈklaɪmət/', 'Ot (Noun)', 'Iqlim', 'The weather conditions prevailing in an area over a long period.', 'ielts', 'B1', 'environment'],
+  ['country', '/ˈkʌntri/', 'Ot (Noun)', 'Mamlakat, davlat', 'A nation with its own government occupying a territory.', 'cefr', 'A1', 'everyday'],
+  ['city', '/ˈsɪti/', 'Ot (Noun)', 'Shahar', 'A large town or urban settlement.', 'cefr', 'A1', 'everyday'],
+  ['government', '/ˈɡʌvənmənt/', 'Ot (Noun)', 'Hukumat, davlat boshqaruvi', 'The governing body of a nation or state.', 'sat', 'B1', 'law'],
+  ['health', '/helθ/', 'Ot (Noun)', 'Salomatlik, sog‘liq', 'The state of being free from illness or injury.', 'cefr', 'A2', 'medicine'],
+  ['medicine', '/ˈmedɪsɪn/', 'Ot (Noun)', 'Tibbiyot, dori', 'The science or practice of diagnosis and treatment.', 'toefl', 'B1', 'medicine'],
+  ['memory', '/ˈmeməri/', 'Ot (Noun)', 'Xotira', 'The faculty by which the mind stores and remembers information.', 'sat', 'B1', 'psychology'],
+  ['music', '/ˈmjuːzɪk/', 'Ot (Noun)', 'Musiqa', 'Vocal or instrumental sounds combined in harmony.', 'cefr', 'A1', 'arts'],
+  ['money', '/ˈmʌni/', 'Ot (Noun)', 'Pul, mablag‘', 'A current medium of exchange in the form of coins and banknotes.', 'cefr', 'A1', 'business'],
+  ['market', '/ˈmɑːkɪt/', 'Ot (Noun)', 'Bozor', 'A regular gathering or commercial arena for buying and selling.', 'ielts', 'A2', 'business'],
+  ['leader', '/ˈliːdər/', 'Ot (Noun)', 'Yetakchi, rahbar', 'The person who leads or commands a group or nation.', 'sat', 'B1', 'business'],
+  ['library', '/ˈlaɪbrəri/', 'Ot (Noun)', 'Kutubxona', 'A building or room containing collections of books.', 'cefr', 'A1', 'academic'],
+  ['knowledge', '/ˈnɒlɪdʒ/', 'Ot (Noun)', 'Bilim, ma’rifat', 'Facts, information, and skills acquired through experience or education.', 'ielts', 'B1', 'academic'],
+  ['dream', '/driːm/', 'Ot / Fe\'l', 'Orzu, tush', 'A cherished aspiration, ambition, or ideal.', 'cefr', 'A2', 'everyday'],
+  ['peace', '/piːs/', 'Ot (Noun)', 'Tinchlik, osoyishtalik', 'Freedom from disturbance; tranquility.', 'cefr', 'A2', 'law'],
+  ['power', '/ˈpaʊər/', 'Ot (Noun)', 'Kuch, qudrat, daraja', 'The ability or capacity to do something or act in a particular way.', 'math', 'B1', 'science'],
+  ['truth', '/truːθ/', 'Ot (Noun)', 'Haqiqat', 'The quality or state of being in accordance with fact or reality.', 'sat', 'B1', 'academic'],
+  ['value', '/ˈvæljuː/', 'Ot (Noun)', 'Qiymat, qadriyat', 'The numerical worth or importance of something.', 'math', 'B1', 'academic'],
+  ['wisdom', '/ˈwɪzdəm/', 'Ot (Noun)', 'Donishmandlik, hikmat', 'The quality of having experience, knowledge, and good judgment.', 'sat', 'B2', 'psychology'],
+  ['goal', '/ɡəʊl/', 'Ot (Noun)', 'Maqsad, marra', 'The object of a person\'s ambition or effort.', 'cefr', 'A2', 'everyday'],
+  ['challenge', '/ˈtʃælɪndʒ/', 'Ot / Fe\'l', 'Qiyinchilik, sinov', 'A task or situation that tests someone\'s abilities.', 'ielts', 'B1', 'academic'],
+  ['create', '/kriˈeɪt/', 'Fe\'l (Verb)', 'Yaratmoq', 'Bring something into existence.', 'cefr', 'B1', 'arts'],
+  ['develop', '/dɪˈveləp/', 'Fe\'l (Verb)', 'Rivojlantirmoq', 'Grow or cause to grow and become more advanced.', 'ielts', 'B1', 'academic'],
+  ['discover', '/dɪˈskʌvər/', 'Fe\'l (Verb)', 'Kashf etmoq', 'Find unexpectedly or during a scientific search.', 'toefl', 'B1', 'science'],
+  ['improve', '/ɪmˈpruːv/', 'Fe\'l (Verb)', 'Yaxshilamoq, oshirmoq', 'Make or become better.', 'cefr', 'A2', 'academic'],
+  ['solve', '/sɒlv/', 'Fe\'l (Verb)', 'Yechmoq, hal qilmoq', 'Find an answer to or explanation for a problem.', 'math', 'B1', 'academic'],
+  ['understand', '/ˌʌndəˈstænd/', 'Fe\'l (Verb)', 'Tushunmoq, anglamoq', 'Perceive the intended meaning of words or concepts.', 'cefr', 'A1', 'academic'],
+  ['explain', '/ɪkˈspleɪn/', 'Fe\'l (Verb)', 'Tushuntirmoq, izohlamoq', 'Make an idea or situation clear to someone by describing it.', 'cefr', 'A2', 'academic'],
+  ['compare', '/kəmˈpeər/', 'Fe\'l (Verb)', 'Taqqoslamoq, solishtirmoq', 'Estimate or note the similarity or dissimilarity between things.', 'sat', 'B1', 'academic'],
+  ['increase', '/ɪnˈkriːs/', 'Fe\'l / Ot', 'Oshmoq, ko‘paymoq', 'Become or make greater in size, amount, or degree.', 'math', 'B1', 'business'],
+  ['reduce', '/rɪˈdjuːs/', 'Fe\'l (Verb)', 'Kamaytirmoq, pasaytirmoq', 'Make smaller or less in amount, degree, or size.', 'ielts', 'B1', 'environment'],
+  ['analyze', '/ˈænəlaɪz/', 'Fe\'l (Verb)', 'Tahlil qilmoq', 'Examine methodically and in detail.', 'sat', 'B2', 'academic'],
+  ['evaluate', '/ɪˈvæljueɪt/', 'Fe\'l (Verb)', 'Baholamoq, qiymat bermoq', 'Form an idea of the amount, number, or value of something.', 'ielts', 'B2', 'academic'],
+  ['evidence', '/ˈevɪdəns/', 'Ot (Noun)', 'Dalil, isbot', 'The available body of facts indicating whether a belief is true.', 'sat', 'B2', 'law'],
+  ['theory', '/ˈθɪəri/', 'Ot (Noun)', 'Nazariya', 'A supposition or a system of ideas intended to explain something.', 'toefl', 'B2', 'science'],
+  ['method', '/ˈmeθəd/', 'Ot (Noun)', 'Usul, metod', 'A particular procedure for accomplishing something.', 'toefl', 'B1', 'academic'],
+  ['result', '/rɪˈzʌlt/', 'Ot (Noun)', 'Natija, yakun', 'A thing that is caused or produced by something else.', 'math', 'A2', 'academic'],
+  ['system', '/ˈsɪstəm/', 'Ot (Noun)', 'Tizim, sistema', 'A set of things working together as parts of an interconnecting network.', 'math', 'B1', 'technology'],
+  ['process', '/ˈprəʊses/', 'Ot (Noun)', 'Jarayon', 'A series of actions or steps taken to achieve an end.', 'ielts', 'B1', 'academic'],
+  ['data', '/ˈdeɪtə/', 'Ot (Noun)', 'Ma’lumotlar', 'Facts and statistics collected together for reference or analysis.', 'math', 'B1', 'technology'],
+  ['graph', '/ɡrɑːf/', 'Ot (Noun)', 'Grafik, chizma', 'A diagram showing the relation between variable quantities.', 'math', 'B1', 'science'],
+  ['equation', '/ɪˈkweɪʒən/', 'Ot (Noun)', 'Tenglama', 'A statement that the values of two mathematical expressions are equal.', 'math', 'B1', 'science'],
+  ['variable', '/ˈveəriəbəl/', 'Ot / Sifat', 'O‘zgaruvchi kattalik', 'A quantity that may assume any one of a set of values.', 'math', 'B2', 'science'],
+  ['function', '/ˈfʌŋkʃən/', 'Ot (Noun)', 'Funksiya, vazifa', 'A relation involving one or more variables.', 'math', 'B1', 'technology'],
+  ['percent', '/pəˈsent/', 'Ot / Ravish', 'Foiz (%)', 'By a specified amount in or for every hundred.', 'math', 'A2', 'business'],
+  ['average', '/ˈævərɪdʒ/', 'Ot / Sifat', 'O‘rtacha qiymat', 'A number expressing the central value in a set of data.', 'math', 'B1', 'science'],
+  ['angle', '/ˈæŋɡəl/', 'Ot (Noun)', 'Burchak', 'The space between two intersecting lines or surfaces.', 'math', 'B1', 'science'],
+  ['triangle', '/ˈtraɪæŋɡəl/', 'Ot (Noun)', 'Uchburchak', 'A plane figure with three straight sides and three angles.', 'math', 'A2', 'science'],
+  ['circle', '/ˈsɜːkəl/', 'Ot (Noun)', 'Aylana, doira', 'A round plane figure whose boundary consists of points equidistant from a center.', 'math', 'A2', 'science'],
+  ['square', '/skweər/', 'Ot / Sifat', 'Kvadrat, maydon', 'A plane figure with four equal straight sides and four right angles.', 'math', 'A2', 'science'],
+  ['number', '/ˈnʌmbər/', 'Ot (Noun)', 'Son, raqam', 'An arithmetical value representing a particular quantity.', 'math', 'A1', 'academic'],
+  ['reason', '/ˈriːzən/', 'Ot (Noun)', 'Sabab, mantiq', 'A cause, explanation, or justification for an action or event.', 'sat', 'B1', 'academic'],
+  ['effect', '/ɪˈfekt/', 'Ot (Noun)', 'Ta’sir, oqibat', 'A change which is a result or consequence of an action.', 'ielts', 'B1', 'academic'],
+  ['cause', '/kɔːz/', 'Ot / Fe\'l', 'Sabab, keltirib chiqarmoq', 'A person or thing that gives rise to an action or phenomenon.', 'ielts', 'B1', 'academic'],
+  ['opinion', '/əˈpɪnjən/', 'Ot (Noun)', 'Fikr, nuqtayi nazar', 'A view or judgment formed about something.', 'ielts', 'A2', 'everyday'],
+  ['example', '/ɪɡˈzɑːmpəl/', 'Ot (Noun)', 'Misol, namuna', 'A thing characteristic of its kind or illustrating a general rule.', 'cefr', 'A2', 'academic'],
+  ['argument', '/ˈɑːɡjuːmənt/', 'Ot (Noun)', 'Dalil, bahs', 'A reason or set of reasons given in support of an idea.', 'sat', 'B2', 'law'],
+  ['paragraph', '/ˈpærəɡrɑːf/', 'Ot (Noun)', 'Xatboshi, abzats', 'A distinct section of a piece of writing.', 'ielts', 'B1', 'academic'],
+  ['sentence', '/ˈsentəns/', 'Ot (Noun)', 'Gap, jumla', 'A set of words that is complete in itself.', 'cefr', 'A2', 'academic'],
+  ['grammar', '/ˈɡræmər/', 'Ot (Noun)', 'Grammatika', 'The whole system and structure of a language.', 'cefr', 'A2', 'academic'],
+  ['speaking', '/ˈspiːkɪŋ/', 'Ot (Noun)', 'Gapirish ko‘nikmasi', 'The action of conveying information or expressing feelings in speech.', 'ielts', 'A2', 'everyday'],
+  ['listening', '/ˈlɪsənɪŋ/', 'Ot (Noun)', 'Tinglab tushunish', 'The act of giving attention to sound and spoken speech.', 'ielts', 'A2', 'everyday'],
+  ['reading', '/ˈriːdɪŋ/', 'Ot (Noun)', 'O‘qib tushunish', 'The action or skill of reading written or printed matter.', 'sat', 'A2', 'academic'],
+  ['writing', '/ˈraɪtɪŋ/', 'Ot (Noun)', 'Yozish ko‘nikmasi', 'The activity or skill of marking coherent words on paper.', 'ielts', 'A2', 'academic'],
+  ['score', '/skɔːr/', 'Ot (Noun)', 'Ball, natija', 'The number of points achieved in a test or game.', 'sat', 'B1', 'academic'],
+  ['certificate', '/səˈtɪfɪkət/', 'Ot (Noun)', 'Sertifikat, guvohnoma', 'An official document attesting a certain achievement or level.', 'cefr', 'B2', 'academic'],
+  ['scholarship', '/ˈskɒləʃɪp/', 'Ot (Noun)', 'Grant, stipendiya', 'A grant or payment made to support a student\'s education.', 'toefl', 'B2', 'academic'],
+  ['career', '/kəˈrɪər/', 'Ot (Noun)', 'Karyera, kasbiy yo‘l', 'An occupation undertaken for a significant period of a person\'s life.', 'ielts', 'B1', 'business'],
+];
+
 export function generateExpanded50000Dictionary(): DictionaryEntry[] {
   const targetCount = 50500;
+  const essentialEntries: DictionaryEntry[] = ESSENTIAL_CORE_WORDS.map(
+    ([word, ipa, pos, uz, shortDef, category, level, topic]) => ({
+      word,
+      ipa,
+      pos,
+      uz,
+      shortDef,
+      category,
+      level,
+      ieltsBand: defaultBandForLevel(level),
+      topic,
+      example: `Using the word "${word}" accurately strengthens your ${category.toUpperCase()} expression.`,
+      exampleUz: `"${word}" so'zini to'g'ri qo'llash sizning ${category.toUpperCase()} darajangizni oshiradi.`,
+      synonyms: [word],
+    })
+  );
+
   const rawBase: DictionaryEntry[] = [
     ...AUTHENTIC_A1_VOCAB,
     ...AUTHENTIC_A2_VOCAB,
+    ...essentialEntries,
     ...YU_DICTIONARY_DATABASE,
   ];
 
-  // Normalize all base entries into explicit certificate categories with valid level + band
-  const normalizedBase: DictionaryEntry[] = rawBase.map((item, idx) => ({
-    ...item,
-    category: normalizeBaseCategory(item.category, idx),
-    level: item.level || (['B1', 'B2', 'C1', 'C2'][idx % 4] as CefrLevel),
-    ieltsBand: item.ieltsBand || defaultBandForLevel(item.level),
-    topic: item.topic || 'academic',
-  }));
+  // Deduplicate base entries cleanly while normalizing categories & levels
+  const baseSeen = new Set<string>();
+  const normalizedBase: DictionaryEntry[] = [];
+  rawBase.forEach((item, idx) => {
+    const key = (item.word || '').toLowerCase().trim();
+    if (!key || baseSeen.has(key)) return;
+    baseSeen.add(key);
+    normalizedBase.push({
+      ...item,
+      category: normalizeBaseCategory(item.category, idx),
+      level: item.level || (['B1', 'B2', 'C1', 'C2'][idx % 4] as CefrLevel),
+      ieltsBand: item.ieltsBand || defaultBandForLevel(item.level),
+      topic: item.topic || 'academic',
+    });
+  });
 
   const levels: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   const certs: CertificateDictTrack[] = ['cefr', 'ielts', 'sat', 'math', 'toefl'];

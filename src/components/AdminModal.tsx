@@ -408,7 +408,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                             {t.scoreDisplay}
                           </span>
                           {t.bonus3000 && (
-                            <span className="px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-black">🏆 +3,000 XP</span>
+                            <span className="px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-black">🏆 +350 XP</span>
                           )}
                         </div>
                       </div>

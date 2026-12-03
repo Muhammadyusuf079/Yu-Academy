@@ -335,9 +335,9 @@ export default function SatPage() {
               </h1>
               <p className="text-sm sm:text-base text-sky-50/90 leading-relaxed">
                 {tx(
-                  'Avval kerakli bo‘lim va test variantini tanlang — shu sahifada barcha Digital SAT Math, Reading & Writing to‘plamlari, Desmos kalkulyatori va rasmiy formulalar jamlangan. 3 ta yoki undan kam xato qilsangiz +3,000 XP bonus beriladi!',
-                  'Сначала выберите нужный раздел и вариант теста — на этой странице собраны все тесты Digital SAT Math, Reading & Writing, калькулятор Desmos и официальные формулы. За ≤ 3 ошибки начисляется бонус +3,000 XP!',
-                  'Select your section and mock package below — this hub brings together all Digital SAT Math, Reading & Writing exams, the Desmos graphing calculator, and official formulas. Finish with ≤ 3 errors to earn a +3,000 XP bonus!'
+                  'Avval kerakli bo‘lim va test variantini tanlang — shu sahifada barcha Digital SAT Math, Reading & Writing to‘plamlari, Desmos kalkulyatori va rasmiy formulalar jamlangan. 3 ta yoki undan kam xato qilsangiz +350 XP bonus beriladi!',
+                  'Сначала выберите нужный раздел и вариант теста — на этой странице собраны все тесты Digital SAT Math, Reading & Writing, калькулятор Desmos и официальные формулы. За ≤ 3 ошибки начисляется бонус +350 XP!',
+                  'Select your section and mock package below — this hub brings together all Digital SAT Math, Reading & Writing exams, the Desmos graphing calculator, and official formulas. Finish with ≤ 3 errors to earn a +350 XP bonus!'
                 )}
               </p>
 
@@ -460,11 +460,11 @@ export default function SatPage() {
               </div>
 
               <Link
-                href="/tests?exam=sat_math"
+                href="/tests?catalog=1&exam=sat_math"
                 onClick={() => sound.playClick()}
                 className="px-5 py-2.5 rounded-full bg-[#0E1E40] dark:bg-cyan-500 text-white dark:text-slate-950 font-black text-xs inline-flex items-center gap-1.5 hover:brightness-110 transition-all shadow-md"
               >
-                <span>{tx('Barcha 3,300+ SAT Testlari', 'Все 3,300+ тестов SAT', 'All 3,300+ SAT Tests')}</span>
+                <span>{tx('Barcha 3,000 ta SAT Testlarni Ochish', 'Открыть все 3,000 тестов SAT', 'Open All 3,000 SAT Tests')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -546,13 +546,13 @@ export default function SatPage() {
                 <Sparkles className="w-5 h-5" />
               </div>
               <h3 className="font-black text-slate-900 dark:text-white">
-                {tx('+3,000 XP Grandmaster Bonus', 'Бонус +3,000 XP Grandmaster', '+3,000 XP Grandmaster Bonus')}
+                {tx('+350 XP Grandmaster Bonus', 'Бонус +350 XP Grandmaster', '+350 XP Grandmaster Bonus')}
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 {tx(
-                  "Istalgan qiyin SAT Mock testda 3 ta yoki undan kam xato qilsangiz, yakunda avtomatik tarzda +3,000 XP va rasmiy Sertifikat olish huquqi ochiladi.",
-                  'Если вы допустите 3 или меньше ошибок в сложном тесте SAT Mock, в конце автоматически откроются бонус +3,000 XP и официальный сертификат.',
-                  'Finish any hard SAT Mock exam with 3 or fewer mistakes to automatically unlock +3,000 XP and your official Certificate of Achievement.'
+                  "Istalgan qiyin SAT Mock testda 3 ta yoki undan kam xato qilsangiz, yakunda avtomatik tarzda +350 XP va rasmiy Sertifikat olish huquqi ochiladi.",
+                  'Если вы допустите 3 или меньше ошибок в сложном тесте SAT Mock, в конце автоматически откроются бонус +350 XP и официальный сертификат.',
+                  'Finish any hard SAT Mock exam with 3 or fewer mistakes to automatically unlock +350 XP and your official Certificate of Achievement.'
                 )}
               </p>
             </div>

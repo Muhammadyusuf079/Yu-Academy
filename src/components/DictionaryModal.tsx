@@ -42,15 +42,10 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
 
   const allDatabaseWords = useMemo(() => getAll50000DictionaryWords(), []);
 
-  // Strict per-plan dictionary word cap: Free 5,000 | Plus 20,000 | Pro 40,000 | Premium Full (50,500+)
-  const planAllowedWords = useMemo(() => {
-    if (quota.fullAccess || !Number.isFinite(quota.maxWords)) return allDatabaseWords;
-    return allDatabaseWords.slice(0, quota.maxWords);
-  }, [allDatabaseWords, quota.fullAccess, quota.maxWords]);
-
+  // Total 50,500+ counts per certificate track (shown openly across tabs so user always sees full 50,500+ DB size)
   const categoryCounts = useMemo(() => {
-    const counts = { all: planAllowedWords.length, cefr: 0, ielts: 0, sat: 0, math: 0, toefl: 0 };
-    planAllowedWords.forEach((w) => {
+    const counts = { all: allDatabaseWords.length, cefr: 0, ielts: 0, sat: 0, math: 0, toefl: 0 };
+    allDatabaseWords.forEach((w) => {
       const c = (w.category || '').toLowerCase();
       if (c === 'cefr') counts.cefr++;
       else if (c === 'ielts') counts.ielts++;
@@ -59,49 +54,83 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
       else if (c === 'toefl') counts.toefl++;
     });
     return counts;
-  }, [planAllowedWords]);
+  }, [allDatabaseWords]);
 
-  const filteredWords = useMemo(() => {
+  const maxAllowedWords = quota.fullAccess || !Number.isFinite(quota.maxWords) ? allDatabaseWords.length : quota.maxWords;
+
+  // Match words across the ENTIRE 50,500+ database first so Search ALWAYS works cleanly,
+  // prioritizing exact & prefix word matches, then apply the tier's max display quota cleanly.
+  const allMatchedWords = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
 
-    return planAllowedWords.filter((item: DictionaryEntry) => {
-      // 1. Search text filter
+    const filtered = allDatabaseWords.filter((item: DictionaryEntry) => {
       if (q) {
         const matchText =
           item.word?.toLowerCase().includes(q) ||
           item.uz?.toLowerCase().includes(q) ||
           item.shortDef?.toLowerCase().includes(q) ||
           item.example?.toLowerCase().includes(q) ||
-          item.synonyms?.some((s) => s.toLowerCase().includes(q));
+          (Array.isArray(item.synonyms) && item.synonyms.some((s) => s.toLowerCase().includes(q)));
         if (!matchText) return false;
       }
 
-      // 2. Separated Certificate track filter
       if (filterCategory !== 'all') {
         const cat = (item.category || '').toLowerCase();
         if (cat !== filterCategory) return false;
       }
 
-      // 3. CEFR Level filter (A1 - C2)
       if (filterLevel !== 'all' && item.level !== filterLevel) {
         return false;
       }
 
-      // 4. IELTS Band filter (applies cleanly when selected)
       if (filterBand !== 'all') {
         if (filterBand === '9.0' && item.ieltsBand !== '9.0') return false;
         if (filterBand === '8.0+' && item.ieltsBand !== '8.0' && item.ieltsBand !== '8.5' && item.ieltsBand !== '9.0') return false;
         if (filterBand === '7.0+' && item.ieltsBand !== '7.0' && item.ieltsBand !== '7.5' && item.ieltsBand !== '8.0' && item.ieltsBand !== '8.5' && item.ieltsBand !== '9.0') return false;
       }
 
-      // 5. Topic filter
       if (filterTopic !== 'all' && item.topic !== filterTopic) {
         return false;
       }
 
       return true;
     });
-  }, [planAllowedWords, searchQuery, filterCategory, filterLevel, filterBand, filterTopic]);
+
+    if (q) {
+      filtered.sort((a, b) => {
+        const wa = (a.word || '').toLowerCase();
+        const wb = (b.word || '').toLowerCase();
+        const rankA = wa === q ? 0 : wa.startsWith(q) ? 1 : wa.includes(q) ? 2 : 3;
+        const rankB = wb === q ? 0 : wb.startsWith(q) ? 1 : wb.includes(q) ? 2 : 3;
+        return rankA - rankB;
+      });
+    }
+
+    return filtered;
+  }, [allDatabaseWords, searchQuery, filterCategory, filterLevel, filterBand, filterTopic]);
+
+  // Enforce plan word limit (Free: 5,000 | Plus: 20,000 | Pro: 40,000 | Premium: Full 50,500+)
+  const filteredWords = useMemo(() => {
+    return allMatchedWords.slice(0, maxAllowedWords);
+  }, [allMatchedWords, maxAllowedWords]);
+
+  // If narrowed filters return 0 during a search, compute global matches so user can clear filters with 1 click
+  const globalSearchFallbackCount = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
+    if (!q || filteredWords.length > 0) return 0;
+    let count = 0;
+    for (let i = 0; i < allDatabaseWords.length; i++) {
+      const item = allDatabaseWords[i];
+      if (
+        item.word?.toLowerCase().includes(q) ||
+        item.uz?.toLowerCase().includes(q) ||
+        item.shortDef?.toLowerCase().includes(q)
+      ) {
+        count++;
+      }
+    }
+    return count;
+  }, [allDatabaseWords, searchQuery, filteredWords.length]);
 
   // Reset pagination when filters change
   useEffect(() => {
@@ -115,17 +144,20 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
     return filteredWords.slice(start, start + WORDS_PER_PAGE);
   }, [filteredWords, listPage]);
 
-  // Preload visible page words & adjacent flashcards in one fast batch so Listen clicks play at 0ms!
+  // Debounced background batch preload so typing in Search stays 60fps while Listen clicks play at 0ms!
   useEffect(() => {
     if (!isOpen || filteredWords.length === 0) return;
-    const targetList =
-      viewMode === 'flashcard'
-        ? filteredWords.slice(Math.max(0, cardIndex - 1), cardIndex + 6)
-        : paginatedWords.slice(0, 16);
-    const wordsToWarm = targetList.map((w) => w.word).filter(Boolean);
-    if (wordsToWarm.length > 0) {
-      preloadSpeechBatch(wordsToWarm, voiceGender, voiceAccent);
-    }
+    const timer = setTimeout(() => {
+      const targetList =
+        viewMode === 'flashcard'
+          ? filteredWords.slice(Math.max(0, cardIndex - 1), cardIndex + 6)
+          : paginatedWords.slice(0, 14);
+      const wordsToWarm = targetList.map((w) => w.word).filter(Boolean);
+      if (wordsToWarm.length > 0) {
+        preloadSpeechBatch(wordsToWarm, voiceGender, voiceAccent);
+      }
+    }, 320);
+    return () => clearTimeout(timer);
   }, [isOpen, viewMode, paginatedWords, cardIndex, filteredWords, voiceGender, voiceAccent]);
 
   const speakWord = (word: string) => {
@@ -212,9 +244,9 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {tx(
-                    `Har bir sertifikat bo'yicha alohida 50,000+ bazadan sizning tarifingizda ${planAllowedWords.length.toLocaleString()} ta so'z ochiq`,
-                    `Отдельная база 50,000+ слов по каждому сертификату (доступно по тарифу: ${planAllowedWords.length.toLocaleString()})`,
-                    `Separated 50,000+ vocabulary across all certificates (${planAllowedWords.length.toLocaleString()} unlocked on your plan)`
+                    `Jami baza: ${allDatabaseWords.length.toLocaleString()} ta so'z • Tarifingizda ko'rish limiti: ${maxAllowedWords.toLocaleString()} ta`,
+                    `Общая база: ${allDatabaseWords.length.toLocaleString()} слов • Лимит вашего тарифа: ${maxAllowedWords.toLocaleString()}`,
+                    `Total database: ${allDatabaseWords.length.toLocaleString()} words • Viewable on your plan: ${maxAllowedWords.toLocaleString()}`
                   )}
                 </p>
               </div>
@@ -413,7 +445,13 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                   onClick={resetAllFilters}
                   className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs hover:brightness-110 transition-all cursor-pointer"
                 >
-                  {tx("Barcha filtrlarni tozalash", "Сбросить все фильтры", "Reset all filters")}
+                  {globalSearchFallbackCount > 0
+                    ? tx(
+                        `Barcha 50,500+ so'zdan ${globalSearchFallbackCount} ta topildi — Filtrlarsiz ko'rsatish`,
+                        `Найдено ${globalSearchFallbackCount} слов во всей базе — Сбросить фильтры`,
+                        `Found ${globalSearchFallbackCount} matches across all certificates — Reset filters`
+                      )
+                    : tx("Barcha filtrlarni tozalash", "Сбросить все фильтры", "Reset all filters")}
                 </button>
               </div>
             ) : (
@@ -611,9 +649,9 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
         {/* Footer info bar */}
         <div className="p-3 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
           <span>
-            {tx("Topildi:", "Найдено:", "Found:")}{' '}
+            {tx("Ko'rsatilyapti:", "Показано:", "Showing:")}{' '}
             <strong className="text-cyan-600 dark:text-cyan-400">{filteredWords.length.toLocaleString()}</strong> /{' '}
-            <span>{planAllowedWords.length.toLocaleString()}</span> {tx("ta ochiq so'z", "доступных слов", "unlocked words")}
+            <span>{allMatchedWords.length.toLocaleString()}</span> {tx("ta so'z", "слов", "words")}
           </span>
           <span className="inline-flex items-center gap-1.5 font-bold">
             {!quota.fullAccess && <Lock className="w-3.5 h-3.5 text-amber-500" />}

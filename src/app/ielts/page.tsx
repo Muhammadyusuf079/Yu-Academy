@@ -268,11 +268,11 @@ export default function IeltsPage() {
               </div>
 
               <Link
-                href="/tests?exam=ielts_reading"
+                href="/tests?catalog=1&exam=ielts_reading"
                 onClick={() => sound.playClick()}
                 className="px-5 py-2.5 rounded-full bg-[#0E1E40] dark:bg-emerald-500 text-white dark:text-slate-950 font-black text-xs inline-flex items-center gap-1.5 hover:brightness-110 transition-all shadow-md"
               >
-                <span>{tx('Barcha 3,000+ IELTS Testlari', 'Все 3,000+ тестов IELTS', 'All 3,000+ IELTS Tests')}</span>
+                <span>{tx('Barcha 2,200+ IELTS Testlarni Ochish', 'Открыть все 2,200+ тестов IELTS', 'Open All 2,200+ IELTS Tests')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

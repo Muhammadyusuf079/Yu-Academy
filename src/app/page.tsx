@@ -275,16 +275,16 @@ export default function HomePage() {
             {/* Embedded Bottom 3-Column Stats Row */}
             <div className="topqir-hero-stats-row">
               <div className="hero-stat-col">
-                <strong>50,000+</strong>
-                <span>{t('stat_tests', 'Topshirilgan testlar & modullar')}</span>
+                <strong>50,500+</strong>
+                <span>{t('stat_tests', "Alohida sertifikat lug'ati & modullar")}</span>
               </div>
               <div className="hero-stat-col">
-                <strong>5,750+</strong>
-                <span>{t('stat_bank', '2026 Rasmiy qiyin savollar bazasi')}</span>
+                <strong>6,200+</strong>
+                <span>{t('stat_bank', 'Alohida Testlar Bazasi (SAT, IELTS, CEFR, TOEFL)')}</span>
               </div>
               <div className="hero-stat-col">
-                <strong>+3,000 XP</strong>
-                <span>≤ 3 ta xato bilan test tugatsangiz</span>
+                <strong>+350 XP</strong>
+                <span>{tx('≤ 3 ta xato bilan test tugatsangiz', 'За ≤ 3 ошибки в тесте', 'For finishing a test with ≤ 3 errors')}</span>
               </div>
             </div>
 
@@ -761,9 +761,9 @@ export default function HomePage() {
                 </span>
               </div>
 
-              {/* Feature 5: 5,000+ Questions */}
+              {/* Feature 5: 6,200+ Separated Tests */}
               <Link
-                href="/questions"
+                href="/tests?catalog=1"
                 onClick={() => sound.playClick()}
                 className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-purple-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
               >
@@ -771,18 +771,18 @@ export default function HomePage() {
                   <BookOpen className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-purple-500 dark:group-hover:text-purple-300 transition-colors flex items-center justify-between">
-                  <span>{tx('5,000+ Qiyin Savollar Banki', 'Банк из 5,000+ сложных вопросов', '5,000+ Hard Question Bank')}</span>
+                  <span>{tx('6,200+ Alohida Testlar Kutubxonasi', 'Библиотека из 6,200+ отдельных тестов', '6,200+ Separated Mock Tests')}</span>
                   <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-purple-500" />
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
                   {tx(
-                    'Barcha Hard Module 2 va Cambridge 19–20 modullarini qamrab olgan keng qamrovli qiyin savollar bazasi va qadamma-qadam yechimlar.',
-                    'Обширная база сложных вопросов по Hard Module 2 и Cambridge 19–20 с пошаговыми разборами.',
-                    'Comprehensive bank covering Hard Module 2 & Cambridge 19–20 modules with step-by-step explanations.'
+                    'SAT (3,000), IELTS (2,200), CEFR Multilevel (600) va TOEFL iBT (400) — har bir sertifikat uchun alohida to‘liq testlar bazasi.',
+                    'SAT (3,000), IELTS (2,200), CEFR (600) и TOEFL iBT (400) — отдельная база полноценных тестов по каждому сертификату.',
+                    'SAT (3,000), IELTS (2,200), CEFR Multilevel (600), and TOEFL iBT (400) — isolated mock test banks per certificate.'
                   )}
                 </p>
                 <span className="text-xs font-bold text-purple-600 dark:text-purple-400 inline-flex items-center gap-1">
-                  {tx("Kategoriyalarni ko'rish →", 'Смотреть категории →', 'Browse Categories →')}
+                  {tx("6,200+ testlarni ochish →", 'Открыть 6,200+ тестов →', 'Browse 6,200+ Tests →')}
                 </span>
               </Link>
 

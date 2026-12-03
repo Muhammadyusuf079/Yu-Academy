@@ -198,6 +198,15 @@ export default function QuestionsPage() {
               'Select any category below to filter and practice target SAT or IELTS questions.'
             )}
           </p>
+          <div className="mt-4">
+            <Link
+              href="/tests?catalog=1"
+              onClick={() => sound.playClick()}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black text-xs shadow-lg shadow-cyan-500/25 hover:brightness-110 transition-all"
+            >
+              <span>🗂️ {tx("Savollar emas — 6,200+ To'liq Mock Testlar Kutubxonasini Ochish →", 'Открыть библиотеку 6,200+ полных Mock-тестов →', 'Open 6,200+ Full Mock Tests Library →')}</span>
+            </Link>
+          </div>
         </div>
 
         {/* 1. VISUAL CATEGORY SELECTOR CARDS */}
