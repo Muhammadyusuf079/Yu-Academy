@@ -368,7 +368,7 @@ export default function Navbar({
                   >
                     <Mic className="w-4 h-4 text-sky-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">Shadowing Studio (200+)</span>
+                      <span className="font-bold block">Shadowing Studio (1,060+)</span>
                       <span className="text-[10px] text-slate-400 block font-normal">
                         {tx('UK/US talaffuz va mikrofon tahlili', 'Произношение UK/US и анализ речи', 'UK/US pronunciation & mic analyzer')}
                       </span>
@@ -405,7 +405,7 @@ export default function Navbar({
                   >
                     <BookA className="w-4 h-4 text-emerald-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">{tx("20,000+ Lug'at (CEFR A1–C2)", 'Словарь 20,000+ (CEFR A1–C2)', '20,000+ Dictionary (CEFR A1–C2)')}</span>
+                      <span className="font-bold block">{tx("50,000+ Lug'at (CEFR • SAT • IELTS • TOEFL)", 'Словарь 50,000+ (CEFR • SAT • IELTS • TOEFL)', '50,000+ Dictionary (CEFR • SAT • IELTS • TOEFL)')}</span>
                       <span className="text-[10px] text-slate-400 block font-normal">Flashcard &amp; 2026</span>
                     </div>
                   </button>
@@ -826,7 +826,7 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>🎙️</span>
-                  <span>{t('nav_shadowing', 'Shadowing')} Studio (200+)</span>
+                  <span>{t('nav_shadowing', 'Shadowing')} Studio (1,060+)</span>
                 </div>
                 <span className="text-xs bg-sky-500 text-white px-2 py-0.5 rounded-full font-mono">NEW</span>
               </button>
@@ -837,7 +837,7 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>📖</span>
-                  <span>{tx("20,000+ Lug'at (CEFR A1–C2)", 'Словарь 20,000+ (CEFR A1–C2)', '20,000+ Dictionary (CEFR A1–C2)')}</span>
+                  <span>{tx("50,000+ Lug'at (Barcha Sertifikatlar)", 'Словарь 50,000+ (Все сертификаты)', '50,000+ Dictionary (All Certificates)')}</span>
                 </div>
               </button>
 

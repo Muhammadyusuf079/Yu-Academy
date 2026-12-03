@@ -65,7 +65,8 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
   const isProLocked = Boolean(activeGame?.isPro) && !hasPro;
 
   const awardWinXP = (amount: number, label: string) => {
-    addXP(amount, label);
+    const scaled = Math.max(15, Math.round(amount / 4));
+    addXP(scaled, label);
     sound.playSuccess();
     try {
       confetti({ particleCount: 90, spread: 75, origin: { y: 0.6 } });
@@ -89,7 +90,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
     const ok = claimPlanWithXP('pro', 20000);
     if (!ok) {
       setXpError(
-        `Yetarli XP mavjud emas. PRO tarifini ochish uchun 20,000 XP kerak (Sizda: ${xp.toLocaleString()} XP). Testlarni ≤ 3 xato bilan ishlab +3,000 XP yuting yoki pastdagi tugma orqali Pro Master sotib oling!`
+        `Yetarli XP mavjud emas. PRO tarifini ochish uchun 20,000 XP kerak (Sizda: ${xp.toLocaleString()} XP). Testlarni ≤ 3 xato bilan ishlab +350 XP yuting yoki pastdagi tugma orqali Pro Master sotib oling!`
       );
     } else {
       setXpError(null);

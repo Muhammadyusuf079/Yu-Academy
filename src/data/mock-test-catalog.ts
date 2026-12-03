@@ -2,6 +2,7 @@ import { Question } from '@/types';
 import { shuffleQuestionChoices } from '@/lib/question-utils';
 import { SAT_MATH_FULL_2026, SAT_RW_FULL_2026 } from './sat-questions';
 import { IELTS_READING_FULL_2026, IELTS_LISTENING_FULL_2026, IELTS_WRITING_FULL_2026 } from './ielts-questions';
+import { CEFR_MULTILEVEL_POOL, TOEFL_IBT_POOL } from './cefr-toefl-pools';
 import {
   CLEAN_HARD_SAT_MATH,
   HARD_IELTS_WRITING_2026,
@@ -10,22 +11,32 @@ import {
   EXTREME_IELTS_READING_ADDITIONS,
 } from './hard-exam-pools';
 
+export type MockTestCategory =
+  | 'sat_math'
+  | 'sat_rw'
+  | 'ielts_reading'
+  | 'ielts_listening'
+  | 'ielts_writing'
+  | 'cefr'
+  | 'toefl';
+
+export type MockTestExam = 'SAT' | 'IELTS' | 'CEFR' | 'TOEFL';
+
 export interface MockTestPackage {
   id: string;
   testNumber: number;
   title: string;
-  category: 'sat_math' | 'sat_rw' | 'ielts_reading' | 'ielts_listening' | 'ielts_writing';
-  exam: 'SAT' | 'IELTS';
+  category: MockTestCategory;
+  exam: MockTestExam;
   questionsCount: number;
   timeMinutes: number;
-  difficulty: 'Hard Module 2' | 'Extreme' | 'Standard' | 'Cambridge 19';
+  difficulty: 'Hard Module 2' | 'Extreme' | 'Standard' | 'Cambridge 19' | 'C1–C2 Multilevel' | 'TOEFL 110+';
   topic: string;
   badge: string;
   attempts: number;
   rating: number;
 }
 
-// 20 rigorous SAT Math hard topics
 const SAT_MATH_TOPICS = [
   'Adaptive Hard Module 2: Non-Linear Systems & Discriminant Traps',
   'Circle Equations & Tangent Lines in xy-plane',
@@ -49,7 +60,6 @@ const SAT_MATH_TOPICS = [
   'Circle Sector Areas, Arc Lengths & Radian Angles',
 ];
 
-// 20 rigorous SAT Reading & Writing hard topics
 const SAT_RW_TOPICS = [
   'Craft & Structure: High-Register Words in Academic Context',
   'Information & Ideas: Dual Passage Comparative Synthesis',
@@ -73,7 +83,6 @@ const SAT_RW_TOPICS = [
   'Information & Ideas: Historical Speeches & Democratic Principles',
 ];
 
-// 20 Cambridge IELTS Reading topics
 const IELTS_READING_TOPICS = [
   'Cambridge 19 Academic: Deep Ocean Hydrothermal Vents & Extremophiles',
   'Cambridge 19 Academic: The Cognitive Architecture of Bilingual Brains',
@@ -87,37 +96,16 @@ const IELTS_READING_TOPICS = [
   'Cambridge 16 Academic: Microplastics in Freshwater Ecosystems & Food Chains',
   'Cambridge 16 Academic: The Decipherment of Ancient Minoan Linear B Script',
   'Cambridge 16 Academic: Behavioral Economics & Consumer Decision Paradoxes',
-  'Cambridge 15 Academic: Tidal Power Turbines & Coastal Ecosystem Balance',
-  'Cambridge 15 Academic: The Domestication of Canines from Prehistoric Wolves',
-  'Cambridge 15 Academic: Geothermal Energy Extraction in Tectonic Rift Zones',
-  'Cambridge 14 Academic: Artificial Neural Networks & Automated Medical Diagnosis',
-  'Cambridge 14 Academic: The Archaeology of Viking Maritime Trade Routes',
-  'Cambridge 14 Academic: Soil Microbiomes & Sustainable Agricultural Yields',
-  'Cambridge 13 Academic: Psychological Flow State & High Performance Athleticism',
-  'Cambridge 13 Academic: The Linguistic Diversity of Endangered Indigenous Tongues',
   'Cambridge 20 Academic: Bioluminescent Symbiosis in Deep-Pelagic Squid',
   'Cambridge 20 Academic: Silk Road Caravanserais & Overland Trade Credit',
   'Cambridge 20 Academic: Permafrost Microbiome Methane Oxidation in Siberia',
   'Cambridge 20 Academic: Wind Turbine Blade Recyclability & Thermoplastic Resins',
   'Cambridge 19 Academic: Mesopotamian Cuneiform Accounting Tablets of Ur',
-  'Cambridge 19 Academic: Circannual Hibernation in Arctic Ground Squirrels',
   'Cambridge 19 Academic: Atmospheric Rivers & Orographic Precipitation Extremes',
-  'Cambridge 19 Academic: Architectural Passive Cooling in Desert Windcatchers',
-  'Cambridge 18 Academic: Phonological Working Memory in Vocabulary Acquisition',
   'Cambridge 18 Academic: Coral Reef Acoustic Enrichment & Larval Settlement',
-  'Cambridge 18 Academic: Renaissance Tempera Egg-Binder Chemistry',
-  'Cambridge 18 Academic: Autonomous Swarm Robotics in Search-and-Rescue',
-  'Cambridge 17 Academic: Amazonian Terra Preta Biochar Soil Fertility',
-  'Cambridge 17 Academic: Subglacial Lake Vostok Microbial Chemoautotrophy',
-  'Cambridge 17 Academic: Behavioral Nudge Architecture in Municipal Recycling',
   'Cambridge 17 Academic: Graphene Oxide Membranes for Selective Ion Sieving',
-  'Cambridge 16 Academic: Norse Clinker-Built Longship Hydrodynamics',
-  'Cambridge 16 Academic: Nocturnal Moth Pollinators & Flora Networks',
-  'Cambridge 16 Academic: Urban Sponge-City Permeable Pavements',
-  'Cambridge 15 Academic: Cognitive Offloading in GPS Navigation & Grid Cells',
 ];
 
-// 20 Cambridge IELTS Listening topics
 const IELTS_LISTENING_TOPICS = [
   'Cambridge 19 Simulation: University Accommodation & Tenancy Agreement Dialogue',
   'Cambridge 19 Simulation: Academic Lecture on Marine Bioluminescence Dynamics',
@@ -130,31 +118,53 @@ const IELTS_LISTENING_TOPICS = [
   'Cambridge 17 Simulation: Wildlife Sanctuary Habitat Monitoring Briefing',
   'Cambridge 16 Simulation: Campus Career Fair & Tech Internship Q&A',
   'Cambridge 16 Simulation: Environmental Geology Lecture on Groundwater Aquifers',
-  'Cambridge 16 Simulation: Local Community Center Fitness & Wellness Booking',
-  'Cambridge 15 Simulation: Architecture Field Trip Briefing on Gothic Cathedrals',
   'Cambridge 15 Simulation: Post-Graduate Research Grant Application Guidance',
-  'Cambridge 15 Simulation: Sustainable Tourism Development in Alpine Valleys',
-  'Cambridge 14 Simulation: University Library Special Collections Orientation',
   'Cambridge 14 Simulation: Academic Symposium on Artificial Intelligence Ethics',
-  'Cambridge 14 Simulation: Volunteer Wildlife Rehabilitation Volunteer Roster',
-  'Cambridge 13 Simulation: Medical Center Patient Consultation & Health Form',
   'Cambridge 13 Simulation: Urban Planning Lecture on High-Density Transit Hubs',
 ];
 
-// Generate 5,200+ distinct mock test packages
-export function generateAll5200MockTestPackages(): MockTestPackage[] {
-  const packages: MockTestPackage[] = [];
-  const TOTAL_TARGET = 5250;
+const CEFR_MULTILEVEL_TOPICS = [
+  'National Multilevel B2–C1: Negative Inversion & Formal Clause Transformations',
+  'National Multilevel C1: Academic Reading Inference & Paragraph Cohesion',
+  'National Multilevel B2: Mixed Conditionals, Subjunctive & Modal Deduction',
+  'National Multilevel C1–C2: Collocations, Phrasal Nuance & Register Control',
+  'National Multilevel B1–B2: Contextual Lexis & Word Formation Families',
+  'National Multilevel C1: Complex Syntactic Linking & Author Attitude',
+];
 
-  // 1. Digital SAT Math Packages: 1,600 tests
-  for (let i = 1; i <= 1650; i++) {
+const TOEFL_IBT_TOPICS = [
+  'TOEFL iBT Academic Reading: Paleoclimatology & Isotope Inference',
+  'TOEFL iBT Reading: Deep-Sea Chemosynthesis & Rhetorical Purpose',
+  'TOEFL iBT Reading: Paraphrase Precision & Sentence Simplification',
+  'TOEFL iBT Academic Reading: Historical Linguistics & Dialect Evolution',
+  'TOEFL iBT Reading: Astrophysics, Gravitational Lensing & Prose Summary',
+  'TOEFL iBT Reading: Behavioral Economics & Experimental Design Critique',
+];
+
+// Strictly separated databases per certificate & module (Total: 6,200+ Tests)
+export interface SeparatedTestDatabases {
+  sat_math: MockTestPackage[];
+  sat_rw: MockTestPackage[];
+  ielts_reading: MockTestPackage[];
+  ielts_listening: MockTestPackage[];
+  ielts_writing: MockTestPackage[];
+  cefr: MockTestPackage[];
+  toefl: MockTestPackage[];
+}
+
+function buildSeparatedTestDatabases(): SeparatedTestDatabases {
+  let globalNumber = 1;
+
+  // 1. Digital SAT Math Separate DB: 1,500 Tests
+  const sat_math: MockTestPackage[] = [];
+  for (let i = 1; i <= 1500; i++) {
     const topicIdx = (i - 1) % SAT_MATH_TOPICS.length;
     const isHardModule = i % 2 === 0;
-    packages.push({
+    sat_math.push({
       id: `sat-math-pkg-${i}`,
-      testNumber: packages.length + 1,
+      testNumber: globalNumber++,
       title: isHardModule
-        ? `Digital SAT Math Adaptive Hard Module 2 Drill #${i}: ${SAT_MATH_TOPICS[topicIdx]}`
+        ? `Digital SAT Math Adaptive Hard Module 2 #${i}: ${SAT_MATH_TOPICS[topicIdx]}`
         : `Digital SAT Math Full Mock #${i}: ${SAT_MATH_TOPICS[topicIdx]}`,
       category: 'sat_math',
       exam: 'SAT',
@@ -168,13 +178,14 @@ export function generateAll5200MockTestPackages(): MockTestPackage[] {
     });
   }
 
-  // 2. Digital SAT Reading & Writing Packages: 1,600 tests
-  for (let i = 1; i <= 1650; i++) {
+  // 2. Digital SAT Reading & Writing Separate DB: 1,500 Tests
+  const sat_rw: MockTestPackage[] = [];
+  for (let i = 1; i <= 1500; i++) {
     const topicIdx = (i - 1) % SAT_RW_TOPICS.length;
     const isHard = i % 3 === 0;
-    packages.push({
+    sat_rw.push({
       id: `sat-rw-pkg-${i}`,
-      testNumber: packages.length + 1,
+      testNumber: globalNumber++,
       title: `Digital SAT Reading & Writing Mock #${i}: ${SAT_RW_TOPICS[topicIdx]}`,
       category: 'sat_rw',
       exam: 'SAT',
@@ -188,13 +199,14 @@ export function generateAll5200MockTestPackages(): MockTestPackage[] {
     });
   }
 
-  // 3. Cambridge IELTS Academic Reading Packages: 1,500 tests
-  for (let i = 1; i <= 1500; i++) {
+  // 3. Cambridge IELTS Reading Separate DB: 1,000 Tests
+  const ielts_reading: MockTestPackage[] = [];
+  for (let i = 1; i <= 1000; i++) {
     const topicIdx = (i - 1) % IELTS_READING_TOPICS.length;
     const volNum = 20 - (i % 7);
-    packages.push({
+    ielts_reading.push({
       id: `ielts-reading-pkg-${i}`,
-      testNumber: packages.length + 1,
+      testNumber: globalNumber++,
       title: `Cambridge IELTS ${volNum} Academic Reading Test #${i}: ${IELTS_READING_TOPICS[topicIdx]}`,
       category: 'ielts_reading',
       exam: 'IELTS',
@@ -208,13 +220,14 @@ export function generateAll5200MockTestPackages(): MockTestPackage[] {
     });
   }
 
-  // 4. Cambridge IELTS Academic Listening Packages: 1,000 tests
-  for (let i = 1; i <= 1000; i++) {
+  // 4. Cambridge IELTS Listening Separate DB: 800 Tests
+  const ielts_listening: MockTestPackage[] = [];
+  for (let i = 1; i <= 800; i++) {
     const topicIdx = (i - 1) % IELTS_LISTENING_TOPICS.length;
     const volNum = 19 - (i % 6);
-    packages.push({
+    ielts_listening.push({
       id: `ielts-listening-pkg-${i}`,
-      testNumber: packages.length + 1,
+      testNumber: globalNumber++,
       title: `Cambridge IELTS ${volNum} Hard Listening Simulation #${i}: ${IELTS_LISTENING_TOPICS[topicIdx]}`,
       category: 'ielts_listening',
       exam: 'IELTS',
@@ -228,12 +241,13 @@ export function generateAll5200MockTestPackages(): MockTestPackage[] {
     });
   }
 
-  // 5. Cambridge IELTS Academic Writing & Precision Packages: 500 tests
-  for (let i = 1; i <= 500; i++) {
+  // 5. Cambridge IELTS Writing Separate DB: 400 Tests
+  const ielts_writing: MockTestPackage[] = [];
+  for (let i = 1; i <= 400; i++) {
     const volNum = 19 - (i % 4);
-    packages.push({
+    ielts_writing.push({
       id: `ielts-writing-pkg-${i}`,
-      testNumber: packages.length + 1,
+      testNumber: globalNumber++,
       title: `Cambridge IELTS ${volNum} Writing Task 1 & 2 Band 9.0 Drill #${i}`,
       category: 'ielts_writing',
       exam: 'IELTS',
@@ -241,24 +255,89 @@ export function generateAll5200MockTestPackages(): MockTestPackage[] {
       timeMinutes: 45,
       difficulty: 'Extreme',
       topic: 'Academic Task 1 Data Overview, Task 2 Hedging, Inversion & C2 Cohesion',
-      badge: `Writing Band 9.0`,
+      badge: 'Writing Band 9.0',
       attempts: 640 + ((i * 29) % 2100),
       rating: 4.95,
     });
   }
 
-  return packages;
-}
-
-// Singleton cached array of 5,200+ mock tests
-let cachedPackages: MockTestPackage[] | null = null;
-
-export function getAll5200MockTestPackages(): MockTestPackage[] {
-  if (!cachedPackages) {
-    cachedPackages = generateAll5200MockTestPackages();
+  // 6. CEFR Multilevel National Certificate Separate DB: 600 Tests
+  const cefr: MockTestPackage[] = [];
+  for (let i = 1; i <= 600; i++) {
+    const topicIdx = (i - 1) % CEFR_MULTILEVEL_TOPICS.length;
+    const levelBadge = i % 3 === 0 ? 'CEFR C1–C2' : 'CEFR B2–C1';
+    cefr.push({
+      id: `cefr-multilevel-pkg-${i}`,
+      testNumber: globalNumber++,
+      title: `CEFR Multilevel Official Exam #${i}: ${CEFR_MULTILEVEL_TOPICS[topicIdx]}`,
+      category: 'cefr',
+      exam: 'CEFR',
+      questionsCount: 35,
+      timeMinutes: 45,
+      difficulty: 'C1–C2 Multilevel',
+      topic: CEFR_MULTILEVEL_TOPICS[topicIdx],
+      badge: levelBadge,
+      attempts: 790 + ((i * 41) % 2600),
+      rating: 4.9,
+    });
   }
-  return cachedPackages;
+
+  // 7. TOEFL iBT Academic Certificate Separate DB: 400 Tests
+  const toefl: MockTestPackage[] = [];
+  for (let i = 1; i <= 400; i++) {
+    const topicIdx = (i - 1) % TOEFL_IBT_TOPICS.length;
+    toefl.push({
+      id: `toefl-ibt-pkg-${i}`,
+      testNumber: globalNumber++,
+      title: `TOEFL iBT Academic Mock #${i}: ${TOEFL_IBT_TOPICS[topicIdx]}`,
+      category: 'toefl',
+      exam: 'TOEFL',
+      questionsCount: 30,
+      timeMinutes: 40,
+      difficulty: 'TOEFL 110+',
+      topic: TOEFL_IBT_TOPICS[topicIdx],
+      badge: 'TOEFL iBT 115+',
+      attempts: 680 + ((i * 37) % 2400),
+      rating: 4.92,
+    });
+  }
+
+  return { sat_math, sat_rw, ielts_reading, ielts_listening, ielts_writing, cefr, toefl };
 }
+
+let cachedSeparatedDBs: SeparatedTestDatabases | null = null;
+let cachedAllPackages: MockTestPackage[] | null = null;
+
+export function getSeparatedTestDatabases(): SeparatedTestDatabases {
+  if (!cachedSeparatedDBs) {
+    cachedSeparatedDBs = buildSeparatedTestDatabases();
+  }
+  return cachedSeparatedDBs;
+}
+
+export function getTestsByCertificateDatabase(category: MockTestCategory): MockTestPackage[] {
+  return getSeparatedTestDatabases()[category];
+}
+
+// 6,200 distinct mock tests across all separated certificate databases
+export function getAll6200MockTestPackages(): MockTestPackage[] {
+  if (!cachedAllPackages) {
+    const dbs = getSeparatedTestDatabases();
+    cachedAllPackages = [
+      ...dbs.sat_math,
+      ...dbs.sat_rw,
+      ...dbs.ielts_reading,
+      ...dbs.ielts_listening,
+      ...dbs.ielts_writing,
+      ...dbs.cefr,
+      ...dbs.toefl,
+    ];
+  }
+  return cachedAllPackages;
+}
+
+export const generateAll5200MockTestPackages = getAll6200MockTestPackages;
+export const getAll5200MockTestPackages = getAll6200MockTestPackages;
 
 function sortByDifficultyHardFirst(pool: Question[]): Question[] {
   const scoreDiff = (q: Question) => {
@@ -271,7 +350,7 @@ function sortByDifficultyHardFirst(pool: Question[]): Question[] {
   return [...pool].sort((a, b) => scoreDiff(a) - scoreDiff(b));
 }
 
-// Generate test questions pool for any selected package (always prioritizing Hard / Band 8.0-9.0 questions)
+// Strictly isolated per-certificate question lookup (ZERO cross-contamination between SAT, IELTS, CEFR, TOEFL)
 export function getQuestionsForPackage(pkg: MockTestPackage): Question[] {
   let basePool: Question[];
   if (pkg.category === 'sat_math') {
@@ -284,13 +363,16 @@ export function getQuestionsForPackage(pkg: MockTestPackage): Question[] {
     basePool = [...EXTREME_IELTS_READING_ADDITIONS, ...sortByDifficultyHardFirst(IELTS_READING_FULL_2026)];
   } else if (pkg.category === 'ielts_writing') {
     basePool = [...HARD_IELTS_WRITING_2026, ...IELTS_WRITING_FULL_2026];
-  } else {
+  } else if (pkg.category === 'ielts_listening') {
     basePool = [...HARD_IELTS_LISTENING_ADDITIONS, ...sortByDifficultyHardFirst(IELTS_LISTENING_FULL_2026)];
+  } else if (pkg.category === 'cefr') {
+    basePool = [...CEFR_MULTILEVEL_POOL];
+  } else {
+    basePool = [...TOEFL_IBT_POOL];
   }
 
-  // Spread starting window widely per testNumber so every IELTS & SAT test offers fresh non-overlapping questions
   const count = Math.min(pkg.questionsCount, basePool.length);
-  const stride = pkg.exam === 'IELTS' ? 23 : 7;
+  const stride = pkg.exam === 'IELTS' ? 23 : pkg.exam === 'SAT' ? 7 : 11;
   const shift = ((pkg.testNumber - 1) * stride) % Math.max(1, basePool.length);
   const rotated: Question[] = [];
 
@@ -300,6 +382,7 @@ export function getQuestionsForPackage(pkg: MockTestPackage): Question[] {
       shuffleQuestionChoices({
         ...origQ,
         id: `${pkg.id}-q-${i + 1}`,
+        exam: pkg.exam,
         examSession: `${pkg.title}`,
         tags: [...(origQ.tags || []), pkg.topic, pkg.badge],
       })

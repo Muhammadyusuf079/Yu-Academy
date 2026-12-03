@@ -35,7 +35,12 @@ import DesmosModal from '@/components/DesmosModal';
 import FormulaSheetModal from '@/components/FormulaSheetModal';
 import DictionaryModal from '@/components/DictionaryModal';
 import CertificateModal from '@/components/CertificateModal';
-import { getAll5200MockTestPackages, getQuestionsForPackage, MockTestPackage } from '@/data/mock-test-catalog';
+import {
+  getAll6200MockTestPackages,
+  getSeparatedTestDatabases,
+  getQuestionsForPackage,
+  MockTestPackage,
+} from '@/data/mock-test-catalog';
 import { Question } from '@/types';
 import { sound } from '@/lib/sound';
 import { speakTextWithGender, stopSpeech } from '@/lib/speech';
@@ -49,7 +54,8 @@ function TestsPageContent() {
   const { tx } = useLanguage();
   const searchParams = useSearchParams();
   const { user } = useAuth();
-  const allPackages = useMemo(() => getAll5200MockTestPackages(), []);
+  const allPackages = useMemo(() => getAll6200MockTestPackages(), []);
+  const separatedDBs = useMemo(() => getSeparatedTestDatabases(), []);
 
   const [selectedPackageId, setSelectedPackageId] = useState<string>('sat-math-pkg-1');
   const [currentIdx, setCurrentIdx] = useState<number>(0);
@@ -77,9 +83,10 @@ function TestsPageContent() {
   const [certModalOpen, setCertModalOpen] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [earned3000Bonus, setEarned3000Bonus] = useState(false);
+  const [testQuotaError, setTestQuotaError] = useState<string | null>(null);
   const submitRef = useRef<() => void>(() => {});
 
-  const { addXP } = useGamification();
+  const { activePlan, quota, testsUsedCount, canTakeTest, recordTestUsage, addXP } = useGamification();
 
   // Stop any playing audio on unmount or when global speech stops
   useEffect(() => {
@@ -120,6 +127,12 @@ function TestsPageContent() {
       } else if (examParam === 'sat_math') {
         handleSwitchPackage('sat-math-pkg-1');
         setCatalogCategory('sat_math');
+      } else if (examParam === 'cefr') {
+        handleSwitchPackage('cefr-multilevel-pkg-1');
+        setCatalogCategory('cefr');
+      } else if (examParam === 'toefl') {
+        handleSwitchPackage('toefl-ibt-pkg-1');
+        setCatalogCategory('toefl');
       }
     }
   }, [searchParams]);
@@ -157,14 +170,33 @@ function TestsPageContent() {
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
+  const ensureTestQuota = (): boolean => {
+    if (canTakeTest(currentPkg.id)) {
+      recordTestUsage(currentPkg.id);
+      setTestQuotaError(null);
+      return true;
+    }
+    sound.playError();
+    setTestQuotaError(
+      tx(
+        `Sizning "${activePlan.toUpperCase()}" tarifingiz test limiti tugadi (${quota.maxTests.toLocaleString()} ta test). Plus (1,500), Pro (4,000) yoki Premium (Cheksiz) tarifini faollashtiring!`,
+        `Лимит тестов тарифа "${activePlan.toUpperCase()}" исчерпан (${quota.maxTests.toLocaleString()}). Перейдите на Plus (1,500), Pro (4,000) или Premium (Безлимит)!`,
+        `Your "${activePlan.toUpperCase()}" plan test quota is reached (${quota.maxTests.toLocaleString()} tests). Upgrade to Plus (1,500), Pro (4,000), or Premium (Unlimited)!`
+      )
+    );
+    return false;
+  };
+
   const handleSelectOption = (optIdx: number) => {
     if (isSubmitted) return;
+    if (!ensureTestQuota()) return;
     sound.playClick();
     setUserAnswers((prev) => ({ ...prev, [currentIdx]: optIdx }));
   };
 
   const handleGridInSubmit = (val: string) => {
     if (isSubmitted) return;
+    if (!ensureTestQuota()) return;
     setGridInInput(val);
     setUserAnswers((prev) => ({ ...prev, [currentIdx]: val.trim() }));
   };
@@ -175,6 +207,7 @@ function TestsPageContent() {
   };
 
   const handleSubmit = () => {
+    if (!ensureTestQuota()) return;
     stopSpeech();
     setIsAudioPlaying(false);
     sound.playSuccess();
@@ -183,9 +216,9 @@ function TestsPageContent() {
     const qualifies3000 = scoreData.wrong <= 3;
     setEarned3000Bonus(qualifies3000);
     if (qualifies3000) {
-      addXP(3000, `🏆 GRANDMASTER BONUS (≤ 3 xato): +3,000 XP!`);
+      addXP(350, `🏆 GRANDMASTER BONUS (≤ 3 xato): +350 XP!`);
     } else {
-      addXP(450, "Rasmiy 2026 Mock Test yakunlandi!");
+      addXP(80, "Rasmiy 2026 Mock Test yakunlandi!");
     }
 
     try {
@@ -244,6 +277,18 @@ function TestsPageContent() {
     sound.playClick();
     const pkg = allPackages.find(p => p.id === pkgId);
     if (pkg) {
+      if (!canTakeTest(pkg.id)) {
+        sound.playError();
+        setTestQuotaError(
+          tx(
+            `Sizning "${activePlan.toUpperCase()}" tarifingiz test limiti tugadi (${quota.maxTests.toLocaleString()} ta test). Davom etish uchun tarifingizni oshiring!`,
+            `Лимит тестов (${quota.maxTests.toLocaleString()}) исчерпан. Повысьте тариф!`,
+            `Test limit (${quota.maxTests.toLocaleString()}) reached on "${activePlan.toUpperCase()}". Please upgrade your plan!`
+          )
+        );
+        return;
+      }
+      setTestQuotaError(null);
       setSelectedPackageId(pkgId);
       setCurrentIdx(0);
       setUserAnswers({});
@@ -262,29 +307,32 @@ function TestsPageContent() {
   const handleRandomHardTest = () => {
     stopSpeech();
     sound.playClick();
-    const hardPackages = allPackages.filter(
-      p => p.exam === currentPkg.exam && (p.difficulty === 'Hard Module 2' || p.difficulty === 'Extreme' || p.difficulty === 'Cambridge 19')
-    );
-    const randomPkg = hardPackages[Math.floor(Math.random() * hardPackages.length)] || allPackages[0];
+    // Stay strictly inside the active certificate database
+    const sameCertPool = allPackages.filter(p => p.category === currentPkg.category);
+    const randomPkg = sameCertPool[Math.floor(Math.random() * sameCertPool.length)] || allPackages[0];
     handleSwitchPackage(randomPkg.id);
   };
 
-  // Filter 5,200+ tests catalog
+  // Filter 6,200+ separated tests catalog
   const filteredCatalog = useMemo(() => {
     let list = allPackages;
 
     if (catalogCategory === 'sat_math') {
-      list = list.filter(p => p.category === 'sat_math');
+      list = separatedDBs.sat_math;
     } else if (catalogCategory === 'sat_rw') {
-      list = list.filter(p => p.category === 'sat_rw');
+      list = separatedDBs.sat_rw;
     } else if (catalogCategory === 'ielts_reading') {
-      list = list.filter(p => p.category === 'ielts_reading');
+      list = separatedDBs.ielts_reading;
     } else if (catalogCategory === 'ielts_listening') {
-      list = list.filter(p => p.category === 'ielts_listening');
+      list = separatedDBs.ielts_listening;
     } else if (catalogCategory === 'ielts_writing') {
-      list = list.filter(p => p.category === 'ielts_writing');
+      list = separatedDBs.ielts_writing;
+    } else if (catalogCategory === 'cefr') {
+      list = separatedDBs.cefr;
+    } else if (catalogCategory === 'toefl') {
+      list = separatedDBs.toefl;
     } else if (catalogCategory === 'hard_module') {
-      list = list.filter(p => p.difficulty === 'Hard Module 2' || p.difficulty === 'Extreme');
+      list = list.filter(p => p.difficulty === 'Hard Module 2' || p.difficulty === 'Extreme' || p.difficulty === 'TOEFL 110+');
     }
 
     if (catalogSearch.trim()) {
@@ -323,9 +371,14 @@ function TestsPageContent() {
     const total = questions.length;
     const percentage = Math.round((correct / total) * 100);
 
-    const scaledScore = currentPkg.exam === 'SAT'
-      ? Math.round(200 + (correct / total) * 600)
-      : Math.min(9.0, Math.round((4.0 + (correct / total) * 5.0) * 2) / 2);
+    const scaledScore =
+      currentPkg.exam === 'SAT'
+        ? Math.round(200 + (correct / total) * 600)
+        : currentPkg.exam === 'CEFR'
+        ? Math.round((correct / total) * 75)
+        : currentPkg.exam === 'TOEFL'
+        ? Math.round((correct / total) * 120)
+        : Math.min(9.0, Math.round((4.0 + (correct / total) * 5.0) * 2) / 2);
 
     const percentileRank =
       percentage >= 95
@@ -338,9 +391,17 @@ function TestsPageContent() {
         ? '72nd Percentile (Top 28%)'
         : '50th Percentile';
 
-    const scoreDisplayLabel = currentPkg.exam === 'SAT'
-      ? `${scaledScore} / 800`
-      : `Band ${scaledScore.toFixed(1)} / 9.0`;
+    const cefrGrade =
+      percentage >= 85 ? 'C2' : percentage >= 70 ? 'C1' : percentage >= 55 ? 'B2' : 'B1';
+
+    const scoreDisplayLabel =
+      currentPkg.exam === 'SAT'
+        ? `${scaledScore} / 800`
+        : currentPkg.exam === 'CEFR'
+        ? `${cefrGrade} • ${scaledScore} / 75`
+        : currentPkg.exam === 'TOEFL'
+        ? `${scaledScore} / 120`
+        : `Band ${scaledScore.toFixed(1)} / 9.0`;
 
     return {
       correct,
@@ -438,19 +499,51 @@ function TestsPageContent() {
               >
                 <span>🎓 IELTS</span>
               </button>
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  handleSwitchPackage('cefr-multilevel-pkg-1');
+                  setCatalogCategory('cefr');
+                }}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                  currentPkg.exam === 'CEFR'
+                    ? 'bg-indigo-500 text-white font-black shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span>📘 CEFR</span>
+              </button>
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  handleSwitchPackage('toefl-ibt-pkg-1');
+                  setCatalogCategory('toefl');
+                }}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
+                  currentPkg.exam === 'TOEFL'
+                    ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span>🌎 TOEFL</span>
+              </button>
             </div>
 
             <button
               onClick={() => { sound.playClick(); setShowPackageCatalog(!showPackageCatalog); }}
               className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 hover:bg-cyan-100 dark:hover:bg-cyan-500/20 transition-all cursor-pointer shadow-sm"
-              title="5,000+ testlar ro'yxatidan tanlash"
+              title="6,200+ alohida testlar kutubxonasidan tanlash"
             >
               <Layers className="w-3.5 h-3.5 text-cyan-500" />
               <span className="max-w-[140px] sm:max-w-xs truncate font-mono text-xs">#{currentPkg.testNumber} {currentPkg.title}</span>
               <span className="text-[10px] text-cyan-600 dark:text-cyan-400 font-bold bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
-                {tx('5,250+ Testlar ▼', '5,250+ Тестов ▼', '5,250+ Tests ▼')}
+                {tx('6,200+ Test ▼', '6,200+ Тестов ▼', '6,200+ Tests ▼')}
               </span>
             </button>
+
+            <span className="hidden md:inline-flex items-center px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-mono font-bold text-slate-600 dark:text-slate-300">
+              {tx('Limit:', 'Лимит:', 'Quota:')} {testsUsedCount}/{Number.isFinite(quota.maxTests) ? quota.maxTests.toLocaleString() : '∞'}
+            </span>
           </div>
 
           {/* Right: Timer & Tools & Matrix */}
@@ -534,7 +627,7 @@ function TestsPageContent() {
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                    {tx('5,000+ Rasmiy Mock Testlar Kutubxonasi', 'Библиотека 5,000+ официальных тестов', '5,000+ Official Mock Tests Library')}
+                    {tx('6,200+ Alohida Sertifikat Test Bazasi', 'База из 6,200+ отдельных тестов по сертификатам', '6,200+ Separated Certificate Test Library')}
                   </h4>
                   <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
                     {filteredCatalog.length.toLocaleString()} {tx('ta mavjud test', 'тестов', 'tests')}
@@ -542,10 +635,11 @@ function TestsPageContent() {
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {tx(
-                    "Digital SAT Hard Module 2, College Board 2026 hamda Cambridge IELTS 10–20 rasmiy test to'plamlaridan birini tanlang",
-                    'Выберите пакет тестов Digital SAT Hard Module 2 (2026) или Cambridge IELTS 10–20',
-                    'Choose from Digital SAT Hard Module 2, College Board 2026, or Cambridge IELTS 10–20 mock packages'
+                    "Har bir sertifikat (SAT, IELTS, CEFR, TOEFL) alohida mustaqil bazaga ajratilgan • Tarifingiz limiti: ",
+                    'Каждый сертификат (SAT, IELTS, CEFR, TOEFL) в отдельной базе • Лимит вашего тарифа: ',
+                    'Every certificate (SAT, IELTS, CEFR, TOEFL) has its own isolated database • Plan limit: '
                   )}
+                  <b>{testsUsedCount} / {Number.isFinite(quota.maxTests) ? quota.maxTests.toLocaleString() : tx('Cheksiz', 'Безлимит', 'Unlimited')}</b>
                 </p>
               </div>
 
@@ -573,16 +667,18 @@ function TestsPageContent() {
             {/* Search & Category Filter Bar */}
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
               
-              {/* Category Pills */}
+              {/* Category Pills (Strictly Separated Certificate DBs) */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
                 {[
-                  { id: 'all', label: `🌐 Barchasi (${allPackages.length})` },
-                  { id: 'hard_module', label: '⚡ Hard Module 2' },
-                  { id: 'sat_math', label: '📐 SAT Math (1,650)' },
-                  { id: 'sat_rw', label: '📖 SAT Reading & Writing (1,650)' },
-                  { id: 'ielts_reading', label: '🎓 IELTS Reading (1,000)' },
-                  { id: 'ielts_listening', label: '🎧 IELTS Listening (1,000)' },
-                  { id: 'ielts_writing', label: '✍️ IELTS Writing (500)' },
+                  { id: 'all', label: `🌐 ${tx('Barchasi', 'Все', 'All')} (${allPackages.length.toLocaleString()})` },
+                  { id: 'sat_math', label: `📐 SAT Math (${separatedDBs.sat_math.length.toLocaleString()})` },
+                  { id: 'sat_rw', label: `📖 SAT R&W (${separatedDBs.sat_rw.length.toLocaleString()})` },
+                  { id: 'ielts_reading', label: `🎓 IELTS Reading (${separatedDBs.ielts_reading.length.toLocaleString()})` },
+                  { id: 'ielts_listening', label: `🎧 IELTS Listening (${separatedDBs.ielts_listening.length.toLocaleString()})` },
+                  { id: 'ielts_writing', label: `✍️ IELTS Writing (${separatedDBs.ielts_writing.length.toLocaleString()})` },
+                  { id: 'cefr', label: `📘 CEFR Multilevel (${separatedDBs.cefr.length.toLocaleString()})` },
+                  { id: 'toefl', label: `🌎 TOEFL iBT (${separatedDBs.toefl.length.toLocaleString()})` },
+                  { id: 'hard_module', label: '⚡ Hard / Extreme' },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -727,6 +823,18 @@ function TestsPageContent() {
         </div>
       )}
 
+      {testQuotaError && (
+        <div className="bg-rose-500/15 border-b border-rose-500/35 px-4 py-3 text-center text-xs sm:text-sm font-bold text-rose-700 dark:text-rose-200 flex flex-wrap items-center justify-center gap-3">
+          <span>🔒 {testQuotaError}</span>
+          <Link
+            href="/#yu-pricing-section"
+            className="px-3 py-1 rounded-lg bg-rose-600 text-white hover:bg-rose-500 transition-all text-xs font-black"
+          >
+            {tx("Tarifni oshirish →", "Повысить тариф →", "Upgrade Plan →")}
+          </Link>
+        </div>
+      )}
+
       <main className="flex-1 flex flex-col">
         {/* Results Screen */}
         {isSubmitted ? (
@@ -744,21 +852,21 @@ function TestsPageContent() {
                 {scoreData.examTitleLabel} • {scoreData.percentileRank}
               </p>
 
-              {/* 3,000 XP Grandmaster Bonus Banner */}
+              {/* +350 XP Grandmaster Bonus Banner */}
               {earned3000Bonus ? (
                 <div className="max-w-xl mx-auto mb-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-emerald-500/20 border-2 border-amber-500/50 text-amber-800 dark:text-amber-200 font-black text-xs sm:text-sm shadow-lg">
                   🏆 {tx(
-                    `TABRIKLAYMIZ! Siz ${scoreData.wrong} ta xato bilan (≤ 3 ta xato) testni yakunladingiz va +3,000 XP GRANDMASTER BONUS oldingiz!`,
-                    `ПОЗДРАВЛЯЕМ! Вы завершили тест с ${scoreData.wrong} ошибками (≤ 3) и получили +3,000 XP GRANDMASTER BONUS!`,
-                    `CONGRATULATIONS! You completed the exam with ${scoreData.wrong} errors (≤ 3) and unlocked the +3,000 XP GRANDMASTER BONUS!`
+                    `TABRIKLAYMIZ! Siz ${scoreData.wrong} ta xato bilan (≤ 3 ta xato) testni yakunladingiz va +350 XP GRANDMASTER BONUS oldingiz!`,
+                    `ПОЗДРАВЛЯЕМ! Вы завершили тест с ${scoreData.wrong} ошибками (≤ 3) и получили +350 XP GRANDMASTER BONUS!`,
+                    `CONGRATULATIONS! You completed the exam with ${scoreData.wrong} errors (≤ 3) and unlocked the +350 XP GRANDMASTER BONUS!`
                   )}
                 </div>
               ) : (
                 <div className="max-w-xl mx-auto mb-6 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs">
                   ⚡ {tx(
-                    "Keyingi urinishda 3 tadan ko'p xato qilmasangiz (≤ 3 xato), darhol +3,000 XP bonus beriladi! (+450 XP qo'shildi)",
-                    'Допустите ≤ 3 ошибок в следующей попытке и мгновенно получите +3,000 XP бонуса! (+450 XP начислено)',
-                    'Keep mistakes to ≤ 3 on your next attempt to unlock an instant +3,000 XP bonus! (+450 XP awarded)'
+                    "Keyingi urinishda 3 tadan ko'p xato qilmasangiz (≤ 3 xato), darhol +350 XP bonus beriladi! (+80 XP qo'shildi)",
+                    'Допустите ≤ 3 ошибок в следующей попытке и мгновенно получите +350 XP бонуса! (+80 XP начислено)',
+                    'Keep mistakes to ≤ 3 on your next attempt to unlock an instant +350 XP bonus! (+80 XP awarded)'
                   )}
                 </div>
               )}

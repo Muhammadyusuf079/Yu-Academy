@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { YU_DICTIONARY_DATABASE } from '@/data/dictionary';
+import { getAll50000DictionaryWords } from '@/data/dictionary-expanded-generator';
 import { DictionaryEntry } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
+    const ALL_WORDS = getAll50000DictionaryWords();
     const { searchParams } = new URL(request.url);
     const search = searchParams.get('search')?.toLowerCase().trim() || '';
     const category = searchParams.get('category')?.toLowerCase().trim() || 'all';
@@ -17,11 +18,11 @@ export async function GET(request: NextRequest) {
 
     // 1. Return platform dictionary statistics
     if (stats) {
-      const levelCounts: Record<string, number> = { B1: 0, B2: 0, C1: 0, C2: 0 };
-      const categoryCounts: Record<string, number> = { ielts: 0, sat: 0, math: 0, everyday: 0 };
+      const levelCounts: Record<string, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0 };
+      const categoryCounts: Record<string, number> = { cefr: 0, ielts: 0, sat: 0, math: 0, toefl: 0 };
       const topicCounts: Record<string, number> = {};
 
-      YU_DICTIONARY_DATABASE.forEach((item) => {
+      ALL_WORDS.forEach((item) => {
         if (item.level && levelCounts[item.level] !== undefined) {
           levelCounts[item.level]++;
         }
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        totalWords: YU_DICTIONARY_DATABASE.length,
+        totalWords: ALL_WORDS.length,
         levelCounts,
         categoryCounts,
         topicCounts,
@@ -44,14 +45,14 @@ export async function GET(request: NextRequest) {
 
     // 2. Return random word of the day / quiz word
     if (random) {
-      let pool = YU_DICTIONARY_DATABASE;
-      if (level !== 'all') {
+      let pool = ALL_WORDS;
+      if (level !== 'ALL' && level !== 'all') {
         pool = pool.filter((w) => w.level === level);
       }
       if (category !== 'all') {
         pool = pool.filter((w) => w.category === category);
       }
-      const randomWord = pool[Math.floor(Math.random() * pool.length)] || YU_DICTIONARY_DATABASE[0];
+      const randomWord = pool[Math.floor(Math.random() * pool.length)] || ALL_WORDS[0];
       return NextResponse.json({
         success: true,
         word: randomWord,
@@ -59,7 +60,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 3. Filter words by query, level, band, category and topic
-    let results: DictionaryEntry[] = YU_DICTIONARY_DATABASE;
+    let results: DictionaryEntry[] = ALL_WORDS;
 
     if (search) {
       results = results.filter((item) => {
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest) {
       results = results.filter((item) => item.category?.toLowerCase() === category);
     }
 
-    if (level !== 'all') {
+    if (level !== 'ALL' && level !== 'all') {
       results = results.filter((item) => item.level === level);
     }
 

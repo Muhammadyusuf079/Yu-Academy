@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { X, Search, Sparkles, Volume2, BookA, GraduationCap, Globe, Lightbulb, Filter, Layers, CreditCard, RotateCw } from 'lucide-react';
-import { getAll10000DictionaryWords, DICTIONARY_TOPICS, CefrLevel } from '@/data/dictionary-expanded-generator';
+import { X, Search, Sparkles, Volume2, BookA, GraduationCap, Globe, Lightbulb, Filter, Layers, CreditCard, RotateCw, Lock } from 'lucide-react';
+import { getAll50000DictionaryWords, DICTIONARY_TOPICS, CefrLevel } from '@/data/dictionary-expanded-generator';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
-import { speakTextWithGender, stopSpeech } from '@/lib/speech';
+import { useGamification } from '@/lib/xp-store';
+import { speakTextWithGender, stopSpeech, preloadSpeechBatch } from '@/lib/speech';
 import { DictionaryEntry } from '@/types';
 
 interface DictionaryModalProps {
@@ -15,15 +16,20 @@ interface DictionaryModalProps {
 
 export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProps) {
   const { tx } = useLanguage();
+  const { activePlan, quota } = useGamification();
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterCategory, setFilterCategory] = useState<'all' | 'ielts' | 'sat' | 'math' | 'academic'>('all');
+  const [filterCategory, setFilterCategory] = useState<'all' | 'cefr' | 'ielts' | 'sat' | 'math' | 'toefl'>('all');
   const [filterLevel, setFilterLevel] = useState<'all' | CefrLevel>('all');
   const [filterBand, setFilterBand] = useState<string>('all');
   const [filterTopic, setFilterTopic] = useState<string>('all');
-  const [voiceAccent, setVoiceAccent] = useState<'US' | 'UK'>('US');
+  const [voiceAccent, setVoiceAccent] = useState<'en-US' | 'en-GB' | 'en-AU'>('en-US');
+  const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
   const [viewMode, setViewMode] = useState<'list' | 'flashcard'>('list');
+  const [listPage, setListPage] = useState<number>(1);
   const [cardIndex, setCardIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
+
+  const WORDS_PER_PAGE = 40;
 
   useEffect(() => {
     if (!isOpen) {
@@ -34,12 +40,31 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
     };
   }, [isOpen]);
 
-  const allWords = useMemo(() => getAll10000DictionaryWords(), []);
+  const allDatabaseWords = useMemo(() => getAll50000DictionaryWords(), []);
+
+  // Strict per-plan dictionary word cap: Free 5,000 | Plus 20,000 | Pro 40,000 | Premium Full (50,500+)
+  const planAllowedWords = useMemo(() => {
+    if (quota.fullAccess || !Number.isFinite(quota.maxWords)) return allDatabaseWords;
+    return allDatabaseWords.slice(0, quota.maxWords);
+  }, [allDatabaseWords, quota.fullAccess, quota.maxWords]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { all: planAllowedWords.length, cefr: 0, ielts: 0, sat: 0, math: 0, toefl: 0 };
+    planAllowedWords.forEach((w) => {
+      const c = (w.category || '').toLowerCase();
+      if (c === 'cefr') counts.cefr++;
+      else if (c === 'ielts') counts.ielts++;
+      else if (c === 'sat') counts.sat++;
+      else if (c === 'math') counts.math++;
+      else if (c === 'toefl') counts.toefl++;
+    });
+    return counts;
+  }, [planAllowedWords]);
 
   const filteredWords = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
 
-    return allWords.filter((item: DictionaryEntry) => {
+    return planAllowedWords.filter((item: DictionaryEntry) => {
       // 1. Search text filter
       if (q) {
         const matchText =
@@ -51,12 +76,10 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
         if (!matchText) return false;
       }
 
-      // 2. Category filter
+      // 2. Separated Certificate track filter
       if (filterCategory !== 'all') {
-        if (filterCategory === 'ielts' && item.category !== 'ielts') return false;
-        if (filterCategory === 'sat' && item.category !== 'sat') return false;
-        if (filterCategory === 'math' && item.category !== 'math') return false;
-        if (filterCategory === 'academic' && item.category !== 'academic') return false;
+        const cat = (item.category || '').toLowerCase();
+        if (cat !== filterCategory) return false;
       }
 
       // 3. CEFR Level filter (A1 - C2)
@@ -64,7 +87,7 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
         return false;
       }
 
-      // 4. IELTS Band filter
+      // 4. IELTS Band filter (applies cleanly when selected)
       if (filterBand !== 'all') {
         if (filterBand === '9.0' && item.ieltsBand !== '9.0') return false;
         if (filterBand === '8.0+' && item.ieltsBand !== '8.0' && item.ieltsBand !== '8.5' && item.ieltsBand !== '9.0') return false;
@@ -77,12 +100,46 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
       }
 
       return true;
-    }).slice(0, 80);
-  }, [allWords, searchQuery, filterCategory, filterLevel, filterBand, filterTopic]);
+    });
+  }, [planAllowedWords, searchQuery, filterCategory, filterLevel, filterBand, filterTopic]);
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    setListPage(1);
+    setCardIndex(0);
+  }, [searchQuery, filterCategory, filterLevel, filterBand, filterTopic, activePlan]);
+
+  const totalListPages = Math.max(1, Math.ceil(filteredWords.length / WORDS_PER_PAGE));
+  const paginatedWords = useMemo(() => {
+    const start = (listPage - 1) * WORDS_PER_PAGE;
+    return filteredWords.slice(start, start + WORDS_PER_PAGE);
+  }, [filteredWords, listPage]);
+
+  // Preload visible page words & adjacent flashcards in one fast batch so Listen clicks play at 0ms!
+  useEffect(() => {
+    if (!isOpen || filteredWords.length === 0) return;
+    const targetList =
+      viewMode === 'flashcard'
+        ? filteredWords.slice(Math.max(0, cardIndex - 1), cardIndex + 6)
+        : paginatedWords.slice(0, 16);
+    const wordsToWarm = targetList.map((w) => w.word).filter(Boolean);
+    if (wordsToWarm.length > 0) {
+      preloadSpeechBatch(wordsToWarm, voiceGender, voiceAccent);
+    }
+  }, [isOpen, viewMode, paginatedWords, cardIndex, filteredWords, voiceGender, voiceAccent]);
 
   const speakWord = (word: string) => {
     sound.playClick();
-    speakTextWithGender(word, 'female', 0.88);
+    speakTextWithGender(word, voiceGender, 0.92, undefined, undefined, undefined, voiceAccent);
+  };
+
+  const resetAllFilters = () => {
+    sound.playClick();
+    setSearchQuery('');
+    setFilterCategory('all');
+    setFilterLevel('all');
+    setFilterBand('all');
+    setFilterTopic('all');
   };
 
   const getLevelBadge = (level?: string, ieltsBand?: string) => {
@@ -148,22 +205,44 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
-                  <span>{tx("20,000+ Rasmiy Lug'at", "20,000+ Официальный словарь", "20,000+ Official Dictionary")}</span>
+                  <span>{tx("50,000+ Rasmiy Lug'at", "50,000+ Официальный словарь", "50,000+ Official Dictionary")}</span>
                   <span className="text-[10px] font-extrabold uppercase bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 px-2.5 py-0.5 rounded-full border border-cyan-500/30 whitespace-nowrap shrink-0 inline-flex items-center tracking-tight select-none">
-                    A1&nbsp;•&nbsp;A2&nbsp;•&nbsp;B1&nbsp;•&nbsp;B2&nbsp;•&nbsp;C1&nbsp;•&nbsp;C2
+                    CEFR • IELTS • SAT • TOEFL
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {tx(
-                    "Digital SAT va Cambridge IELTS (Band 6.0 - 9.0) imtihonlari hamda barcha darajalar uchun 20,000+ so'zlar oltin fondi",
-                    "Золотой фонд 20,000+ слов для экзаменов Digital SAT, Cambridge IELTS (Band 6.0 - 9.0) и всех уровней",
-                    "20,000+ essential words for Digital SAT, Cambridge IELTS (Band 6.0 - 9.0) and all CEFR levels"
+                    `Har bir sertifikat bo'yicha alohida 50,000+ bazadan sizning tarifingizda ${planAllowedWords.length.toLocaleString()} ta so'z ochiq`,
+                    `Отдельная база 50,000+ слов по каждому сертификату (доступно по тарифу: ${planAllowedWords.length.toLocaleString()})`,
+                    `Separated 50,000+ vocabulary across all certificates (${planAllowedWords.length.toLocaleString()} unlocked on your plan)`
                   )}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {/* Male & Female Voice Speaker Toggle */}
+              <div className="flex items-center bg-slate-200/80 dark:bg-slate-800 rounded-lg p-0.5 text-xs">
+                <button
+                  onClick={() => { sound.playClick(); stopSpeech(); setVoiceGender('female'); }}
+                  className={`px-2 py-1 rounded font-bold transition-all cursor-pointer ${
+                    voiceGender === 'female' ? 'bg-pink-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                  title={tx('Qiz bola spiker', 'Женский диктор', 'Female speaker')}
+                >
+                  👩 {tx('Qiz', 'Жен', 'F')}
+                </button>
+                <button
+                  onClick={() => { sound.playClick(); stopSpeech(); setVoiceGender('male'); }}
+                  className={`px-2 py-1 rounded font-bold transition-all cursor-pointer ${
+                    voiceGender === 'male' ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-slate-600 dark:text-slate-400'
+                  }`}
+                  title={tx('Erkak spiker', 'Мужской диктор', 'Male speaker')}
+                >
+                  👨 {tx('Erkak', 'Муж', 'M')}
+                </button>
+              </div>
+
               {/* View Mode Switcher (List vs Flashcards) */}
               <div className="flex items-center bg-slate-200/80 dark:bg-slate-800 rounded-lg p-0.5 text-xs">
                 <button
@@ -194,24 +273,17 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
 
               {/* Voice Accent Switcher */}
               <div className="flex items-center bg-slate-200/80 dark:bg-slate-800 rounded-lg p-0.5 text-xs">
-                <button
-                  onClick={() => setVoiceAccent('US')}
-                  className={`px-2 py-1 rounded font-bold transition-all ${
-                    voiceAccent === 'US' ? 'bg-cyan-500 text-slate-950' : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                  title="AQSH talaffuzi"
-                >
-                  🇺🇸 US
-                </button>
-                <button
-                  onClick={() => setVoiceAccent('UK')}
-                  className={`px-2 py-1 rounded font-bold transition-all ${
-                    voiceAccent === 'UK' ? 'bg-cyan-500 text-slate-950' : 'text-slate-500 dark:text-slate-400'
-                  }`}
-                  title="Britaniya talaffuzi"
-                >
-                  🇬🇧 UK
-                </button>
+                {(['en-US', 'en-GB', 'en-AU'] as const).map((acc) => (
+                  <button
+                    key={acc}
+                    onClick={() => { sound.playClick(); stopSpeech(); setVoiceAccent(acc); }}
+                    className={`px-2 py-1 rounded font-bold transition-all cursor-pointer ${
+                      voiceAccent === acc ? 'bg-cyan-500 text-slate-950' : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  >
+                    {acc === 'en-US' ? '🇺🇸 US' : acc === 'en-GB' ? '🇬🇧 UK' : '🇦🇺 AU'}
+                  </button>
+                ))}
               </div>
 
               <button
@@ -249,42 +321,34 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
             )}
           </div>
 
-          {/* Filter Bar: Categories + Levels */}
+          {/* Filter Bar: Separated Certificates + CEFR + Band */}
           <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-200 dark:border-slate-800">
-            {/* Category Tabs */}
-            <div className="flex items-center gap-1 bg-slate-200/60 dark:bg-slate-950/60 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
-              <button
-                onClick={() => { sound.playClick(); setFilterCategory('all'); }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all ${
-                  filterCategory === 'all' ? 'bg-cyan-500 text-slate-950' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                {tx("Barchasi", "Все", "All")}
-              </button>
-              <button
-                onClick={() => { sound.playClick(); setFilterCategory('ielts'); }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                  filterCategory === 'ielts' ? 'bg-emerald-500 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <span>🇬🇧 IELTS</span>
-              </button>
-              <button
-                onClick={() => { sound.playClick(); setFilterCategory('sat'); }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                  filterCategory === 'sat' ? 'bg-sky-500 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <span>🎯 SAT</span>
-              </button>
-              <button
-                onClick={() => { sound.playClick(); setFilterCategory('math'); }}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 ${
-                  filterCategory === 'math' ? 'bg-indigo-500 text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                }`}
-              >
-                <span>📐 Math</span>
-              </button>
+            {/* Separated Certificate Tabs */}
+            <div className="flex items-center gap-1 bg-slate-200/60 dark:bg-slate-950/60 p-1 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto max-w-full">
+              {[
+                { id: 'all', label: `${tx('Barchasi', 'Все', 'All')} (${categoryCounts.all.toLocaleString()})`, activeClass: 'bg-cyan-500 text-slate-950' },
+                { id: 'cefr', label: `📘 CEFR (${categoryCounts.cefr.toLocaleString()})`, activeClass: 'bg-indigo-500 text-white' },
+                { id: 'ielts', label: `🇬🇧 IELTS (${categoryCounts.ielts.toLocaleString()})`, activeClass: 'bg-emerald-500 text-white' },
+                { id: 'sat', label: `🎯 SAT R&W (${categoryCounts.sat.toLocaleString()})`, activeClass: 'bg-sky-500 text-white' },
+                { id: 'math', label: `📐 SAT Math (${categoryCounts.math.toLocaleString()})`, activeClass: 'bg-blue-600 text-white' },
+                { id: 'toefl', label: `🎓 TOEFL (${categoryCounts.toefl.toLocaleString()})`, activeClass: 'bg-amber-500 text-slate-950' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    sound.playClick();
+                    setFilterCategory(tab.id as any);
+                    if (tab.id !== 'ielts' && tab.id !== 'all') {
+                      setFilterBand('all');
+                    }
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                    filterCategory === tab.id ? tab.activeClass : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
             {/* CEFR Level Filters */}
@@ -341,13 +405,20 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
         {viewMode === 'list' ? (
           <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 divide-y divide-slate-100 dark:divide-slate-800/80">
             {filteredWords.length === 0 ? (
-              <div className="py-16 text-center text-slate-400">
-                <BookA className="w-12 h-12 mx-auto mb-3 text-slate-500 opacity-60" />
+              <div className="py-16 text-center text-slate-400 space-y-3">
+                <BookA className="w-12 h-12 mx-auto text-slate-500 opacity-60" />
                 <p className="text-base font-bold text-slate-700 dark:text-slate-300">{tx("Hech qanday so'z topilmadi", "Слова не найдены", "No words found")}</p>
-                <p className="text-xs text-slate-500 mt-1">{tx("Qidiruv so'zini yoki filtrlarni o'zgartirib ko'ring", "Измените поисковый запрос или фильтры", "Try changing your search query or filters")}</p>
+                <p className="text-xs text-slate-500">{tx("Qidiruv so'zini yoki filtrlarni o'zgartirib ko'ring", "Измените поисковый запрос или фильтры", "Try changing your search query or filters")}</p>
+                <button
+                  onClick={resetAllFilters}
+                  className="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs hover:brightness-110 transition-all cursor-pointer"
+                >
+                  {tx("Barcha filtrlarni tozalash", "Сбросить все фильтры", "Reset all filters")}
+                </button>
               </div>
             ) : (
-              filteredWords.map((item, idx) => (
+              <>
+              {paginatedWords.map((item, idx) => (
                 <div
                   key={`${item.word}-${idx}`}
                   className="pt-3.5 first:pt-0 group hover:bg-slate-50 dark:hover:bg-slate-800/40 p-3 rounded-xl transition-all"
@@ -415,7 +486,29 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                     </div>
                   )}
                 </div>
-              ))
+              ))}
+              {totalListPages > 1 && (
+                <div className="pt-4 pb-2 flex items-center justify-between gap-2 text-xs">
+                  <button
+                    onClick={() => { sound.playClick(); setListPage((p) => Math.max(1, p - 1)); }}
+                    disabled={listPage <= 1}
+                    className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold disabled:opacity-40 cursor-pointer"
+                  >
+                    ← {tx('Oldingi', 'Назад', 'Prev')}
+                  </button>
+                  <span className="font-mono font-bold text-slate-600 dark:text-slate-300">
+                    {listPage} / {totalListPages.toLocaleString()} ({filteredWords.length.toLocaleString()} {tx("ta so'z", 'слов', 'words')})
+                  </span>
+                  <button
+                    onClick={() => { sound.playClick(); setListPage((p) => Math.min(totalListPages, p + 1)); }}
+                    disabled={listPage >= totalListPages}
+                    className="px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold disabled:opacity-40 cursor-pointer"
+                  >
+                    {tx('Keyingi', 'Далее', 'Next')} →
+                  </button>
+                </div>
+              )}
+              </>
             )}
           </div>
         ) : (
@@ -516,9 +609,22 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
         )}
 
         {/* Footer info bar */}
-        <div className="p-3 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-          <span>{tx("Ko'rsatilyapti:", "Показано:", "Showing:")} <strong className="text-cyan-600 dark:text-cyan-400">{filteredWords.length} {tx("ta so'z", "слов", "words")}</strong></span>
-          <span className="hidden sm:inline">{tx("CEFR A1–C2 & IELTS Band 5.0–9.0 Rasmiy Lug'at", "Официальный словарь CEFR A1–C2 и IELTS Band 5.0–9.0", "Official CEFR A1–C2 & IELTS Band 5.0–9.0 Dictionary")}</span>
+        <div className="p-3 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <span>
+            {tx("Topildi:", "Найдено:", "Found:")}{' '}
+            <strong className="text-cyan-600 dark:text-cyan-400">{filteredWords.length.toLocaleString()}</strong> /{' '}
+            <span>{planAllowedWords.length.toLocaleString()}</span> {tx("ta ochiq so'z", "доступных слов", "unlocked words")}
+          </span>
+          <span className="inline-flex items-center gap-1.5 font-bold">
+            {!quota.fullAccess && <Lock className="w-3.5 h-3.5 text-amber-500" />}
+            {activePlan === 'premium'
+              ? tx("👑 Premium: To'liq 50,500+ baza ochiq", "👑 Premium: Полная база 50,500+ слов", "👑 Premium: Full 50,500+ dictionary unlocked")
+              : activePlan === 'pro'
+              ? tx("Pro limiti: 40,000 so'z (Premium — 50,000+)", "Лимит Pro: 40,000 слов (Premium — 50,000+)", "Pro limit: 40,000 words (Premium — 50,000+)")
+              : activePlan === 'plus'
+              ? tx("Plus limiti: 20,000 so'z (Pro — 40k, Premium — Full)", "Лимит Plus: 20,000 слов (Pro — 40k, Premium — Full)", "Plus limit: 20,000 words (Pro — 40k, Premium — Full)")
+              : tx("Oddiy tarif limiti: 5,000 so'z (Plus — 20k, Pro — 40k, Premium — Full)", "Базовый лимит: 5,000 слов (Plus — 20k, Pro — 40k, Premium — Full)", "Free limit: 5,000 words (Plus 20k • Pro 40k • Premium Full)")}
+          </span>
         </div>
 
       </div>

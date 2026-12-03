@@ -253,7 +253,7 @@ export default function HomePage() {
                 }}
                 title="IELTS Speaking & Nutq Ovozli Trenajyorini Ochish (Alohida Oyna)"
               >
-                <span>{t('hero_shadowing_btn', '🎙️ Shadowing Studio (200+ Rasmiy Gap)')}</span>
+                <span>{t('hero_shadowing_btn', '🎙️ Shadowing Studio (1,060+ Rasmiy Gap)')}</span>
                 <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
               </button>
 
@@ -548,7 +548,7 @@ export default function HomePage() {
             <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>200+ IELTS &amp; SAT Shadowing Studio</span>
+                <span>1,060+ IELTS &amp; SAT Shadowing Studio</span>
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -872,10 +872,10 @@ export default function HomePage() {
           setDictOpen(true);
         }}
         className="fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs shadow-xl shadow-purple-600/35 flex items-center gap-2 border border-white/20 transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md"
-        title={tx("20,000+ Rasmiy Lug'at & CEFR A1-C2 Tarjimonini ochish", 'Открыть словарь 20,000+ (CEFR A1–C2)', 'Open 20,000+ Dictionary & CEFR A1–C2 Translator')}
+        title={tx("50,000+ Rasmiy Lug'at & Barcha Sertifikatlar Tarjimonini ochish", 'Открыть словарь 50,000+ (CEFR • IELTS • SAT • TOEFL)', 'Open 50,000+ Multi-Certificate Dictionary')}
       >
         <BookA className="w-4 h-4 text-white" />
-        <span>📖 {tx("Lug'at & Tarjima (20,000+)", 'Словарь и Перевод (20,000+)', 'Dictionary & Translator (20,000+)')}</span>
+        <span>📖 {tx("Lug'at & Tarjima (50,000+)", 'Словарь и Перевод (50,000+)', 'Dictionary & Translator (50,000+)')}</span>
       </button>
 
       {/* Footer */}

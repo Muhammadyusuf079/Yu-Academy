@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
-import { speakTextWithGender, stopSpeech, preloadSpeechAudio } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, preloadSpeechAudio, preloadSpeechBatch } from '@/lib/speech';
 import { useShadowingRecorder } from '@/lib/use-shadowing-recorder';
 import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
@@ -45,7 +45,8 @@ export default function ShadowingModal({
   initialPhraseId = 2,
 }: ShadowingModalProps) {
   const { tx } = useLanguage();
-  const { addXP } = useGamification();
+  const { activePlan, quota, shadowingUsedCount, canUseShadowing, recordShadowingUsage, addXP } = useGamification();
+  const [quotaError, setQuotaError] = useState<string | null>(null);
 
   // Active Category & Phrase
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -109,7 +110,7 @@ export default function ShadowingModal({
     accent: selectedAccent,
     onHighAccuracyWin: () => {
       sound.playSuccess();
-      addXP(50, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
+      addXP(15, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
       try {
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
       } catch {}
@@ -138,11 +139,19 @@ export default function ShadowingModal({
     };
   }, []);
 
-  // Preload Studio Neural Audio (both Female and Male) when modal is open or phrase/accent changes
+  // Preload Studio Neural Audio (full phrase + ALL clickable words) for 0ms instant click playback
   useEffect(() => {
     if (!isOpen || !activePhrase?.text) return;
     preloadSpeechAudio(activePhrase.text, voiceGender, selectedAccent);
-    preloadSpeechAudio(activePhrase.text, voiceGender === 'female' ? 'male' : 'female', selectedAccent);
+    const wordsToPreload = Array.from(
+      new Set(
+        activePhrase.text
+          .split(/\s+/)
+          .map((w) => w.replace(/^[^a-zA-Z0-9']+|[^a-zA-Z0-9']+$/g, ''))
+          .filter(Boolean)
+      )
+    );
+    preloadSpeechBatch([activePhrase.text, ...wordsToPreload], voiceGender, selectedAccent);
   }, [isOpen, activePhrase.id, activePhrase.text, selectedAccent, voiceGender]);
 
   // Voice Accent Label
@@ -159,6 +168,24 @@ export default function ShadowingModal({
     }
   };
 
+  const ensureShadowingQuota = (): boolean => {
+    if (canUseShadowing(activePhrase.id)) {
+      recordShadowingUsage(activePhrase.id);
+      setQuotaError(null);
+      return true;
+    }
+    sound.playError();
+    const limitVal = quota.maxShadowing;
+    setQuotaError(
+      tx(
+        `Sizning "${activePlan.toUpperCase()}" tarifingiz limiti tugadi (${limitVal} ta shadowing). Plus (400), Pro (700) yoki Premium (Cheksiz) tarifini faollashtiring!`,
+        `Лимит тарифа "${activePlan.toUpperCase()}" исчерпан (${limitVal} фраз Shadowing). Перейдите на Plus (400), Pro (700) или Premium (Безлимит)!`,
+        `Your "${activePlan.toUpperCase()}" plan limit reached (${limitVal} shadowing phrases). Upgrade to Plus (400), Pro (700), or Premium (Unlimited)!`
+      )
+    );
+    return false;
+  };
+
   // Play Native Phrase with selected gender and speed
   const handleTogglePlay = () => {
     sound.playClick();
@@ -166,6 +193,7 @@ export default function ShadowingModal({
       stopSpeech();
       setIsPlaying(false);
     } else {
+      if (!ensureShadowingQuota()) return;
       setIsPlaying(true);
       speakTextWithGender(
         activePhrase.text,
@@ -177,6 +205,11 @@ export default function ShadowingModal({
         selectedAccent
       );
     }
+  };
+
+  const handleStartShadowingRecording = () => {
+    if (!ensureShadowingQuota()) return;
+    startRecording();
   };
 
   // Speak single word on click (preserving capitalization like "I")
@@ -218,6 +251,7 @@ export default function ShadowingModal({
 
   const resetPhraseStates = () => {
     setIsPlaying(false);
+    setQuotaError(null);
     resetPhraseRecording();
   };
 
@@ -250,7 +284,9 @@ export default function ShadowingModal({
                 <span>Shadowing &amp; Accent Studio 2026</span>
               </h3>
               <p className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">
-                {tx('IELTS Speaking Band 8.5–9.0 & SAT Nutq Trenajyori (205 ta Rasmiy Gap)', 'Тренажёр речи IELTS Band 8.5–9.0 и SAT (205 фраз)', 'IELTS Speaking Band 8.5–9.0 & SAT Speech Studio (205 Phrases)')}
+                {tx('IELTS Speaking Band 8.5–9.0 & SAT Nutq Trenajyori (1,060+ Gap)', 'Тренажёр речи IELTS Band 8.5–9.0 и SAT (1,060+ фраз)', 'IELTS Speaking Band 8.5–9.0 & SAT Speech Studio (1,060+ Phrases)')}
+                {' • '}
+                <span className="font-mono">{tx('Limit:', 'Лимит:', 'Quota:')} {shadowingUsedCount}/{Number.isFinite(quota.maxShadowing) ? quota.maxShadowing : '∞'}</span>
               </p>
             </div>
           </div>
@@ -262,10 +298,10 @@ export default function ShadowingModal({
                 setShowPhraseDrawer(!showPhraseDrawer);
               }}
               className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-xs font-bold text-slate-700 dark:text-slate-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
-              title={tx("205 ta gaplar ro'yxatini ochish", 'Открыть список всех 205 фраз', 'Open all 205 phrases')}
+              title={tx("1,060+ ta gaplar ro'yxatini ochish", 'Открыть список 1,060+ фраз', 'Open 1,060+ phrases')}
             >
               <ListFilter className="w-3.5 h-3.5 text-indigo-500" />
-              <span>{showPhraseDrawer ? tx('Mashqqa qaytish', 'К тренировке', 'Back to Studio') : tx("Gaplar Ro'yxati (205)", 'Список фраз (205)', 'Phrase List (205)')}</span>
+              <span>{showPhraseDrawer ? tx('Mashqqa qaytish', 'К тренировке', 'Back to Studio') : tx("Gaplar Ro'yxati (1,060+)", 'Список фраз (1,060+)', 'Phrase List (1,060+)')}</span>
             </button>
 
             <button
@@ -284,7 +320,7 @@ export default function ShadowingModal({
             const isActive = selectedCategory === cat.id;
             const catLabel =
               cat.id === 'all'
-                ? tx('Barchasi (205)', 'Все (205)', 'All (205)')
+                ? tx('Barchasi (1,060+)', 'Все (1,060+)', 'All (1,060+)')
                 : cat.id === 'ielts_tech'
                 ? tx('Texnologiya & AI', 'Технологии и ИИ', 'Technology & AI')
                 : cat.id === 'ielts_edu'
@@ -575,11 +611,17 @@ export default function ShadowingModal({
                   )}
                 </p>
 
+                {quotaError && (
+                  <div className="p-3 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-xs font-bold text-rose-700 dark:text-rose-300 text-center">
+                    🔒 {quotaError}
+                  </div>
+                )}
+
                 {/* Buttons */}
                 <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
                   {!isRecording ? (
                     <button
-                      onClick={startRecording}
+                      onClick={handleStartShadowingRecording}
                       className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-indigo-600/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                     >
                       <Mic className="w-4 h-4" />

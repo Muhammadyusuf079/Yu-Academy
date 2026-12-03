@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
-import { speakTextWithGender, stopSpeech, preloadSpeechAudio } from '@/lib/speech';
+import { speakTextWithGender, stopSpeech, preloadSpeechAudio, preloadSpeechBatch } from '@/lib/speech';
 import { useShadowingRecorder } from '@/lib/use-shadowing-recorder';
 import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
@@ -37,7 +37,8 @@ interface ShadowingStudioProps {
 
 export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = {}) {
   const { tx } = useLanguage();
-  const { addXP } = useGamification();
+  const { activePlan, quota, shadowingUsedCount, canUseShadowing, recordShadowingUsage, addXP } = useGamification();
+  const [quotaError, setQuotaError] = useState<string | null>(null);
 
   // Active Category & Phrase
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -104,18 +105,26 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     accent: selectedAccent,
     onHighAccuracyWin: () => {
       sound.playSuccess();
-      addXP(50, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
+      addXP(15, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
       try {
         confetti({ particleCount: 70, spread: 60, origin: { y: 0.65 } });
       } catch {}
     },
   });
 
-  // Preload Studio Neural Audio (both Female and Male) whenever active phrase or accent changes
+  // Preload Studio Neural Audio for full phrase + ALL clickable words in one fast batch (0ms word click latency)
   useEffect(() => {
     if (!activePhrase?.text) return;
     preloadSpeechAudio(activePhrase.text, voiceGender, selectedAccent);
-    preloadSpeechAudio(activePhrase.text, voiceGender === 'female' ? 'male' : 'female', selectedAccent);
+    const wordsToPreload = Array.from(
+      new Set(
+        activePhrase.text
+          .split(/\s+/)
+          .map((w) => w.replace(/^[^a-zA-Z0-9']+|[^a-zA-Z0-9']+$/g, ''))
+          .filter(Boolean)
+      )
+    );
+    preloadSpeechBatch([activePhrase.text, ...wordsToPreload], voiceGender, selectedAccent);
   }, [activePhrase.id, activePhrase.text, selectedAccent, voiceGender]);
 
   // Cleanup native speech on unmount
@@ -139,6 +148,24 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     }
   };
 
+  const ensureShadowingQuota = (): boolean => {
+    if (canUseShadowing(activePhrase.id)) {
+      recordShadowingUsage(activePhrase.id);
+      setQuotaError(null);
+      return true;
+    }
+    sound.playError();
+    const limitVal = quota.maxShadowing;
+    setQuotaError(
+      tx(
+        `Sizning "${activePlan.toUpperCase()}" tarifingiz limiti tugadi (${limitVal} ta shadowing). Plus (400), Pro (700) yoki Premium (Cheksiz) tarifini faollashtiring!`,
+        `Лимит тарифа "${activePlan.toUpperCase()}" исчерпан (${limitVal} фраз Shadowing). Перейдите на Plus (400), Pro (700) или Premium (Безлимит)!`,
+        `Your "${activePlan.toUpperCase()}" plan limit reached (${limitVal} shadowing phrases). Upgrade to Plus (400), Pro (700), or Premium (Unlimited)!`
+      )
+    );
+    return false;
+  };
+
   // Play Native Phrase with selected gender and speed
   const handleTogglePlay = () => {
     sound.playClick();
@@ -146,6 +173,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
       stopSpeech();
       setIsPlaying(false);
     } else {
+      if (!ensureShadowingQuota()) return;
       setIsPlaying(true);
       speakTextWithGender(
         activePhrase.text,
@@ -157,6 +185,11 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         selectedAccent
       );
     }
+  };
+
+  const handleStartShadowingRecording = () => {
+    if (!ensureShadowingQuota()) return;
+    startRecording();
   };
 
   // Speak single word on click (preserving original casing like "I" for natural Studio Neural voice)
@@ -198,6 +231,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
   const resetPhraseStates = () => {
     setIsPlaying(false);
+    setQuotaError(null);
     resetPhraseRecording();
   };
 
@@ -224,9 +258,9 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
             {tx(
-              "IELTS Speaking Band 8.5–9.0 va SAT Nutq Trenajyori: 200+ rasmiy akademik gaplar, haqiqiy erkak va ayol native speaker ovozlari hamda real vaqtli so'zma-so'z tahlil.",
-              'Тренажёр речи IELTS Speaking Band 8.5–9.0 и SAT: 200+ академических фраз, голоса носителей языка и пословный разбор в реальном времени.',
-              'IELTS Speaking Band 8.5–9.0 & SAT Speech Studio: 200+ official academic phrases, authentic female and male neural voices, and real-time word-by-word analysis.'
+              "IELTS Speaking Band 8.5–9.0 va SAT Nutq Trenajyori: 1,060+ rasmiy akademik gaplar, haqiqiy erkak va ayol native speaker ovozlari hamda real vaqtli so'zma-so'z tahlil.",
+              'Тренажёр речи IELTS Speaking Band 8.5–9.0 и SAT: 1,060+ академических фраз, голоса носителей языка и пословный разбор в реальном времени.',
+              'IELTS Speaking Band 8.5–9.0 & SAT Speech Studio: 1,060+ official academic phrases, authentic female and male neural voices, and real-time word-by-word analysis.'
             )}
           </p>
         </div>
@@ -237,7 +271,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
             const isActive = selectedCategory === cat.id;
             const catLabel =
               cat.id === 'all'
-                ? tx('Barchasi (205)', 'Все (205)', 'All (205)')
+                ? tx('Barchasi (1,060+)', 'Все (1,060+)', 'All (1,060+)')
                 : cat.id === 'ielts_tech'
                 ? tx('Texnologiya & AI', 'Технологии и ИИ', 'Technology & AI')
                 : cat.id === 'ielts_edu'
@@ -288,6 +322,9 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 </span>
                 <span className="font-extrabold text-slate-800 dark:text-slate-200">
                   {tx('Gap', 'Фраза', 'Phrase')} {currentIdxInFiltered + 1} / {filteredPhrases.length}
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono text-[11px] font-bold border border-slate-200 dark:border-slate-700">
+                  {tx('Limit:', 'Лимит:', 'Quota:')} {shadowingUsedCount}/{Number.isFinite(quota.maxShadowing) ? quota.maxShadowing : '∞'}
                 </span>
               </div>
 
@@ -489,11 +526,17 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 )}
               </p>
 
+              {quotaError && (
+                <div className="p-3 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-xs font-bold text-rose-700 dark:text-rose-300 text-center">
+                  🔒 {quotaError}
+                </div>
+              )}
+
               {/* Action Buttons: Record + Listen My Voice */}
               <div className="flex items-center justify-center gap-3 flex-wrap pt-2">
                 {!isRecording ? (
                   <button
-                    onClick={startRecording}
+                    onClick={handleStartShadowingRecording}
                     className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-indigo-600/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                   >
                     <Mic className="w-4 h-4" />

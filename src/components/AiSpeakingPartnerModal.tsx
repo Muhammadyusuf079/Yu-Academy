@@ -377,7 +377,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       ],
     });
 
-    addXP(150, `IELTS Speaking (${prompt.part}) mashqi uchun`);
+    addXP(40, `IELTS Speaking (${prompt.part}) mashqi uchun`);
     sound.playSuccess();
     try {
       confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } });

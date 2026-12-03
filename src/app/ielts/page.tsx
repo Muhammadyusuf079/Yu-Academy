@@ -74,9 +74,9 @@ export default function IeltsPage() {
       title: 'AI Voice Speaking & Shadowing',
       badge: tx('Jonli Mikrofon', 'Живой микрофон', 'Live Microphone'),
       desc: tx(
-        'Cambridge Examiner AI bilan jonli suhbat va 200+ rasmiy gaplar ustida UK/US talaffuz mashqlari.',
-        'Живой разговор с ИИ-экзаменатором Cambridge и тренировка произношения UK/US по 200+ академическим фразам.',
-        'Live speaking sessions with Cambridge Examiner AI plus UK/US/AU pronunciation drills across 200+ official sentences.'
+        'Cambridge Examiner AI bilan jonli suhbat va 1,060+ rasmiy gaplar ustida UK/US/AU talaffuz mashqlari.',
+        'Живой разговор с ИИ-экзаменатором Cambridge и тренировка произношения UK/US/AU по 1,060+ академическим фразам.',
+        'Live speaking sessions with Cambridge Examiner AI plus UK/US/AU pronunciation drills across 1,060+ official sentences.'
       ),
       href: '#shadowing',
       icon: Mic,

@@ -1,0 +1,142 @@
+// Shared server-side Neural TTS generator with 4,000-item LRU cache & request deduplication
+
+const MAX_SERVER_TTS_CACHE = 4000;
+const serverAudioCache = new Map<string, { buf: Buffer; voice: string }>();
+const serverInFlight = new Map<string, Promise<{ buf: Buffer; voice: string }>>();
+
+export type TtsGender = 'female' | 'male';
+export type TtsAccent = 'en-US' | 'en-GB' | 'en-AU';
+
+const VOICE_CHAINS: Record<TtsAccent, { female: string[]; male: string[] }> = {
+  'en-US': {
+    female: ['en-US-JennyNeural', 'en-US-AriaNeural', 'en-GB-SoniaNeural'],
+    male: ['en-US-GuyNeural', 'en-US-ChristopherNeural', 'en-GB-RyanNeural'],
+  },
+  'en-GB': {
+    female: ['en-GB-SoniaNeural', 'en-GB-LibbyNeural', 'en-US-JennyNeural'],
+    male: ['en-GB-RyanNeural', 'en-GB-ThomasNeural', 'en-US-GuyNeural'],
+  },
+  'en-AU': {
+    female: ['en-AU-NatashaNeural', 'en-NZ-MollyNeural', 'en-GB-SoniaNeural'],
+    male: ['en-AU-WilliamNeural', 'en-NZ-MitchellNeural', 'en-GB-RyanNeural', 'en-US-GuyNeural'],
+  },
+};
+
+function normalizeAccent(accent?: string): TtsAccent {
+  if (accent === 'en-GB') return 'en-GB';
+  if (accent === 'en-AU') return 'en-AU';
+  return 'en-US';
+}
+
+async function generateEdgeTts(text: string, voice: string, timeoutMs = 8000): Promise<Buffer> {
+  const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
+  const tts = new MsEdgeTTS();
+  await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+
+  return new Promise<Buffer>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      try { tts.close(); } catch {}
+      reject(new Error(`Edge TTS timeout (${voice})`));
+    }, timeoutMs);
+
+    const { audioStream } = tts.toStream(text);
+    const chunks: Buffer[] = [];
+    audioStream.on('data', (c: Buffer) => chunks.push(c));
+    audioStream.on('end', () => {
+      clearTimeout(timer);
+      try { tts.close(); } catch {}
+      const buf = Buffer.concat(chunks);
+      if (buf.length < 128) {
+        reject(new Error(`Empty Edge TTS buffer (${voice})`));
+        return;
+      }
+      resolve(buf);
+    });
+    audioStream.on('error', (err: any) => {
+      clearTimeout(timer);
+      try { tts.close(); } catch {}
+      reject(err);
+    });
+  });
+}
+
+async function fetchGoogleFemaleTts(text: string, lang: string): Promise<Buffer> {
+  const encoded = encodeURIComponent(text.slice(0, 500).trim());
+  const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encoded}`;
+  const res = await fetch(googleTtsUrl, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    },
+  });
+  if (!res.ok) throw new Error('Google TTS error');
+  return Buffer.from(await res.arrayBuffer());
+}
+
+export function getCachedSpeechAudio(
+  text: string,
+  gender: TtsGender,
+  accentInput?: string
+): { buf: Buffer; voice: string } | undefined {
+  const cleanText = text.slice(0, 500).trim();
+  const accent = normalizeAccent(accentInput);
+  return serverAudioCache.get(`${accent}|${gender}|${cleanText}`);
+}
+
+/**
+ * Synthesize or return cached MP3 Buffer for consistent gender & accent Neural TTS.
+ */
+export async function synthesizeSpeechAudio(
+  text: string,
+  gender: TtsGender,
+  accentInput?: string
+): Promise<{ buf: Buffer; voice: string }> {
+  const cleanText = text.slice(0, 500).trim();
+  const accent = normalizeAccent(accentInput);
+  const cacheKey = `${accent}|${gender}|${cleanText}`;
+
+  const cached = serverAudioCache.get(cacheKey);
+  if (cached) return cached;
+
+  const existing = serverInFlight.get(cacheKey);
+  if (existing) return existing;
+
+  const task = (async () => {
+    const pair = VOICE_CHAINS[accent] || VOICE_CHAINS['en-US'];
+    const candidates = gender === 'female' ? pair.female : pair.male;
+
+    for (let i = 0; i < candidates.length; i++) {
+      const voice = candidates[i];
+      try {
+        const timeout = i === 0 ? 8000 : 4500;
+        const buf = await generateEdgeTts(cleanText, voice, timeout);
+        if (serverAudioCache.size >= MAX_SERVER_TTS_CACHE) {
+          const oldest = serverAudioCache.keys().next().value;
+          if (oldest) serverAudioCache.delete(oldest);
+        }
+        const entry = { buf, voice };
+        serverAudioCache.set(cacheKey, entry);
+        return entry;
+      } catch (edgeErr) {
+        console.warn(`Edge TTS failed for ${voice}:`, edgeErr);
+      }
+    }
+
+    // Strict guard: Google TTS is female only
+    if (gender === 'female') {
+      const langCode = accent === 'en-AU' ? 'en-AU' : accent === 'en-GB' ? 'en-GB' : 'en';
+      const buf = await fetchGoogleFemaleTts(cleanText, langCode);
+      const entry = { buf, voice: 'google-female' };
+      serverAudioCache.set(cacheKey, entry);
+      return entry;
+    }
+
+    throw new Error('TTS unavailable for requested voice gender');
+  })();
+
+  serverInFlight.set(cacheKey, task);
+  try {
+    return await task;
+  } finally {
+    serverInFlight.delete(cacheKey);
+  }
+}

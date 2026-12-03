@@ -23,9 +23,38 @@ let watchdogTimeout: ReturnType<typeof setTimeout> | null = null;
 let globalListenersAttached = false;
 
 const TTS_API_VERSION = 'v3';
-const MAX_BLOB_CACHE = 80;
+const MAX_BLOB_CACHE = 600;
 const ttsBlobCache = new Map<string, string>();
 const ttsInFlight = new Map<string, Promise<string | null>>();
+
+function storeBlobUrl(key: string, objUrl: string): void {
+  if (ttsBlobCache.size >= MAX_BLOB_CACHE) {
+    const oldestKey = ttsBlobCache.keys().next().value;
+    if (oldestKey) {
+      const oldUrl = ttsBlobCache.get(oldestKey);
+      ttsBlobCache.delete(oldestKey);
+      if (oldUrl) {
+        try { URL.revokeObjectURL(oldUrl); } catch {}
+      }
+    }
+  }
+  ttsBlobCache.set(key, objUrl);
+}
+
+function base64ToBlobUrl(b64: string): string | null {
+  try {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    const blob = new Blob([bytes], { type: 'audio/mpeg' });
+    if (blob.size < 128) return null;
+    return URL.createObjectURL(blob);
+  } catch {
+    return null;
+  }
+}
 
 function getTtsCacheKey(
   text: string,
@@ -199,17 +228,7 @@ export function preloadSpeechAudio(
       const blob = await res.blob();
       if (!blob || blob.size < 256) return null;
       const objUrl = URL.createObjectURL(blob);
-      if (ttsBlobCache.size >= MAX_BLOB_CACHE) {
-        const oldestKey = ttsBlobCache.keys().next().value;
-        if (oldestKey) {
-          const oldUrl = ttsBlobCache.get(oldestKey);
-          ttsBlobCache.delete(oldestKey);
-          if (oldUrl) {
-            try { URL.revokeObjectURL(oldUrl); } catch {}
-          }
-        }
-      }
-      ttsBlobCache.set(key, objUrl);
+      storeBlobUrl(key, objUrl);
       return objUrl;
     })
     .catch(() => null)
@@ -218,6 +237,69 @@ export function preloadSpeechAudio(
     });
 
   ttsInFlight.set(key, promise);
+}
+
+/**
+ * Preload multiple words or short phrases in a single fast batch request so clicks respond at 0ms.
+ */
+export function preloadSpeechBatch(
+  texts: string[],
+  gender: 'female' | 'male' = 'female',
+  accent: 'en-US' | 'en-GB' | 'en-AU' = 'en-US'
+): void {
+  if (typeof window === 'undefined' || !texts?.length) return;
+
+  const pending = Array.from(
+    new Set(
+      texts
+        .map((t) => (t || '').slice(0, 260).trim())
+        .filter((t) => {
+          if (!t) return false;
+          const key = getTtsCacheKey(t, gender, accent);
+          return !ttsBlobCache.has(key) && !ttsInFlight.has(key);
+        })
+    )
+  );
+
+  if (pending.length === 0) return;
+
+  for (let i = 0; i < pending.length; i += 20) {
+    const chunk = pending.slice(i, i + 20);
+    const resolvers = new Map<string, (val: string | null) => void>();
+
+    chunk.forEach((item) => {
+      const key = getTtsCacheKey(item, gender, accent);
+      const p = new Promise<string | null>((resolve) => {
+        resolvers.set(key, resolve);
+      });
+      ttsInFlight.set(key, p);
+    });
+
+    fetch('/api/tts/batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texts: chunk, gender, accent }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const audioMap: Record<string, string> = data?.audio || {};
+        chunk.forEach((item) => {
+          const key = getTtsCacheKey(item, gender, accent);
+          const b64 = audioMap[item];
+          const url = b64 ? base64ToBlobUrl(b64) : null;
+          if (url) storeBlobUrl(key, url);
+          ttsInFlight.delete(key);
+          resolvers.get(key)?.(url);
+        });
+      })
+      .catch(() => {
+        chunk.forEach((item) => {
+          const key = getTtsCacheKey(item, gender, accent);
+          ttsInFlight.delete(key);
+          resolvers.get(key)?.(null);
+        });
+      });
+  }
 }
 
 /**
@@ -360,7 +442,9 @@ function playAudioUrlSynchronously(
   onError?: () => void
 ): void {
   const audio = new Audio(audioUrl);
+  audio.preload = 'auto';
   audio.playbackRate = Math.max(0.5, Math.min(1.5, speed || 1.0));
+  if ('preservesPitch' in audio) (audio as any).preservesPitch = true;
   currentAudio = audio;
   registerAudioElement(audio);
 
@@ -415,6 +499,21 @@ export function speakTextWithGender(
   const cachedUrl = ttsBlobCache.get(cacheKey);
   if (cachedUrl) {
     playAudioUrlSynchronously(cachedUrl, speed, thisSession, onEnd, onError);
+    return;
+  }
+
+  // 1b. If a background batch/single fetch for this exact audio is already in flight, reuse it cleanly
+  const inFlightPromise = ttsInFlight.get(cacheKey);
+  if (inFlightPromise) {
+    inFlightPromise.then((resolvedUrl) => {
+      if (thisSession !== speechSessionId) return;
+      if (resolvedUrl) {
+        playAudioUrlSynchronously(resolvedUrl, speed, thisSession, onEnd, fallbackToBrowserSpeech);
+      } else {
+        const streamUrl = buildTtsUrl(clean, gender, accent);
+        playAudioUrlSynchronously(streamUrl, speed, thisSession, onEnd, fallbackToBrowserSpeech);
+      }
+    });
     return;
   }
 

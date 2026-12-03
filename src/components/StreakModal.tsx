@@ -1,20 +1,18 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import {
   Flame,
   Zap,
   CheckCircle2,
-  Lock,
   Crown,
   Sparkles,
-  ArrowRight,
   X,
   Target,
   Trophy,
 } from 'lucide-react';
 import { useGamification } from '@/lib/xp-store';
+import { useLanguage } from '@/lib/i18n';
 import { sound } from '@/lib/sound';
 
 interface StreakModalProps {
@@ -24,7 +22,18 @@ interface StreakModalProps {
 }
 
 export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakModalProps) {
-  const { xp, streak, activePlan, completedToday, completeDailyTask, claimPlanWithXP } = useGamification();
+  const { tx } = useLanguage();
+  const {
+    xp,
+    streak,
+    activePlan,
+    quota,
+    testsUsedCount,
+    shadowingUsedCount,
+    completedToday,
+    completeDailyTask,
+    claimPlanWithXP,
+  } = useGamification();
 
   if (!isOpen) return null;
 
@@ -32,9 +41,21 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
     sound.playClick();
     const success = claimPlanWithXP(planId, cost);
     if (!success) {
-      alert(`Kechirasiz, sizda ushbu tarif uchun yetarli XP mavjud emas. Kerakli: ${cost.toLocaleString()} XP, sizda: ${xp.toLocaleString()} XP. Kunlik vazifalarni bajarib XP to'plang!`);
+      alert(
+        tx(
+          `Kechirasiz, sizda ushbu tarif uchun yetarli XP mavjud emas. Kerakli: ${cost.toLocaleString()} XP, sizda: ${xp.toLocaleString()} XP. Kunlik vazifalarni bajarib XP to'plang!`,
+          `Недостаточно XP для активации тарифа. Нужно: ${cost.toLocaleString()} XP, у вас: ${xp.toLocaleString()} XP.`,
+          `Insufficient XP to activate this tier. Required: ${cost.toLocaleString()} XP, available: ${xp.toLocaleString()} XP.`
+        )
+      );
     } else {
-      alert(`Tabriklaymiz! Siz ${planId.toUpperCase()} tarifini muvaffaqiyatli ${cost.toLocaleString()} XP ga faollashtirdingiz! 🎉`);
+      alert(
+        tx(
+          `Tabriklaymiz! Siz ${planId.toUpperCase()} tarifini muvaffaqiyatli ${cost.toLocaleString()} XP ga faollashtirdingiz! 🎉`,
+          `Поздравляем! Вы активировали тариф ${planId.toUpperCase()} за ${cost.toLocaleString()} XP! 🎉`,
+          `Congratulations! You activated the ${planId.toUpperCase()} plan for ${cost.toLocaleString()} XP! 🎉`
+        )
+      );
     }
   };
 
@@ -56,21 +77,21 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
         {/* Header Stats */}
         <div className="text-center mb-6">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold uppercase tracking-wider mb-3">
-            <Trophy className="w-4 h-4" /> YU Gamifikatsiya & Mukofotlar Markazi
+            <Trophy className="w-4 h-4" /> {tx('YU Gamifikatsiya & Mukofotlar Markazi', 'Центр геймификации и наград YU', 'YU Gamification & Rewards Hub')}
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Faol O&apos;qish Seriyasi & Ballaringiz
+            {tx("Faol O'qish Seriyasi & Ballaringiz", 'Активная серия и накопленные XP', 'Active Study Streak & XP Balance')}
           </h2>
         </div>
 
         {/* Big Cards: Streak + XP */}
-        <div className="grid grid-cols-2 gap-4 mb-8">
+        <div className="grid grid-cols-2 gap-4 mb-6">
           <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-slate-900 border border-amber-500/30 text-center relative overflow-hidden">
             <Flame className="w-8 h-8 text-amber-400 mx-auto mb-2 animate-bounce" />
             <span className="text-3xl sm:text-4xl font-black text-white font-mono block">
-              {streak} Kun
+              {streak} {tx('Kun', 'Дн.', 'Days')}
             </span>
-            <span className="text-xs text-amber-300 font-medium">Uzluksiz Streak</span>
+            <span className="text-xs text-amber-300 font-medium">{tx('Uzluksiz Streak', 'Непрерывная серия', 'Current Streak')}</span>
           </div>
 
           <div className="p-5 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-sky-500/5 to-slate-900 border border-cyan-500/30 text-center relative overflow-hidden">
@@ -78,43 +99,60 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
             <span className="text-3xl sm:text-4xl font-black text-white font-mono block">
               {xp.toLocaleString()} XP
             </span>
-            <span className="text-xs text-cyan-300 font-medium">Jamg&apos;arilgan Energiya</span>
+            <span className="text-xs text-cyan-300 font-medium">{tx("Jamg'arilgan Energiya", 'Накопленная энергия', 'Saved Energy XP')}</span>
           </div>
         </div>
 
-        {/* Current Active Plan Badge */}
-        <div className="mb-6 p-4 rounded-xl bg-slate-800/60 border border-slate-700 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Crown className="w-5 h-5 text-amber-400" />
-            <div>
-              <span className="text-xs text-slate-400 block">Joriy Tarfingiz:</span>
-              <span className="text-sm font-bold text-white uppercase tracking-wider">
-                {activePlan === 'free' ? 'Bepul Boshlang\'ich' : `${activePlan.toUpperCase()} Tarifi`}
-              </span>
+        {/* Current Active Plan Badge + Usage Quotas */}
+        <div className="mb-6 p-4 rounded-2xl bg-slate-800/60 border border-slate-700 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Crown className="w-5 h-5 text-amber-400" />
+              <div>
+                <span className="text-xs text-slate-400 block">{tx('Joriy Tarifingiz:', 'Ваш текущий тариф:', 'Current Active Plan:')}</span>
+                <span className="text-sm font-bold text-white uppercase tracking-wider">
+                  {activePlan === 'free' ? tx("Oddiy Bepul Tarif", 'Базовый бесплатный', 'Starter Free Plan') : `${activePlan.toUpperCase()} ${tx('Tarifi', 'Тариф', 'Plan')}`}
+                </span>
+              </div>
+            </div>
+            {onOpenPricing && (
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  onClose();
+                  onOpenPricing();
+                }}
+                className="text-xs font-bold text-cyan-400 hover:text-cyan-300 underline"
+              >
+                {tx("Tariflarni ko'rish →", 'Смотреть тарифы →', 'View Plans →')}
+              </button>
+            )}
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-700/70 text-[11px] font-mono">
+            <div className="p-2 rounded-xl bg-slate-900/70 text-center">
+              <span className="text-slate-400 block">{tx('Testlar', 'Тесты', 'Tests')}</span>
+              <strong className="text-cyan-400">{testsUsedCount} / {Number.isFinite(quota.maxTests) ? quota.maxTests.toLocaleString() : '∞'}</strong>
+            </div>
+            <div className="p-2 rounded-xl bg-slate-900/70 text-center">
+              <span className="text-slate-400 block">Shadowing</span>
+              <strong className="text-indigo-400">{shadowingUsedCount} / {Number.isFinite(quota.maxShadowing) ? quota.maxShadowing.toLocaleString() : '∞'}</strong>
+            </div>
+            <div className="p-2 rounded-xl bg-slate-900/70 text-center">
+              <span className="text-slate-400 block">{tx("Lug'at", 'Словарь', 'Words')}</span>
+              <strong className="text-emerald-400">{Number.isFinite(quota.maxWords) ? quota.maxWords.toLocaleString() : '50,500+'}</strong>
             </div>
           </div>
-          {onOpenPricing && (
-            <button
-              onClick={() => {
-                sound.playClick();
-                onClose();
-                onOpenPricing();
-              }}
-              className="text-xs font-bold text-cyan-400 hover:text-cyan-300 underline"
-            >
-              Tariflarni ko&apos;rish →
-            </button>
-          )}
         </div>
 
-        {/* Daily Goals Section */}
+        {/* Daily Goals Section (Balanced Lower XP Rewards) */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
               <Target className="w-4 h-4 text-cyan-400" />
-              Kunlik Rejalar & XP Ishlash:
+              {tx('Kunlik Rejalar & XP Ishlash:', 'Ежедневные задания и XP:', 'Daily Study Quests & XP:')}
             </h3>
-            <span className="text-xs text-slate-400">Har kuni yangilanadi</span>
+            <span className="text-xs text-slate-400">{tx('Har kuni yangilanadi', 'Обновляется ежедневно', 'Resets daily')}</span>
           </div>
 
           <div className="space-y-3">
@@ -123,9 +161,9 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                  <span className="text-sm font-bold text-white">Yengil Reja (15 daqiqa)</span>
+                  <span className="text-sm font-bold text-white">{tx('Yengil Reja (15 daqiqa)', 'Лёгкий план (15 мин)', 'Light Plan (15 min)')}</span>
                 </div>
-                <p className="text-xs text-slate-400">5 ta test savoli yoki 10 ta yangi akademik so&apos;z yodlash</p>
+                <p className="text-xs text-slate-400">{tx("5 ta test savoli yoki 10 ta yangi akademik so'z yodlash", '5 тестовых вопросов или 10 новых академических слов', '5 practice questions or 10 academic dictionary words')}</p>
               </div>
               <button
                 onClick={() => completeDailyTask('light')}
@@ -138,10 +176,10 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
               >
                 {completedToday.light ? (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Bajarildi
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {tx('Bajarildi', 'Выполнено', 'Done')}
                   </>
                 ) : (
-                  '+200 XP Olish'
+                  tx('+40 XP Olish', '+40 XP', 'Claim +40 XP')
                 )}
               </button>
             </div>
@@ -151,9 +189,9 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                  <span className="text-sm font-bold text-white">O&apos;rtacha Reja (30 daqiqa)</span>
+                  <span className="text-sm font-bold text-white">{tx("O'rtacha Reja (30 daqiqa)", 'Средний план (30 мин)', 'Moderate Plan (30 min)')}</span>
                 </div>
-                <p className="text-xs text-slate-400">1 ta to&apos;liq SAT Math moduli yoki IELTS Reading matni</p>
+                <p className="text-xs text-slate-400">{tx('1 ta SAT Math moduli yoki IELTS Reading matni', '1 модуль SAT Math или текст IELTS Reading', '1 complete SAT Math module or IELTS Reading passage')}</p>
               </div>
               <button
                 onClick={() => completeDailyTask('medium')}
@@ -166,10 +204,10 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
               >
                 {completedToday.medium ? (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Bajarildi
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {tx('Bajarildi', 'Выполнено', 'Done')}
                   </>
                 ) : (
-                  '+350 XP Olish'
+                  tx('+75 XP Olish', '+75 XP', 'Claim +75 XP')
                 )}
               </button>
             </div>
@@ -179,9 +217,9 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="w-2.5 h-2.5 rounded-full bg-purple-400" />
-                  <span className="text-sm font-bold text-white">Intensiv Reja (45 daqiqa)</span>
+                  <span className="text-sm font-bold text-white">{tx('Intensiv Reja (45 daqiqa)', 'Интенсивный план (45 мин)', 'Intensive Plan (45 min)')}</span>
                 </div>
-                <p className="text-xs text-slate-400">54 talik Mock Testni yakunlash va xatolar tahlili</p>
+                <p className="text-xs text-slate-400">{tx('54 talik Mock Testni yakunlash va xatolar tahlili', 'Завершение 54-вопросного Mock-теста и разбор ошибок', 'Complete a 54-question Mock Test & review errors')}</p>
               </div>
               <button
                 onClick={() => completeDailyTask('hard')}
@@ -194,10 +232,10 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
               >
                 {completedToday.hard ? (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Bajarildi
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {tx('Bajarildi', 'Выполнено', 'Done')}
                   </>
                 ) : (
-                  '+450 XP Olish'
+                  tx('+110 XP Olish', '+110 XP', 'Claim +110 XP')
                 )}
               </button>
             </div>
@@ -208,45 +246,53 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
         <div className="pt-6 border-t border-slate-800">
           <h3 className="text-sm font-extrabold text-white uppercase tracking-wider mb-3 flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-amber-400" />
-            Tariflarni XP Orqali Faollashtirish:
+            {tx('Tariflarni XP Orqali Faollashtirish:', 'Активация тарифов за XP:', 'Unlock Plans with XP:')}
           </h3>
           <p className="text-xs text-slate-400 mb-4">
-            Pul to&apos;lamasdan, platformada dars qilib to&apos;plagan XP ballaringiz bilan tariflarni ochishingiz mumkin:
+            {tx(
+              "Pul to'lamasdan, platformada dars qilib to'plagan XP ballaringiz bilan tariflarni ochishingiz mumkin:",
+              'Открывайте тарифы бесплатно за баллы XP, заработанные на занятиях:',
+              'Unlock higher quotas and features using XP earned through study:'
+            )}
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {/* Plus */}
             <div className="p-4 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-col justify-between">
               <div>
-                <span className="text-xs font-bold text-[#8FB0C3] block">Plus Tarifi</span>
+                <span className="text-xs font-bold text-[#8FB0C3] block">Plus {tx('Tarifi', 'Тариф', 'Plan')}</span>
                 <span className="text-lg font-black text-white font-mono my-1 block">15,000 XP</span>
-                <p className="text-[11px] text-slate-400 mb-3">1,500+ Hard testlar va to&apos;liq yechimlar</p>
+                <p className="text-[11px] text-slate-400 mb-3">
+                  {tx("1,500 ta test • 400 ta Shadowing • 20,000 ta so'z", '1,500 тестов • 400 Shadowing • 20,000 слов', '1,500 tests • 400 Shadowing • 20,000 words')}
+                </p>
               </div>
               <button
                 onClick={() => handleClaim('plus', 15000)}
                 disabled={xp < 15000 || activePlan === 'plus'}
                 className="w-full py-2 rounded-lg text-xs font-bold bg-[#6F90A2] text-slate-950 hover:bg-[#8FB0C3] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
-                {activePlan === 'plus' ? 'Faol' : '15,000 XP ga Olish'}
+                {activePlan === 'plus' ? tx('Faol', 'Активен', 'Active') : tx('15,000 XP ga Olish', 'Взять за 15,000 XP', 'Unlock 15,000 XP')}
               </button>
             </div>
 
             {/* Pro */}
             <div className="p-4 rounded-xl bg-slate-800/80 border border-[#6F90A2]/60 flex flex-col justify-between relative overflow-hidden">
               <div className="absolute top-0 right-0 bg-[#6F90A2] text-slate-950 text-[9px] font-extrabold px-2 py-0.5 rounded-bl">
-                Tavsiya
+                {tx('Tavsiya', 'Хит', 'Popular')}
               </div>
               <div>
-                <span className="text-xs font-bold text-sky-300 block">Pro Tarifi</span>
+                <span className="text-xs font-bold text-sky-300 block">Pro {tx('Tarifi', 'Тариф', 'Plan')}</span>
                 <span className="text-lg font-black text-white font-mono my-1 block">20,000 XP</span>
-                <p className="text-[11px] text-slate-400 mb-3">Cheksiz Bluebook, Shadowing va 5 PRO o&apos;yin</p>
+                <p className="text-[11px] text-slate-400 mb-3">
+                  {tx("4,000 ta test • 700 ta Shadowing • 40,000 ta so'z", '4,000 тестов • 700 Shadowing • 40,000 слов', '4,000 tests • 700 Shadowing • 40,000 words')}
+                </p>
               </div>
               <button
                 onClick={() => handleClaim('pro', 20000)}
                 disabled={xp < 20000 || activePlan === 'pro'}
                 className="w-full py-2 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 hover:bg-sky-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
-                {activePlan === 'pro' ? 'Faol' : '20,000 XP ga Olish'}
+                {activePlan === 'pro' ? tx('Faol', 'Активен', 'Active') : tx('20,000 XP ga Olish', 'Взять за 20,000 XP', 'Unlock 20,000 XP')}
               </button>
             </div>
 
@@ -255,14 +301,16 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
               <div>
                 <span className="text-xs font-bold text-amber-400 block">Premium VIP</span>
                 <span className="text-lg font-black text-white font-mono my-1 block">25,000 XP</span>
-                <p className="text-[11px] text-slate-400 mb-3">24/7 AI murabbiy va xalqaro VIP sertifikat</p>
+                <p className="text-[11px] text-slate-400 mb-3">
+                  {tx('CHEKSIZ (6,200+ test, 1,060+ Shadowing, 50k+ lug‘at, Full)', 'БЕЗЛИМИТ: 6,200+ тестов, 1,060+ Shadowing, 50k+ слов', 'UNLIMITED 6,200+ tests, 1,060+ Shadowing, 50k+ words')}
+                </p>
               </div>
               <button
                 onClick={() => handleClaim('premium', 25000)}
                 disabled={xp < 25000 || activePlan === 'premium'}
                 className="w-full py-2 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
-                {activePlan === 'premium' ? 'Faol' : '25,000 XP ga Olish'}
+                {activePlan === 'premium' ? tx('Faol', 'Активен', 'Active') : tx('25,000 XP ga Olish', 'Взять за 25,000 XP', 'Unlock 25,000 XP')}
               </button>
             </div>
           </div>

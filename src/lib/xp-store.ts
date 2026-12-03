@@ -4,10 +4,51 @@ import { useState, useEffect, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import { sound } from '@/lib/sound';
 
+export type PlanId = 'free' | 'plus' | 'pro' | 'premium';
+
+export interface PlanQuota {
+  maxTests: number;
+  maxShadowing: number;
+  maxWords: number;
+  fullAccess: boolean;
+}
+
+export const PLAN_QUOTAS: Record<PlanId, PlanQuota> = {
+  free: {
+    maxTests: 500,
+    maxShadowing: 200,
+    maxWords: 5000,
+    fullAccess: false,
+  },
+  plus: {
+    maxTests: 1500,
+    maxShadowing: 400,
+    maxWords: 20000,
+    fullAccess: false,
+  },
+  pro: {
+    maxTests: 4000,
+    maxShadowing: 700,
+    maxWords: 40000,
+    fullAccess: false,
+  },
+  premium: {
+    maxTests: Infinity,
+    maxShadowing: Infinity,
+    maxWords: Infinity,
+    fullAccess: true,
+  },
+};
+
+export interface UsageStats {
+  usedTestIds: string[];
+  usedShadowingIds: number[];
+}
+
 export interface GamificationState {
   xp: number;
   streak: number;
-  activePlan: 'free' | 'plus' | 'pro' | 'premium';
+  activePlan: PlanId;
   completedToday: {
     light?: boolean;
     medium?: boolean;
@@ -19,14 +60,17 @@ const STORAGE_KEY_XP = 'yu_user_xp';
 const STORAGE_KEY_STREAK = 'yu_user_streak';
 const STORAGE_KEY_PLAN = 'yu_active_plan';
 const STORAGE_KEY_COMPLETED = 'yu_daily_completed_tasks';
+const STORAGE_KEY_QUOTAS = 'yu_usage_quotas_v1';
+
+const DEFAULT_XP = 250;
 
 export function getStoredXP(): number {
-  if (typeof window === 'undefined') return 1450;
+  if (typeof window === 'undefined') return DEFAULT_XP;
   try {
     const val = localStorage.getItem(STORAGE_KEY_XP);
     if (val !== null && !isNaN(Number(val))) return Math.max(0, parseInt(val, 10));
   } catch {}
-  return 1450;
+  return DEFAULT_XP;
 }
 
 export function getStoredStreak(): number {
@@ -38,7 +82,7 @@ export function getStoredStreak(): number {
   return 3;
 }
 
-export function getStoredPlan(): 'free' | 'plus' | 'pro' | 'premium' {
+export function getStoredPlan(): PlanId {
   if (typeof window === 'undefined') return 'free';
   try {
     const val = localStorage.getItem(STORAGE_KEY_PLAN) as any;
@@ -47,18 +91,34 @@ export function getStoredPlan(): 'free' | 'plus' | 'pro' | 'premium' {
   return 'free';
 }
 
+export function getStoredUsage(): UsageStats {
+  if (typeof window === 'undefined') return { usedTestIds: [], usedShadowingIds: [] };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY_QUOTAS);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        usedTestIds: Array.isArray(parsed.usedTestIds) ? parsed.usedTestIds : [],
+        usedShadowingIds: Array.isArray(parsed.usedShadowingIds) ? parsed.usedShadowingIds : [],
+      };
+    }
+  } catch {}
+  return { usedTestIds: [], usedShadowingIds: [] };
+}
+
 export function useGamification() {
-  const [xp, setXp] = useState<number>(1450);
+  const [xp, setXp] = useState<number>(DEFAULT_XP);
   const [streak, setStreak] = useState<number>(3);
-  const [activePlan, setActivePlan] = useState<'free' | 'plus' | 'pro' | 'premium'>('free');
+  const [activePlan, setActivePlan] = useState<PlanId>('free');
   const [completedToday, setCompletedToday] = useState<{ light?: boolean; medium?: boolean; hard?: boolean }>({});
+  const [usage, setUsage] = useState<UsageStats>({ usedTestIds: [], usedShadowingIds: [] });
   const [notification, setNotification] = useState<string | null>(null);
 
-  // Sync from localStorage on mount and listen to changes
   useEffect(() => {
     setXp(getStoredXP());
     setStreak(getStoredStreak());
     setActivePlan(getStoredPlan());
+    setUsage(getStoredUsage());
 
     try {
       const savedTasks = localStorage.getItem(STORAGE_KEY_COMPLETED);
@@ -70,17 +130,30 @@ export function useGamification() {
       if (e.detail?.streak !== undefined) setStreak(e.detail.streak);
       if (e.detail?.plan !== undefined) setActivePlan(e.detail.plan);
       if (e.detail?.completed !== undefined) setCompletedToday(e.detail.completed);
+      if (e.detail?.usage !== undefined) setUsage(e.detail.usage);
     };
 
     window.addEventListener('yu_gamification_updated', handleSync);
     return () => window.removeEventListener('yu_gamification_updated', handleSync);
   }, []);
 
-  const triggerUpdate = (newXP: number, newStreak: number, newPlan: any, newCompleted: any) => {
+  const triggerUpdate = (
+    newXP: number,
+    newStreak: number,
+    newPlan: PlanId,
+    newCompleted: any,
+    newUsage?: UsageStats
+  ) => {
     try {
       window.dispatchEvent(
         new CustomEvent('yu_gamification_updated', {
-          detail: { xp: newXP, streak: newStreak, plan: newPlan, completed: newCompleted },
+          detail: {
+            xp: newXP,
+            streak: newStreak,
+            plan: newPlan,
+            completed: newCompleted,
+            usage: newUsage ?? getStoredUsage(),
+          },
         })
       );
     } catch {}
@@ -133,7 +206,7 @@ export function useGamification() {
   );
 
   const activatePlanDirectly = useCallback(
-    (planId: 'free' | 'plus' | 'pro' | 'premium') => {
+    (planId: PlanId) => {
       try {
         localStorage.setItem(STORAGE_KEY_PLAN, planId);
       } catch {}
@@ -149,15 +222,15 @@ export function useGamification() {
 
   const completeDailyTask = useCallback(
     (tier: 'light' | 'medium' | 'hard') => {
-      if (completedToday[tier]) return; // already done today
+      if (completedToday[tier]) return;
 
       const xpMap: Record<string, number> = {
-        light: 200,
-        medium: 350,
-        hard: 450,
+        light: 40,
+        medium: 75,
+        hard: 110,
       };
 
-      const reward = xpMap[tier] || 200;
+      const reward = xpMap[tier] || 40;
       const newCompleted = { ...completedToday, [tier]: true };
 
       try {
@@ -175,15 +248,96 @@ export function useGamification() {
     [completedToday, addXP, streak, activePlan]
   );
 
+  const quota = PLAN_QUOTAS[activePlan] || PLAN_QUOTAS.free;
+
+  const canTakeTest = useCallback(
+    (testId: string): boolean => {
+      const plan = getStoredPlan();
+      const q = PLAN_QUOTAS[plan];
+      if (q.fullAccess || !Number.isFinite(q.maxTests)) return true;
+      const currentUsage = getStoredUsage();
+      if (currentUsage.usedTestIds.includes(testId)) return true;
+      return currentUsage.usedTestIds.length < q.maxTests;
+    },
+    []
+  );
+
+  const recordTestUsage = useCallback(
+    (testId: string): boolean => {
+      const plan = getStoredPlan();
+      const q = PLAN_QUOTAS[plan];
+      const currentUsage = getStoredUsage();
+      if (currentUsage.usedTestIds.includes(testId)) return true;
+      if (!q.fullAccess && Number.isFinite(q.maxTests) && currentUsage.usedTestIds.length >= q.maxTests) {
+        return false;
+      }
+      const nextUsage: UsageStats = {
+        ...currentUsage,
+        usedTestIds: [...currentUsage.usedTestIds, testId],
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY_QUOTAS, JSON.stringify(nextUsage));
+      } catch {}
+      setUsage(nextUsage);
+      triggerUpdate(getStoredXP(), streak, activePlan, completedToday, nextUsage);
+      return true;
+    },
+    [streak, activePlan, completedToday]
+  );
+
+  const canUseShadowing = useCallback(
+    (phraseId: number): boolean => {
+      const plan = getStoredPlan();
+      const q = PLAN_QUOTAS[plan];
+      if (q.fullAccess || !Number.isFinite(q.maxShadowing)) return true;
+      const currentUsage = getStoredUsage();
+      if (currentUsage.usedShadowingIds.includes(phraseId)) return true;
+      return currentUsage.usedShadowingIds.length < q.maxShadowing;
+    },
+    []
+  );
+
+  const recordShadowingUsage = useCallback(
+    (phraseId: number): boolean => {
+      const plan = getStoredPlan();
+      const q = PLAN_QUOTAS[plan];
+      const currentUsage = getStoredUsage();
+      if (currentUsage.usedShadowingIds.includes(phraseId)) return true;
+      if (!q.fullAccess && Number.isFinite(q.maxShadowing) && currentUsage.usedShadowingIds.length >= q.maxShadowing) {
+        return false;
+      }
+      const nextUsage: UsageStats = {
+        ...currentUsage,
+        usedShadowingIds: [...currentUsage.usedShadowingIds, phraseId],
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY_QUOTAS, JSON.stringify(nextUsage));
+      } catch {}
+      setUsage(nextUsage);
+      triggerUpdate(getStoredXP(), streak, activePlan, completedToday, nextUsage);
+      return true;
+    },
+    [streak, activePlan, completedToday]
+  );
+
   return {
     xp,
     streak,
     activePlan,
+    quota,
+    usedTestIds: usage.usedTestIds,
+    usedShadowingIds: usage.usedShadowingIds,
+    testsUsedCount: usage.usedTestIds.length,
+    shadowingUsedCount: usage.usedShadowingIds.length,
     completedToday,
     notification,
     addXP,
     claimPlanWithXP,
     activatePlanDirectly,
     completeDailyTask,
+    canTakeTest,
+    recordTestUsage,
+    canUseShadowing,
+    recordShadowingUsage,
   };
 }

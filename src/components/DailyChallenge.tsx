@@ -153,7 +153,7 @@ export default function DailyChallenge() {
 
     if (idx === activeChallenge.correctIndex) {
       sound.playSuccess();
-      addXP(200, "Kunlik qiyin sinov to'g'ri yechildi!");
+      addXP(35, "Kunlik qiyin sinov to'g'ri yechildi!");
       try {
         confetti({
           particleCount: 80,
@@ -212,7 +212,7 @@ export default function DailyChallenge() {
               </div>
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-bold">
                 <Zap className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                <span>{tx('+200 XP Mukofot', '+200 XP Награда', '+200 XP Reward')}</span>
+                <span>{tx('+35 XP Mukofot', '+35 XP Награда', '+35 XP Reward')}</span>
               </div>
               <button
                 onClick={nextChallenge}

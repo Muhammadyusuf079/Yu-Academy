@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ALL_SAT_QUESTIONS, SAT_MATH_FULL_2026, SAT_RW_FULL_2026 } from '@/data/sat-questions';
 import { ALL_IELTS_QUESTIONS, IELTS_READING_FULL_2026, IELTS_LISTENING_FULL_2026, IELTS_WRITING_FULL_2026 } from '@/data/ielts-questions';
+import { CEFR_MULTILEVEL_POOL, TOEFL_IBT_POOL } from '@/data/cefr-toefl-pools';
+import { getAll6200MockTestPackages, getSeparatedTestDatabases, getQuestionsForPackage } from '@/data/mock-test-catalog';
 import { Question } from '@/types';
 
 export const dynamic = 'force-dynamic';
@@ -9,14 +11,49 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const exam = (searchParams.get('exam') || 'SAT').toUpperCase();
-    const mode = searchParams.get('mode') || (exam === 'SAT' ? 'SAT_MOCK_1' : 'IELTS_MOCK_1');
+    const mode = searchParams.get('mode') || (exam === 'SAT' ? 'SAT_MOCK_1' : `${exam}_MOCK_1`);
     const questionId = searchParams.get('id');
+    const pkgId = searchParams.get('pkg');
+    const catalogStats = searchParams.get('catalog') === 'true';
 
-    let pool: Question[] = [];
+    // 1. Separated certificate database summary & counts
+    if (catalogStats) {
+      const dbs = getSeparatedTestDatabases();
+      return NextResponse.json({
+        success: true,
+        totalTests: getAll6200MockTestPackages().length,
+        databases: {
+          sat_math: dbs.sat_math.length,
+          sat_rw: dbs.sat_rw.length,
+          ielts_reading: dbs.ielts_reading.length,
+          ielts_listening: dbs.ielts_listening.length,
+          ielts_writing: dbs.ielts_writing.length,
+          cefr: dbs.cefr.length,
+          toefl: dbs.toefl.length,
+        },
+      });
+    }
 
-    // Single question fetch
+    // 2. Fetch specific Mock Test Package from the 6,200+ separated tests catalog
+    if (pkgId) {
+      const pkg = getAll6200MockTestPackages().find((p) => p.id === pkgId);
+      if (!pkg) {
+        return NextResponse.json({ success: false, error: 'Test package not found' }, { status: 404 });
+      }
+      const questions = getQuestionsForPackage(pkg);
+      return NextResponse.json({
+        success: true,
+        package: pkg,
+        exam: pkg.exam,
+        totalQuestions: questions.length,
+        durationMinutes: pkg.timeMinutes,
+        questions,
+      });
+    }
+
+    // 3. Single question fetch across separated pools
     if (questionId) {
-      const allPool = [...ALL_SAT_QUESTIONS, ...ALL_IELTS_QUESTIONS];
+      const allPool = [...ALL_SAT_QUESTIONS, ...ALL_IELTS_QUESTIONS, ...CEFR_MULTILEVEL_POOL, ...TOEFL_IBT_POOL];
       const target = allPool.find((q) => q.id === questionId);
       if (!target) {
         return NextResponse.json({ success: false, error: 'Question not found' }, { status: 404 });
@@ -24,7 +61,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ success: true, question: target });
     }
 
-    // Exam mode pool construction (Exactly 54 questions standard)
+    let pool: Question[] = [];
+
+    // Strict per-certificate database selection
     if (exam === 'SAT') {
       if (mode === 'SAT_MATH') {
         pool = SAT_MATH_FULL_2026;
@@ -35,11 +74,13 @@ export async function GET(request: NextRequest) {
       } else if (mode === 'SAT_MOCK_3') {
         pool = ALL_SAT_QUESTIONS.slice(108, 162);
       } else {
-        // SAT_MOCK_1 or default
         pool = ALL_SAT_QUESTIONS.slice(0, 54);
       }
+    } else if (exam === 'CEFR') {
+      pool = CEFR_MULTILEVEL_POOL;
+    } else if (exam === 'TOEFL') {
+      pool = TOEFL_IBT_POOL;
     } else {
-      // IELTS (Supports IELTS_READING, IELTS_LISTENING, IELTS_WRITING, and IELTS_MOCK_1..IELTS_MOCK_15)
       if (mode === 'IELTS_READING') {
         pool = IELTS_READING_FULL_2026;
       } else if (mode === 'IELTS_LISTENING') {
@@ -55,21 +96,28 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // Pad to 54 if needed
-    if (pool.length < 54) {
-      const backup = exam === 'SAT' ? ALL_SAT_QUESTIONS : ALL_IELTS_QUESTIONS;
-      const needed = 54 - pool.length;
+    const targetSize = exam === 'CEFR' ? 35 : exam === 'TOEFL' ? 30 : 54;
+    if (pool.length < targetSize) {
+      const backup =
+        exam === 'SAT'
+          ? ALL_SAT_QUESTIONS
+          : exam === 'CEFR'
+          ? CEFR_MULTILEVEL_POOL
+          : exam === 'TOEFL'
+          ? TOEFL_IBT_POOL
+          : ALL_IELTS_QUESTIONS;
+      const needed = targetSize - pool.length;
       const additional = backup.filter((q) => !pool.some((p) => p.id === q.id)).slice(0, needed);
       pool = [...pool, ...additional];
     }
-    pool = pool.slice(0, 54);
+    pool = pool.slice(0, targetSize);
 
     return NextResponse.json({
       success: true,
       exam,
       mode,
       totalQuestions: pool.length,
-      durationMinutes: exam === 'SAT' ? (mode === 'SAT_MATH' ? 70 : 64) : 60,
+      durationMinutes: exam === 'SAT' ? (mode === 'SAT_MATH' ? 70 : 64) : exam === 'CEFR' ? 45 : exam === 'TOEFL' ? 40 : 60,
       questions: pool,
     });
   } catch (error: any) {

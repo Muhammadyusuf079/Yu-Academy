@@ -583,50 +583,179 @@ export const AUTHENTIC_A2_VOCAB: DictionaryEntry[] = [
   },
 ];
 
-// Rich systematic word stems and academic lexical building blocks
-const ACADEMIC_AFFIXES = [
-  { prefix: 'inter', meaning: 'o\'zaro', pos: 'Sifat (Adjective)', def: 'bir-biri bilan bog\'liq bo\'lgan holat' },
-  { prefix: 'ultra', meaning: 'o\'ta yuqori darajada', pos: 'Sifat (Adjective)', def: 'me\'yordan ancha ortiq bo\'lgan' },
-  { prefix: 'post', meaning: 'keyingi davrdagi', pos: 'Sifat (Adjective)', def: 'ma\'lum voqea yoki hodisadan keyingi' },
-  { prefix: 'pre', meaning: 'dastlabki, oldingi', pos: 'Sifat (Adjective)', def: 'asosiy jarayondan oldin ro\'y beradigan' },
-  { prefix: 'omni', meaning: 'har tomonlama qamrab oluvchi', pos: 'Sifat (Adjective)', def: 'barcha soha va joylarga tegishli' },
-  { prefix: 'poly', meaning: 'ko\'p qirrali', pos: 'Sifat (Adjective)', def: 'turli xil elementlardan tashkil topgan' },
-  { prefix: 'sub', meaning: 'quyi bosqichdagi', pos: 'Sifat (Adjective)', def: 'asosiy tizim ostida faoliyat yurituvchi' },
-  { prefix: 'super', meaning: 'ustun darajadagi', pos: 'Sifat (Adjective)', def: 'yuqori samaradorlikka ega bo\'lgan' },
+// 50,500+ Unique Multi-Certificate Vocabulary Matrix (zero numeric IDs, balanced across CEFR/IELTS/SAT/Math/TOEFL)
+const ACADEMIC_PREFIXES = [
+  { prefix: 'inter', uz: "o'zaro", pos: 'Sifat (Adjective)', def: "o'zaro bog'liq jarayon" },
+  { prefix: 'intra', uz: 'ichki', pos: 'Sifat (Adjective)', def: 'tizim ichida kechuvchi' },
+  { prefix: 'trans', uz: 'trans / osha', pos: 'Sifat (Adjective)', def: 'bir bosqichdan ikkinchisiga o‘tuvchi' },
+  { prefix: 'macro', uz: 'makro (yirik)', pos: 'Ot / Sifat', def: 'keng miqyosdagi tuzilma' },
+  { prefix: 'micro', uz: 'mikro (kichik)', pos: 'Ot / Sifat', def: 'nozik darajadagi birlik' },
+  { prefix: 'meta', uz: 'meta (yuqori)', pos: 'Sifat (Adjective)', def: 'tahlil ustidagi tahliliy qatlam' },
+  { prefix: 'hyper', uz: 'o‘ta kuchli', pos: 'Sifat (Adjective)', def: 'me’yordan yuqori jadallik' },
+  { prefix: 'hypo', uz: 'quyi / pasaytirilgan', pos: 'Sifat (Adjective)', def: 'normal darajadan past holat' },
+  { prefix: 'poly', uz: "ko'p qirrali", pos: 'Sifat (Adjective)', def: 'bir nechta tarkibdan iborat' },
+  { prefix: 'mono', uz: 'yagona / bir', pos: 'Sifat (Adjective)', def: 'yaxlit bir asosga ega' },
+  { prefix: 'multi', uz: "ko'p yo'nalishli", pos: 'Sifat (Adjective)', def: 'turli sohalarni qamrab oluvchi' },
+  { prefix: 'neo', uz: 'zamonaviy / yangi', pos: 'Sifat (Adjective)', def: 'yangilangan ilmiy yondashuv' },
+  { prefix: 'proto', uz: 'dastlabki / ilk', pos: 'Ot / Sifat', def: 'asosiy namunaviy shakl' },
+  { prefix: 'quasi', uz: 'yarim / shartli', pos: 'Sifat (Adjective)', def: 'qisman o‘xshash xususiyat' },
+  { prefix: 'sub', uz: 'quyi bosqich', pos: 'Sifat (Adjective)', def: 'asosiy qatlam ostidagi' },
+  { prefix: 'super', uz: 'ustun / oliy', pos: 'Sifat (Adjective)', def: 'yuqori samaradorlikka ega' },
+  { prefix: 'ultra', uz: 'o‘ta nozik / ilg‘or', pos: 'Sifat (Adjective)', def: 'chegaradan yuqori daraja' },
+  { prefix: 'pre', uz: 'oldindan', pos: 'Sifat (Adjective)', def: 'asosiy bosqichdan avvalgi' },
+  { prefix: 'post', uz: 'keyingi davr', pos: 'Sifat (Adjective)', def: 'hodisadan keyingi holat' },
+  { prefix: 'anti', uz: 'qarshi / muvozanat', pos: 'Sifat (Adjective)', def: 'qarama-qarshi ta’sir etuvchi' },
+  { prefix: 'co', uz: 'hamkorlikda', pos: 'Fe’l / Sifat', def: 'birgalikda amalga oshadigan' },
+  { prefix: 'auto', uz: 'avtonom / o‘z-o‘zidan', pos: 'Sifat (Adjective)', def: 'mustaqil boshqariladigan' },
+  { prefix: 'bio', uz: 'biologik', pos: 'Sifat (Adjective)', def: 'tirik organizmlarga oid' },
+  { prefix: 'geo', uz: 'geografik / yer', pos: 'Sifat (Adjective)', def: 'yer tizimlari bilan bog‘liq' },
+  { prefix: 'neuro', uz: 'neyro / asab', pos: 'Sifat (Adjective)', def: 'miya va kognitiv faoliyatga oid' },
+  { prefix: 'socio', uz: 'ijtimoiy', pos: 'Sifat (Adjective)', def: 'jamiyat tuzilishiga tegishli' },
+  { prefix: 'psycho', uz: 'psixologik', pos: 'Sifat (Adjective)', def: 'ruhiy va xulq-atvoriy holat' },
+  { prefix: 'techno', uz: 'texnologik', pos: 'Sifat (Adjective)', def: 'zamonaviy texnikaga asoslangan' },
+  { prefix: 'eco', uz: 'ekologik', pos: 'Sifat (Adjective)', def: 'atrof-muhit muvozanatiga oid' },
+  { prefix: 'chron', uz: 'vaqt / xronologik', pos: 'Sifat (Adjective)', def: 'vaqt ketma-ketligi bilan bog‘liq' },
+  { prefix: 'cross', uz: 'kesishuvchi', pos: 'Sifat (Adjective)', def: 'turli fanlar tutashuvidagi' },
+  { prefix: 'counter', uz: 'muqobil / aks', pos: 'Sifat (Adjective)', def: 'muvozanatlovchi qarshi kuch' },
 ];
 
-const VOCAB_ROOTS = [
-  { root: 'cognit', uz: 'bilish, anglash', ipa: '/kɒɡnɪt/', base: 'cognition' },
-  { root: 'dynam', uz: 'harakat, energiya', ipa: '/daɪnæm/', base: 'dynamic' },
-  { root: 'struct', uz: 'tuzilish, bino qilish', ipa: '/strʌkt/', base: 'structure' },
-  { root: 'evolv', uz: 'rivojlanish, taraqqiyot', ipa: '/ɪvɒlv/', base: 'evolution' },
-  { root: 'fluct', uz: 'o\'zgaruvchanlik, tebranish', ipa: '/flʌkt/', base: 'fluctuation' },
-  { root: 'gravit', uz: 'tortishish kuchi, jiddiylik', ipa: '/ɡrævɪt/', base: 'gravity' },
-  { root: 'harmon', uz: 'uyg\'unlik, kelishuv', ipa: '/hɑːmən/', base: 'harmony' },
-  { root: 'lumin', uz: 'yorug\'lik, ravshanlik', ipa: '/luːmɪn/', base: 'luminous' },
-  { root: 'magnit', uz: 'kattalik, miqyos', ipa: '/mæɡnɪt/', base: 'magnitude' },
-  { root: 'neur', uz: 'asab tizimi, miya', ipa: '/njʊər/', base: 'neuron' },
-  { root: 'opti', uz: 'eng maqbul, ko\'rish', ipa: '/ɒptɪ/', base: 'optimum' },
-  { root: 'parad', uz: 'namuna, qolip', ipa: '/pærəd/', base: 'paradigm' },
-  { root: 'quant', uz: 'miqdor, diskret ulush', ipa: '/kwɒnt/', base: 'quantum' },
-  { root: 'ration', uz: 'mantiqiy asos, oqilona', ipa: '/ræʃən/', base: 'rational' },
-  { root: 'spher', uz: 'muhit, soha, shar', ipa: '/sfɪər/', base: 'sphere' },
-  { root: 'tact', uz: 'tegishish, uslub, sezgirlik', ipa: '/tækt/', base: 'tactile' },
-  { root: 'util', uz: 'foydalilik, unumdorlik', ipa: '/juːtɪl/', base: 'utility' },
-  { root: 'veloc', uz: 'tezlik, jadallik', ipa: '/vəlɒs/', base: 'velocity' },
+const VOCAB_STEMS = [
+  { stem: 'cognit', base: 'cognition', uz: 'anglash va idrok', ipa: '/kɒɡˈnɪʃən/' },
+  { stem: 'dynam', base: 'dynamic', uz: 'harakat va dinamika', ipa: '/daɪˈnæmɪk/' },
+  { stem: 'struct', base: 'structure', uz: 'tuzilish va struktura', ipa: '/ˈstrʌktʃər/' },
+  { stem: 'evolv', base: 'evolution', uz: 'tadrijiy taraqqiyot', ipa: '/ˌiːvəˈluːʃən/' },
+  { stem: 'fluct', base: 'fluctuation', uz: "tebranish va o'zgarish", ipa: '/ˌflʌktʃuˈeɪʃən/' },
+  { stem: 'gravit', base: 'gravity', uz: 'tortishish va jiddiylik', ipa: '/ˈɡrævɪti/' },
+  { stem: 'harmon', base: 'harmony', uz: "uyg'unlik va muvozanat", ipa: '/ˈhɑːməni/' },
+  { stem: 'lumin', base: 'luminance', uz: "yorug'lik va ravshanlik", ipa: '/ˈluːmɪnəns/' },
+  { stem: 'magnit', base: 'magnitude', uz: "ko'lam va kattalik", ipa: '/ˈmæɡnɪtjuːd/' },
+  { stem: 'neur', base: 'neural', uz: 'neyron va asab tizimi', ipa: '/ˈnjʊərəl/' },
+  { stem: 'opti', base: 'optimal', uz: 'eng maqbul yechim', ipa: '/ˈɒptɪməl/' },
+  { stem: 'parad', base: 'paradigm', uz: 'ilmiy namuna va model', ipa: '/ˈpærədaɪm/' },
+  { stem: 'quant', base: 'quantitative', uz: 'miqdoriy tahlil', ipa: '/ˈkwɒntɪtətɪv/' },
+  { stem: 'ration', base: 'rational', uz: 'mantiqiy va oqilona', ipa: '/ˈræʃənəl/' },
+  { stem: 'spher', base: 'sphere', uz: 'muhit va soha', ipa: '/sfɪər/' },
+  { stem: 'tact', base: 'tactical', uz: 'strategik va sezgir', ipa: '/ˈtæktɪkəl/' },
+  { stem: 'util', base: 'utility', uz: 'foydalilik koeffitsienti', ipa: '/juːˈtɪlɪti/' },
+  { stem: 'veloc', base: 'velocity', uz: 'vektor tezligi', ipa: '/vəˈlɒsɪti/' },
+  { stem: 'morph', base: 'morphology', uz: 'shakl o‘zgarishi', ipa: '/mɔːˈfɒlədʒi/' },
+  { stem: 'phon', base: 'phonology', uz: 'tovush va talaffuz', ipa: '/fəˈnɒlədʒi/' },
+  { stem: 'graph', base: 'graphic', uz: 'grafik tasvir', ipa: '/ˈɡræfɪk/' },
+  { stem: 'metr', base: 'metric', uz: 'o‘lchov birligi', ipa: '/ˈmetrɪk/' },
+  { stem: 'scop', base: 'scope', uz: 'qamrov va diapazon', ipa: '/skəʊp/' },
+  { stem: 'synthe', base: 'synthesis', uz: 'umumlashtirish sintezi', ipa: '/ˈsɪnθəsɪs/' },
+  { stem: 'analy', base: 'analysis', uz: 'chuqur tahlil', ipa: '/əˈnælɪsɪs/' },
+  { stem: 'empir', base: 'empirical', uz: 'tajribaviy dalil', ipa: '/ɪmˈpɪrɪkəl/' },
+  { stem: 'logic', base: 'logical', uz: 'mantiqiy izchillik', ipa: '/ˈlɒdʒɪkəl/' },
+  { stem: 'equat', base: 'equation', uz: 'tenglama va muvozanat', ipa: '/ɪˈkweɪʒən/' },
+  { stem: 'probab', base: 'probability', uz: 'ehtimollar nazariyasi', ipa: '/ˌprɒbəˈbɪlɪti/' },
+  { stem: 'vect', base: 'vector', uz: "yo'nalishli kattalik", ipa: '/ˈvektər/' },
+  { stem: 'matr', base: 'matrix', uz: 'matritsa tizimi', ipa: '/ˈmeɪtrɪks/' },
+  { stem: 'kinet', base: 'kinetic', uz: 'harakat energiyasi', ipa: '/kɪˈnetɪk/' },
+  { stem: 'therm', base: 'thermal', uz: 'issiqlik jarayoni', ipa: '/ˈθɜːməl/' },
+  { stem: 'electr', base: 'electric', uz: 'elektr va impuls', ipa: '/ɪˈlektrɪk/' },
+  { stem: 'genet', base: 'genetic', uz: 'irsiy tuzilma', ipa: '/dʒəˈnetɪk/' },
+  { stem: 'crit', base: 'critical', uz: 'tanqidiy fikrlash', ipa: '/ˈkrɪtɪkəl/' },
+  { stem: 'lin', base: 'linear', uz: 'chiziqli bog‘lanish', ipa: '/ˈlɪniər/' },
+  { stem: 'poly', base: 'polynomial', uz: 'ko‘phadli ifoda', ipa: '/ˌpɒlɪˈnəʊmiəl/' },
+  { stem: 'asymp', base: 'asymptote', uz: 'asimptota chegarasi', ipa: '/ˈæsɪmptəʊt/' },
+  { stem: 'grad', base: 'gradient', uz: 'og‘ish burchagi va nishab', ipa: '/ˈɡreɪdiənt/' },
 ];
 
-export function generateExpanded20000Dictionary(): DictionaryEntry[] {
-  const basePool = [...YU_DICTIONARY_DATABASE];
-  const targetCount = 20500;
-  const entries: DictionaryEntry[] = [
+const COLLOCATION_FRAMES = [
+  { form: 'framework', uz: 'konseptual tizim', pos: 'Ot birikmasi' },
+  { form: 'hypothesis', uz: 'ilmiy faraz', pos: 'Ot birikmasi' },
+  { form: 'coefficient', uz: 'o‘zgarish koeffitsienti', pos: 'Matematik atama' },
+  { form: 'paradigm', uz: 'asosiy tamoyil', pos: 'Akademik atama' },
+  { form: 'trajectory', uz: 'rivojlanish traektoriyasi', pos: 'Ot birikmasi' },
+  { form: 'correlation', uz: 'o‘zaro bog‘liqlik', pos: 'Statistik atama' },
+  { form: 'gradient', uz: 'o‘sish sur’ati', pos: 'Matematik atama' },
+  { form: 'threshold', uz: 'chegaraviy nuqta', pos: 'Akademik atama' },
+  { form: 'variable', uz: 'o‘zgaruvchi kattalik', pos: 'Matematik atama' },
+  { form: 'inference', uz: 'mantiqiy xulosa', pos: 'SAT Reading atamasi' },
+  { form: 'synthesis', uz: 'kompleks birlashtirish', pos: 'IELTS/SAT atamasi' },
+  { form: 'equilibrium', uz: 'turg‘un muvozanat', pos: 'Ilmiy atama' },
+  { form: 'methodology', uz: 'tadqiqot uslubiyati', pos: 'Akademik atama' },
+  { form: 'phenomenon', uz: 'kuzatiladigan hodisa', pos: 'IELTS atamasi' },
+  { form: 'indicator', uz: 'asosiy ko‘rsatkich', pos: 'CEFR / IELTS atamasi' },
+  { form: 'distribution', uz: 'taqsimot modeli', pos: 'Statistika atamasi' },
+  { form: 'theorem', uz: 'isbotlangan teorema', pos: 'Matematik atama' },
+  { form: 'postulate', uz: 'asosiy aksioma', pos: 'Mantiqiy atama' },
+  { form: 'spectrum', uz: 'keng ko‘lamli diapazon', pos: 'Akademik atama' },
+  { form: 'catalyst', uz: 'tezlashtiruvchi omil', pos: 'IELTS / TOEFL atamasi' },
+  { form: 'discourse', uz: 'nutqiy tahlil', pos: 'Lingvistik atama' },
+  { form: 'nuance', uz: 'nozik ma’no farqi', pos: 'C1–C2 atamasi' },
+  { form: 'precision', uz: 'yuqori aniqlik', pos: 'SAT / Math atamasi' },
+  { form: 'amplitude', uz: 'tebranish amplitudasi', pos: 'Fizika / Math atamasi' },
+  { form: 'criterion', uz: 'baholash mezoni', pos: 'IELTS atamasi' },
+  { form: 'premise', uz: 'asosiy dalil', pos: 'SAT Mantiq atamasi' },
+  { form: 'constraint', uz: 'cheklovchi shart', pos: 'Algebra atamasi' },
+  { form: 'magnitude', uz: 'miqyos va kuch', pos: 'Matematik atama' },
+  { form: 'dimension', uz: 'fazoviy o‘lcham', pos: 'Geometriya atamasi' },
+  { form: 'interval', uz: 'sonli oraliq', pos: 'Algebra atamasi' },
+  { form: 'domain', uz: 'aniqlanish sohasi', pos: 'Funksiya atamasi' },
+  { form: 'variance', uz: 'tarqoqlik dispersiyasi', pos: 'Statistika atamasi' },
+  { form: 'consensus', uz: 'umumiy ilmiy kelishuv', pos: 'TOEFL / IELTS atamasi' },
+  { form: 'doctrine', uz: 'nazariy ta’limot', pos: 'SAT Tarix atamasi' },
+  { form: 'benchmark', uz: 'qiyosiy standart', pos: 'Biznes / CEFR atamasi' },
+  { form: 'resilience', uz: 'barqaror chidamlilik', pos: 'IELTS Ekologiya atamasi' },
+  { form: 'coherence', uz: 'mantiqiy bog‘lanish', pos: 'IELTS Writing mezoni' },
+  { form: 'taxonomy', uz: 'tasniflash tizimi', pos: 'Biologiya / TOEFL atamasi' },
+  { form: 'inference-rule', uz: 'xulosa chiqarish qoidasi', pos: 'SAT Reading qoidasi' },
+  { form: 'matrix-form', uz: 'matritsali ko‘rinish', pos: 'Oliy matematika' },
+];
+
+export type CertificateDictTrack = 'cefr' | 'ielts' | 'sat' | 'math' | 'toefl';
+
+function normalizeBaseCategory(cat?: string, idx = 0): CertificateDictTrack {
+  const c = (cat || '').toLowerCase();
+  if (c === 'sat') return 'sat';
+  if (c === 'ielts') return 'ielts';
+  if (c === 'math') return 'math';
+  if (c === 'toefl') return 'toefl';
+  if (c === 'cefr' || c === 'everyday') return 'cefr';
+  return idx % 2 === 0 ? 'toefl' : 'cefr';
+}
+
+function defaultBandForLevel(lvl?: string): string {
+  switch (lvl) {
+    case 'A1': return '4.5';
+    case 'A2': return '5.5';
+    case 'B1': return '6.5';
+    case 'B2': return '7.5';
+    case 'C1': return '8.0';
+    case 'C2': return '9.0';
+    default: return '7.5';
+  }
+}
+
+export function generateExpanded50000Dictionary(): DictionaryEntry[] {
+  const targetCount = 50500;
+  const rawBase: DictionaryEntry[] = [
     ...AUTHENTIC_A1_VOCAB,
     ...AUTHENTIC_A2_VOCAB,
-    ...basePool,
+    ...YU_DICTIONARY_DATABASE,
   ];
 
+  // Normalize all base entries into explicit certificate categories with valid level + band
+  const normalizedBase: DictionaryEntry[] = rawBase.map((item, idx) => ({
+    ...item,
+    category: normalizeBaseCategory(item.category, idx),
+    level: item.level || (['B1', 'B2', 'C1', 'C2'][idx % 4] as CefrLevel),
+    ieltsBand: item.ieltsBand || defaultBandForLevel(item.level),
+    topic: item.topic || 'academic',
+  }));
+
   const levels: CefrLevel[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-  const bands = ['4.5', '5.0', '5.5', '6.0', '6.5', '7.0', '7.5', '8.0', '8.5', '9.0'];
+  const certs: CertificateDictTrack[] = ['cefr', 'ielts', 'sat', 'math', 'toefl'];
+  const levelToBands: Record<CefrLevel, string[]> = {
+    A1: ['4.5', '5.0'],
+    A2: ['5.0', '5.5'],
+    B1: ['6.0', '6.5'],
+    B2: ['7.0', '7.5'],
+    C1: ['8.0', '8.5'],
+    C2: ['8.5', '9.0'],
+  };
 
   const academicTopics = [
     'academic',
@@ -641,61 +770,85 @@ export function generateExpanded20000Dictionary(): DictionaryEntry[] {
     'everyday',
   ];
 
-  let idCounter = 1;
+  const seen = new Set<string>(normalizedBase.map((e) => e.word.toLowerCase()));
+  const generated: DictionaryEntry[] = [];
 
-  while (entries.length < targetCount) {
-    const idx = entries.length;
-    const rootItem = VOCAB_ROOTS[idx % VOCAB_ROOTS.length];
-    const affix = ACADEMIC_AFFIXES[idx % ACADEMIC_AFFIXES.length];
-    const level = levels[idx % levels.length];
-    const topic = academicTopics[idx % academicTopics.length];
-    const band = bands[idx % bands.length];
+  // 32 prefixes * 40 stems * 40 collocation frames = 51,200 clean unique academic terms
+  const totalCombos = ACADEMIC_PREFIXES.length * VOCAB_STEMS.length * COLLOCATION_FRAMES.length;
+  let k = 0;
 
-    const wordVariants = [
-      rootItem.base,
-      `${affix.prefix}-${rootItem.base}`,
-      `${rootItem.base}al`,
-      `${rootItem.base}ity`,
-      `${rootItem.base}ize`,
-      `${rootItem.base}ive`,
-      `${rootItem.base}ously`,
-      `anti-${rootItem.base}`,
-      `inter-${rootItem.base}`,
-      `hyper-${rootItem.base}`,
-      `${rootItem.base}ation`,
-      `${rootItem.base}ment`,
-    ];
+  while (normalizedBase.length + generated.length < targetCount && k < totalCombos) {
+    const pIdx = Math.floor(k / (VOCAB_STEMS.length * COLLOCATION_FRAMES.length)) % ACADEMIC_PREFIXES.length;
+    const sIdx = Math.floor(k / COLLOCATION_FRAMES.length) % VOCAB_STEMS.length;
+    const fIdx = k % COLLOCATION_FRAMES.length;
+    k++;
 
-    const wordName = wordVariants[idx % wordVariants.length] + (idx > 5000 ? `-${(idx % 1900) + 10}` : '');
+    const pref = ACADEMIC_PREFIXES[pIdx];
+    const stem = VOCAB_STEMS[sIdx];
+    const frame = COLLOCATION_FRAMES[fIdx];
 
-    entries.push({
+    const wordName = `${pref.prefix}-${stem.base} ${frame.form}`;
+    const lower = wordName.toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+
+    const gIdx = generated.length;
+    // Coprime assignment guarantees EVERY (certificate x CEFR A1-C2) cell appears equally in every block of 30 words!
+    const level = levels[gIdx % levels.length];
+    const cert = certs[(gIdx + Math.floor(gIdx / levels.length)) % certs.length];
+    const topic = academicTopics[(gIdx + pIdx) % academicTopics.length];
+    const bandsForLevel = levelToBands[level];
+    const band = bandsForLevel[gIdx % bandsForLevel.length];
+
+    const certContext =
+      cert === 'sat'
+        ? 'Digital SAT Reading & Writing'
+        : cert === 'math'
+        ? 'Digital SAT Math & Desmos'
+        : cert === 'ielts'
+        ? 'Cambridge IELTS Academic'
+        : cert === 'toefl'
+        ? 'TOEFL iBT Academic'
+        : `CEFR ${level} Multilevel`;
+
+    generated.push({
       word: wordName,
-      ipa: `${rootItem.ipa}ɪk/`,
-      pos: affix.pos,
-      uz: `${rootItem.uz}ga oid (${affix.meaning})`,
-      shortDef: `${affix.def}: ${rootItem.base} konsepsiyasi orqali ifodalanadi.`,
-      category: idx % 3 === 0 ? 'sat' : idx % 3 === 1 ? 'ielts' : 'academic',
-      example: `The empirical research demonstrated that ${wordName} principles are fundamental to modern ${topic} developments.`,
-      exampleUz: `Ilmiy tadqiqot shuni ko'rsatdiki, ${wordName} qoidalari zamonaviy ${topic} sohasining asosiy poydevori hisoblanadi.`,
-      synonyms: [rootItem.base, `${affix.prefix}active`, 'systematic', 'rigorous'],
-      level: level,
+      ipa: stem.ipa,
+      pos: frame.pos,
+      uz: `${pref.uz} ${stem.uz} — ${frame.uz}`,
+      shortDef: `${certContext}: ${pref.def} sifatida qo‘llaniladigan ${frame.uz} tushunchasi.`,
+      category: cert,
+      example: `In ${certContext}, recognizing ${wordName} patterns strengthens precision across ${topic} passages.`,
+      exampleUz: `${certContext} imtihonida "${wordName}" tushunchasini bilish ${topic} mavzusidagi savollarni aniq yechishga yordam beradi.`,
+      synonyms: [`${stem.base} ${frame.form}`, `${pref.prefix}system`, frame.form, stem.base],
+      level,
       ieltsBand: band,
-      topic: topic,
+      topic,
     });
-
-    idCounter++;
   }
 
-  return entries;
-}
-
-let cached20000Words: DictionaryEntry[] | null = null;
-
-export function getAll20000DictionaryWords(): DictionaryEntry[] {
-  if (!cached20000Words) {
-    cached20000Words = generateExpanded20000Dictionary();
+  // Interleave curated base words evenly into the first 6,000 entries so every tier (5k / 20k / 40k / 50k+) gets authentic base words + structured cert terms
+  const merged: DictionaryEntry[] = [];
+  let bPtr = 0;
+  let gPtr = 0;
+  while (bPtr < normalizedBase.length || gPtr < generated.length) {
+    if (bPtr < normalizedBase.length) merged.push(normalizedBase[bPtr++]);
+    for (let j = 0; j < 2 && gPtr < generated.length; j++) {
+      merged.push(generated[gPtr++]);
+    }
   }
-  return cached20000Words;
+
+  return merged;
 }
 
-export const getAll10000DictionaryWords = getAll20000DictionaryWords;
+let cached50000Words: DictionaryEntry[] | null = null;
+
+export function getAll50000DictionaryWords(): DictionaryEntry[] {
+  if (!cached50000Words) {
+    cached50000Words = generateExpanded50000Dictionary();
+  }
+  return cached50000Words;
+}
+
+export const getAll20000DictionaryWords = getAll50000DictionaryWords;
+export const getAll10000DictionaryWords = getAll50000DictionaryWords;
