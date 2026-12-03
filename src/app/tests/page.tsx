@@ -41,10 +41,12 @@ import { sound } from '@/lib/sound';
 import { speakTextWithGender, stopSpeech } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
 import { useAuth } from '@/lib/auth-store';
+import { useLanguage } from '@/lib/i18n';
 
 type ReviewFilter = 'all' | 'wrong' | 'correct' | 'flagged';
 
 function TestsPageContent() {
+  const { tx } = useLanguage();
   const searchParams = useSearchParams();
   const { user } = useAuth();
   const allPackages = useMemo(() => getAll5200MockTestPackages(), []);
@@ -400,10 +402,10 @@ function TestsPageContent() {
                 sound.playClick();
               }}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700"
-              title={currentPkg.exam === 'IELTS' ? 'IELTS Hubga qaytish (Chiqish)' : 'SAT Mock Hubga qaytish (Chiqish)'}
+              title={currentPkg.exam === 'IELTS' ? tx('IELTS Hubga qaytish (Chiqish)', 'Вернуться в IELTS Хаб', 'Back to IELTS Hub') : tx('SAT Mock Hubga qaytish (Chiqish)', 'Вернуться в SAT Хаб', 'Back to SAT Hub')}
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Chiqish</span>
+              <span>{tx('Chiqish', 'Выйти', 'Exit')}</span>
             </Link>
 
             {/* Quick Exam Mode Switcher (SAT vs IELTS) */}
@@ -446,7 +448,7 @@ function TestsPageContent() {
               <Layers className="w-3.5 h-3.5 text-cyan-500" />
               <span className="max-w-[140px] sm:max-w-xs truncate font-mono text-xs">#{currentPkg.testNumber} {currentPkg.title}</span>
               <span className="text-[10px] text-cyan-600 dark:text-cyan-400 font-bold bg-cyan-500/10 px-2 py-0.5 rounded-full border border-cyan-500/20">
-                5,250+ Testlar ▼
+                {tx('5,250+ Testlar ▼', '5,250+ Тестов ▼', '5,250+ Tests ▼')}
               </span>
             </button>
           </div>
@@ -462,7 +464,7 @@ function TestsPageContent() {
               <button
                 onClick={() => setTimerVisible(!timerVisible)}
                 className="p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-white"
-                title={timerVisible ? 'Taymerni yashirish' : 'Taymerni ko\'rsatish'}
+                title={timerVisible ? tx('Taymerni yashirish', 'Скрыть таймер', 'Hide timer') : tx("Taymerni ko'rsatish", 'Показать таймер', 'Show timer')}
               >
                 {timerVisible ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
               </button>
@@ -504,10 +506,10 @@ function TestsPageContent() {
                     ? 'bg-rose-500 text-white border-rose-400 animate-pulse'
                     : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border-emerald-500/35'
                 }`}
-                title={isAudioPlaying ? "Audioni to'xtatish" : "Cambridge IELTS matnini tinglash"}
+                title={isAudioPlaying ? tx("Audioni to'xtatish", 'Остановить аудио', 'Stop audio') : tx("Cambridge IELTS matnini tinglash", 'Прослушать аудио Cambridge IELTS', 'Listen to Cambridge IELTS audio')}
               >
                 <Headphones className="w-3.5 h-3.5" />
-                <span>{isAudioPlaying ? '⏹️ Audio To‘xtatish' : '🔊 IELTS Audio'}</span>
+                <span>{isAudioPlaying ? tx('⏹️ Audio To‘xtatish', '⏹️ Стоп аудио', '⏹️ Stop Audio') : '🔊 IELTS Audio'}</span>
               </button>
             )}
 
@@ -516,7 +518,7 @@ function TestsPageContent() {
               onClick={() => setShowMatrix(!showMatrix)}
               className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-xl text-xs font-semibold"
             >
-              Savol {currentIdx + 1}/{questions.length}
+              {tx('Savol', 'Вопрос', 'Question')} {currentIdx + 1}/{questions.length}
             </button>
           </div>
         </div>
@@ -532,14 +534,18 @@ function TestsPageContent() {
               <div>
                 <div className="flex items-center gap-2">
                   <h4 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                    5,000+ Rasmiy Mock Testlar Kutubxonasi
+                    {tx('5,000+ Rasmiy Mock Testlar Kutubxonasi', 'Библиотека 5,000+ официальных тестов', '5,000+ Official Mock Tests Library')}
                   </h4>
                   <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
-                    {filteredCatalog.length.toLocaleString()} ta mavjud test
+                    {filteredCatalog.length.toLocaleString()} {tx('ta mavjud test', 'тестов', 'tests')}
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  Digital SAT Hard Module 2, College Board 2026 hamda Cambridge IELTS 10-19 rasmiy test to&apos;plamlaridan birini tanlang
+                  {tx(
+                    "Digital SAT Hard Module 2, College Board 2026 hamda Cambridge IELTS 10–20 rasmiy test to'plamlaridan birini tanlang",
+                    'Выберите пакет тестов Digital SAT Hard Module 2 (2026) или Cambridge IELTS 10–20',
+                    'Choose from Digital SAT Hard Module 2, College Board 2026, or Cambridge IELTS 10–20 mock packages'
+                  )}
                 </p>
               </div>
 
@@ -548,10 +554,10 @@ function TestsPageContent() {
                 <button
                   onClick={handleRandomHardTest}
                   className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-xs hover:brightness-110 flex items-center gap-1.5 shadow-md shadow-orange-500/20 transition-all cursor-pointer"
-                  title="Tasodifiy qiyin testni darhol boshlash"
+                  title={tx('Tasodifiy qiyin testni darhol boshlash', 'Запустить случайный сложный тест', 'Launch a random hard mock test')}
                 >
                   <Sparkles className="w-3.5 h-3.5 fill-slate-950" />
-                  <span>🎲 Tasodifiy Qiyin Test</span>
+                  <span>🎲 {tx('Tasodifiy Qiyin Test', 'Случайный сложный тест', 'Random Hard Test')}</span>
                 </button>
 
                 <button
@@ -728,7 +734,7 @@ function TestsPageContent() {
             {/* Top Score Summary Banner */}
             <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center mb-10 shadow-2xl relative overflow-hidden">
               <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 mb-4">
-                <CheckCircle2 className="w-4 h-4" /> 2026 Rasmiy Imtihon Muvaffaqiyatli Yakunlandi
+                <CheckCircle2 className="w-4 h-4" /> {tx('2026 Rasmiy Imtihon Muvaffaqiyatli Yakunlandi', 'Официальный экзамен успешно завершён', 'Official Exam Completed Successfully')}
               </span>
 
               <h2 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white mb-2 font-mono">
@@ -741,11 +747,19 @@ function TestsPageContent() {
               {/* 3,000 XP Grandmaster Bonus Banner */}
               {earned3000Bonus ? (
                 <div className="max-w-xl mx-auto mb-6 p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-emerald-500/20 border-2 border-amber-500/50 text-amber-800 dark:text-amber-200 font-black text-xs sm:text-sm shadow-lg">
-                  🏆 TABRIKLAYMIZ! Siz {scoreData.wrong} ta xato bilan (≤ 3 ta xato) testni yakunladingiz va +3,000 XP GRANDMASTER BONUS oldingiz!
+                  🏆 {tx(
+                    `TABRIKLAYMIZ! Siz ${scoreData.wrong} ta xato bilan (≤ 3 ta xato) testni yakunladingiz va +3,000 XP GRANDMASTER BONUS oldingiz!`,
+                    `ПОЗДРАВЛЯЕМ! Вы завершили тест с ${scoreData.wrong} ошибками (≤ 3) и получили +3,000 XP GRANDMASTER BONUS!`,
+                    `CONGRATULATIONS! You completed the exam with ${scoreData.wrong} errors (≤ 3) and unlocked the +3,000 XP GRANDMASTER BONUS!`
+                  )}
                 </div>
               ) : (
                 <div className="max-w-xl mx-auto mb-6 p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold text-xs">
-                  ⚡ Keyingi urinishda 3 tadan ko&apos;p xato qilmasangiz (≤ 3 xato), darhol <b>+3,000 XP</b> bonus beriladi! (+450 XP qo&apos;shildi)
+                  ⚡ {tx(
+                    "Keyingi urinishda 3 tadan ko'p xato qilmasangiz (≤ 3 xato), darhol +3,000 XP bonus beriladi! (+450 XP qo'shildi)",
+                    'Допустите ≤ 3 ошибок в следующей попытке и мгновенно получите +3,000 XP бонуса! (+450 XP начислено)',
+                    'Keep mistakes to ≤ 3 on your next attempt to unlock an instant +3,000 XP bonus! (+450 XP awarded)'
+                  )}
                 </div>
               )}
 
@@ -755,19 +769,19 @@ function TestsPageContent() {
                   <span className="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 font-mono block">
                     {scoreData.correct}
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">To&apos;g&apos;ri javob</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{tx("To'g'ri javob", 'Верно', 'Correct')}</span>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                   <span className="text-2xl sm:text-3xl font-bold text-rose-600 dark:text-rose-400 font-mono block">
                     {scoreData.wrong}
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">Xato javob</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{tx('Xato javob', 'Ошибок', 'Incorrect')}</span>
                 </div>
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                   <span className="text-2xl sm:text-3xl font-bold text-cyan-600 dark:text-cyan-400 font-mono block">
                     {scoreData.percentage}%
                   </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">Aniqlik</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400">{tx('Aniqlik', 'Точность', 'Accuracy')}</span>
                 </div>
               </div>
 
@@ -781,7 +795,7 @@ function TestsPageContent() {
                   className="px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 shadow-xl shadow-amber-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
                 >
                   <Award className="w-5 h-5" />
-                  <span>Rasmiy Sertifikatni Olish (PDF)</span>
+                  <span>{tx('Rasmiy Sertifikatni Olish (PDF)', 'Получить официальный сертификат (PDF)', 'Get Official Certificate (PDF)')}</span>
                 </button>
 
                 <button
@@ -789,7 +803,7 @@ function TestsPageContent() {
                   className="px-5 py-3.5 rounded-xl font-bold text-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center gap-2"
                 >
                   <RotateCcw className="w-4 h-4" />
-                  <span>Qayta Topshirish</span>
+                  <span>{tx('Qayta Topshirish', 'Пройти заново', 'Retake Test')}</span>
                 </button>
 
                 <Link
@@ -797,27 +811,31 @@ function TestsPageContent() {
                   className="px-5 py-3.5 rounded-xl font-bold text-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center gap-2"
                 >
                   <Home className="w-4 h-4" />
-                  <span>Asosiy Sahifaga Qaytish</span>
+                  <span>{tx('Asosiy Sahifaga Qaytish', 'На главную', 'Back to Home')}</span>
                 </Link>
               </div>
             </div>
 
-            {/* Review Filter Bar (Shown ONLY After Test Completion) */}
+            {/* Review Filter Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
               <div>
                 <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                  Barcha Savollar &amp; Batafsil Yechimlar ({questions.length} ta)
+                  {tx('Barcha Savollar & Batafsil Yechimlar', 'Все вопросы и подробные решения', 'All Questions & Explanations')} ({questions.length})
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Har bir savolning to&apos;g&apos;ri javobi va qadamma-qadam yechimi test yakunlangandan keyin ochildi
+                  {tx(
+                    "Har bir savolning to'g'ri javobi va qadamma-qadam yechimi test yakunlangandan keyin ochildi",
+                    'Правильные ответы и пошаговый разбор каждого задания открыты после завершения теста',
+                    'Correct answers and step-by-step explanations unlocked after test completion'
+                  )}
                 </p>
               </div>
               <div className="flex items-center gap-1.5 flex-wrap text-xs">
                 {[
-                  { id: 'all', label: `Barchasi (${questions.length})` },
-                  { id: 'wrong', label: `Xatolar (${scoreData.wrong})` },
-                  { id: 'correct', label: `To'g'ri (${scoreData.correct})` },
-                  { id: 'flagged', label: '🚩 Belgilangan' },
+                  { id: 'all', label: `${tx('Barchasi', 'Все', 'All')} (${questions.length})` },
+                  { id: 'wrong', label: `${tx('Xatolar', 'Ошибки', 'Wrong')} (${scoreData.wrong})` },
+                  { id: 'correct', label: `${tx("To'g'ri", 'Верно', 'Correct')} (${scoreData.correct})` },
+                  { id: 'flagged', label: `🚩 ${tx('Belgilangan', 'Отмеченные', 'Flagged')}` },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -946,17 +964,17 @@ function TestsPageContent() {
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
                   <span className="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900">
-                    Jami: {questions.length} ta savol
+                    {tx('Jami:', 'Всего:', 'Total:')} {questions.length}
                   </span>
                   <span className="px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30">
-                    Bajarilgan: {Object.keys(userAnswers).length} ta
+                    {tx('Bajarilgan:', 'Решено:', 'Answered:')} {Object.keys(userAnswers).length}
                   </span>
                   <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    Qoldi: {Math.max(0, questions.length - Object.keys(userAnswers).length)} ta
+                    {tx('Qoldi:', 'Осталось:', 'Left:')} {Math.max(0, questions.length - Object.keys(userAnswers).length)}
                   </span>
                 </div>
                 <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  Istalgan savol raqamiga bosing (masalan, 1 → {questions.length})
+                  {tx(`Istalgan savol raqamiga bosing (1 → ${questions.length})`, `Нажмите номер любого вопроса (1 → ${questions.length})`, `Jump to any question number (1 → ${questions.length})`)}
                 </span>
               </div>
               <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
@@ -1100,7 +1118,7 @@ function TestsPageContent() {
                   className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 flex items-center gap-1.5 transition-all"
                 >
                   <ChevronLeft className="w-4 h-4" />
-                  Oldingisi
+                  {tx('Oldingisi', 'Назад', 'Previous')}
                 </button>
 
                 {currentIdx < questions.length - 1 ? (
@@ -1111,7 +1129,7 @@ function TestsPageContent() {
                     }}
                     className="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-cyan-400 text-slate-950 hover:bg-cyan-300 shadow-md shadow-cyan-500/20 flex items-center gap-1.5 transition-all"
                   >
-                    Keyingisi
+                    {tx('Keyingisi', 'Далее', 'Next')}
                     <ChevronRight className="w-4 h-4" />
                   </button>
                 ) : (
@@ -1120,7 +1138,7 @@ function TestsPageContent() {
                     className="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-lg shadow-emerald-500/30 flex items-center gap-1.5 transition-all"
                   >
                     <Check className="w-4 h-4" />
-                    Imtihonni Yakunlash
+                    {tx('Imtihonni Yakunlash', 'Завершить экзамен', 'Submit Exam')}
                   </button>
                 )}
               </div>

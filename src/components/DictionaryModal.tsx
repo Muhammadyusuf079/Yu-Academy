@@ -4,6 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { X, Search, Sparkles, Volume2, BookA, GraduationCap, Globe, Lightbulb, Filter, Layers, CreditCard, RotateCw } from 'lucide-react';
 import { getAll10000DictionaryWords, DICTIONARY_TOPICS, CefrLevel } from '@/data/dictionary-expanded-generator';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 import { speakTextWithGender, stopSpeech } from '@/lib/speech';
 import { DictionaryEntry } from '@/types';
 
@@ -13,6 +14,7 @@ interface DictionaryModalProps {
 }
 
 export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProps) {
+  const { tx } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<'all' | 'ielts' | 'sat' | 'math' | 'academic'>('all');
   const [filterLevel, setFilterLevel] = useState<'all' | CefrLevel>('all');
@@ -146,13 +148,17 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
               </div>
               <div>
                 <h3 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
-                  <span>20,000+ Rasmiy Lug&apos;at</span>
+                  <span>{tx("20,000+ Rasmiy Lug'at", "20,000+ Официальный словарь", "20,000+ Official Dictionary")}</span>
                   <span className="text-[10px] font-extrabold uppercase bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 px-2.5 py-0.5 rounded-full border border-cyan-500/30 whitespace-nowrap shrink-0 inline-flex items-center tracking-tight select-none">
                     A1&nbsp;•&nbsp;A2&nbsp;•&nbsp;B1&nbsp;•&nbsp;B2&nbsp;•&nbsp;C1&nbsp;•&nbsp;C2
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Digital SAT va Cambridge IELTS (Band 6.0 - 9.0) imtihonlari hamda barcha darajalar uchun 20,000+ so&apos;zlar oltin fondi
+                  {tx(
+                    "Digital SAT va Cambridge IELTS (Band 6.0 - 9.0) imtihonlari hamda barcha darajalar uchun 20,000+ so'zlar oltin fondi",
+                    "Золотой фонд 20,000+ слов для экзаменов Digital SAT, Cambridge IELTS (Band 6.0 - 9.0) и всех уровней",
+                    "20,000+ essential words for Digital SAT, Cambridge IELTS (Band 6.0 - 9.0) and all CEFR levels"
+                  )}
                 </p>
               </div>
             </div>
@@ -167,10 +173,10 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                       ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm'
                       : 'text-slate-500 dark:text-slate-400'
                   }`}
-                  title="Ro'yxat ko'rinishi"
+                  title={tx("Ro'yxat ko'rinishi", "Список", "List view")}
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Ro&apos;yxat</span>
+                  <span className="hidden sm:inline">{tx("Ro'yxat", "Список", "List")}</span>
                 </button>
                 <button
                   onClick={() => { sound.playClick(); setViewMode('flashcard'); setIsFlipped(false); }}
@@ -225,7 +231,11 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Inglizcha so'z, o'zbekcha tarjima yoki sinonimlarni qidiring..."
+              placeholder={tx(
+                "Inglizcha so'z, o'zbekcha tarjima yoki sinonimlarni qidiring...",
+                "Ищите английское слово, перевод или синонимы...",
+                "Search English word, translation, or synonyms..."
+              )}
               className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all shadow-sm"
               autoFocus
             />
@@ -249,7 +259,7 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                   filterCategory === 'all' ? 'bg-cyan-500 text-slate-950' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                Barchasi
+                {tx("Barchasi", "Все", "All")}
               </button>
               <button
                 onClick={() => { sound.playClick(); setFilterCategory('ielts'); }}
@@ -320,7 +330,7 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  {b === 'all' ? 'Barcha' : b}
+                  {b === 'all' ? tx('Barcha', 'Все', 'All') : b}
                 </button>
               ))}
             </div>
@@ -333,8 +343,8 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
             {filteredWords.length === 0 ? (
               <div className="py-16 text-center text-slate-400">
                 <BookA className="w-12 h-12 mx-auto mb-3 text-slate-500 opacity-60" />
-                <p className="text-base font-bold text-slate-700 dark:text-slate-300">Hech qanday so&apos;z topilmadi</p>
-                <p className="text-xs text-slate-500 mt-1">Qidiruv so&apos;zini yoki filtrlarni o&apos;zgartirib ko&apos;ring</p>
+                <p className="text-base font-bold text-slate-700 dark:text-slate-300">{tx("Hech qanday so'z topilmadi", "Слова не найдены", "No words found")}</p>
+                <p className="text-xs text-slate-500 mt-1">{tx("Qidiruv so'zini yoki filtrlarni o'zgartirib ko'ring", "Измените поисковый запрос или фильтры", "Try changing your search query or filters")}</p>
               </div>
             ) : (
               filteredWords.map((item, idx) => (
@@ -367,7 +377,7 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                         title="Ovoz chiqarib eshitish"
                       >
                         <Volume2 className="w-4 h-4" />
-                        <span className="text-[10px] hidden sm:inline">Tinglash</span>
+                        <span className="text-[10px] hidden sm:inline">{tx("Tinglash", "Слушать", "Listen")}</span>
                       </button>
                     </div>
                   </div>
@@ -392,7 +402,7 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                   {/* Synonyms */}
                   {item.synonyms && item.synonyms.length > 0 && (
                     <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                      <span className="text-[10px] font-bold text-slate-400">Sinonimlar:</span>
+                      <span className="text-[10px] font-bold text-slate-400">{tx("Sinonimlar:", "Синонимы:", "Synonyms:")}</span>
                       {item.synonyms.map((syn, sIdx) => (
                         <span
                           key={sIdx}
@@ -427,7 +437,7 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                 >
                   <span className="absolute top-4 right-4 text-xs text-slate-400 flex items-center gap-1">
                     <RotateCw className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-500" />
-                    Bosing
+                    {tx("Bosing", "Нажмите", "Tap")}
                   </span>
 
                   {!isFlipped ? (
@@ -442,13 +452,13 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                         </p>
                       )}
                       <p className="text-xs text-slate-400 mt-6 font-medium">
-                        (O&apos;zbekcha ma&apos;nosini ko&apos;rish uchun bosing)
+                        {tx("(O'zbekcha ma'nosini ko'rish uchun bosing)", "(Нажмите, чтобы увидеть перевод)", "(Tap to reveal translation & meaning)")}
                       </p>
                     </div>
                   ) : (
                     <div>
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider block mb-1">
-                        🇺🇿 O&apos;zbekcha Tarjimasi
+                        🇺🇿 {tx("O'zbekcha Tarjimasi", "Перевод", "Meaning & Translation")}
                       </span>
                       <h4 className="text-2xl font-black text-cyan-600 dark:text-cyan-400 mb-3">
                         {currentFlashcard.uz}
@@ -475,13 +485,13 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                     }}
                     className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all"
                   >
-                    ← Oldingi
+                    ← {tx("Oldingi", "Назад", "Prev")}
                   </button>
 
                   <button
                     onClick={() => speakWord(currentFlashcard.word)}
                     className="p-3 rounded-full bg-cyan-500 text-slate-950 font-bold hover:scale-110 active:scale-95 shadow-md shadow-cyan-500/30 transition-all"
-                    title="Talaffuzni tinglash"
+                    title={tx("Talaffuzni tinglash", "Прослушать произношение", "Listen pronunciation")}
                   >
                     <Volume2 className="w-5 h-5" />
                   </button>
@@ -494,21 +504,21 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                     }}
                     className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all"
                   >
-                    Keyingi →
+                    {tx("Keyingi", "Далее", "Next")} →
                   </button>
                 </div>
 
               </div>
             ) : (
-              <p className="text-sm text-slate-400">Hech qanday so&apos;z tanlanmagan</p>
+              <p className="text-sm text-slate-400">{tx("Hech qanday so'z tanlanmagan", "Слово не выбрано", "No word selected")}</p>
             )}
           </div>
         )}
 
         {/* Footer info bar */}
         <div className="p-3 bg-slate-100 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-          <span>Ko&apos;rsatilyapti: <strong className="text-cyan-600 dark:text-cyan-400">{filteredWords.length} ta</strong> so&apos;z</span>
-          <span className="hidden sm:inline">CEFR A1–C2 &amp; IELTS Band 5.0–9.0 Rasmiy Lug&apos;at</span>
+          <span>{tx("Ko'rsatilyapti:", "Показано:", "Showing:")} <strong className="text-cyan-600 dark:text-cyan-400">{filteredWords.length} {tx("ta so'z", "слов", "words")}</strong></span>
+          <span className="hidden sm:inline">{tx("CEFR A1–C2 & IELTS Band 5.0–9.0 Rasmiy Lug'at", "Официальный словарь CEFR A1–C2 и IELTS Band 5.0–9.0", "Official CEFR A1–C2 & IELTS Band 5.0–9.0 Dictionary")}</span>
         </div>
 
       </div>

@@ -20,6 +20,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 import { speakTextWithGender, stopSpeech, preloadSpeechAudio } from '@/lib/speech';
 import { useShadowingRecorder } from '@/lib/use-shadowing-recorder';
 import { useGamification } from '@/lib/xp-store';
@@ -35,6 +36,7 @@ interface ShadowingStudioProps {
 }
 
 export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = {}) {
+  const { tx } = useLanguage();
   const { addXP } = useGamification();
 
   // Active Category & Phrase
@@ -157,16 +159,17 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     }
   };
 
-  // Speak single word on click
+  // Speak single word on click (preserving original casing like "I" for natural Studio Neural voice)
   const speakSingleWord = (word: string) => {
-    if (!word) return;
+    const cleaned = (word || '').replace(/^[^a-zA-Z0-9']+|[^a-zA-Z0-9']+$/g, '');
+    if (!cleaned) return;
     sound.playClick();
     setIsPlaying(false);
-    setSpeakingWord(word);
+    setSpeakingWord(cleaned);
     speakTextWithGender(
-      word,
+      cleaned,
       voiceGender,
-      0.9,
+      0.92,
       undefined,
       () => setSpeakingWord(null),
       () => setSpeakingWord(null),
@@ -213,15 +216,18 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         <div className="text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 text-xs font-bold border border-cyan-500/25 mb-4 shadow-sm">
             <Headphones className="w-4 h-4 text-cyan-500" />
-            <span>2026 Cambridge &amp; College Board Nutq Standarti</span>
+            <span>{tx('2026 Cambridge & College Board Nutq Standarti', 'Стандарт речи Cambridge & College Board 2026', '2026 Cambridge & College Board Speech Standard')}</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
             Shadowing &amp; Accent Studio
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
-            IELTS Speaking Band 8.5–9.0 va SAT Nutq Trenajyori: 200+ rasmiy akademik gaplar, 
-            haqiqiy erkak va ayol native speaker ovozlari hamda real vaqtli so&apos;zma-so&apos;z tahlil.
+            {tx(
+              "IELTS Speaking Band 8.5–9.0 va SAT Nutq Trenajyori: 200+ rasmiy akademik gaplar, haqiqiy erkak va ayol native speaker ovozlari hamda real vaqtli so'zma-so'z tahlil.",
+              'Тренажёр речи IELTS Speaking Band 8.5–9.0 и SAT: 200+ академических фраз, голоса носителей языка и пословный разбор в реальном времени.',
+              'IELTS Speaking Band 8.5–9.0 & SAT Speech Studio: 200+ official academic phrases, authentic female and male neural voices, and real-time word-by-word analysis.'
+            )}
           </p>
         </div>
 
@@ -229,6 +235,24 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none pt-1">
           {SHADOWING_CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id;
+            const catLabel =
+              cat.id === 'all'
+                ? tx('Barchasi (205)', 'Все (205)', 'All (205)')
+                : cat.id === 'ielts_tech'
+                ? tx('Texnologiya & AI', 'Технологии и ИИ', 'Technology & AI')
+                : cat.id === 'ielts_edu'
+                ? tx("Ta'lim & Grantlar", 'Образование и Гранты', 'Education & Grants')
+                : cat.id === 'ielts_env'
+                ? tx('Ekologiya & Iqlim', 'Экология и Климат', 'Ecology & Climate')
+                : cat.id === 'ielts_soc'
+                ? tx('Jamiyat & Nutq', 'Общество и Речь', 'Society & Speech')
+                : cat.id === 'ielts_econ'
+                ? tx('Iqtisodiyot & Biznes', 'Экономика и Бизнес', 'Economics & Business')
+                : cat.id === 'sat_vocab'
+                ? 'SAT Critical Reading'
+                : cat.id === 'ielts_speaking'
+                ? 'IELTS Speaking Band 9.0'
+                : tx('Fan & Biotibbiyot', 'Наука и Биомедицина', 'Science & Biomedicine');
             return (
               <button
                 key={cat.id}
@@ -244,7 +268,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 }`}
               >
                 <span>{cat.emoji}</span>
-                <span>{cat.label}</span>
+                <span>{catLabel}</span>
               </button>
             );
           })}
@@ -263,7 +287,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                   {activePhrase.categoryLabel}
                 </span>
                 <span className="font-extrabold text-slate-800 dark:text-slate-200">
-                  Gap {currentIdxInFiltered + 1} / {filteredPhrases.length}
+                  {tx('Gap', 'Фраза', 'Phrase')} {currentIdxInFiltered + 1} / {filteredPhrases.length}
                 </span>
               </div>
 
@@ -275,9 +299,9 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                       onOpenModal();
                     }}
                     className="px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-indigo-600/20 transition-all cursor-pointer"
-                    title="Alohida to'liq ekranda ochish"
+                    title={tx("Alohida to'liq ekranda ochish", 'Открыть в отдельном окне', 'Open in full window')}
                   >
-                    <span>🎙️ Alohida Oyna</span>
+                    <span>🎙️ {tx('Alohida Oyna', 'Отдельное окно', 'Pop-out Studio')}</span>
                     <span>↗</span>
                   </button>
                 )}
@@ -292,9 +316,9 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
             {/* Voice Gender & Accent Selection Bar */}
             <div className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
-              {/* Spiker Jinsi Toggle (Qiz bola / Erkak) */}
+              {/* Spiker Jinsi Toggle */}
               <div className="flex items-center gap-2">
-                <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">Spiker:</span>
+                <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">{tx('Spiker:', 'Диктор:', 'Speaker:')}</span>
                 <div className="inline-flex p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-xs">
                   <button
                     onClick={() => {
@@ -309,7 +333,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
-                    👩 Haqiqiy Qiz Ovozi
+                    👩 {tx('Haqiqiy Qiz Ovozi', 'Женский голос', 'Female Voice')}
                   </button>
 
                   <button
@@ -325,14 +349,14 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
-                    👨 Erkak Spiker (Baritone)
+                    👨 {tx('Erkak Spiker (Baritone)', 'Мужской голос', 'Male Voice')}
                   </button>
                 </div>
               </div>
 
               {/* Accent Picker */}
               <div className="flex items-center gap-1.5 text-xs">
-                <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">Aksent:</span>
+                <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">{tx('Aksent:', 'Акцент:', 'Accent:')}</span>
                 <div className="inline-flex p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
                   {(['en-US', 'en-GB', 'en-AU'] as const).map((acc) => (
                     <button
@@ -387,11 +411,11 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
               </p>
 
               <span className="text-[11px] font-medium text-slate-400 mt-2 block">
-                👆 Har bir so&apos;z ustiga bosing — uning alohida toza talaffuzini eshitasiz
+                👆 {tx("Har bir so'z ustiga bosing — uning alohida toza talaffuzini eshitasiz", 'Нажмите на любое слово — услышите его чистое произношение', 'Click any word to hear its isolated studio pronunciation')}
               </span>
             </div>
 
-            {/* LISTEN BUTTON & SPEED PILLS (Exact Match to User Screenshot) */}
+            {/* LISTEN BUTTON & SPEED PILLS */}
             <div className="space-y-4 pt-1">
               <div className="flex justify-center">
                 <button
@@ -405,8 +429,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                   {isPlaying ? <Pause className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
                   <span>
                     {isPlaying
-                      ? "To'xtatish"
-                      : `Tinglash ( ${voiceGender === 'female' ? '👩 Haqiqiy Qiz Ovozi' : '👨 Erkak Spiker'} )`}
+                      ? tx("To'xtatish", 'Остановить', 'Stop')
+                      : `${tx('Tinglash', 'Слушать', 'Listen')} ( ${voiceGender === 'female' ? tx('👩 Haqiqiy Qiz Ovozi', '👩 Женский голос', '👩 Female Voice') : tx('👨 Erkak Spiker', '👨 Мужской голос', '👨 Male Voice')} )`}
                   </span>
                 </button>
               </div>
@@ -414,14 +438,14 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
               {/* Nutq Tezligi Pills */}
               <div className="flex items-center justify-center gap-1.5 flex-wrap text-xs pt-1">
                 <span className="text-slate-500 dark:text-slate-400 font-extrabold flex items-center gap-1 mr-1">
-                  ⚡ <span>Nutq tezligi:</span>
+                  ⚡ <span>{tx('Nutq tezligi:', 'Скорость речи:', 'Speech rate:')}</span>
                 </span>
                 {[
-                  { speed: 0.5, label: '0.5x (Juda sekin)' },
-                  { speed: 0.75, label: '0.75x (Sekin)' },
-                  { speed: 1.0, label: '1.0x (Tabiiy)' },
-                  { speed: 1.25, label: '1.25x (Tez)' },
-                  { speed: 1.5, label: '1.5x (Maksimal)' },
+                  { speed: 0.5, label: tx('0.5x (Juda sekin)', '0.5x (Очень медл.)', '0.5x (Very Slow)') },
+                  { speed: 0.75, label: tx('0.75x (Sekin)', '0.75x (Медленно)', '0.75x (Slow)') },
+                  { speed: 1.0, label: tx('1.0x (Tabiiy)', '1.0x (Обычная)', '1.0x (Natural)') },
+                  { speed: 1.25, label: tx('1.25x (Tez)', '1.25x (Быстро)', '1.25x (Fast)') },
+                  { speed: 1.5, label: tx('1.5x (Maksimal)', '1.5x (Максимум)', '1.5x (Max)') },
                 ].map((s) => (
                   <button
                     key={s.speed}
@@ -441,12 +465,12 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
               </div>
             </div>
 
-            {/* DASHED DIVIDER SECTION: Real Microphone Voice Recording (Image 2 Replica) */}
+            {/* DASHED DIVIDER SECTION: Real Microphone Voice Recording */}
             <div className="p-6 rounded-3xl border-2 border-dashed border-indigo-300 dark:border-indigo-800/60 bg-indigo-50/40 dark:bg-slate-850/50 space-y-4">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                   <span>🎙️</span>
-                  <span>Endi o&apos;zingiz ovoz yozib takrorlang (Shadowing):</span>
+                  <span>{tx("Endi o'zingiz ovoz yozib takrorlang (Shadowing):", 'Теперь запишите своё повторение (Shadowing):', 'Now record yourself repeating (Shadowing):')}</span>
                 </h4>
 
                 {isRecording && (
@@ -458,7 +482,11 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Mikrofon tugmasini bosing va gapni xuddi native speaker kabi intonatsiya, tezlik va pauzalar bilan talaffuz qiling:
+                {tx(
+                  'Mikrofon tugmasini bosing va gapni xuddi native speaker kabi intonatsiya, tezlik va pauzalar bilan talaffuz qiling:',
+                  'Нажмите кнопку микрофона и произнесите фразу с той же интонацией, темпом и паузами, что и диктор:',
+                  'Press the microphone button and shadow the sentence matching the speaker’s intonation, pace, and pauses:'
+                )}
               </p>
 
               {/* Action Buttons: Record + Listen My Voice */}
@@ -469,7 +497,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-indigo-600/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                   >
                     <Mic className="w-4 h-4" />
-                    <span>Ovozni Yozishni Boshlash</span>
+                    <span>{tx('Ovozni Yozishni Boshlash', 'Начать запись голоса', 'Start Recording')}</span>
                   </button>
                 ) : (
                   <button
@@ -477,7 +505,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     className="px-6 py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-rose-600/30 animate-pulse transition-all cursor-pointer"
                   >
                     <MicOff className="w-4 h-4" />
-                    <span>⏹️ Yozishni To&apos;xtatish &amp; Tahlil</span>
+                    <span>⏹️ {tx("Yozishni To'xtatish & Tahlil", 'Остановить и Проанализировать', 'Stop & Analyze')}</span>
                   </button>
                 )}
 
@@ -491,7 +519,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                   }`}
                 >
                   <Play className="w-4 h-4 fill-current" />
-                  <span>{isPlayingUserAudio ? "To'xtatish" : "▶️ O'z Ovozimni Eshitish"}</span>
+                  <span>{isPlayingUserAudio ? tx("To'xtatish", 'Остановить', 'Stop') : `▶️ ${tx("O'z Ovozimni Eshitish", 'Прослушать свою запись', 'Play My Recording')}`}</span>
                 </button>
               </div>
 
@@ -500,7 +528,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 font-bold text-rose-500">
                       <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping shrink-0" />
-                      <span>🎙️ Mikrofon faol — gapni aniq o&apos;qing</span>
+                      <span>🎙️ {tx("Mikrofon faol — gapni aniq o'qing", 'Микрофон активен — читайте чётко', 'Microphone active — speak clearly')}</span>
                     </div>
                     <div className="flex items-end gap-0.5 h-4" aria-hidden="true">
                       {[0.35, 0.65, 1, 0.85, 0.55, 0.9, 0.45, 0.75].map((mult, idx) => (
@@ -513,7 +541,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     </div>
                   </div>
                   <p className="text-slate-700 dark:text-slate-200 font-medium italic">
-                    {userTranscript ? `"${userTranscript}"` : 'Ovoz to‘lqini yozilmoqda — gapirishni boshlang...'}
+                    {userTranscript ? `"${userTranscript}"` : tx('Ovoz to‘lqini yozilmoqda — gapirishni boshlang...', 'Идёт запись речи — начинайте говорить...', 'Recording audio waveform — begin speaking...')}
                   </p>
                 </div>
               )}
@@ -524,10 +552,10 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 </div>
               )}
 
-              {/* YU AI PRONUNCIATION & SPEECH RECOGNIZER CARD (Image 2 Replica) */}
+              {/* YU AI PRONUNCIATION & SPEECH RECOGNIZER CARD */}
               {speechAnalysis && (
                 <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-500/40 shadow-xl space-y-4 animate-in fade-in slide-in-from-top-3">
-                  
+
                   {/* Result Header & IELTS Band Badge */}
                   <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-slate-100 dark:border-slate-800">
                     <div>
@@ -536,7 +564,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                         <span>YU AI Pronunciation &amp; Speech Recognizer</span>
                       </h5>
                       <span className="text-[11px] text-slate-500 block">
-                        Haqiqiy mikrofon va so&apos;zlar aniqligi tahlili
+                        {tx("Haqiqiy mikrofon va so'zlar aniqligi tahlili", 'Анализ микрофона и точности по словам', 'Real microphone & word accuracy analysis')}
                       </span>
                     </div>
 
@@ -547,24 +575,32 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
                   {speechAnalysis.sttUnavailable && !speechAnalysis.silenceDetected && (
                     <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-xs text-sky-900 dark:text-sky-200 font-medium">
-                      🎧 Ovozingiz haqiqiy mikrofon to&apos;lqini (PCM Akustik Tahlil) bo&apos;yicha so&apos;zma-so&apos;z tekshirildi. Aniqroq matn transkriptsiyasi uchun Chrome yoki Safari &rarr; Settings &rarr; Siri &amp; Dictation yoqilgan bo&apos;lishi tavsiya etiladi.
+                      🎧 {tx(
+                        "Ovozingiz haqiqiy mikrofon to'lqini (PCM Akustik Tahlil) bo'yicha so'zma-so'z tekshirildi. Aniqroq matn transkriptsiyasi uchun Chrome yoki Safari → Settings → Siri & Dictation yoqilgan bo'lishi tavsiya etiladi.",
+                        'Ваш голос проверен по реальной звуковой волне (PCM Акустический анализ). Для точной текстовой транскрипции используйте Chrome или включите Siri & Диктовку в Safari.',
+                        'Your audio was verified word-by-word via live PCM acoustic waveform analysis. For live speech-to-text transcripts, use Chrome or enable Siri & Dictation in Safari.'
+                      )}
                     </div>
                   )}
 
                   {speechAnalysis.silenceDetected && (
                     <div className="p-3 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-700 dark:text-rose-300 font-bold text-center">
-                      ⚠️ Mikrofonda tovush eshitilmadi (0%). Iltimos, mikrofonga yaqinroq va balandroq gapiring.
+                      ⚠️ {tx(
+                        "Mikrofonda tovush eshitilmadi (0%). Iltimos, mikrofonga yaqinroq va balandroq gapiring.",
+                        'Звук в микрофоне не обнаружен (0%). Пожалуйста, говорите громче и ближе к микрофону.',
+                        'No audible speech detected (0%). Please speak louder and closer to your microphone.'
+                      )}
                     </div>
                   )}
 
-                  {/* 3 Metrics + Word-by-Word Green ✓ / Red ✗ Analysis (Both STT & PCM Acoustic Envelope Modes) */}
+                  {/* 3 Metrics + Word-by-Word Green ✓ / Red ✗ Analysis */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center">
                     <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/20">
                       <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono block">
                         {speechAnalysis.similarityScore}%
                       </span>
                       <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                        Spikerga o&apos;xshashlik
+                        {tx("Spikerga o'xshashlik", 'Схожесть с диктором', 'Speaker Match')}
                       </span>
                     </div>
 
@@ -573,7 +609,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                         {speechAnalysis.intonationScore}%
                       </span>
                       <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                        Intonatsiya &amp; Ritm
+                        {tx('Intonatsiya & Ritm', 'Интонация и Ритм', 'Intonation & Rhythm')}
                       </span>
                     </div>
 
@@ -582,7 +618,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                         {speechAnalysis.fluencyScore}%
                       </span>
                       <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                        Nutq Ravonligi
+                        {tx('Nutq Ravonligi', 'Беглость речи', 'Speech Fluency')}
                       </span>
                     </div>
                   </div>
@@ -591,22 +627,22 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                   <div className="pt-2 space-y-2">
                     <div className="flex items-center justify-between text-xs flex-wrap gap-1">
                       <span className="font-extrabold text-slate-800 dark:text-slate-200">
-                        📝 SO&apos;ZMA-SO&apos;Z ANIQLIK ({speechAnalysis.correctWords}/{speechAnalysis.totalWords} TA TO&apos;G&apos;RI):
+                        📝 {tx("SO'ZMA-SO'Z ANIQLIK", 'ТОЧНОСТЬ ПО СЛОВАМ', 'WORD-BY-WORD ACCURACY')} ({speechAnalysis.correctWords}/{speechAnalysis.totalWords} {tx("TA TO'G'RI", 'ВЕРНО', 'CORRECT')}):
                       </span>
                       <span className="text-[10px] text-slate-500">
-                        ✓ To&apos;g&apos;ri | ✗ Xato / Past talaffuz
+                        {tx("✓ To'g'ri | ✗ Xato / Past talaffuz", '✓ Верно | ✗ Ошибка / Пропуск', '✓ Correct | ✗ Missed / Weak')}
                       </span>
                     </div>
 
                     <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                      👆 Istalgan so&apos;z ustiga bosing — uning to&apos;g&apos;ri talaffuzini xohlaganingizcha qayta-qayta eshitishingiz mumkin:
+                      👆 {tx("Istalgan so'z ustiga bosing — uning to'g'ri talaffuzini xohlaganingizcha qayta-qayta eshitishingiz mumkin:", 'Нажмите на любое слово, чтобы прослушать правильное произношение:', 'Click any word pill to hear its exact studio pronunciation again:')}
                     </p>
 
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {speechAnalysis.words.map((w, idx) => (
                         <button
                           key={idx}
-                          onClick={() => speakSingleWord(w.clean)}
+                          onClick={() => speakSingleWord(w.original)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm ${
                             w.isCorrect
                               ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
@@ -629,7 +665,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                   {userTranscript && (
                     <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-xs">
                       <span className="font-bold text-slate-700 dark:text-slate-300 block mb-0.5">
-                        🎙️ Siz aytgan gap (Mikrofon tahlili):
+                        🎙️ {tx('Siz aytgan gap (Mikrofon tahlili):', 'Что вы сказали (Распознано):', 'Recognized Speech:')}
                       </span>
                       <p className="italic text-slate-600 dark:text-slate-400">
                         &ldquo;{userTranscript}&rdquo;
@@ -654,11 +690,11 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 }`}
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>Oldingi gap</span>
+                <span>{tx('Oldingi gap', 'Предыдущая', 'Previous')}</span>
               </button>
 
               <span className="font-mono text-xs font-bold text-slate-400">
-                Gap {currentIdxInFiltered + 1} / {filteredPhrases.length}
+                {tx('Gap', 'Фраза', 'Phrase')} {currentIdxInFiltered + 1} / {filteredPhrases.length}
               </span>
 
               <button
@@ -670,22 +706,22 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
                 }`}
               >
-                <span>Keyingi gap</span>
+                <span>{tx('Keyingi gap', 'Следующая', 'Next')}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
 
           </div>
 
-          {/* RIGHT 5 COLS: Sticky Phrase Browser List (Zero Empty Void) */}
+          {/* RIGHT 5 COLS: Sticky Phrase Browser List */}
           <div className="lg:col-span-5 lg:sticky lg:top-20 lg:self-start flex flex-col space-y-3.5">
-            
+
             {/* Search Input & Total Count Header */}
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
               <span className="font-bold">
-                Jami topildi: <b className="text-indigo-600 dark:text-indigo-400 font-mono text-sm">{filteredPhrases.length} ta</b> gap
+                {tx('Jami topildi:', 'Всего найдено:', 'Found:')} <b className="text-indigo-600 dark:text-indigo-400 font-mono text-sm">{filteredPhrases.length}</b> {tx('ta gap', 'фраз', 'phrases')}
               </span>
-              <span className="text-[11px]">Istalgan gapni bosing</span>
+              <span className="text-[11px]">{tx('Istalgan gapni bosing', 'Нажмите любую фразу', 'Click any phrase')}</span>
             </div>
 
             {/* Quick Search Bar */}
@@ -695,7 +731,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Gap yoki mavzu bo'yicha qidirish..."
+                placeholder={tx("Gap yoki mavzu bo'yicha qidirish...", 'Поиск по фразе или теме...', 'Search phrases or topics...')}
                 className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
               />
             </div>
@@ -755,18 +791,22 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 }}
                 className="w-full py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 text-xs font-bold text-indigo-600 dark:text-indigo-400 transition-all cursor-pointer shadow-sm text-center"
               >
-                Yana 25 ta gapni ko&apos;rsatish ({filteredPhrases.length - visibleCount} ta qoldi)
+                {tx("Yana 25 ta gapni ko'rsatish", 'Показать ещё 25 фраз', 'Load 25 more phrases')} ({filteredPhrases.length - visibleCount} {tx('ta qoldi', 'осталось', 'left')})
               </button>
             )}
 
-            {/* Helpful Band 9 Shadowing Guide Card (Fills column cleanly) */}
+            {/* Helpful Band 9 Shadowing Guide Card */}
             <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-sky-500/5 to-emerald-500/10 border border-indigo-500/20 text-xs space-y-2">
               <div className="font-black text-indigo-700 dark:text-indigo-300 flex items-center gap-1.5">
                 <Award className="w-4 h-4" />
-                <span>Band 8.5–9.0 Shadowing Qoidasi</span>
+                <span>{tx('Band 8.5–9.0 Shadowing Qoidasi', 'Правило Shadowing Band 8.5–9.0', 'Band 8.5–9.0 Shadowing Method')}</span>
               </div>
               <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                1) Avval spiker ovozini <b>1.0x</b> tezlikda tinglang. 2) Mikrofonda aniq urg&apos;u bilan takrorlang. 3) Qizil belgilangan xato so&apos;zlar ustiga bosib alohida mashq qiling.
+                {tx(
+                  "1) Avval spiker ovozini 1.0x tezlikda tinglang. 2) Mikrofonda aniq urg'u bilan takrorlang. 3) Qizil belgilangan xato so'zlar ustiga bosib alohida mashq qiling.",
+                  '1) Прослушайте диктора на скорости 1.0x. 2) Повторите в микрофон с чётким ударением. 3) Нажмите на слова с красным маркером, чтобы отработать их отдельно.',
+                  '1) Listen at 1.0x speed. 2) Record yourself matching stress and rhythm. 3) Click any red-marked word to rehearse it individually.'
+                )}
               </p>
             </div>
 

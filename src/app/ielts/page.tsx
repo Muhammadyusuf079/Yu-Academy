@@ -9,11 +9,7 @@ import {
   Mic,
   ArrowRight,
   Award,
-  Sparkles,
-  BrainCircuit,
   Gamepad2,
-  CheckCircle2,
-  Flame,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -25,8 +21,10 @@ import AiSpeakingPartnerModal from '@/components/AiSpeakingPartnerModal';
 import DictionaryModal from '@/components/DictionaryModal';
 import IeltsGameModal from '@/components/IeltsGameModal';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 
 export default function IeltsPage() {
+  const { tx } = useLanguage();
   const [shadowingOpen, setShadowingOpen] = useState(false);
   const [speakingOpen, setSpeakingOpen] = useState(false);
   const [dictOpen, setDictOpen] = useState(false);
@@ -36,40 +34,74 @@ export default function IeltsPage() {
     {
       title: 'IELTS Listening Simulation (Hard)',
       badge: 'Band 8.5–9.0 Audio',
-      desc: '4 ta bo‘lim, murakkab distraktor tuzoqlar va ko‘p bosqichli javob o‘zgarishlari bilan haqiqiy Cambridge audio imtihoni.',
+      desc: tx(
+        '4 ta bo‘lim, murakkab distraktor tuzoqlar va ko‘p bosqichli javob o‘zgarishlari bilan haqiqiy Cambridge audio imtihoni.',
+        'Настоящий аудио-экзамен Cambridge из 4 секций со сложными дистракторами и многоэтапной сменой ответов.',
+        'Authentic 4-section Cambridge listening test packed with distractor traps and multi-step answer corrections.'
+      ),
       href: '/tests?exam=ielts_listening',
       icon: Headphones,
       gradient: 'from-emerald-500 to-teal-600',
-      cta: 'Listening Testni Boshlash',
+      cta: tx('Listening Testni Boshlash', 'Начать Listening тест', 'Start Listening Test'),
     },
     {
-      title: 'IELTS Academic Reading (Cambridge 19)',
-      badge: '40 Qiyin Savol',
-      desc: 'True/False/Not Given, Matching Headings va chuqur akademik inferensiya matnlari. Testdan so‘ng har bir savol yechimi bilan.',
+      title: 'IELTS Academic Reading (Cambridge 19–20)',
+      badge: tx('1,200+ Reading Savol', '1,200+ Вопросов Reading', '1,200+ Reading Qs'),
+      desc: tx(
+        'True/False/Not Given, Matching Headings va chuqur akademik inferensiya matnlari. Testdan so‘ng har bir savol yechimi bilan.',
+        'True/False/Not Given, Matching Headings и сложные академические тексты с подробным разбором каждого ответа.',
+        'True/False/Not Given, Matching Headings, and deep academic inference passages with step-by-step explanations.'
+      ),
       href: '/tests?exam=ielts_reading',
       icon: BookOpen,
       gradient: 'from-sky-500 to-blue-600',
-      cta: 'Reading Testni Boshlash',
+      cta: tx('Reading Testni Boshlash', 'Начать Reading тест', 'Start Reading Test'),
     },
     {
       title: 'IELTS Writing Task 1 & 2 (Band 9)',
       badge: 'Coherence & Lexical',
-      desc: 'Akademik grafik tahlili, Hedging usullari, C2 parafraz va Band 9 insho tuzilishi bo‘yicha murakkab test topshiriqlari.',
+      desc: tx(
+        'Akademik grafik tahlili, Hedging usullari, C2 parafraz va Band 9 insho tuzilishi bo‘yicha murakkab test topshiriqlari.',
+        'Сложные задания по анализу графиков Task 1, техникам Hedging, C2-перифразу и структуре эссе Band 9.',
+        'Challenging drills covering Task 1 data trends, hedging strategies, C2 paraphrasing, and Band 9 essay syntax.'
+      ),
       href: '/tests?exam=ielts_writing',
       icon: PenTool,
       gradient: 'from-purple-500 to-indigo-600',
-      cta: 'Writing Testni Boshlash',
+      cta: tx('Writing Testni Boshlash', 'Начать Writing тест', 'Start Writing Test'),
     },
     {
       title: 'AI Voice Speaking & Shadowing',
-      badge: 'Jonli Mikrofon',
-      desc: 'Cambridge Examiner AI bilan jonli suhbat va 200+ rasmiy gaplar ustida UK/US talaffuz mashqlari.',
+      badge: tx('Jonli Mikrofon', 'Живой микрофон', 'Live Microphone'),
+      desc: tx(
+        'Cambridge Examiner AI bilan jonli suhbat va 200+ rasmiy gaplar ustida UK/US talaffuz mashqlari.',
+        'Живой разговор с ИИ-экзаменатором Cambridge и тренировка произношения UK/US по 200+ академическим фразам.',
+        'Live speaking sessions with Cambridge Examiner AI plus UK/US/AU pronunciation drills across 200+ official sentences.'
+      ),
       href: '#shadowing',
       icon: Mic,
       gradient: 'from-amber-500 to-orange-600',
-      cta: 'AI Speakingni Ochish',
+      cta: tx('AI Speakingni Ochish', 'Открыть AI Speaking', 'Open AI Speaking'),
       onClick: () => setSpeakingOpen(true),
     },
+  ];
+
+  const curatedMocks = [
+    { pkg: 'ielts-reading-pkg-1', badge: 'Reading #1', title: 'Cambridge 20 Hard Reading Simulation #1', meta: tx('40 savol • Paleoclimatology & TFNG • 60 daq', '40 вопросов • Палеоклимат & TFNG • 60 мин', '40 Qs • Paleoclimatology & TFNG • 60 min'), color: 'border-sky-500/30 hover:border-sky-500' },
+    { pkg: 'ielts-reading-pkg-2', badge: 'Reading #2', title: 'Cambridge 19 Academic Reading #2', meta: tx('40 savol • Neuroplasticity & Roman Concrete • 60 daq', '40 вопросов • Нейропластичность и бетон • 60 мин', '40 Qs • Neuroplasticity & Roman Concrete • 60 min'), color: 'border-sky-500/30 hover:border-sky-500' },
+    { pkg: 'ielts-reading-pkg-3', badge: 'Reading #3', title: 'Cambridge 18 Deep Reading Passage #3', meta: tx('40 savol • Hydrothermal Vents & Sonar • 60 daq', '40 вопросов • Глубоководье и сонар • 60 мин', '40 Qs • Hydrothermal Vents & Sonar • 60 min'), color: 'border-sky-500/30 hover:border-sky-500' },
+    { pkg: 'ielts-reading-pkg-4', badge: 'Reading #4', title: 'Band 9.0 Extreme Inference Reading #4', meta: tx('40 savol • Blue Carbon & Solid-State Batteries • 60 daq', '40 вопросов • Синий углерод и батареи • 60 мин', '40 Qs • Blue Carbon & Solid-State Batteries • 60 min'), color: 'border-sky-500/30 hover:border-sky-500' },
+    { pkg: 'ielts-reading-pkg-5', badge: 'Reading #5', title: 'Cambridge 20 Mixed Extreme Mock #5', meta: tx('40 savol • Epigenetics & Quechua Grammar • 60 daq', '40 вопросов • Эпигенетика и лингвистика • 60 мин', '40 Qs • Epigenetics & Quechua Grammar • 60 min'), color: 'border-amber-500/30 hover:border-amber-500' },
+    { pkg: 'ielts-reading-pkg-6', badge: 'Reading #6', title: 'Cambridge 20 Bioluminescence & Silk Road #6', meta: tx('40 savol • Deep-Pelagic Squid & TFNG • 60 daq', '40 вопросов • Биолюминесценция и Шёлковый путь • 60 мин', '40 Qs • Deep-Pelagic Squid & TFNG • 60 min'), color: 'border-sky-500/30 hover:border-sky-500' },
+    { pkg: 'ielts-reading-pkg-7', badge: 'Reading #7', title: 'Cambridge 19 Permafrost & Wind Turbines #7', meta: tx('40 savol • Headings & Summary Completion • 60 daq', '40 вопросов • Заголовки и резюме • 60 мин', '40 Qs • Headings & Summary Completion • 60 min'), color: 'border-sky-500/30 hover:border-sky-500' },
+    { pkg: 'ielts-reading-pkg-8', badge: 'Reading #8', title: 'Cambridge 18 Cuneiform & Desert Badgirs #8', meta: tx('40 savol • Ancient Architecture & Chronobiology • 60 daq', '40 вопросов • Древняя архитектура • 60 мин', '40 Qs • Ancient Architecture & Chronobiology • 60 min'), color: 'border-sky-500/30 hover:border-sky-500' },
+    { pkg: 'ielts-reading-pkg-9', badge: 'Reading #9', title: 'Cambridge 17 Amazon Biochar & Lake Vostok #9', meta: tx('40 savol • Graphene Membranes & Inference • 60 daq', '40 вопросов • Графеновые мембраны и Антарктида • 60 мин', '40 Qs • Graphene Membranes & Inference • 60 min'), color: 'border-sky-500/30 hover:border-sky-500' },
+    { pkg: 'ielts-listening-pkg-1', badge: 'Listening #1', title: 'Cambridge IELTS Audio Distractor Mock #1', meta: tx('40 savol • Sections 1–4 Audio + Transcript • 35 daq', '40 вопросов • Секции 1–4 Аудио + Текст • 35 мин', '40 Qs • Sections 1–4 Audio + Transcript • 35 min'), color: 'border-emerald-500/30 hover:border-emerald-500' },
+    { pkg: 'ielts-listening-pkg-2', badge: 'Listening #2', title: 'Cambridge 19 University Lab Audio Mock #2', meta: tx('40 savol • Research Tutorials & Lectures • 35 daq', '40 вопросов • Семинары и лекции • 35 мин', '40 Qs • Research Tutorials & Lectures • 35 min'), color: 'border-emerald-500/30 hover:border-emerald-500' },
+    { pkg: 'ielts-listening-pkg-3', badge: 'Listening #3', title: 'Academic Listening Multi-Change Trap #3', meta: tx('40 savol • Campus & Bio-Acoustics Audio • 35 daq', '40 вопросов • Кампус и биоакустика • 35 мин', '40 Qs • Campus & Bio-Acoustics Audio • 35 min'), color: 'border-emerald-500/30 hover:border-emerald-500' },
+    { pkg: 'ielts-listening-pkg-4', badge: 'Listening #4', title: 'Cambridge Band 8.5 Listening Marathon #4', meta: tx('40 savol • Peatland & Housing Traps • 35 daq', '40 вопросов • Торфяники и жилищные ловушки • 35 мин', '40 Qs • Peatland & Housing Traps • 35 min'), color: 'border-emerald-500/30 hover:border-emerald-500' },
+    { pkg: 'ielts-writing-pkg-1', badge: 'Writing #1', title: 'Writing Task 1 & 2 Band 9 Coherence Drill #1', meta: tx('15 qiyin savol • Hedging & Inversion • 45 daq', '15 сложных заданий • Hedging & инверсия • 45 мин', '15 hard drills • Hedging & Inversion • 45 min'), color: 'border-purple-500/30 hover:border-purple-500' },
+    { pkg: 'ielts-writing-pkg-2', badge: 'Writing #2', title: 'Nominalization & Academic Essay Syntax #2', meta: tx('15 qiyin savol • Band 9 Structures • 45 daq', '15 сложных заданий • Структуры Band 9 • 45 мин', '15 hard drills • Band 9 Structures • 45 min'), color: 'border-purple-500/30 hover:border-purple-500' },
   ];
 
   return (
@@ -94,13 +126,27 @@ export default function IeltsPage() {
             <div className="relative z-10 max-w-3xl space-y-5">
               <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur border border-white/25 text-xs font-black uppercase tracking-wider">
                 <Award className="w-4 h-4 text-amber-300" />
-                <span>IELTS 8.5–9.0 Alohida Ekotizim (SAT dan alohida)</span>
+                <span>
+                  {tx(
+                    'IELTS 8.5–9.0 Alohida Ekotizim (SAT dan alohida)',
+                    'Отдельная экосистема IELTS 8.5–9.0 (отдельно от SAT)',
+                    'Dedicated IELTS 8.5–9.0 Ecosystem (Separated from SAT)'
+                  )}
+                </span>
               </span>
               <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
-                Cambridge IELTS Tayyorgarlik, Qiyin Testlar va 17 ta O&apos;yin
+                {tx(
+                  "Cambridge IELTS Tayyorgarlik, Qiyin Testlar va 17 ta O'yin",
+                  'Подготовка к Cambridge IELTS, сложные тесты и 17 игр',
+                  'Cambridge IELTS Prep, Extreme Mocks & 17 Interactive Games'
+                )}
               </h1>
               <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed">
-                Bu yerda faqat IELTS imtihoniga oid Listening, Academic Reading, Writing va Speaking testlari, 17 ta C1–C2 darajadagi interaktiv o&apos;yinlar hamda Shadowing studiyasi jamlangan.
+                {tx(
+                  "Bu yerda faqat IELTS imtihoniga oid Listening, Academic Reading, Writing va Speaking testlari, 17 ta C1–C2 darajadagi interaktiv o'yinlar hamda Shadowing studiyasi jamlangan.",
+                  'Здесь собраны исключительно тесты IELTS: Listening, Academic Reading, Writing и Speaking, 17 интерактивных игр уровня C1–C2 и студия Shadowing.',
+                  'Focused purely on IELTS: Listening, Academic Reading, Writing, and Speaking exams, 17 C1–C2 interactive games, and the Shadowing Studio.'
+                )}
               </p>
 
               <div className="flex flex-wrap gap-3 pt-2">
@@ -129,7 +175,7 @@ export default function IeltsPage() {
                   className="px-6 py-3.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl hover:brightness-110 transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Gamepad2 className="w-4 h-4" />
-                  <span>17 ta IELTS O&apos;yinlar</span>
+                  <span>{tx("17 ta IELTS O'yinlar", '17 Игр IELTS', '17 IELTS Games')}</span>
                 </button>
               </div>
             </div>
@@ -200,16 +246,24 @@ export default function IeltsPage() {
           </div>
         </section>
 
-        {/* Expanded Cambridge IELTS Mock Suite (15 Distinct Instant-Launch Sims + 3,000+ Catalog) */}
+        {/* Expanded Cambridge IELTS Mock Suite */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
           <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <span className="text-[11px] font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/25">
-                  Cambridge 14–20 • 1,600+ Unikal IELTS Savol (1,200+ Reading)
+                  {tx(
+                    'Cambridge 14–20 • 1,600+ Unikal IELTS Savol (1,200+ Reading)',
+                    'Cambridge 14–20 • 1,600+ Уникальных вопросов IELTS (1,200+ Reading)',
+                    'Cambridge 14–20 • 1,600+ Unique IELTS Questions (1,200+ Reading)'
+                  )}
                 </span>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mt-2">
-                  Tezkor IELTS Mock Testlar To&apos;plami (Har biri alohida matn va savollar bilan)
+                  {tx(
+                    "Tezkor IELTS Mock Testlar To'plami (Har biri alohida matn va savollar bilan)",
+                    'Коллекция тестов IELTS Mock (каждый со своими текстами и вопросами)',
+                    'Instant IELTS Mock Suite (Each with distinct passages & questions)'
+                  )}
                 </h2>
               </div>
 
@@ -218,29 +272,13 @@ export default function IeltsPage() {
                 onClick={() => sound.playClick()}
                 className="px-5 py-2.5 rounded-full bg-[#0E1E40] dark:bg-emerald-500 text-white dark:text-slate-950 font-black text-xs inline-flex items-center gap-1.5 hover:brightness-110 transition-all shadow-md"
               >
-                <span>Barcha 3,000+ IELTS Testlari</span>
+                <span>{tx('Barcha 3,000+ IELTS Testlari', 'Все 3,000+ тестов IELTS', 'All 3,000+ IELTS Tests')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-              {[
-                { pkg: 'ielts-reading-pkg-1', badge: 'Reading #1', title: 'Cambridge 20 Hard Reading Simulation #1', meta: '40 savol • Paleoclimatology & TFNG • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
-                { pkg: 'ielts-reading-pkg-2', badge: 'Reading #2', title: 'Cambridge 19 Academic Reading #2', meta: '40 savol • Neuroplasticity & Roman Concrete • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
-                { pkg: 'ielts-reading-pkg-3', badge: 'Reading #3', title: 'Cambridge 18 Deep Reading Passage #3', meta: '40 savol • Hydrothermal Vents & Sonar • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
-                { pkg: 'ielts-reading-pkg-4', badge: 'Reading #4', title: 'Band 9.0 Extreme Inference Reading #4', meta: '40 savol • Blue Carbon & Solid-State Batteries • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
-                { pkg: 'ielts-reading-pkg-5', badge: 'Reading #5', title: 'Cambridge 20 Mixed Extreme Mock #5', meta: '40 savol • Epigenetics & Quechua Grammar • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
-                { pkg: 'ielts-reading-pkg-6', badge: 'Reading #6', title: 'Cambridge 20 Bioluminescence & Silk Road #6', meta: '40 savol • Deep-Pelagic Squid & TFNG • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
-                { pkg: 'ielts-reading-pkg-7', badge: 'Reading #7', title: 'Cambridge 19 Permafrost & Wind Turbines #7', meta: '40 savol • Headings & Summary Completion • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
-                { pkg: 'ielts-reading-pkg-8', badge: 'Reading #8', title: 'Cambridge 18 Cuneiform & Desert Badgirs #8', meta: '40 savol • Ancient Architecture & Chronobiology • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
-                { pkg: 'ielts-reading-pkg-9', badge: 'Reading #9', title: 'Cambridge 17 Amazon Biochar & Lake Vostok #9', meta: '40 savol • Graphene Membranes & Inference • 60 daq', color: 'border-sky-500/30 hover:border-sky-500' },
-                { pkg: 'ielts-listening-pkg-1', badge: 'Listening #1', title: 'Cambridge IELTS Audio Distractor Mock #1', meta: '40 savol • Sections 1–4 Audio + Transcript • 35 daq', color: 'border-emerald-500/30 hover:border-emerald-500' },
-                { pkg: 'ielts-listening-pkg-2', badge: 'Listening #2', title: 'Cambridge 19 University Lab Audio Mock #2', meta: '40 savol • Research Tutorials & Lectures • 35 daq', color: 'border-emerald-500/30 hover:border-emerald-500' },
-                { pkg: 'ielts-listening-pkg-3', badge: 'Listening #3', title: 'Academic Listening Multi-Change Trap #3', meta: '40 savol • Campus & Bio-Acoustics Audio • 35 daq', color: 'border-emerald-500/30 hover:border-emerald-500' },
-                { pkg: 'ielts-listening-pkg-4', badge: 'Listening #4', title: 'Cambridge Band 8.5 Listening Marathon #4', meta: '40 savol • Peatland & Housing Traps • 35 daq', color: 'border-emerald-500/30 hover:border-emerald-500' },
-                { pkg: 'ielts-writing-pkg-1', badge: 'Writing #1', title: 'Writing Task 1 & 2 Band 9 Coherence Drill #1', meta: '15 qiyin savol • Hedging & Inversion • 45 daq', color: 'border-purple-500/30 hover:border-purple-500' },
-                { pkg: 'ielts-writing-pkg-2', badge: 'Writing #2', title: 'Nominalization & Academic Essay Syntax #2', meta: '15 qiyin savol • Band 9 Structures • 45 daq', color: 'border-purple-500/30 hover:border-purple-500' },
-              ].map((item) => (
+              {curatedMocks.map((item) => (
                 <Link
                   key={item.pkg}
                   href={`/tests?pkg=${item.pkg}`}
@@ -252,7 +290,7 @@ export default function IeltsPage() {
                       {item.badge}
                     </span>
                     <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                      Testni Ochish →
+                      {tx('Testni Ochish →', 'Открыть тест →', 'Launch Test →')}
                     </span>
                   </div>
                   <div className="text-sm font-black text-slate-900 dark:text-white leading-snug">

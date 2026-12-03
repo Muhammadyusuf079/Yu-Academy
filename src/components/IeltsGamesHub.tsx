@@ -6,8 +6,10 @@ import { IELTS_GAMES_CATALOG, IeltsGameMeta } from '@/data/ielts-games-data';
 import IeltsGameModal from '@/components/IeltsGameModal';
 import { useGamification } from '@/lib/xp-store';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 
 export default function IeltsGamesHub() {
+  const { tx } = useLanguage();
   const { activePlan } = useGamification();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedGameId, setSelectedGameId] = useState<string>('tug_of_war');
@@ -41,13 +43,17 @@ export default function IeltsGamesHub() {
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-black uppercase tracking-wider mb-3">
               <Gamepad2 className="w-4 h-4" />
-              <span>IELTS Band 8.5–9.0 O&apos;yinlar Arenasi (C1–C2 Hard)</span>
+              <span>{tx("IELTS Band 8.5–9.0 O'yinlar Arenasi (C1–C2 Hard)", 'Арена игр IELTS Band 8.5–9.0 (C1–C2 Hard)', 'IELTS Band 8.5–9.0 Games Arena (C1–C2 Hard)')}</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-              17 ta Interaktiv IELTS O&apos;yinlari
+              {tx("17 ta Interaktiv IELTS O'yinlari", '17 Интерактивных игр IELTS', '17 Interactive IELTS Games')}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
-              Har bir o&apos;yin boshida aniq yo&apos;riqnoma (&ldquo;Qanday o&apos;ynaladi?&rdquo;) beriladi. 5 ta maxsus <b>PRO O&apos;yin</b> esa Pro / VIP obunachilar uchun yanada boyitilgan!
+              {tx(
+                'Har bir o‘yin boshida aniq yo‘riqnoma (“Qanday o‘ynaladi?”) beriladi. 5 ta maxsus PRO O‘yin esa Pro / VIP obunachilar uchun yanada boyitilgan!',
+                'В начале каждой игры есть понятная инструкция («Как играть?»). 5 специальных PRO-игр открыты для подписчиков Pro и VIP!',
+                'Each game starts with clear instructions. Five exclusive PRO games are unlocked for Pro / VIP subscribers!'
+              )}
             </p>
           </div>
 
@@ -62,7 +68,7 @@ export default function IeltsGamesHub() {
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                Barchasi (17)
+                {tx('Barchasi (17)', 'Все (17)', 'All (17)')}
               </button>
               <button
                 type="button"
@@ -73,7 +79,7 @@ export default function IeltsGamesHub() {
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                Bepul (12)
+                {tx('Bepul (12)', 'Бесплатные (12)', 'Free (12)')}
               </button>
               <button
                 type="button"
@@ -91,7 +97,7 @@ export default function IeltsGamesHub() {
 
             <span className="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25 text-xs font-bold">
               <Flame className="w-4 h-4" />
-              <span>C1–C2 Daraja</span>
+              <span>{tx('C1–C2 Daraja', 'Уровень C1–C2', 'C1–C2 Level')}</span>
             </span>
           </div>
         </div>

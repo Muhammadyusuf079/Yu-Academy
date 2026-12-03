@@ -15,6 +15,7 @@ import {
   Gauge,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 import { useGamification } from '@/lib/xp-store';
 import { speakTextWithGender, stopSpeech, preloadSpeechAudio, registerAudioElement } from '@/lib/speech';
 import confetti from 'canvas-confetti';
@@ -93,6 +94,7 @@ const SPEAKING_PROMPTS: QuestionPrompt[] = [
 ];
 
 export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPartnerModalProps) {
+  const { tx } = useLanguage();
   const { addXP } = useGamification();
   const [currentPromptIdx, setCurrentPromptIdx] = useState(0);
   const [isAiSpeaking, setIsAiSpeaking] = useState(false);
@@ -466,7 +468,11 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 </span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Mikrofon orqali AI imtihon oluvchi bilan yuzma-yuz gaplashing va Band 9 tahlilini oling
+                {tx(
+                  "Mikrofon orqali AI imtihon oluvchi bilan yuzma-yuz gaplashing va Band 9 tahlilini oling",
+                  "Пройдите устное интервью с ИИ-экзаменатором через микрофон и получите анализ Band 9",
+                  "Speak face-to-face with the AI Examiner via mic and receive instant Band 9 feedback"
+                )}
               </p>
             </div>
           </div>
@@ -496,7 +502,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                   {prompt.part}
                 </span>
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  Mavzu: {prompt.topic}
+                  {tx("Mavzu:", "Тема:", "Topic:")} {prompt.topic}
                 </span>
               </div>
               <button
@@ -505,14 +511,14 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-cyan-500 transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>Boshqa savol</span>
+                <span>{tx("Boshqa savol", "Другой вопрос", "Next Question")}</span>
               </button>
             </div>
 
             {/* Examiner Voice, Accent & Speed Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Examiner:</span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">{tx("Examiner:", "Экзаменатор:", "Examiner:")}</span>
                 <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 text-xs">
                   <button
                     type="button"
@@ -521,7 +527,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                       voiceGender === 'female' ? 'bg-pink-500 text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
-                    👩 Qiz
+                    👩 {tx("Qiz", "Женский", "Female")}
                   </button>
                   <button
                     type="button"
@@ -530,7 +536,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                       voiceGender === 'male' ? 'bg-cyan-500 text-slate-950 shadow-sm' : 'text-slate-600 dark:text-slate-400'
                     }`}
                   >
-                    👨 Erkak
+                    👨 {tx("Erkak", "Мужской", "Male")}
                   </button>
                 </div>
 
@@ -552,7 +558,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
 
               <div className="flex items-center gap-2">
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1">
-                  <Gauge className="w-3.5 h-3.5 text-cyan-500" /> Tezlik:
+                  <Gauge className="w-3.5 h-3.5 text-cyan-500" /> {tx("Tezlik:", "Скорость:", "Speed:")}
                 </span>
                 <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-0.5 text-xs font-mono">
                   {[0.75, 0.9, 1.0, 1.25].map((spd) => (
@@ -574,7 +580,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 flex items-start justify-between gap-4">
               <div>
                 <span className="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider block mb-1">
-                  Cambridge Examiner Savoli:
+                  {tx("Cambridge Examiner Savoli:", "Вопрос экзаменатора Cambridge:", "Cambridge Examiner Question:")}
                 </span>
                 <p className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
                   &ldquo;{prompt.examinerPrompt}&rdquo;
@@ -589,7 +595,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                     ? 'bg-amber-500 text-slate-950 animate-pulse'
                     : 'bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30'
                 }`}
-                title="AI ovozida eshitish"
+                title={tx("AI ovozida eshitish", "Прослушать голос ИИ", "Listen to AI voice")}
               >
                 {isAiSpeaking ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
               </button>
@@ -597,7 +603,11 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
 
             <div>
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block mb-2">
-                💡 Nutqingizda ishlatish tavsiya etiladigan Band 8.5+ so&apos;zlar:
+                💡 {tx(
+                  "Nutqingizda ishlatish tavsiya etiladigan Band 8.5+ so'zlar:",
+                  "Рекомендуемая лексика Band 8.5+ для вашего ответа:",
+                  "Recommended Band 8.5+ vocabulary for your response:"
+                )}
               </span>
               <div className="flex flex-wrap gap-2">
                 {prompt.suggestedVocab.map((v, i) => (
@@ -617,12 +627,12 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
             <div className="flex items-center justify-between flex-wrap gap-2">
               <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
                 <Mic className="w-4 h-4 text-cyan-500" />
-                Sizning Javobingiz (Ovoz yozuvi + Matn):
+                {tx("Sizning Javobingiz (Ovoz yozuvi + Matn):", "Ваш ответ (Аудиозапись + Текст):", "Your Answer (Audio Recording + Text):")}
               </span>
               {isListening && (
                 <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500 text-white font-mono text-xs font-bold animate-pulse">
                   <span className="w-2 h-2 rounded-full bg-white" />
-                  Eshitilmoqda... ({Math.floor(recordingSeconds / 60).toString().padStart(2, '0')}:{(recordingSeconds % 60).toString().padStart(2, '0')})
+                  {tx("Eshitilmoqda...", "Слушаю...", "Listening...")} ({Math.floor(recordingSeconds / 60).toString().padStart(2, '0')}:{(recordingSeconds % 60).toString().padStart(2, '0')})
                 </span>
               )}
             </div>
@@ -635,7 +645,11 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 accumulatedTranscriptRef.current = e.target.value;
                 setTranscript(e.target.value);
               }}
-              placeholder='"Mikrofonni Yoqish & Gapirish" tugmasini bosing va ingliz tilida javob bering (yoki bu yerga yozishingiz ham mumkin)...'
+              placeholder={tx(
+                '"Mikrofonni Yoqish & Gapirish" tugmasini bosing va ingliz tilida javob bering (yoki bu yerga yozishingiz ham mumkin)...',
+                'Нажмите "Включить микрофон и говорить" и ответьте на английском (или введите ответ здесь)...',
+                'Click "Enable Mic & Speak" and answer in English (or type your response here)...'
+              )}
               className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-sans focus:outline-none focus:border-cyan-500"
             />
 
@@ -654,7 +668,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                   className="px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-gradient-to-r from-cyan-400 to-sky-300 text-slate-950 hover:brightness-110 shadow-lg shadow-cyan-500/25 transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Mic className="w-4 h-4" />
-                  <span>Mikrofonni Yoqish &amp; Gapirish</span>
+                  <span>{tx("Mikrofonni Yoqish & Gapirish", "Включить микрофон и говорить", "Enable Mic & Speak")}</span>
                 </button>
               ) : (
                 <button
@@ -663,7 +677,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                   className="px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-rose-500 hover:bg-rose-600 text-white shadow-lg shadow-rose-500/25 transition-all flex items-center gap-2 cursor-pointer animate-pulse"
                 >
                   <Square className="w-4 h-4" />
-                  <span>Javobni Yakunlash &amp; AI Bahosini Olish</span>
+                  <span>{tx("Javobni Yakunlash & AI Bahosini Olish", "Завершить ответ и получить оценку ИИ", "Finish & Get AI Band Score")}</span>
                 </button>
               )}
 
@@ -674,7 +688,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                   className="px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <Play className="w-4 h-4 fill-current" />
-                  <span>{isPlayingUserAudio ? "To'xtatish" : "O'z Ovozimni Eshitish"}</span>
+                  <span>{isPlayingUserAudio ? tx("To'xtatish", "Остановить", "Stop") : tx("O'z Ovozimni Eshitish", "Прослушать свой голос", "Play My Voice")}</span>
                 </button>
               )}
 
@@ -685,7 +699,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                   className="px-5 py-3 rounded-2xl font-bold text-xs bg-emerald-500 text-slate-950 hover:brightness-110 transition-all flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>Tahlil Qilish</span>
+                  <span>{tx("Tahlil Qilish", "Анализировать", "Analyze Response")}</span>
                 </button>
               )}
             </div>
@@ -698,11 +712,11 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 <div className="flex items-center gap-2">
                   <Award className="w-6 h-6 text-emerald-500" />
                   <span className="font-bold text-slate-900 dark:text-white text-base">
-                    Cambridge AI Baholash Natijasi
+                    {tx("Cambridge AI Baholash Natijasi", "Результат оценки Cambridge AI", "Cambridge AI Evaluation Report")}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">Taxminiy Band:</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">{tx("Taxminiy Band:", "Предварительный Band:", "Estimated Band:")}</span>
                   <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
                     {evaluation.bandScore} / 9.0
                   </span>
@@ -727,7 +741,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
               {/* Band 9 Model Answer */}
               <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 block mb-1">
-                  🌟 Namuna: Band 9.0 Ideal Javob:
+                  🌟 {tx("Namuna: Band 9.0 Ideal Javob:", "Образец: Идеальный ответ Band 9.0:", "Model Answer: Band 9.0 Ideal Response:")}
                 </span>
                 <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed italic">
                   &ldquo;{prompt.modelAnswer}&rdquo;
@@ -738,7 +752,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                   className="mt-2 text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <Volume2 className="w-3.5 h-3.5" />
-                  <span>Band 9 javobni audio tarzida eshitish</span>
+                  <span>{tx("Band 9 javobni audio tarzida eshitish", "Прослушать аудио-ответ Band 9", "Listen to Band 9 audio answer")}</span>
                 </button>
               </div>
             </div>

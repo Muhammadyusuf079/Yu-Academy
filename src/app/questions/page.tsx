@@ -32,8 +32,10 @@ import IeltsGameModal from '@/components/IeltsGameModal';
 import { getAll5000Questions } from '@/data/question-bank-generator';
 import { Question } from '@/types';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 
 export default function QuestionsPage() {
+  const { tx } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [examFilter, setExamFilter] = useState<'all' | 'SAT' | 'IELTS'>('all');
@@ -64,8 +66,8 @@ export default function QuestionsPage() {
     {
       id: 'sat_math',
       title: 'Digital SAT Math',
-      subtitle: 'Algebra, Advanced Math, Geometriya & Desmos',
-      count: '2,200+ savol',
+      subtitle: tx('Algebra, Advanced Math, Geometriya & Desmos', 'Алгебра, Высшая математика, Геометрия и Desmos', 'Algebra, Advanced Math, Geometry & Desmos'),
+      count: tx('2,200+ savol', '2,200+ вопросов', '2,200+ Qs'),
       icon: Calculator,
       color: 'from-cyan-500 to-blue-600',
       badge: 'Math Module 1 & 2',
@@ -75,7 +77,7 @@ export default function QuestionsPage() {
       id: 'sat_rw',
       title: 'Digital SAT Reading & Writing',
       subtitle: 'Craft & Structure, Information & Ideas, Grammar',
-      count: '1,500+ savol',
+      count: tx('1,500+ savol', '1,500+ вопросов', '1,500+ Qs'),
       icon: BookOpen,
       color: 'from-purple-500 to-indigo-600',
       badge: 'Reading & Conventions',
@@ -84,8 +86,8 @@ export default function QuestionsPage() {
     {
       id: 'ielts_listening',
       title: 'Cambridge IELTS Listening',
-      subtitle: 'Sections 1-4, Dialoglar, Ma\'ruzalar & Qaydlar',
-      count: '800+ savol',
+      subtitle: tx("Sections 1-4, Dialoglar, Ma'ruzalar & Qaydlar", 'Секции 1–4, Диалоги, Лекции и Заметки', 'Sections 1–4, Dialogues, Lectures & Notes'),
+      count: tx('800+ savol', '800+ вопросов', '800+ Qs'),
       icon: Headphones,
       color: 'from-emerald-500 to-teal-600',
       badge: 'Audio Simulation',
@@ -95,17 +97,17 @@ export default function QuestionsPage() {
       id: 'ielts_reading',
       title: 'Cambridge IELTS Reading',
       subtitle: 'Academic Passages, True/False/Not Given, Headings',
-      count: '600+ savol',
+      count: tx('1,200+ savol', '1,200+ вопросов', '1,200+ Qs'),
       icon: Layers,
       color: 'from-sky-500 to-blue-600',
-      badge: 'Cambridge 16-19',
+      badge: 'Cambridge 17–20',
       filterAction: () => { setExamFilter('IELTS'); setSelectedCategory('Reading'); },
     },
     {
       id: 'ielts_vocab',
-      title: 'Band 8.5+ Academic Lug\'at',
-      subtitle: 'Collocations, Kontekstdagi so\'zlar, Flashcardlar',
-      count: '1,200+ ibora',
+      title: tx("Band 8.5+ Academic Lug'at", 'Академический словарь Band 8.5+', 'Band 8.5+ Academic Vocabulary'),
+      subtitle: tx("Collocations, Kontekstdagi so'zlar, Flashcardlar", 'Коллокации, слова в контексте, карточки', 'Collocations, Vocabulary in Context, Flashcards'),
+      count: tx('1,200+ ibora', '1,200+ выражений', '1,200+ phrases'),
       icon: Sparkles,
       color: 'from-amber-500 to-orange-600',
       badge: 'Lexical Resource',
@@ -113,12 +115,12 @@ export default function QuestionsPage() {
     },
     {
       id: 'teacher_tests',
-      title: '👨‍🏫 Ustoz Mualliflik Testlari',
-      subtitle: 'Platforma ustozlari tomonidan kiritilgan yangi testlar',
-      count: 'Maxsus baza',
+      title: tx('👨‍🏫 Ustoz Mualliflik Testlari', '👨‍🏫 Авторские тесты учителей', '👨‍🏫 Teacher Authored Tests'),
+      subtitle: tx('Platforma ustozlari tomonidan kiritilgan yangi testlar', 'Новые тесты, добавленные преподавателями платформы', 'Custom assessments added by platform instructors'),
+      count: tx('Maxsus baza', 'Спец. база', 'Custom Pool'),
       icon: School,
       color: 'from-rose-500 to-pink-600',
-      badge: 'Mualliflik Testi',
+      badge: tx('Mualliflik Testi', 'Авторский тест', 'Author Test'),
       filterAction: () => { setSelectedCategory('TeacherCreated'); },
     },
   ];
@@ -184,13 +186,17 @@ export default function QuestionsPage() {
         {/* Page Header */}
         <div className="mb-8 text-center max-w-3xl mx-auto">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-500/20 mb-3">
-            <BookOpen className="w-4 h-4" /> 5,000+ Rasmiy Savollar Ekotizimi
+            <BookOpen className="w-4 h-4" /> {tx('5,000+ Rasmiy Savollar Ekotizimi', 'Экосистема из 5,000+ вопросов', '5,000+ Official Questions Ecosystem')}
           </span>
           <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
-            5,000+ Digital SAT &amp; IELTS Savollar Banki
+            {tx('5,000+ Digital SAT & IELTS Savollar Banki', 'Банк из 5,000+ вопросов Digital SAT и IELTS', '5,000+ Digital SAT & IELTS Question Bank')}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-sm mt-3">
-            Quyidagi kategoriyalardan birini tanlab, o&apos;zingizga kerakli bo&apos;lim savollarini mashq qiling.
+            {tx(
+              "Quyidagi kategoriyalardan birini tanlab, o'zingizga kerakli bo'lim savollarini mashq qiling.",
+              'Выберите одну из категорий ниже, чтобы тренировать нужный раздел.',
+              'Select any category below to filter and practice target SAT or IELTS questions.'
+            )}
           </p>
         </div>
 
@@ -198,7 +204,7 @@ export default function QuestionsPage() {
         <div className="mb-10">
           <div className="flex items-center justify-between mb-4">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Yo&apos;nalish va Kategoriyani Tanlang:
+              {tx("Yo'nalish va Kategoriyani Tanlang:", 'Выберите направление и категорию:', 'Choose Track & Category:')}
             </span>
             {selectedCategory !== 'all' && (
               <button
@@ -210,7 +216,7 @@ export default function QuestionsPage() {
                 className="text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:underline flex items-center gap-1"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Barcha savollarni ko&apos;rish (Filtrni tozalash)</span>
+                <span>{tx("Barcha savollarni ko'rish (Filtrni tozalash)", 'Показать все вопросы (Сбросить фильтр)', 'View All Questions (Reset Filter)')}</span>
               </button>
             )}
           </div>
@@ -258,7 +264,7 @@ export default function QuestionsPage() {
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800 text-xs font-semibold">
                     <span className="text-cyan-600 dark:text-cyan-400 font-mono font-bold">{cat.count}</span>
                     <span className="text-slate-400 group-hover:text-cyan-500 transition-colors">
-                      Tanlash &rarr;
+                      {tx('Tanlash →', 'Выбрать →', 'Select →')}
                     </span>
                   </div>
                 </div>
@@ -275,7 +281,7 @@ export default function QuestionsPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Kalit so'z, formula, savol matni yoki mavzu bo'yicha qidiring..."
+              placeholder={tx("Kalit so'z, formula, savol matni yoki mavzu bo'yicha qidiring...", 'Поиск по ключевому слову, формуле или теме...', 'Search by keyword, formula, question text, or topic...')}
               className="w-full pl-12 pr-4 py-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:border-cyan-500"
             />
           </div>
@@ -283,7 +289,7 @@ export default function QuestionsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
             {/* Exam Filter */}
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-slate-500 font-bold mr-1">Imtihon:</span>
+              <span className="text-slate-500 font-bold mr-1">{tx('Imtihon:', 'Экзамен:', 'Exam:')}</span>
               {(['all', 'SAT', 'IELTS'] as const).map((type) => (
                 <button
                   key={type}
@@ -294,13 +300,13 @@ export default function QuestionsPage() {
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
-                  {type === 'all' ? 'Barchasi' : type}
+                  {type === 'all' ? tx('Barchasi', 'Все', 'All') : type}
                 </button>
               ))}
 
               <span className="text-slate-300 dark:text-slate-600 mx-1">|</span>
 
-              <span className="text-slate-500 font-bold mr-1">Qiyinlik:</span>
+              <span className="text-slate-500 font-bold mr-1">{tx('Qiyinlik:', 'Сложность:', 'Difficulty:')}</span>
               {(['all', 'Easy', 'Medium', 'Hard'] as const).map((diff) => (
                 <button
                   key={diff}
@@ -311,14 +317,14 @@ export default function QuestionsPage() {
                       : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
                   }`}
                 >
-                  {diff === 'all' ? 'Barcha Daraja' : diff}
+                  {diff === 'all' ? tx('Barcha Daraja', 'Все уровни', 'All Levels') : diff}
                 </button>
               ))}
             </div>
 
             {/* Quick Count */}
             <div className="text-slate-500 dark:text-slate-400 font-mono">
-              Tanlangan: <b className="text-cyan-600 dark:text-cyan-400">{filtered.length}</b> ta savol (jami 5,000+)
+              {tx('Tanlangan:', 'Найдено:', 'Selected:')} <b className="text-cyan-600 dark:text-cyan-400">{filtered.length}</b> ({tx('jami 5,000+', 'всего 5,000+', '5,000+ total')})
             </div>
           </div>
         </div>
@@ -327,12 +333,12 @@ export default function QuestionsPage() {
         <div className="space-y-4">
           {filtered.length === 0 ? (
             <div className="text-center py-16 bg-white dark:bg-slate-900/40 rounded-3xl border border-slate-200 dark:border-slate-800 text-slate-500">
-              <p>Ushbu kategoriya yoki qidiruvingiz bo&apos;yicha savol topilmadi.</p>
+              <p>{tx("Ushbu kategoriya yoki qidiruvingiz bo'yicha savol topilmadi.", 'По данному запросу вопросы не найдены.', 'No questions found for this filter or search query.')}</p>
               <button
                 onClick={() => { setSelectedCategory('all'); setSearchQuery(''); }}
                 className="mt-3 text-xs font-bold text-cyan-500 hover:underline"
               >
-                Filtrlarni tozalash &rarr;
+                {tx('Filtrlarni tozalash →', 'Сбросить фильтры →', 'Reset filters →')}
               </button>
             </div>
           ) : (
@@ -401,7 +407,7 @@ export default function QuestionsPage() {
                         }}
                         className="text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 flex items-center gap-1.5 transition-colors"
                       >
-                        <span>{isExpanded ? 'Yechimni yashirish' : 'Yechim va Desmos usulini ko\'rish'}</span>
+                        <span>{isExpanded ? tx('Yechimni yashirish', 'Скрыть решение', 'Hide explanation') : tx("Yechim va Desmos usulini ko'rish", 'Показать решение и метод Desmos', 'View Solution & Desmos Shortcut')}</span>
                         <ChevronDown className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`} />
                       </button>
 
@@ -410,7 +416,7 @@ export default function QuestionsPage() {
                         onClick={() => sound.playClick()}
                         className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center gap-1"
                       >
-                        <span>{q.exam === 'IELTS' ? 'IELTS Mockda topshirish' : 'SAT Mockda topshirish'}</span>
+                        <span>{q.exam === 'IELTS' ? tx('IELTS Mockda topshirish', 'Пройти в IELTS Mock', 'Practice in IELTS Mock') : tx('SAT Mockda topshirish', 'Пройти в SAT Mock', 'Practice in SAT Mock')}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>
@@ -419,7 +425,7 @@ export default function QuestionsPage() {
                     {isExpanded && (
                       <div className="mt-4 p-5 rounded-2xl bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-800/40 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed space-y-3 animate-in fade-in">
                         <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-mono">
-                          <span className="text-cyan-600 dark:text-cyan-400 font-bold block mb-1">To&apos;g&apos;ri javob:</span>
+                          <span className="text-cyan-600 dark:text-cyan-400 font-bold block mb-1">{tx("To'g'ri javob:", 'Правильный ответ:', 'Correct Answer:')}</span>
                           <span className="text-slate-900 dark:text-white text-sm font-bold">
                             {typeof q.correctIndex === 'number' && q.options
                               ? `${String.fromCharCode(65 + q.correctIndex)}) ${q.options[q.correctIndex]}`
@@ -430,7 +436,7 @@ export default function QuestionsPage() {
                         <div>
                           <div className="font-bold text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5 mb-1.5">
                             <CheckCircle2 className="w-4 h-4 text-cyan-500" />
-                            <span>Qadamma-qadam ilmiy yechim &amp; tahlil:</span>
+                            <span>{tx('Qadamma-qadam ilmiy yechim & tahlil:', 'Пошаговое решение и разбор:', 'Step-by-step Solution & Analysis:')}</span>
                           </div>
                           <p className="whitespace-pre-line text-slate-900 dark:text-slate-100 font-medium leading-relaxed">
                             {q.explanation}
@@ -455,7 +461,7 @@ export default function QuestionsPage() {
               }}
               className="px-8 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:border-cyan-500 text-slate-900 dark:text-white font-bold text-sm transition-all shadow-md hover:scale-105 active:scale-95"
             >
-              Ko&apos;proq savollarni ko&apos;rish (+30 ta) • Qolgan: {filtered.length - visibleCount}
+              {tx("Ko'proq savollarni ko'rish (+30 ta)", 'Показать ещё (+30 вопросов)', 'Load More Questions (+30)')} • {tx('Qolgan:', 'Осталось:', 'Remaining:')} {filtered.length - visibleCount}
             </button>
           </div>
         )}

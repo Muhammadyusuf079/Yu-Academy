@@ -3,6 +3,7 @@
 import React from 'react';
 import { X, BookOpen } from 'lucide-react';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 
 interface FormulaSheetModalProps {
   isOpen: boolean;
@@ -10,12 +11,13 @@ interface FormulaSheetModalProps {
 }
 
 export default function FormulaSheetModal({ isOpen, onClose }: FormulaSheetModalProps) {
+  const { tx } = useLanguage();
   if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
       <div className="relative w-full max-w-4xl max-h-[90vh] bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-        
+
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 bg-slate-800/90 border-b border-slate-700">
           <div className="flex items-center gap-3">
@@ -27,7 +29,11 @@ export default function FormulaSheetModal({ isOpen, onClose }: FormulaSheetModal
                 College Board Official SAT Math Reference Sheet
               </h3>
               <p className="text-xs text-slate-400">
-                Imtihon paytida taqdim etiladigan rasmiy formulalar
+                {tx(
+                  'Imtihon paytida taqdim etiladigan rasmiy formulalar',
+                  'Официальный лист формул, предоставляемый на экзамене',
+                  'Official formulas provided during the Digital SAT exam'
+                )}
               </p>
             </div>
           </div>
@@ -42,27 +48,27 @@ export default function FormulaSheetModal({ isOpen, onClose }: FormulaSheetModal
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-6 text-slate-200 text-sm">
-          
+
           {/* Section 1: 2D Geometry */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-3">
-              1. 2D Geometriya Formulalari
+              {tx('1. 2D Geometriya Formulalari', '1. Формулы 2D геометрии', '1. 2D Geometry Formulas')}
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-                <span className="text-xs font-bold text-slate-400 block mb-1">Doira Yuzi</span>
+                <span className="text-xs font-bold text-slate-400 block mb-1">{tx('Doira Yuzi', 'Площадь круга', 'Circle Area')}</span>
                 <span className="text-lg font-mono font-bold text-white">A = π r²</span>
               </div>
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-                <span className="text-xs font-bold text-slate-400 block mb-1">Aylana Uzunligi</span>
+                <span className="text-xs font-bold text-slate-400 block mb-1">{tx('Aylana Uzunligi', 'Длина окружности', 'Circumference')}</span>
                 <span className="text-lg font-mono font-bold text-white">C = 2 π r</span>
               </div>
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-                <span className="text-xs font-bold text-slate-400 block mb-1">To&apos;g&apos;ri to&apos;rtburchak</span>
+                <span className="text-xs font-bold text-slate-400 block mb-1">{tx("To'g'ri to'rtburchak", 'Прямоугольник', 'Rectangle Area')}</span>
                 <span className="text-lg font-mono font-bold text-white">A = l · w</span>
               </div>
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-                <span className="text-xs font-bold text-slate-400 block mb-1">Uchburchak Yuzi</span>
+                <span className="text-xs font-bold text-slate-400 block mb-1">{tx('Uchburchak Yuzi', 'Площадь треугольника', 'Triangle Area')}</span>
                 <span className="text-lg font-mono font-bold text-white">A = ½ b · h</span>
               </div>
             </div>
@@ -71,47 +77,47 @@ export default function FormulaSheetModal({ isOpen, onClose }: FormulaSheetModal
           {/* Section 2: Special Right Triangles & Pythagorean */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-sky-400 mb-3">
-              2. Pifagor Teoremasi & Maxsus Uchburchaklar
+              {tx('2. Pifagor Teoremasi & Maxsus Uchburchaklar', '2. Теорема Пифагора и особые треугольники', '2. Pythagorean Theorem & Special Right Triangles')}
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-                <span className="text-xs font-bold text-slate-400 block mb-1">Pifagor Teoremasi</span>
+                <span className="text-xs font-bold text-slate-400 block mb-1">{tx('Pifagor Teoremasi', 'Теорема Пифагора', 'Pythagorean Theorem')}</span>
                 <span className="text-lg font-mono font-bold text-white">a² + b² = c²</span>
-                <p className="text-[11px] text-slate-400 mt-1">Gipotenuza c uchun</p>
+                <p className="text-[11px] text-slate-400 mt-1">{tx('Gipotenuza c uchun', 'Для гипотенузы c', 'For hypotenuse c')}</p>
               </div>
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
                 <span className="text-xs font-bold text-slate-400 block mb-1">45° - 45° - 90°</span>
                 <span className="text-lg font-mono font-bold text-cyan-300">x : x : x√2</span>
-                <p className="text-[11px] text-slate-400 mt-1">Teng yonli to&apos;g&apos;ri burchakli</p>
+                <p className="text-[11px] text-slate-400 mt-1">{tx("Teng yonli to'g'ri burchakli", 'Равнобедренный прямоугольный', 'Isosceles right triangle')}</p>
               </div>
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
                 <span className="text-xs font-bold text-slate-400 block mb-1">30° - 60° - 90°</span>
                 <span className="text-lg font-mono font-bold text-cyan-300">x : x√3 : 2x</span>
-                <p className="text-[11px] text-slate-400 mt-1">Gipotenuza 2x, 60° qarshisi x√3</p>
+                <p className="text-[11px] text-slate-400 mt-1">{tx('Gipotenuza 2x, 60° qarshisi x√3', 'Гипотенуза 2x, напротив 60° — x√3', 'Hypotenuse 2x, opposite 60° is x√3')}</p>
               </div>
             </div>
           </div>
 
-          {/* Section 3: 3D Geometry (Hajmlar) */}
+          {/* Section 3: 3D Geometry */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">
-              3. 3D Fazoviy Shakllar Hajmi (Volume)
+              {tx('3. 3D Fazoviy Shakllar Hajmi (Volume)', '3. Объёмы 3D фигур (Volume)', '3. 3D Geometry Volume Formulas')}
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-                <span className="text-xs font-bold text-slate-400 block mb-1">To&apos;g&apos;ri burchakli quti</span>
+                <span className="text-xs font-bold text-slate-400 block mb-1">{tx("To'g'ri burchakli quti", 'Параллелепипед', 'Rectangular Prism')}</span>
                 <span className="text-base font-mono font-bold text-white">V = l · w · h</span>
               </div>
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-                <span className="text-xs font-bold text-slate-400 block mb-1">Silindr</span>
+                <span className="text-xs font-bold text-slate-400 block mb-1">{tx('Silindr', 'Цилиндр', 'Cylinder')}</span>
                 <span className="text-base font-mono font-bold text-white">V = π r² h</span>
               </div>
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-                <span className="text-xs font-bold text-slate-400 block mb-1">Shar (Sfera)</span>
+                <span className="text-xs font-bold text-slate-400 block mb-1">{tx('Shar (Sfera)', 'Сфера (Шар)', 'Sphere')}</span>
                 <span className="text-base font-mono font-bold text-white">V = ⁴⁄₃ π r³</span>
               </div>
               <div className="p-4 rounded-xl bg-slate-800/60 border border-slate-700">
-                <span className="text-xs font-bold text-slate-400 block mb-1">Konus</span>
+                <span className="text-xs font-bold text-slate-400 block mb-1">{tx('Konus', 'Конус', 'Cone')}</span>
                 <span className="text-base font-mono font-bold text-white">V = ⅓ π r² h</span>
               </div>
             </div>
@@ -120,12 +126,12 @@ export default function FormulaSheetModal({ isOpen, onClose }: FormulaSheetModal
           {/* Section 4: Key Angular Facts */}
           <div className="p-4 rounded-xl bg-gradient-to-r from-cyan-950/40 to-slate-900 border border-cyan-800/40">
             <h4 className="text-xs font-bold uppercase tracking-wider text-cyan-300 mb-2">
-              Muhim Qoidalar:
+              {tx('Muhim Qoidalar:', 'Ключевые факты:', 'Key Geometric Facts:')}
             </h4>
             <ul className="list-disc list-inside space-y-1 text-xs text-slate-300">
-              <li>Aylananing to&apos;liq burchak o&apos;lchovi <b>360°</b> (yoki <b>2π radian</b>).</li>
-              <li>Istalgan uchburchakning ichki burchaklari yig&apos;indisi <b>180°</b> ga teng.</li>
-              <li>To&apos;g&apos;ri chiziqdagi yoyiq burchak <b>180°</b> ga teng.</li>
+              <li>{tx("Aylananing to'liq burchak o'lchovi 360° (yoki 2π radian).", 'Полный угол окружности составляет 360° (или 2π радиан).', 'The number of degrees of arc in a circle is 360 (or 2π radians).')}</li>
+              <li>{tx("Istalgan uchburchakning ichki burchaklari yig'indisi 180° ga teng.", 'Сумма углов любого треугольника равна 180°.', 'The sum of the measures in degrees of the angles of a triangle is 180.')}</li>
+              <li>{tx("To'g'ri chiziqdagi yoyiq burchak 180° ga teng.", 'Развёрнутый угол на прямой равен 180°.', 'A straight angle measures 180°.')}</li>
             </ul>
           </div>
         </div>
@@ -136,7 +142,7 @@ export default function FormulaSheetModal({ isOpen, onClose }: FormulaSheetModal
             onClick={() => { sound.playClick(); onClose(); }}
             className="px-4 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg font-semibold transition-colors"
           >
-            Yopish
+            {tx('Yopish', 'Закрыть', 'Close')}
           </button>
         </div>
       </div>

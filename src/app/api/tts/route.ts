@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 
+// In-memory LRU cache so repeated sentences & words return in <1ms using the exact same voice
+const MAX_SERVER_TTS_CACHE = 400;
+const serverAudioCache = new Map<string, { buf: Buffer; voice: string }>();
+
 async function generateEdgeTts(text: string, voice: string, timeoutMs = 8500): Promise<Buffer> {
   const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
   const tts = new MsEdgeTTS();
@@ -75,12 +79,31 @@ export async function GET(request: NextRequest) {
 
   const pair = voiceChains[accent] || voiceChains['en-US'];
   const candidates = gender === 'female' ? pair.female : pair.male;
+  const cacheKey = `${accent}|${gender}|${cleanText}`;
 
-  for (const voice of candidates) {
+  const cached = serverAudioCache.get(cacheKey);
+  if (cached) {
+    return new NextResponse(new Uint8Array(cached.buf), {
+      status: 200,
+      headers: {
+        'Content-Type': 'audio/mpeg',
+        'X-TTS-Gender': gender,
+        'X-TTS-Voice': cached.voice,
+        'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+      },
+    });
+  }
+
+  for (let i = 0; i < candidates.length; i++) {
+    const voice = candidates[i];
     try {
-      // Allow extra time on first AU candidate, fast failover thereafter
-      const timeout = voice === 'en-AU-WilliamNeural' ? 7500 : 5000;
+      const timeout = i === 0 ? 8000 : 5000;
       const edgeAudioBuffer = await generateEdgeTts(cleanText, voice, timeout);
+      if (serverAudioCache.size >= MAX_SERVER_TTS_CACHE) {
+        const oldest = serverAudioCache.keys().next().value;
+        if (oldest) serverAudioCache.delete(oldest);
+      }
+      serverAudioCache.set(cacheKey, { buf: edgeAudioBuffer, voice });
       return new NextResponse(new Uint8Array(edgeAudioBuffer), {
         status: 200,
         headers: {

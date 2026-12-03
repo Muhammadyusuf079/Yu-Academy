@@ -20,10 +20,12 @@ import {
 import { sound } from '@/lib/sound';
 import { useGamification } from '@/lib/xp-store';
 import { useAuth } from '@/lib/auth-store';
+import { useLanguage } from '@/lib/i18n';
 import AuthModal from '@/components/AuthModal';
 import confetti from 'canvas-confetti';
 
 export default function PricingSection() {
+  const { tx } = useLanguage();
   const { user } = useAuth();
   const [role, setRole] = useState<'student' | 'teacher'>('student');
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('monthly');
@@ -80,13 +82,13 @@ export default function PricingSection() {
   const studentPlans = [
     {
       id: 'free' as const,
-      name: 'Starter Bepul',
-      badge: '🌿 Tanishuv (0 so\'m)',
-      tagline: 'Platforma imkoniyatlarini boshlang\'ich darajada sinash uchun',
+      name: tx('Starter Bepul', 'Стартовый Бесплатный', 'Starter Free'),
+      badge: tx("🌿 Tanishuv (0 so'm)", '🌿 Базовый (0 сум)', '🌿 Intro ($0)'),
+      tagline: tx("Platforma imkoniyatlarini boshlang'ich darajada sinash uchun", 'Для знакомства с возможностями платформы', 'Explore core SAT & IELTS features for free'),
       priceUSD: 0,
-      priceUZS: "0 so'm (Doimiy Bepul)",
-      periodLabel: period === 'monthly' ? '/oy' : '/yil',
-      subText: 'Cheklangan kunlik kirish',
+      priceUZS: tx("0 so'm (Doimiy Bepul)", '0 сум (Всегда бесплатно)', '$0 (Forever Free)'),
+      periodLabel: period === 'monthly' ? tx('/oy', '/мес', '/mo') : tx('/yil', '/год', '/yr'),
+      subText: tx('Cheklangan kunlik kirish', 'Ограниченный дневной доступ', 'Limited daily access'),
       featured: false,
       isVip: false,
       theme: 'emerald',
@@ -96,25 +98,25 @@ export default function PricingSection() {
       priceClass: 'text-emerald-600 dark:text-emerald-400',
       xpPrice: null,
       features: [
-        { text: 'Kuniga 1 ta demo SAT & 1 ta IELTS Reading testi', ok: true },
-        { text: 'Kunlik 1 ta "Kun Savoli" va B1–B2 asosiy lug\'at', ok: true },
-        { text: 'Bazaviy Desmos kalkulyatori (2 ta funksiya)', ok: true },
-        { text: '3 ta bepul IELTS mini-o\'yin (Xotira, So\'z topish, G\'ildirak)', ok: true },
-        { text: 'Hard Module 2 va Cambridge 19 ekstremal testlari', ok: false },
-        { text: 'Test yakunidagi to\'liq qadamma-qadam yechimlar', ok: false },
+        { text: tx('Kuniga 1 ta demo SAT & 1 ta IELTS Reading testi', '1 демо-тест SAT и 1 тест IELTS Reading в день', '1 daily demo SAT & 1 IELTS Reading test'), ok: true },
+        { text: tx('Kunlik 1 ta "Kun Savoli" va B1–B2 asosiy lug\'at', '1 «Вопрос дня» и базовый словарь B1–B2', 'Daily Challenge & B1–B2 vocabulary access'), ok: true },
+        { text: tx('Bazaviy Desmos kalkulyatori (2 ta funksiya)', 'Базовый калькулятор Desmos (2 функции)', 'Basic Desmos graphing calculator (2 functions)'), ok: true },
+        { text: tx("3 ta bepul IELTS mini-o'yin (Xotira, So'z topish, G'ildirak)", '3 бесплатные мини-игры IELTS', '3 free IELTS mini-games'), ok: true },
+        { text: tx('Hard Module 2 va Cambridge 19 ekstremal testlari', 'Сложные тесты Hard Module 2 и Cambridge 19', 'Hard Module 2 & Cambridge 19 extreme exams'), ok: false },
+        { text: tx("Test yakunidagi to'liq qadamma-qadam yechimlar", 'Пошаговые разборы после теста', 'Full step-by-step post-exam explanations'), ok: false },
         { text: 'Shadowing Studio & AI Voice Speaking Partner', ok: false },
-        { text: 'Rasmiy QR-kodli PDF sertifikat', ok: false },
+        { text: tx('Rasmiy QR-kodli PDF sertifikat', 'Официальный PDF-сертификат', 'Verified PDF Certificate'), ok: false },
       ],
     },
     {
       id: 'plus' as const,
-      name: 'Plus Tezkor',
-      badge: '⚡ Mustaqil Mashq',
-      tagline: 'Qiyin testlar va batafsil yechimlar bilan tez o\'sish uchun',
+      name: tx('Plus Tezkor', 'Plus Быстрый', 'Plus Accelerator'),
+      badge: tx('⚡ Mustaqil Mashq', '⚡ Самоподготовка', '⚡ Self-Study'),
+      tagline: tx("Qiyin testlar va batafsil yechimlar bilan tez o'sish uchun", 'Для быстрого роста со сложными тестами и разборами', 'Rapid score growth with hard mocks & detailed solutions'),
       priceUSD: period === 'monthly' ? 3 : 29,
-      priceUZS: period === 'monthly' ? "38 000 so'm/oy" : "365 000 so'm/yil",
-      periodLabel: period === 'monthly' ? '/oy' : '/yil',
-      subText: period === 'monthly' ? "Oylik obuna" : "Yillik obuna (-20%)",
+      priceUZS: period === 'monthly' ? tx("38 000 so'm/oy", '38 000 сум/мес', '$3/mo') : tx("365 000 so'm/yil", '365 000 сум/год', '$29/yr'),
+      periodLabel: period === 'monthly' ? tx('/oy', '/мес', '/mo') : tx('/yil', '/год', '/yr'),
+      subText: period === 'monthly' ? tx('Oylik obuna', 'Ежемесячная подписка', 'Monthly billing') : tx('Yillik obuna (-20%)', 'Годовая подписка (-20%)', 'Annual billing (-20%)'),
       featured: false,
       isVip: false,
       theme: 'sky',
@@ -124,25 +126,25 @@ export default function PricingSection() {
       priceClass: 'text-[#496A7D] dark:text-[#8FB0C3]',
       xpPrice: 15000,
       features: [
-        { text: '1,500+ SAT Hard Module 2 & IELTS testlar paketi', ok: true },
-        { text: 'Test yakunida har bir savol uchun to\'liq yechim', ok: true },
-        { text: '20,000+ CEFR A1–C2 lug\'at va Flashcard rejimi', ok: true },
-        { text: 'Desmos k-Slayder va Formulalar varaqasi (tezkor usul)', ok: true },
-        { text: '8 ta IELTS o\'yin (Arqon tortish, Poyga, Baliq ovlash, Savat)', ok: true },
-        { text: '200+ Neural Audio Shadowing Studiyasi', ok: false },
-        { text: 'AI Voice Speaking Partner (jonli mikrofon)', ok: false },
-        { text: 'Grant strategiyasi va QR-kodli diplom', ok: false },
+        { text: tx('1,500+ SAT Hard Module 2 & IELTS testlar paketi', 'Пакет из 1,500+ тестов SAT Hard Module 2 и IELTS', '1,500+ SAT Hard Module 2 & IELTS mock tests'), ok: true },
+        { text: tx("Test yakunida har bir savol uchun to'liq yechim", 'Полный разбор каждого вопроса после теста', 'Full step-by-step review after every test'), ok: true },
+        { text: tx("20,000+ CEFR A1–C2 lug'at va Flashcard rejimi", 'Словарь 20,000+ CEFR A1–C2 и карточки', '20,000+ CEFR A1–C2 dictionary & flashcards'), ok: true },
+        { text: tx('Desmos k-Slayder va Formulalar varaqasi (tezkor usul)', 'Desmos k-слайдер и лист формул SAT', 'Desmos slider shortcuts & SAT formula sheet'), ok: true },
+        { text: tx("8 ta IELTS o'yin (Arqon tortish, Poyga, Baliq ovlash, Savat)", '8 интерактивных игр IELTS', '8 interactive IELTS arena games'), ok: true },
+        { text: '200+ Neural Audio Shadowing Studio', ok: false },
+        { text: 'AI Voice Speaking Partner', ok: false },
+        { text: tx('Grant strategiyasi va PDF diplom', 'Стратегия грантов и PDF-диплом', 'Grant roadmap & PDF Certificate'), ok: false },
       ],
     },
     {
       id: 'pro' as const,
       name: 'Pro Master',
       badge: '⭐ 1500+ & BAND 8.5',
-      tagline: 'To\'liq imtihon simulyatori, AI Speaking va barcha o\'yinlar',
+      tagline: tx("To'liq imtihon simulyatori, AI Speaking va barcha o'yinlar", 'Полный симулятор, AI Speaking и все 17 игр', 'Full simulator, AI Speaking & all 17 arena games'),
       priceUSD: period === 'monthly' ? 7 : 67,
-      priceUZS: period === 'monthly' ? "89 000 so'm/oy" : "850 000 so'm/yil",
-      periodLabel: period === 'monthly' ? '/oy' : '/yil',
-      subText: period === 'monthly' ? "Oylik obuna" : "Yillik obuna (-20%)",
+      priceUZS: period === 'monthly' ? tx("89 000 so'm/oy", '89 000 сум/мес', '$7/mo') : tx("850 000 so'm/yil", '850 000 сум/год', '$67/yr'),
+      periodLabel: period === 'monthly' ? tx('/oy', '/мес', '/mo') : tx('/yil', '/год', '/yr'),
+      subText: period === 'monthly' ? tx('Oylik obuna', 'Ежемесячная подписка', 'Monthly billing') : tx('Yillik obuna (-20%)', 'Годовая подписка (-20%)', 'Annual billing (-20%)'),
       featured: true,
       isVip: false,
       theme: 'indigo',
@@ -152,25 +154,25 @@ export default function PricingSection() {
       priceClass: 'text-[#0E1E40] dark:text-[#9EC0D3]',
       xpPrice: 20000,
       features: [
-        { text: 'Cheksiz 5,250+ Bluebook SAT & Cambridge IELTS 10–19', ok: true },
-        { text: '200+ Multfilm & Akademik Shadowing (UK/US/AU ovozlar)', ok: true },
-        { text: 'AI Voice Speaking Partner (jonli mikrofon Band 9 tahlil)', ok: true },
-        { text: 'Barcha 17 ta IELTS Arena O\'yinlari (Gravitatsiya, Krossvord)', ok: true },
-        { text: 'Zaif mavzular diagnostikasi & Score Predictor bashorati', ok: true },
-        { text: 'Rasmiy QR-kodli va seriya raqamli PDF sertifikat', ok: true },
-        { text: 'Writing Task 1 & 2 insholarini chuqur AI tahlili', ok: false },
-        { text: 'Ivy League & Top-100 shaxsiy grant mentorligi', ok: false },
+        { text: tx('Cheksiz 5,250+ Bluebook SAT & Cambridge IELTS 10–20', 'Безлимит: 5,250+ тестов Bluebook SAT и Cambridge 10–20', 'Unlimited 5,250+ Bluebook SAT & Cambridge IELTS 10–20'), ok: true },
+        { text: tx('200+ Akademik Shadowing (UK/US/AU ovozlar)', '200+ фраз Shadowing (голоса UK/US/AU)', '200+ Academic Shadowing (UK/US/AU voices)'), ok: true },
+        { text: tx('AI Voice Speaking Partner (jonli mikrofon Band 9 tahlil)', 'AI Voice Speaking Partner (анализ на Band 9)', 'AI Voice Speaking Partner (live Band 9 evaluation)'), ok: true },
+        { text: tx("Barcha 17 ta IELTS Arena O'yinlari (PRO o'yinlar bilan)", 'Все 17 игр IELTS Арены (включая PRO)', 'All 17 IELTS Arena Games (including PRO)'), ok: true },
+        { text: tx('Zaif mavzular diagnostikasi & Score Predictor bashorati', 'Диагностика слабых тем и прогноз баллов', 'Weakness diagnostics & Score Predictor'), ok: true },
+        { text: tx('Rasmiy seriya raqamli PNG/PDF sertifikat', 'Официальный сертификат с серийным номером', 'Verified PNG/PDF Certificate with Registry ID'), ok: true },
+        { text: tx('Writing Task 1 & 2 insholarini chuqur AI tahlili', 'Глубокий ИИ-разбор эссе Writing Task 1 и 2', 'Deep AI review for Writing Task 1 & 2'), ok: false },
+        { text: tx('Ivy League & Top-100 shaxsiy grant mentorligi', 'Персональное менторство Ivy League и Top-100', '1-on-1 Ivy League & Top-100 scholarship mentoring'), ok: false },
       ],
     },
     {
       id: 'premium' as const,
       name: 'VIP Grant Mentor',
-      badge: '👑 CHEKSIZ VIP GRANT',
-      tagline: 'Shaxsiy mentorlik, Writing tahlili va Top-100 universitet granti',
+      badge: tx('👑 CHEKSIZ VIP GRANT', '👑 БЕЗЛИМИТ VIP ГРАНТ', '👑 UNLIMITED VIP GRANT'),
+      tagline: tx('Shaxsiy mentorlik, Writing tahlili va Top-100 universitet granti', 'Личное менторство, проверка эссе и гранты Top-100', 'Personal mentoring, Writing audit & Top-100 scholarships'),
       priceUSD: period === 'monthly' ? 9 : 86,
-      priceUZS: period === 'monthly' ? "115 000 so'm/oy" : "1 090 000 so'm/yil",
-      periodLabel: period === 'monthly' ? '/oy' : '/yil',
-      subText: period === 'monthly' ? "Oylik obuna" : "Yillik obuna (-20%)",
+      priceUZS: period === 'monthly' ? tx("115 000 so'm/oy", '115 000 сум/мес', '$9/mo') : tx("1 090 000 so'm/yil", '1 090 000 сум/год', '$86/yr'),
+      periodLabel: period === 'monthly' ? tx('/oy', '/мес', '/mo') : tx('/yil', '/год', '/yr'),
+      subText: period === 'monthly' ? tx('Oylik obuna', 'Ежемесячная подписка', 'Monthly billing') : tx('Yillik obuna (-20%)', 'Годовая подписка (-20%)', 'Annual billing (-20%)'),
       featured: false,
       isVip: true,
       theme: 'amber',
@@ -180,14 +182,14 @@ export default function PricingSection() {
       priceClass: 'text-amber-600 dark:text-amber-400',
       xpPrice: 25000,
       features: [
-        { text: 'YU AI 2026 Shaxsiy Murabbiy (24/7 individual o\'quv rejasi)', ok: true },
-        { text: 'IELTS Writing Task 1 & 2 insholarini Band 9 tahlili', ok: true },
-        { text: 'Ivy League, MIT & KAIST to\'liq grant qo\'llanmasi (PDF)', ok: true },
-        { text: '5,000+ savollar va yechimlarni oflayn PDF yuklab olish', ok: true },
-        { text: 'Haftalik shaxsiy VIP mentor natija auditi', ok: true },
-        { text: 'Oltin muhrli Fil suyagi fonidagi VIP diplom', ok: true },
-        { text: '2026 Bluebook & Cambridge yangilanishlariga 1-bo\'lib kirish', ok: true },
-        { text: 'Ustuvor tezkor server va 24/7 VIP texnik yordam', ok: true },
+        { text: tx("YU AI 2026 Shaxsiy Murabbiy (24/7 individual o'quv rejasi)", 'Личный ИИ-наставник YU AI 2026 (план 24/7)', 'YU AI 2026 Personal Coach (24/7 study roadmap)'), ok: true },
+        { text: tx('IELTS Writing Task 1 & 2 insholarini Band 9 tahlili', 'Оценка эссе IELTS Writing Task 1 & 2 на Band 9', 'Band 9 IELTS Writing Task 1 & 2 essay feedback'), ok: true },
+        { text: tx("Ivy League, MIT & KAIST to'liq grant qo'llanmasi", 'Полное руководство по грантам Ivy League, MIT и KAIST', 'Ivy League, MIT & KAIST full-ride playbook'), ok: true },
+        { text: tx('5,000+ savollar va yechimlarni oflayn yuklab olish', 'Доступ к 5,000+ вопросам и разборам', '5,000+ question bank & offline PDF solutions'), ok: true },
+        { text: tx('Haftalik shaxsiy VIP mentor natija auditi', 'Еженедельный аудит прогресса от VIP-ментора', 'Weekly VIP mentor score progress audit'), ok: true },
+        { text: tx('Oltin muhrli Fil suyagi & Royal VIP diplom', 'VIP диплом с золотой печатью', 'Gold-seal Classic Ivory & Royal VIP Certificate'), ok: true },
+        { text: tx("2026 Bluebook & Cambridge yangilanishlariga 1-bo'lib kirish", 'Ранний доступ к обновлениям Bluebook и Cambridge', 'Priority access to 2026 Bluebook & Cambridge updates'), ok: true },
+        { text: tx('Ustuvor tezkor server va 24/7 VIP texnik yordam', 'Приоритетный сервер и VIP-поддержка 24/7', 'Priority servers & 24/7 VIP concierge support'), ok: true },
       ],
     },
   ];
@@ -195,13 +197,13 @@ export default function PricingSection() {
   const teacherPlans = [
     {
       id: 'teacher_starter',
-      name: 'Individual Repetitor',
-      badge: '👨‍🏫 Yakka Ustoz',
-      tagline: 'Shaxsiy guruhlar bilan ishlovchi repetitor ustozlar uchun',
+      name: tx('Individual Repetitor', 'Частный репетитор', 'Private Tutor'),
+      badge: tx('👨‍🏫 Yakka Ustoz', '👨‍🏫 Репетитор', '👨‍🏫 Solo Tutor'),
+      tagline: tx('Shaxsiy guruhlar bilan ishlovchi repetitor ustozlar uchun', 'Для репетиторов, работающих с мини-группами', 'Built for private tutors managing student cohorts'),
       priceUSD: period === 'monthly' ? 5 : 48,
-      priceUZS: period === 'monthly' ? "64 000 so'm/oy" : "615 000 so'm/yil",
-      periodLabel: period === 'monthly' ? '/oy' : '/yil',
-      subText: period === 'monthly' ? "Oylik obuna" : "Yillik obuna (-20%)",
+      priceUZS: period === 'monthly' ? tx("64 000 so'm/oy", '64 000 сум/мес', '$5/mo') : tx("615 000 so'm/yil", '615 000 сум/год', '$48/yr'),
+      periodLabel: period === 'monthly' ? tx('/oy', '/мес', '/mo') : tx('/yil', '/год', '/yr'),
+      subText: period === 'monthly' ? tx('Oylik obuna', 'Ежемесячная подписка', 'Monthly billing') : tx('Yillik obuna (-20%)', 'Годовая подписка (-20%)', 'Annual billing (-20%)'),
       featured: false,
       isVip: false,
       cardClass: 'border-2 border-cyan-500/40 bg-gradient-to-b from-cyan-500/[0.04] via-white to-white dark:from-cyan-950/20 dark:via-slate-900 dark:to-slate-900 shadow-lg',
@@ -210,22 +212,22 @@ export default function PricingSection() {
       priceClass: 'text-cyan-600 dark:text-cyan-400',
       xpPrice: null,
       features: [
-        { text: '15 nafargacha o\'quvchi va 2 ta guruh boshqaruvi', ok: true },
-        { text: 'Ustoz Test Studiyasida mualliflik SAT/IELTS testlari tuzish', ok: true },
-        { text: 'Har bir o\'quvchining xatolar statistikasi', ok: true },
-        { text: '5,000+ bankdan uyga vazifa to\'plami yaratish', ok: true },
-        { text: 'White-Label brending va markaz logotipi', ok: false },
+        { text: tx("15 nafargacha o'quvchi va 2 ta guruh boshqaruvi", 'До 15 учеников и управление 2 группами', 'Up to 15 students & 2 cohorts'), ok: true },
+        { text: tx('Ustoz Test Studiyasida mualliflik SAT/IELTS testlari tuzish', 'Создание авторских тестов SAT/IELTS', 'Author custom SAT & IELTS tests in Teacher Studio'), ok: true },
+        { text: tx("Har bir o'quvchining xatolar statistikasi", 'Статистика ошибок по каждому ученику', 'Per-student mistake diagnostics'), ok: true },
+        { text: tx("5,000+ bankdan uyga vazifa to'plami yaratish", 'Генерация домашних заданий из базы 5,000+', 'Assign homework from the 5,000+ question bank'), ok: true },
+        { text: tx('White-Label brending va markaz logotipi', 'Брендинг White-Label и логотип центра', 'White-label school branding'), ok: false },
       ],
     },
     {
       id: 'teacher_pro',
-      name: 'O\'quv Markaz Enterprise',
-      badge: '🏫 O\'quv Markaz & Maktab',
-      tagline: 'Katta filiallar, jonli sinf musobaqalari va rasmiy brending uchun',
+      name: tx("O'quv Markaz Enterprise", 'Учебный центр Enterprise', 'Academy Enterprise'),
+      badge: tx("🏫 O'quv Markaz & Maktab", '🏫 Центр и Школа', '🏫 Center & School'),
+      tagline: tx('Katta filiallar, jonli sinf musobaqalari va rasmiy brending uchun', 'Для филиалов, живых турниров и официального брендинга', 'Built for academies, schools & live competitions'),
       priceUSD: period === 'monthly' ? 19 : 182,
-      priceUZS: period === 'monthly' ? "245 000 so'm/oy" : "2 350 000 so'm/yil",
-      periodLabel: period === 'monthly' ? '/oy' : '/yil',
-      subText: period === 'monthly' ? "Oylik obuna" : "Yillik obuna (-20%)",
+      priceUZS: period === 'monthly' ? tx("245 000 so'm/oy", '245 000 сум/мес', '$19/mo') : tx("2 350 000 so'm/yil", '2 350 000 сум/год', '$182/yr'),
+      periodLabel: period === 'monthly' ? tx('/oy', '/мес', '/mo') : tx('/yil', '/год', '/yr'),
+      subText: period === 'monthly' ? tx('Oylik obuna', 'Ежемесячная подписка', 'Monthly billing') : tx('Yillik obuna (-20%)', 'Годовая подписка (-20%)', 'Annual billing (-20%)'),
       featured: true,
       isVip: false,
       cardClass: 'border-2 border-indigo-500 ring-4 ring-indigo-500/20 bg-gradient-to-b from-indigo-500/[0.08] via-white to-white dark:from-indigo-950/35 dark:via-slate-900 dark:to-slate-900 shadow-2xl',
@@ -234,11 +236,11 @@ export default function PricingSection() {
       priceClass: 'text-indigo-600 dark:text-indigo-400',
       xpPrice: null,
       features: [
-        { text: 'Cheksiz guruhlar va 250+ faol o\'quvchilar kabineti', ok: true },
-        { text: 'O\'quv markazning o\'z logotipi va White-Label sertifikatlari', ok: true },
-        { text: 'Butun sinf uchun jonli IELTS & SAT musobaqalari (Live)', ok: true },
-        { text: 'Oylik avtomatik Diagnostic Mock imtihon va reyting jadvali', ok: true },
-        { text: '24/7 Priority texnik va metodik kurator yordami', ok: true },
+        { text: tx("Cheksiz guruhlar va 250+ faol o'quvchilar kabineti", 'Безлимитные группы и до 250+ активных учеников', 'Unlimited cohorts & 250+ student seats'), ok: true },
+        { text: tx("O'quv markazning o'z logotipi va White-Label sertifikatlari", 'Логотип центра и White-Label сертификаты', 'Custom center logo & white-label certificates'), ok: true },
+        { text: tx('Butun sinf uchun jonli IELTS & SAT musobaqalari (Live)', 'Живые турниры IELTS и SAT для всего класса', 'Live classroom IELTS & SAT tournaments'), ok: true },
+        { text: tx('Oylik avtomatik Diagnostic Mock imtihon va reyting jadvali', 'Ежемесячные диагностические Mock-тесты и рейтинг', 'Monthly diagnostic mocks & cohort leaderboard'), ok: true },
+        { text: tx('24/7 Priority texnik va metodik kurator yordami', 'Приоритетная поддержка 24/7 и куратор', '24/7 priority technical & curriculum support'), ok: true },
       ],
     },
   ];
@@ -250,19 +252,23 @@ export default function PricingSection() {
         {/* Section Title */}
         <div className="text-center max-w-3xl mx-auto mb-10">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-400 text-xs font-bold uppercase tracking-wider mb-3">
-            <Zap className="w-4 h-4" /> Shaffof &amp; Professional Tariflar (2026 Standart)
+            <Zap className="w-4 h-4" /> {tx('Shaffof & Professional Tariflar (2026 Standart)', 'Прозрачные тарифы (Стандарт 2026)', 'Transparent Plans (2026 Standard)')}
           </div>
           <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
-            Maqsadli Natijangizga Mos Tarifni Tanlang
+            {tx('Maqsadli Natijangizga Mos Tarifni Tanlang', 'Выберите тариф под вашу целевую оценку', 'Choose a Plan Built for Your Target Score')}
           </h2>
           <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-3">
-            Pul to&apos;lash orqali yoki platformada topshiriqlarni bajarib <span className="text-cyan-600 dark:text-cyan-400 font-bold">XP energiya</span> bilan obunani faollashtiring!
+            {tx(
+              "Pul to'lash orqali yoki platformada topshiriqlarni bajarib XP energiya bilan obunani faollashtiring!",
+              'Активируйте подписку оплатой или бесплатно за XP, выполняя задания на платформе!',
+              'Unlock plans via payment or earn free XP energy by completing challenges and mock exams!'
+            )}
           </p>
         </div>
 
         {/* Dual Control Switchers (Role & Period) */}
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
-          
+
           {/* Role Switcher */}
           <div className="p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center">
             <button
@@ -274,7 +280,7 @@ export default function PricingSection() {
               }`}
             >
               <Award className="w-4 h-4" />
-              <span>Abituriyent &amp; Talaba</span>
+              <span>{tx('Abituriyent & Talaba', 'Ученикам и Студентам', 'Students & Applicants')}</span>
             </button>
             <button
               onClick={() => { sound.playClick(); setRole('teacher'); }}
@@ -285,7 +291,7 @@ export default function PricingSection() {
               }`}
             >
               <Users className="w-4 h-4" />
-              <span>Ustoz &amp; O&apos;quv Markaz</span>
+              <span>{tx("Ustoz & O'quv Markaz", 'Учителям и Центрам', 'Teachers & Schools')}</span>
             </button>
           </div>
 
@@ -299,7 +305,7 @@ export default function PricingSection() {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Oylik to&apos;lov
+              {tx("Oylik to'lov", 'Ежемесячно', 'Monthly')}
             </button>
             <button
               onClick={() => { sound.playClick(); setPeriod('yearly'); }}
@@ -309,7 +315,7 @@ export default function PricingSection() {
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              Yillik to&apos;lov (-20%)
+              {tx("Yillik to'lov (-20%)", 'Годовой (-20%)', 'Annual (-20%)')}
             </button>
           </div>
 
@@ -336,12 +342,12 @@ export default function PricingSection() {
                 {/* Popular / VIP Badge */}
                 {plan.featured && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-[#0E1E40] via-[#1E3B6E] to-[#557A8E] text-white text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg shadow-[#0E1E40]/35 border border-[#8FB0C3]/40">
-                    ★ Tavsiya Etilgan
+                    {tx('★ Tavsiya Etilgan', '★ Рекомендуем', '★ Recommended')}
                   </div>
                 )}
                 {plan.isVip && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 text-slate-950 text-[10px] font-black px-4 py-1.5 rounded-full uppercase tracking-wider shadow-lg shadow-amber-500/30">
-                    👑 Cheksiz VIP
+                    {tx('👑 Cheksiz VIP', '👑 Безлимит VIP', '👑 Unlimited VIP')}
                   </div>
                 )}
 
@@ -353,7 +359,7 @@ export default function PricingSection() {
                     </span>
                     {isCurrent && (
                       <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                        Joriy Tarif
+                        {tx('Joriy Tarif', 'Текущий тариф', 'Current Plan')}
                       </span>
                     )}
                   </div>
@@ -418,10 +424,10 @@ export default function PricingSection() {
                   >
                     <span>
                       {isCurrent
-                        ? '✓ Sizda faol tarif'
+                        ? tx('✓ Sizda faol tarif', '✓ Активный тариф', '✓ Active Plan')
                         : plan.id === 'free'
-                        ? 'Doimiy Bepul Kirish'
-                        : `${plan.name} Tarifini Tanlash`}
+                        ? tx('Doimiy Bepul Kirish', 'Бесплатный доступ', 'Start Free')
+                        : `${plan.name} — ${tx('Tanlash', 'Выбрать', 'Select')}`}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
@@ -433,7 +439,7 @@ export default function PricingSection() {
                       className="w-full py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
                     >
                       <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                      <span>{plan.xpPrice.toLocaleString()} XP Bilan Faollashtirish</span>
+                      <span>{plan.xpPrice.toLocaleString()} XP {tx('Bilan Faollashtirish', 'Активировать за XP', 'Unlock with XP')}</span>
                     </button>
                   )}
                 </div>
@@ -456,8 +462,8 @@ export default function PricingSection() {
                   <CreditCard className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-black">{checkoutModalPlan.name} Tarifini Faollashtirish</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">YU Academy 2026 Xavfsiz To&apos;lov &amp; Ekotizim</p>
+                  <h3 className="text-lg font-black">{checkoutModalPlan.name} — {tx('Tarifni Faollashtirish', 'Активация тарифа', 'Activate Plan')}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{tx("YU Academy 2026 Xavfsiz To'lov & Ekotizim", 'Безопасная оплата YU Academy 2026', 'YU Academy 2026 Secure Checkout')}</p>
                 </div>
               </div>
               <button
@@ -471,15 +477,15 @@ export default function PricingSection() {
             {/* Plan Info Summary */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 space-y-2">
               <div className="flex justify-between items-center text-sm">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Foydalanuvchi:</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">{tx('Foydalanuvchi:', 'Пользователь:', 'Account:')}</span>
                 <span className="font-bold text-slate-900 dark:text-white">{user?.name} ({user?.email})</span>
               </div>
               <div className="flex justify-between items-center text-sm">
-                <span className="text-slate-500 dark:text-slate-400 font-medium">Tanlangan muddat:</span>
-                <span className="font-bold text-slate-900 dark:text-white">{period === 'monthly' ? '1 Oylik obuna' : '1 Yillik obuna (-20%)'}</span>
+                <span className="text-slate-500 dark:text-slate-400 font-medium">{tx('Tanlangan muddat:', 'Срок:', 'Billing Cycle:')}</span>
+                <span className="font-bold text-slate-900 dark:text-white">{period === 'monthly' ? tx('1 Oylik obuna', '1 месяц', '1 Month') : tx('1 Yillik obuna (-20%)', '1 год (-20%)', '1 Year (-20%)')}</span>
               </div>
               <div className="flex justify-between items-center text-sm pt-2 border-t border-slate-200 dark:border-slate-700">
-                <span className="font-bold text-slate-700 dark:text-slate-300">To&apos;lov summasi:</span>
+                <span className="font-bold text-slate-700 dark:text-slate-300">{tx("To'lov summasi:", 'Сумма:', 'Total:')}</span>
                 <span className="text-lg font-black text-cyan-600 dark:text-cyan-400">{checkoutModalPlan.priceUZS} (${checkoutModalPlan.priceUSD})</span>
               </div>
             </div>
@@ -487,7 +493,7 @@ export default function PricingSection() {
             {/* Activation Options */}
             <div className="space-y-3">
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
-                Qulay to&apos;lov yoki test usulini tanlang:
+                {tx("Qulay to'lov yoki sinov usulini tanlang:", 'Выберите удобный способ активации:', 'Choose payment or instant trial activation:')}
               </span>
 
               {/* Instant 1-Click Demo Activation */}
@@ -497,7 +503,7 @@ export default function PricingSection() {
               >
                 <div className="flex items-center gap-2.5">
                   <Zap className="w-5 h-5 fill-slate-950" />
-                  <span>1-Sekundda Darhol Faollashtirish (Sinov)</span>
+                  <span>{tx('1-Sekundda Darhol Faollashtirish (Sinov)', 'Мгновенная активация (Пробный доступ)', 'Instant 1-Click Activation (Demo)')}</span>
                 </div>
                 <ArrowRight className="w-4 h-4" />
               </button>

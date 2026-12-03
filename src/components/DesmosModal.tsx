@@ -17,6 +17,7 @@ import {
   Minimize2,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 
 interface DesmosModalProps {
   isOpen: boolean;
@@ -223,6 +224,7 @@ function compileMathExpr(raw: string): ((x: number, k: number) => number | null)
 }
 
 export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
+  const { tx } = useLanguage();
   const [activeTab, setActiveTab] = useState<'canvas' | 'desmos'>('canvas');
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -619,7 +621,11 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
                 </span>
               </h3>
               <p className="text-xs text-slate-400 hidden sm:block">
-                Retina Grafik Dvigateli • k-Slayder • Avto-Kesishuv Nuqtalari
+                {tx(
+                  "Retina Grafik Dvigateli • k-Slayder • Avto-Kesishuv Nuqtalari",
+                  "Графический движок Retina • Слайдер k • Точки пересечения",
+                  "Retina Graphing Engine • k-Slider • Auto-Intersection Solver"
+                )}
               </p>
             </div>
           </div>
@@ -628,7 +634,7 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
             <button
               onClick={() => setIsExpanded(!isExpanded)}
               className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors hidden sm:inline-flex"
-              title={isExpanded ? 'Kichraytirish' : 'Kattalashtirish'}
+              title={isExpanded ? tx('Kichraytirish', 'Свернуть', 'Restore') : tx('Kattalashtirish', 'Развернуть', 'Expand')}
             >
               {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
             </button>
@@ -637,7 +643,7 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
               target="_blank"
               rel="noreferrer"
               className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors hidden sm:inline-flex"
-              title="desmos.com da ochish"
+              title={tx('desmos.com da ochish', 'Открыть на desmos.com', 'Open on desmos.com')}
             >
               <ExternalLink className="w-4 h-4" />
             </a>
@@ -647,7 +653,7 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
                 onClose();
               }}
               className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-xl transition-colors"
-              aria-label="Yopish"
+              aria-label={tx('Yopish', 'Закрыть', 'Close')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -666,7 +672,7 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Yu Grafik Kalkulyator (Oflayn)</span>
+              <span>{tx("Yu Grafik Kalkulyator (Oflayn)", "Графический калькулятор Yu (Офлайн)", "Yu Graphing Calculator (Offline)")}</span>
             </button>
             <button
               onClick={() => { sound.playClick(); setActiveTab('desmos'); }}

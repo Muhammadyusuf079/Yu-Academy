@@ -130,6 +130,7 @@ interface LanguageContextType {
   lang: Language;
   setLang: (lang: Language) => void;
   t: (key: string, fallback?: string) => string;
+  tx: (uz: string, ru: string, en: string) => string;
   currentFlag: string;
   currentLabel: string;
   LANGUAGES: LanguageItem[];
@@ -139,10 +140,17 @@ const LanguageContext = createContext<LanguageContextType>({
   lang: 'uz',
   setLang: () => {},
   t: (key: string, fallback?: string) => fallback || key,
+  tx: (uz: string) => uz,
   currentFlag: '🇺🇿',
   currentLabel: "O'zbek tili",
   LANGUAGES,
 });
+
+export function pickLang(lang: Language, uz: string, ru: string, en: string): string {
+  if (lang === 'ru') return ru;
+  if (lang === 'en') return en;
+  return uz;
+}
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Language>('uz');
@@ -152,6 +160,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     const saved = localStorage.getItem('yu_lang') as Language;
     if (saved && (saved === 'uz' || saved === 'ru' || saved === 'en')) {
       setLangState(saved);
+      document.documentElement.lang = saved;
     }
   }, []);
 
@@ -160,6 +169,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('yu_lang', newLang);
+        document.documentElement.lang = newLang;
         window.dispatchEvent(new CustomEvent('yu_lang_changed', { detail: newLang }));
       } catch {}
     }
@@ -172,12 +182,19 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     return dict[key] || fallback || key;
   };
 
+  const tx = (uz: string, ru: string, en: string): string => {
+    if (lang === 'ru') return ru;
+    if (lang === 'en') return en;
+    return uz;
+  };
+
   return (
     <LanguageContext.Provider
       value={{
         lang,
         setLang,
         t,
+        tx,
         currentFlag: currentItem.flag,
         currentLabel: currentItem.label,
         LANGUAGES,

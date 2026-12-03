@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { ShieldCheck, Printer, X, Download, Pencil } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useAuth } from '@/lib/auth-store';
+import { useLanguage } from '@/lib/i18n';
 import { YuBookEmblem } from '@/components/YuLogo';
 
 interface CertificateModalProps {
@@ -61,6 +62,7 @@ export default function CertificateModal({
   percentile,
   initialCandidateName,
 }: CertificateModalProps) {
+  const { tx } = useLanguage();
   const { user } = useAuth();
   const [candidateName, setCandidateName] = useState(
     initialCandidateName || user?.name || "O'quvchi"
@@ -383,7 +385,7 @@ export default function CertificateModal({
         <div className="cert-actions-bar print:hidden flex flex-col gap-3 pb-4 border-b border-slate-800">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold text-slate-200">Diplom Ko&apos;rinishi:</span>
+              <span className="text-xs font-bold text-slate-200">{tx("Diplom Ko'rinishi:", 'Стиль диплома:', 'Diploma Style:')}</span>
               <div className="flex flex-wrap rounded-xl p-1 bg-slate-800 border border-slate-700 gap-1">
                 <button
                   type="button"
@@ -394,7 +396,7 @@ export default function CertificateModal({
                       : 'text-slate-300 hover:text-white'
                   }`}
                 >
-                  📜 Klassik Fil Suyagi (Tavsiya etiladi)
+                  📜 {tx('Klassik Fil Suyagi (Tavsiya etiladi)', 'Классический Айвори (Рекомендуется)', 'Classic Ivory (Recommended)')}
                 </button>
                 <button
                   type="button"
@@ -405,7 +407,7 @@ export default function CertificateModal({
                       : 'text-slate-300 hover:text-white'
                   }`}
                 >
-                  🌌 Royal Qora Oltin
+                  🌌 {tx('Royal Qora Oltin', 'Королевский тёмно-золотой', 'Royal Dark Gold')}
                 </button>
               </div>
             </div>
@@ -414,7 +416,7 @@ export default function CertificateModal({
               type="button"
               onClick={() => { sound.playClick(); onClose(); }}
               className="modal-close-btn p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white hover:bg-slate-700 transition-all cursor-pointer shrink-0"
-              title="Yopish"
+              title={tx('Yopish', 'Закрыть', 'Close')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -424,7 +426,7 @@ export default function CertificateModal({
           <div className="flex flex-wrap items-center gap-2.5 bg-slate-800/70 border border-slate-700/80 rounded-2xl px-3.5 py-2.5">
             <label htmlFor="yu-cert-name-input" className="text-xs font-bold text-slate-300 flex items-center gap-1.5 shrink-0">
               <Pencil className="w-3.5 h-3.5 text-amber-400" />
-              <span>Ism va Familiyangiz:</span>
+              <span>{tx('Ism va Familiyangiz:', 'Имя и Фамилия:', 'Full Name:')}</span>
             </label>
             <input
               id="yu-cert-name-input"
@@ -432,7 +434,7 @@ export default function CertificateModal({
               type="text"
               value={candidateName}
               onChange={(e) => setCandidateName(e.target.value)}
-              placeholder="To'liq ism-sharifingizni kiriting..."
+              placeholder={tx("To'liq ism-sharifingizni kiriting...", 'Введите ваше полное имя...', 'Enter your full name...')}
               className="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-600 focus:border-amber-400 text-sm font-bold text-white focus:outline-none"
             />
           </div>
@@ -644,7 +646,7 @@ export default function CertificateModal({
             className="px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-50"
           >
             <Download className="w-4 h-4" />
-            <span>{exporting === 'png' ? 'Tayyorlanmoqda...' : 'Rasm (PNG) Yuklab Olish'}</span>
+            <span>{exporting === 'png' ? tx('Tayyorlanmoqda...', 'Подготовка...', 'Preparing...') : tx('Rasm (PNG) Yuklab Olish', 'Скачать изображение (PNG)', 'Download PNG')}</span>
           </button>
 
           <button
@@ -654,7 +656,7 @@ export default function CertificateModal({
             className="px-5 py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 shadow-lg shadow-amber-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95 cursor-pointer disabled:opacity-50"
           >
             <Printer className="w-4 h-4" />
-            <span>{exporting === 'pdf' ? 'Tayyorlanmoqda...' : 'Chop Etish / PDF Saqlash'}</span>
+            <span>{exporting === 'pdf' ? tx('Tayyorlanmoqda...', 'Подготовка...', 'Preparing...') : tx('Chop Etish / PDF Saqlash', 'Печать / Сохранить PDF', 'Print / Save PDF')}</span>
           </button>
 
           <button
@@ -663,7 +665,7 @@ export default function CertificateModal({
             className="px-5 py-3 rounded-xl font-bold text-sm bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-2 transition-all cursor-pointer"
           >
             <ShieldCheck className="w-4 h-4" />
-            <span>Reestrda Tekshirish</span>
+            <span>{tx('Reestrda Tekshirish', 'Проверить в реестре', 'Verify in Registry')}</span>
           </button>
 
           <button
@@ -675,7 +677,7 @@ export default function CertificateModal({
             className="px-5 py-3 rounded-xl font-bold text-sm bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <X className="w-4 h-4" />
-            <span>Yopish</span>
+            <span>{tx('Yopish', 'Закрыть', 'Close')}</span>
           </button>
         </div>
       </div>

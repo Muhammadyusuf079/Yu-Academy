@@ -418,94 +418,94 @@ export function speakTextWithGender(
     return;
   }
 
-  // Start background neural prefetch for future clicks
+  // Start background neural prefetch for blob cache if not already queued
   preloadSpeechAudio(clean, gender, accent);
 
-  // 2. Strictly matched browser Web Speech API when exact accent + gender is available
-  if ('speechSynthesis' in window) {
-    const liveVoices = refreshVoiceCache();
-    const allVoices =
-      liveVoices.length >= (browserVoices?.length || 0)
-        ? liveVoices
-        : browserVoices || liveVoices;
+  const fallbackToBrowserSpeech = () => {
+    if (thisSession !== speechSessionId) return;
+    if ('speechSynthesis' in window) {
+      const liveVoices = refreshVoiceCache();
+      const allVoices =
+        liveVoices.length >= (browserVoices?.length || 0)
+          ? liveVoices
+          : browserVoices || liveVoices;
 
-    const { voice: matchedVoice, accentMatched } = selectBestVoice(allVoices, gender, accent);
+      const { voice: matchedVoice } = selectBestVoice(allVoices, gender, accent);
+      if (matchedVoice) {
+        const utterance = new SpeechSynthesisUtterance(clean);
+        utterance.voice = matchedVoice;
+        utterance.lang = matchedVoice.lang || accent;
+        utterance.rate = Math.max(0.5, Math.min(1.5, speed || 1.0));
+        utterance.pitch = gender === 'female' ? 1.06 : 0.9;
+        utterance.volume = 1.0;
 
-    // Only use Web Speech immediately when exact accent+gender matches; otherwise stream Neural /api/tts directly
-    // (or fallback cleanly if accent isn't en-AU) so en-AU Male never falls back to female/wrong voice!
-    if (matchedVoice && (accentMatched || accent === 'en-US')) {
-      const utterance = new SpeechSynthesisUtterance(clean);
-      utterance.voice = matchedVoice;
-      utterance.lang = matchedVoice.lang || accent;
-      utterance.rate = Math.max(0.5, Math.min(1.5, speed || 1.0));
-      utterance.pitch = gender === 'female' ? 1.08 : 0.88;
-      utterance.volume = 1.0;
+        const finalizeSession = () => {
+          if (heartbeatInterval) {
+            clearInterval(heartbeatInterval);
+            heartbeatInterval = null;
+          }
+          if (watchdogTimeout) {
+            clearTimeout(watchdogTimeout);
+            watchdogTimeout = null;
+          }
+          activeUtterance = null;
+        };
 
-      const finalizeSession = () => {
-        if (heartbeatInterval) {
-          clearInterval(heartbeatInterval);
-          heartbeatInterval = null;
-        }
-        if (watchdogTimeout) {
-          clearTimeout(watchdogTimeout);
-          watchdogTimeout = null;
-        }
-        activeUtterance = null;
-      };
+        utterance.onend = () => {
+          if (thisSession !== speechSessionId) return;
+          finalizeSession();
+          if (onEnd) onEnd();
+        };
 
-      utterance.onend = () => {
-        if (thisSession !== speechSessionId) return;
-        finalizeSession();
-        if (onEnd) onEnd();
-      };
+        utterance.onerror = () => {
+          if (thisSession !== speechSessionId) return;
+          finalizeSession();
+          if (onError) onError();
+        };
 
-      utterance.onerror = () => {
-        if (thisSession !== speechSessionId) return;
-        finalizeSession();
-        if (onEnd) onEnd();
-      };
+        heartbeatInterval = setInterval(() => {
+          if (thisSession !== speechSessionId) {
+            if (heartbeatInterval) clearInterval(heartbeatInterval);
+            return;
+          }
+          if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.pause();
+            window.speechSynthesis.resume();
+          } else if (heartbeatInterval) {
+            clearInterval(heartbeatInterval);
+            heartbeatInterval = null;
+          }
+        }, 3500);
 
-      heartbeatInterval = setInterval(() => {
-        if (thisSession !== speechSessionId) {
-          if (heartbeatInterval) clearInterval(heartbeatInterval);
+        const wordCount = clean.split(/\s+/).filter(Boolean).length;
+        const estimatedDurationMs = Math.max(3500, (wordCount / (2.0 * (speed || 1.0))) * 1000 + 4500);
+
+        watchdogTimeout = setTimeout(() => {
+          if (thisSession !== speechSessionId) return;
+          if (window.speechSynthesis.speaking) {
+            try { window.speechSynthesis.cancel(); } catch {}
+          }
+          finalizeSession();
+          if (onEnd) onEnd();
+        }, estimatedDurationMs);
+
+        activeUtterance = utterance;
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+          window.speechSynthesis.speak(utterance);
           return;
+        } catch {
+          finalizeSession();
         }
-        if (window.speechSynthesis.speaking) {
-          window.speechSynthesis.pause();
-          window.speechSynthesis.resume();
-        } else if (heartbeatInterval) {
-          clearInterval(heartbeatInterval);
-          heartbeatInterval = null;
-        }
-      }, 3500);
-
-      const wordCount = clean.split(/\s+/).filter(Boolean).length;
-      const estimatedDurationMs = Math.max(3500, (wordCount / (2.0 * (speed || 1.0))) * 1000 + 4500);
-
-      watchdogTimeout = setTimeout(() => {
-        if (thisSession !== speechSessionId) return;
-        if (window.speechSynthesis.speaking) {
-          try { window.speechSynthesis.cancel(); } catch {}
-        }
-        finalizeSession();
-        if (onEnd) onEnd();
-      }, estimatedDurationMs);
-
-      activeUtterance = utterance;
-
-      try {
-        if (window.speechSynthesis.paused) {
-          window.speechSynthesis.resume();
-        }
-        window.speechSynthesis.speak(utterance);
-        return;
-      } catch {
-        finalizeSession();
       }
     }
-  }
+    if (thisSession === speechSessionId && onError) onError();
+  };
 
-  // 3. Stream strict Neural /api/tts MP3 directly (en-AU Male WilliamNeural / MitchellNeural, en-GB, en-US)
+  // 2. Always play the IDENTICAL Studio Neural voice (/api/tts) across all words, phrases & modals;
+  // fallback to Web Speech API strictly if network/server TTS fails.
   const streamUrl = buildTtsUrl(clean, gender, accent);
-  playAudioUrlSynchronously(streamUrl, speed, thisSession, onEnd, onError);
+  playAudioUrlSynchronously(streamUrl, speed, thisSession, onEnd, fallbackToBrowserSpeech);
 }

@@ -16,20 +16,26 @@ import {
   FileText,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 
 export default function IeltsHubSection() {
+  const { tx } = useLanguage();
   const [activeTab, setActiveTab] = useState<'listening' | 'reading' | 'writing' | 'speaking'>('listening');
 
   const skillsData = {
     listening: {
-      title: 'IELTS Listening (40 Savol)',
-      time: '30 Daqiqa + 10 Daqiqa Transfer',
-      desc: 'British Council va IDP xalqaro imtihon formatidagi 4 ta bo\'lim: kundalik suhbatlar, akademik dialoglar va ma\'ruzalar.',
+      title: tx('IELTS Listening (40 Savol)', 'IELTS Listening (40 вопросов)', 'IELTS Listening (40 Questions)'),
+      time: tx('30 Daqiqa + 10 Daqiqa Transfer', '30 минут + 10 минут перенос', '30 Minutes + 10 Min Transfer'),
+      desc: tx(
+        "British Council va IDP xalqaro imtihon formatidagi 4 ta bo'lim: kundalik suhbatlar, akademik dialoglar va ma'ruzalar.",
+        '4 секции в формате British Council и IDP: повседневные диалоги, академические дискуссии и научные лекции.',
+        '4 official British Council & IDP format sections: everyday dialogues, academic tutorials, and university lectures.'
+      ),
       highlights: [
-        'Section 1: Kundalik hayotiy suhbat (Form & Note Completion)',
-        'Section 2: Umumiy mavzudagi monolog (Multiple Choice, Map/Plan Labelling)',
-        'Section 3: Universitet muhitidagi akademik bahs (Matching, Classification)',
-        'Section 4: Ilmiy ma\'ruza (Summary & Sentence Completion)',
+        tx('Section 1: Kundalik hayotiy suhbat (Form & Note Completion)', 'Section 1: Повседневный диалог (Form & Note Completion)', 'Section 1: Everyday dialogue (Form & Note Completion)'),
+        tx('Section 2: Umumiy mavzudagi monolog (Multiple Choice, Map Labelling)', 'Section 2: Общий монолог (Multiple Choice, Map Labelling)', 'Section 2: Everyday monologue (Multiple Choice, Map Labelling)'),
+        tx('Section 3: Universitet muhitidagi akademik bahs (Matching, Classification)', 'Section 3: Академическая дискуссия (Matching, Classification)', 'Section 3: University discussion (Matching, Classification)'),
+        tx("Section 4: Ilmiy ma'ruza (Summary & Sentence Completion)", 'Section 4: Научная лекция (Summary & Sentence Completion)', 'Section 4: Academic lecture (Summary & Sentence Completion)'),
       ],
       examRoute: '/tests?exam=ielts_listening',
       badge: 'Band 9.0 Audio Standard',
@@ -37,14 +43,18 @@ export default function IeltsHubSection() {
       badgeColor: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30',
     },
     reading: {
-      title: 'IELTS Academic Reading (40 Savol)',
-      time: '60 Daqiqa',
-      desc: 'Cambridge 16–19 testlaridan saralangan 3 ta uzoq ilmiy maqola, True/False/Not Given va Heading Matching savollari.',
+      title: tx('IELTS Academic Reading (40 Savol)', 'IELTS Academic Reading (40 вопросов)', 'IELTS Academic Reading (40 Questions)'),
+      time: tx('60 Daqiqa', '60 минут', '60 Minutes'),
+      desc: tx(
+        'Cambridge 17–20 testlaridan saralangan ilmiy maqolalar, True/False/Not Given va Heading Matching savollari.',
+        'Научные статьи из сборников Cambridge 17–20, задания True/False/Not Given и Heading Matching.',
+        'Selected Cambridge 17–20 scientific passages with True/False/Not Given and Matching Headings drills.'
+      ),
       highlights: [
-        'Passage 1: Tasviriy va faktlarga asoslangan ilmiy matn (13 savol)',
-        'Passage 2: Diskursiv va tahliliy tadqiqot matni (13 savol)',
-        'Passage 3: Murakkab falsafiy va texnologik maqola (14 savol)',
-        'Skimming & Scanning strategiyalari va tezkor kalit so\'z topish usullari',
+        tx('Passage 1: Tasviriy va faktlarga asoslangan ilmiy matn (13 savol)', 'Passage 1: Описательный научный текст (13 вопросов)', 'Passage 1: Descriptive factual passage (13 questions)'),
+        tx('Passage 2: Diskursiv va tahliliy tadqiqot matni (13 savol)', 'Passage 2: Аналитическое исследование (13 вопросов)', 'Passage 2: Discursive analytical passage (13 questions)'),
+        tx('Passage 3: Murakkab falsafiy va texnologik maqola (14 savol)', 'Passage 3: Сложная философско-научная статья (14 вопросов)', 'Passage 3: Complex conceptual article (14 questions)'),
+        tx("Skimming & Scanning strategiyalari va tezkor kalit so'z topish usullari", 'Стратегии Skimming & Scanning и поиск ключевых слов', 'Skimming & Scanning strategies and rapid keyword locator drills'),
       ],
       examRoute: '/tests?exam=ielts_reading',
       badge: 'Academic Cambridge Standard',
@@ -53,13 +63,17 @@ export default function IeltsHubSection() {
     },
     writing: {
       title: 'IELTS Writing Task 1 & Task 2',
-      time: '60 Daqiqa',
-      desc: 'Grafik va diagrammalar tavsifi (Task 1) hamda 250+ so\'zlik akademik insho (Task 2) uchun Band 9 andozalari.',
+      time: tx('60 Daqiqa', '60 минут', '60 Minutes'),
+      desc: tx(
+        "Grafik va diagrammalar tavsifi (Task 1) hamda 250+ so'zlik akademik insho (Task 2) uchun Band 9 andozalari.",
+        'Шаблоны и критерии Band 9 для описания графиков (Task 1) и академического эссе от 250 слов (Task 2).',
+        'Band 9 templates and precision drills for Task 1 data interpretation and 250+ word Task 2 academic essays.'
+      ),
       highlights: [
-        'Task 1 (150 so\'z): Line graph, Bar chart, Pie chart, Table, Process, Map',
-        'Task 2 (250 so\'z): Opinion, Discussion, Problem-Solution, Direct Questions',
-        '4 ta baholash mezoni: Task Response, Coherence & Cohesion, Lexical Resource, Grammatical Accuracy',
-        'Band 9.0 andozalari va akademik kirish/xulosa iboralari',
+        tx("Task 1 (150 so'z): Line graph, Bar chart, Pie chart, Table, Process, Map", 'Task 1 (150 слов): Графики, диаграммы, таблицы, процессы и карты', 'Task 1 (150 words): Line graph, Bar chart, Pie chart, Table, Process, Map'),
+        tx("Task 2 (250 so'z): Opinion, Discussion, Problem-Solution, Direct Questions", 'Task 2 (250 слов): Мнение, дискуссия, проблема-решение, прямой вопрос', 'Task 2 (250 words): Opinion, Discussion, Problem-Solution, Direct Questions'),
+        tx('4 ta baholash mezoni: Task Response, Coherence, Lexical, Grammar', '4 критерия оценки: Task Response, Coherence, Lexical, Grammar', '4 scoring pillars: Task Response, Coherence, Lexical & Grammar'),
+        tx('Band 9.0 andozalari va akademik kirish/xulosa iboralari', 'Шаблоны Band 9.0 и академические клише', 'Band 9.0 model phrases and academic transitions'),
       ],
       examRoute: '/tests?exam=ielts_writing',
       badge: 'Band 9 Sample Templates',
@@ -68,13 +82,17 @@ export default function IeltsHubSection() {
     },
     speaking: {
       title: 'IELTS Speaking Shadowing Studio',
-      time: '11–14 Daqiqa',
-      desc: 'Native speakerlarning nutq intonatsiyasi, urg\'u va ravonligini real vaqtda takrorlash orqali Band 8.5+ darajaga erishing.',
+      time: tx('11–14 Daqiqa', '11–14 минут', '11–14 Minutes'),
+      desc: tx(
+        "Native speakerlarning nutq intonatsiyasi, urg'u va ravonligini real vaqtda takrorlash orqali Band 8.5+ darajaga erishing.",
+        'Достигните уровня Band 8.5+, повторяя интонацию, ударения и ритм носителей языка в реальном времени.',
+        'Reach Band 8.5+ by shadowing native speaker intonation, cadence, and academic phrasing in real time.'
+      ),
       highlights: [
-        'Part 1: Shaxsiy tanishuv va umumiy savollar (4-5 daqiqa)',
-        'Part 2: 1 daqiqa tayyorgarlik va 2 daqiqalik monolog (Cue Card)',
-        'Part 3: Chuqur tahliliy va mavhum savollar muhokamasi (4-5 daqiqa)',
-        'Shadowing Studio: UK & US talaffuz modellari, tezlik nazorati',
+        tx('Part 1: Shaxsiy tanishuv va umumiy savollar (4-5 daqiqa)', 'Part 1: Личные вопросы и знакомство (4–5 минут)', 'Part 1: Introduction & everyday topics (4–5 minutes)'),
+        tx('Part 2: 1 daqiqa tayyorgarlik va 2 daqiqalik monolog (Cue Card)', 'Part 2: 1 мин подготовки и 2-минутный монолог (Cue Card)', 'Part 2: 1 min prep + 2-minute monologue (Cue Card)'),
+        tx('Part 3: Chuqur tahliliy va mavhum savollar muhokamasi (4-5 daqiqa)', 'Part 3: Глубокий анализ и дискуссия (4–5 минут)', 'Part 3: Abstract analytical discussion (4–5 minutes)'),
+        tx('Shadowing Studio: UK, US & AU talaffuz modellari', 'Студия Shadowing: модели произношения UK, US и AU', 'Shadowing Studio: UK, US & AU voice models with speed control'),
       ],
       examRoute: '/ielts#shadowing',
       badge: 'Interactive Audio Shadowing',
@@ -93,14 +111,17 @@ export default function IeltsHubSection() {
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-500/30 mb-4">
             <Award className="w-3.5 h-3.5" />
-            <span>2026 British Council &amp; Cambridge Standarti</span>
+            <span>{tx('2026 British Council & Cambridge Standarti', 'Стандарт British Council и Cambridge 2026', '2026 British Council & Cambridge Standard')}</span>
           </div>
           <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
-            IELTS 8.5+ Master Ekotizimi
+            {tx('IELTS 8.5+ Master Ekotizimi', 'Мастер-экосистема IELTS 8.5+', 'IELTS 8.5+ Master Ecosystem')}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-4 leading-relaxed">
-            IELTS ning barcha 4 ta bo&apos;limi: Listening, Reading, Writing va Speaking bo&apos;yicha 
-            haqiqiy imtihon simulyatori, rasmiy audio treklari va professional baholash mezonlari.
+            {tx(
+              "IELTS ning barcha 4 ta bo'limi: Listening, Reading, Writing va Speaking bo'yicha haqiqiy imtihon simulyatori, rasmiy audio treklari va professional baholash mezonlari.",
+              'Все 4 раздела IELTS: Listening, Reading, Writing и Speaking с реалистичным симулятором экзамена, официальными аудио и разбором.',
+              'Complete simulator covering all 4 IELTS skills — Listening, Reading, Writing, and Speaking — with native audio and grading criteria.'
+            )}
           </p>
         </div>
 
@@ -180,7 +201,7 @@ export default function IeltsHubSection() {
               onClick={() => sound.playClick()}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 shadow-lg shadow-emerald-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all shrink-0"
             >
-              <span>{activeTab === 'speaking' ? "Shadowing Trenajyoriga O'tish" : "Mock Testni Boshlash"}</span>
+              <span>{activeTab === 'speaking' ? tx("Shadowing Trenajyoriga O'tish", 'Перейти в тренажёр Shadowing', 'Open Shadowing Lab') : tx('Mock Testni Boshlash', 'Начать Mock тест', 'Start Mock Test')}</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -205,7 +226,7 @@ export default function IeltsHubSection() {
           {/* IELTS Band Conversion Quick Table */}
           <div className="mt-8 pt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
             <span className="font-bold text-slate-700 dark:text-slate-300">
-              📊 IELTS 2026 Rasmiy Ball Taxtasi:
+              📊 {tx('IELTS 2026 Rasmiy Ball Taxtasi:', 'Таблица баллов IELTS 2026:', 'Official IELTS 2026 Band Conversion:')}
             </span>
             <div className="flex items-center gap-2 sm:gap-4 flex-wrap font-mono">
               <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold">

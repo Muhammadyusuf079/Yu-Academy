@@ -5,6 +5,7 @@ import confetti from 'canvas-confetti';
 import { Flame, CheckCircle2, XCircle, Sparkles, Zap, Shuffle } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useGamification } from '@/lib/xp-store';
+import { useLanguage } from '@/lib/i18n';
 
 interface RawChallenge {
   id: number;
@@ -95,6 +96,7 @@ const HARD_CHALLENGES_BANK: RawChallenge[] = [
 ];
 
 export default function DailyChallenge() {
+  const { tx } = useLanguage();
   const { streak, addXP } = useGamification();
 
   // Pick question based on day or cycle
@@ -190,7 +192,7 @@ export default function DailyChallenge() {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
-                    Kunlik Sinov (Daily Challenge)
+                    {tx('Kunlik Sinov (Daily Challenge)', 'Ежедневный вызов (Daily Challenge)', 'Daily Challenge')}
                   </span>
                   <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30">
                     {activeChallenge.difficulty}
@@ -206,15 +208,15 @@ export default function DailyChallenge() {
             <div className="flex items-center gap-2.5">
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-600 dark:text-amber-400 text-xs font-bold">
                 <Flame className="w-4 h-4 fill-amber-500 text-amber-600 dark:fill-amber-400 dark:text-amber-500" />
-                <span>{streak} Kunlik Streak</span>
+                <span>{streak} {tx('Kunlik Streak', 'Дней подряд', 'Day Streak')}</span>
               </div>
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-bold">
                 <Zap className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                <span>+200 XP Mukofot</span>
+                <span>{tx('+200 XP Mukofot', '+200 XP Награда', '+200 XP Reward')}</span>
               </div>
               <button
                 onClick={nextChallenge}
-                title="Boshqa qiyin savolga o'tish"
+                title={tx("Boshqa qiyin savolga o'tish", 'Перейти к другому сложному вопросу', 'Try another hard question')}
                 className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition-colors"
               >
                 <Shuffle className="w-4 h-4" />
@@ -225,7 +227,7 @@ export default function DailyChallenge() {
           {/* Topic Badge */}
           <div className="mb-3">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-md">
-              Mavzu: {activeChallenge.topic}
+              {tx('Mavzu:', 'Тема:', 'Topic:')} {activeChallenge.topic}
             </span>
           </div>
 
@@ -273,7 +275,7 @@ export default function DailyChallenge() {
               <div>
                 <h4 className="font-bold text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5 mb-1.5">
                   <CheckCircle2 className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                  Qadamma-qadam ilmiy yechim:
+                  {tx('Qadamma-qadam ilmiy yechim:', 'Пошаговое решение:', 'Step-by-step Solution:')}
                 </h4>
                 <p className="text-slate-900 dark:text-slate-100 font-medium text-xs sm:text-sm leading-relaxed">
                   {activeChallenge.explanation}
@@ -286,7 +288,7 @@ export default function DailyChallenge() {
                   className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-500 flex items-center gap-1.5 transition-all shadow-md"
                 >
                   <Shuffle className="w-3.5 h-3.5" />
-                  <span>Keyingi savolga o&apos;tish</span>
+                  <span>{tx("Keyingi savolga o'tish", 'Следующий вопрос', 'Next Question')}</span>
                 </button>
               </div>
             </div>

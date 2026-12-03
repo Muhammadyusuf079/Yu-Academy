@@ -21,6 +21,7 @@ import {
   Sliders,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 import confetti from 'canvas-confetti';
 
 interface UniversityScholarship {
@@ -240,6 +241,7 @@ const UNIVERSITIES_DATABASE: UniversityScholarship[] = [
 ];
 
 export default function GrantCalculator() {
+  const { tx } = useLanguage();
   const [satScore, setSatScore] = useState<number>(1480);
   const [ieltsScore, setIeltsScore] = useState<number>(7.5);
   const [selectedRegion, setSelectedRegion] = useState<'all' | 'us' | 'asia' | 'uk' | 'europe'>('all');
@@ -305,35 +307,38 @@ export default function GrantCalculator() {
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-300 text-xs font-bold border border-cyan-500/30 mb-4 animate-in fade-in">
             <Sparkles className="w-3.5 h-3.5 text-cyan-500" />
-            <span>Xalqaro Qabul &amp; 100% Full-Ride Grantlar Ekotizimi 2026</span>
+            <span>{tx('Xalqaro Qabul & 100% Full-Ride Grantlar Ekotizimi 2026', 'Поступление и 100% Full-Ride Гранты 2026', 'Global Admissions & 100% Full-Ride Grants 2026')}</span>
           </div>
-          
+
           <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
-            Xalqaro Universitetlar Smart Qabul Kompasi
+            {tx('Xalqaro Universitetlar Smart Qabul Kompasi', 'Умный компас международных грантов', 'Smart Global University Grant Compass')}
           </h2>
-          
+
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-4 leading-relaxed max-w-2xl mx-auto">
-            Digital SAT va IELTS ko&apos;rsatkichlaringiz bo&apos;yicha dunyoning eng nufuzli universitetlariga 
-            100% bepul ta&apos;lim, yotoqxona va oylik stipendiya yutish imkoniyatingizni real-vaqtda tekshiring.
+            {tx(
+              "Digital SAT va IELTS ko'rsatkichlaringiz bo'yicha dunyoning eng nufuzli universitetlariga 100% bepul ta'lim, yotoqxona va oylik stipendiya yutish imkoniyatingizni real-vaqtda tekshiring.",
+              'Рассчитайте шансы на 100% бесплатное обучение, общежитие и стипендию в лучших вузах мира по вашим баллам Digital SAT и IELTS.',
+              'Calculate your real-time chances of winning full-tuition scholarships, housing, and stipends based on your SAT & IELTS scores.'
+            )}
           </p>
         </div>
 
         {/* ================= 1. LIVE AI ADMISSION & GRANT BAROMETER ================= */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl shadow-slate-200/50 dark:shadow-black/40 mb-14 transition-all">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            
+
             {/* Left Column: Interactive Touch Score Pickers */}
             <div className="lg:col-span-7 space-y-6">
-              
+
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
                   <Sliders className="w-5 h-5 text-cyan-500" />
                   <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                    Ko&apos;rsatkichlaringizni Sozlang:
+                    {tx("Ko'rsatkichlaringizni Sozlang:", 'Настройте ваши баллы:', 'Adjust Your Target Scores:')}
                   </h3>
                 </div>
                 <span className="text-xs text-slate-400 font-semibold hidden sm:inline">
-                  Avtomatik real-vaqtda hisoblanadi
+                  {tx('Avtomatik real-vaqtda hisoblanadi', 'Авторасчёт в реальном времени', 'Auto-calculated live')}
                 </span>
               </div>
 
@@ -342,7 +347,7 @@ export default function GrantCalculator() {
                 <div className="flex items-center justify-between">
                   <label className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <Award className="w-4 h-4 text-cyan-500" />
-                    <span>Digital SAT Balli:</span>
+                    <span>{tx('Digital SAT Balli:', 'Балл Digital SAT:', 'Digital SAT Score:')}</span>
                   </label>
                   <div className="flex items-center gap-2">
                     <button
@@ -471,10 +476,14 @@ export default function GrantCalculator() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
-                    Qabul va Grant Ehtimoli:
+                    {tx('Qabul va Grant Ehtimoli:', 'Шансы поступления и гранта:', 'Admission & Grant Odds:')}
                   </span>
                   <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${chanceData.tierBadgeClass}`}>
-                    {chanceData.tierLabel}
+                    {chanceData.percentage >= 88
+                      ? tx('100% Full-Ride Grant Ehtimoli Yuqori', 'Высокий шанс на 100% Full-Ride', 'High 100% Full-Ride Odds')
+                      : chanceData.percentage >= 70
+                      ? tx('Kuchli Xalqaro Grant Imkoniyati', 'Отличные шансы на грант', 'Strong Scholarship Odds')
+                      : tx('Raqobatbardosh Shans', 'Конкурентный профиль', 'Competitive Profile')}
                   </span>
                 </div>
 
@@ -506,18 +515,18 @@ export default function GrantCalculator() {
                       <span className="text-2xl sm:text-3xl font-black font-mono text-slate-900 dark:text-white leading-none">
                         {chanceData.percentage}%
                       </span>
-                      <span className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">Shans</span>
+                      <span className="text-[10px] text-slate-400 font-bold uppercase mt-0.5">{tx('Shans', 'Шанс', 'Odds')}</span>
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold uppercase text-slate-400 block">Kutilayotgan Yillik Grant:</span>
+                    <span className="text-[11px] font-bold uppercase text-slate-400 block">{tx('Kutilayotgan Yillik Grant:', 'Ожидаемый грант в год:', 'Estimated Annual Grant:')}</span>
                     <div className="text-2xl sm:text-3xl font-black text-cyan-600 dark:text-cyan-300 font-mono flex items-center">
                       <DollarSign className="w-6 h-6 text-cyan-500 shrink-0" />
-                      <span>{chanceData.yearlyGrant.toLocaleString()} / yil</span>
+                      <span>{chanceData.yearlyGrant.toLocaleString()} / {tx('yil', 'год', 'yr')}</span>
                     </div>
                     <span className="text-xs text-slate-500 font-medium block">
-                      4 yilda jami: <b className="text-emerald-600 dark:text-emerald-400 font-mono">~${chanceData.fourYearGrant.toLocaleString()}</b> gacha
+                      {tx('4 yilda jami:', 'За 4 года всего:', '4-year total:')} <b className="text-emerald-600 dark:text-emerald-400 font-mono">~${chanceData.fourYearGrant.toLocaleString()}</b>
                     </span>
                   </div>
                 </div>
@@ -526,15 +535,15 @@ export default function GrantCalculator() {
                 <div className="p-3.5 rounded-2xl bg-white/80 dark:bg-slate-900/80 border border-slate-200/80 dark:border-slate-800 text-xs space-y-1.5">
                   <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span><b>O&apos;qish to&apos;lovi:</b> 100% universitet tomonidan qoplanadi</span>
+                    <span><b>{tx("O'qish to'lovi:", 'Обучение:', 'Tuition:')}</b> {tx('100% universitet tomonidan qoplanadi', 'покрывается университетом на 100%', '100% covered by university grant')}</span>
                   </div>
                   <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span><b>Turar joy:</b> Kampus yotoqxonasi bepul taqdim etiladi</span>
+                    <span><b>{tx('Turar joy:', 'Проживание:', 'Housing:')}</b> {tx('Kampus yotoqxonasi bepul taqdim etiladi', 'бесплатное общежитие на кампусе', 'Complimentary on-campus housing')}</span>
                   </div>
                   <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                    <span><b>Stipendiya:</b> Oylik $400 - $800 gacha shaxsiy xarajatlar uchun</span>
+                    <span><b>{tx('Stipendiya:', 'Стипендия:', 'Stipend:')}</b> {tx('Oylik $400 - $800 gacha shaxsiy xarajatlar uchun', 'от $400 до $800 в месяц на расходы', '$400–$800 monthly living allowance')}</span>
                   </div>
                 </div>
               </div>
@@ -542,17 +551,17 @@ export default function GrantCalculator() {
               {/* Action Buttons */}
               <div className="space-y-2 pt-2">
                 <Link
-                  href="/tests"
+                  href="/sat"
                   onClick={handleCelebrate}
                   className="w-full flex items-center justify-center gap-2 py-3.5 px-4 rounded-2xl font-bold text-xs sm:text-sm bg-gradient-to-r from-cyan-400 via-sky-300 to-cyan-300 text-slate-950 hover:brightness-110 shadow-lg shadow-cyan-500/25 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                 >
                   <Zap className="w-4 h-4" />
-                  <span>Ushbu Universitetlar Uchun Test Topshirish</span>
+                  <span>{tx('Ushbu Universitetlar Uchun Test Topshirish', 'Пройти тесты для поступления', 'Start Prep for These Universities')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
 
                 <p className="text-[11px] text-slate-400 text-center font-medium">
-                  🚀 5,250+ ta rasmiy Digital SAT va IELTS savollari orqali ballingizni oshiring
+                  🚀 {tx('5,250+ ta rasmiy Digital SAT va IELTS savollari orqali ballingizni oshiring', 'Повысьте балл с базой из 5,250+ тестов SAT и IELTS', 'Boost your scores across 5,250+ official SAT & IELTS tests')}
                 </p>
               </div>
 
@@ -569,21 +578,25 @@ export default function GrantCalculator() {
             <div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <Globe className="w-6 h-6 text-cyan-500" />
-                <span>Top Xalqaro Universitetlar va Grant Talablari</span>
+                <span>{tx('Top Xalqaro Universitetlar va Grant Talablari', 'Топ-вузы мира и требования по грантам', 'Top Global Universities & Scholarship Targets')}</span>
               </h3>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-                Siz tanlagan ko&apos;rsatkichlar ({satScore} SAT • Band {ieltsScore}) asosida grantlar mosligi
+                {tx(
+                  `Siz tanlagan ko'rsatkichlar (${satScore} SAT • Band ${ieltsScore}) asosida grantlar mosligi`,
+                  `Соответствие грантам по вашим баллам (${satScore} SAT • Band ${ieltsScore})`,
+                  `Scholarship eligibility matched to your profile (${satScore} SAT • Band ${ieltsScore})`
+                )}
               </p>
             </div>
 
             {/* Region Filter Pills (Mobile Horizontal Scrollable) */}
             <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-x-auto max-w-full pb-1 md:pb-1 scrollbar-none">
               {[
-                { id: 'all', label: '🌐 Barchasi' },
-                { id: 'us', label: '🇺🇸 AQSH & Ivy League' },
-                { id: 'asia', label: '🇦🇪 & 🇰🇷 Osiyo (NYU AD, KAIST)' },
-                { id: 'uk', label: '🇬🇧 Buyuk Britaniya' },
-                { id: 'europe', label: '🇩🇪 Yevropa (Constructor)' },
+                { id: 'all', label: `🌐 ${tx('Barchasi', 'Все', 'All')}` },
+                { id: 'us', label: `🇺🇸 ${tx('AQSH & Ivy League', 'США и Ivy League', 'USA & Ivy League')}` },
+                { id: 'asia', label: `🇦🇪 & 🇰🇷 ${tx('Osiyo (NYU AD, KAIST)', 'Азия (NYU AD, KAIST)', 'Asia (NYU AD, KAIST)')}` },
+                { id: 'uk', label: `🇬🇧 ${tx('Buyuk Britaniya', 'Великобритания', 'United Kingdom')}` },
+                { id: 'europe', label: `🇩🇪 ${tx('Yevropa (Constructor)', 'Европа (Constructor)', 'Europe (Constructor)')}` },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -644,28 +657,28 @@ export default function GrantCalculator() {
                     {/* Scholarship Type Highlight */}
                     <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-850 border border-slate-200/60 dark:border-slate-800 space-y-1">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 block">
-                        Grant Qoplami:
+                        {tx('Grant Qoplami:', 'Покрытие гранта:', 'Grant Coverage:')}
                       </span>
                       <span className="text-xs font-black text-slate-900 dark:text-white block">
                         {uni.grantType}
                       </span>
                       <div className="flex items-center justify-between pt-1 text-[11px] font-mono">
                         <span className="text-emerald-600 dark:text-emerald-400 font-bold">{uni.grantAmountPerYear}</span>
-                        <span className="text-slate-400 font-semibold">{uni.acceptanceRate} qabul</span>
+                        <span className="text-slate-400 font-semibold">{uni.acceptanceRate} {tx('qabul', 'поступл.', 'accept')}</span>
                       </div>
                     </div>
 
                     {/* Requirements vs User Score */}
                     <div className="space-y-1.5 text-xs pt-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-500 dark:text-slate-400">Kerakli SAT:</span>
+                        <span className="text-slate-500 dark:text-slate-400">{tx('Kerakli SAT:', 'Нужный SAT:', 'Required SAT:')}</span>
                         <span className={`font-mono font-bold ${isSatEligible ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300'}`}>
                           {uni.minSat}+ {isSatEligible ? '✓' : `(-${uni.minSat - satScore})`}
                         </span>
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-500 dark:text-slate-400">Kerakli IELTS:</span>
+                        <span className="text-slate-500 dark:text-slate-400">{tx('Kerakli IELTS:', 'Нужный IELTS:', 'Required IELTS:')}</span>
                         <span className={`font-mono font-bold ${isIeltsEligible ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300'}`}>
                           Band {uni.minIelts}+ {isIeltsEligible ? '✓' : ''}
                         </span>
@@ -674,7 +687,7 @@ export default function GrantCalculator() {
 
                     {/* Popular Majors Chips */}
                     <div className="pt-1">
-                      <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">Ommabop Yo&apos;nalishlar:</span>
+                      <span className="text-[10px] text-slate-400 uppercase font-bold block mb-1">{tx("Ommabop Yo'nalishlar:", 'Популярные факультеты:', 'Top Majors:')}</span>
                       <div className="flex flex-wrap gap-1">
                         {uni.popularMajors.slice(0, 3).map((major, mIdx) => (
                           <span
@@ -694,23 +707,23 @@ export default function GrantCalculator() {
                       <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center justify-between mb-2">
                         <span className="flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-                          <span>100% Mos Keldi!</span>
+                          <span>{tx('100% Mos Keldi!', '100% Подходит!', '100% Eligible!')}</span>
                         </span>
                         <span className="text-[10px] font-mono">Full-Ride</span>
                       </div>
                     ) : (
                       <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-xs font-semibold flex items-center justify-between mb-2">
-                        <span>Ballni oshirish kerak</span>
+                        <span>{tx('Ballni oshirish kerak', 'Нужно поднять балл', 'Score Boost Needed')}</span>
                         <span className="font-mono text-[10px] text-cyan-600">Mock Test</span>
                       </div>
                     )}
 
                     <Link
-                      href="/tests"
+                      href="/sat"
                       onClick={() => sound.playClick()}
                       className="w-full py-2 px-3 rounded-xl text-xs font-bold text-center bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-cyan-500 hover:text-slate-950 dark:hover:bg-cyan-500 dark:hover:text-slate-950 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <span>Tayyorgarlik Testi</span>
+                      <span>{tx('Tayyorgarlik Testi', 'Тренировочный тест', 'Practice Mock')}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>

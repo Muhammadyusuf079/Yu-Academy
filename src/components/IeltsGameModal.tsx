@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { sound } from '@/lib/sound';
+import { useLanguage } from '@/lib/i18n';
 import { useGamification } from '@/lib/xp-store';
 import {
   IELTS_GAMES_CATALOG,
@@ -38,6 +39,7 @@ interface IeltsGameModalProps {
 }
 
 export default function IeltsGameModal({ isOpen, onClose, initialGameId }: IeltsGameModalProps) {
+  const { tx } = useLanguage();
   const router = useRouter();
   const pathname = usePathname();
   const { xp, activePlan, addXP, claimPlanWithXP } = useGamification();
@@ -109,7 +111,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
                   setShowRulesHint(false);
                 }}
                 className="p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-                title="Barcha o'yinlarga qaytish"
+                title={tx("Barcha o'yinlarga qaytish", "Назад ко всем играм", "Back to all games")}
               >
                 <ArrowLeft className="w-4 h-4" />
               </button>
@@ -121,7 +123,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
 
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                <span>{activeGame ? `${activeGame.emoji} ${activeGame.title}` : "IELTS Band 8.5–9.0 O'yinlar Arenasi"}</span>
+                <span>{activeGame ? `${activeGame.emoji} ${activeGame.title}` : tx("IELTS Band 8.5–9.0 O'yinlar Arenasi", "Арена игр IELTS Band 8.5–9.0", "IELTS Band 8.5–9.0 Games Arena")}</span>
                 {activeGame?.isPro ? (
                   <span className="text-[10px] font-black uppercase bg-amber-500/20 text-amber-600 dark:text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-500/35 inline-flex items-center gap-1">
                     <Crown className="w-3 h-3" /> PRO
@@ -135,7 +137,11 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
               <p className="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">
                 {activeGame
                   ? activeGame.subtitle
-                  : "12 ta Bepul + 5 ta PRO o'yin — boshlashdan oldin har birining qoidasi tushuntiriladi"}
+                  : tx(
+                      "12 ta Bepul + 5 ta PRO o'yin — boshlashdan oldin har birining qoidasi tushuntiriladi",
+                      "12 бесплатных + 5 PRO игр — правила каждой объясняются перед началом",
+                      "12 Free + 5 PRO games — clear instructions provided before you start"
+                    )}
               </p>
             </div>
           </div>
@@ -147,7 +153,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
                 className="px-2.5 py-1.5 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/25 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
               >
                 <HelpCircle className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Qoida</span>
+                <span className="hidden sm:inline">{tx("Qoida", "Правила", "Rules")}</span>
               </button>
             )}
             <button

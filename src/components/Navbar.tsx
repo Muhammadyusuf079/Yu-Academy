@@ -98,7 +98,7 @@ export default function Navbar({
   const { xp, streak } = useGamification();
   const { theme, toggleTheme } = useTheme();
   const { user, isTeacher, logout } = useAuth();
-  const { lang, setLang, t, currentFlag, LANGUAGES } = useLanguage();
+  const { lang, setLang, t, tx, currentFlag, LANGUAGES } = useLanguage();
 
   // Close dropdowns on outside click or Escape key
   useEffect(() => {
@@ -359,7 +359,7 @@ export default function Navbar({
               {toolsDropdownOpen && (
                 <div className="absolute right-0 mt-3 w-72 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-2.5 space-y-1.5 animate-in fade-in slide-in-from-top-2 z-50">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 block">
-                    AI &amp; IELTS Mashqlar
+                    {tx('AI & IELTS Mashqlar', 'AI и тренажеры IELTS', 'AI & IELTS Labs')}
                   </span>
 
                   <button
@@ -369,7 +369,9 @@ export default function Navbar({
                     <Mic className="w-4 h-4 text-sky-500 shrink-0" />
                     <div>
                       <span className="font-bold block">Shadowing Studio (200+)</span>
-                      <span className="text-[10px] text-slate-400 block font-normal">UK/US talaffuz va mikrofon tahlili</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">
+                        {tx('UK/US talaffuz va mikrofon tahlili', 'Произношение UK/US и анализ речи', 'UK/US pronunciation & mic analyzer')}
+                      </span>
                     </div>
                   </button>
 
@@ -380,7 +382,9 @@ export default function Navbar({
                     <BrainCircuit className="w-4 h-4 text-cyan-500 shrink-0" />
                     <div>
                       <span className="font-bold block">AI Voice Speaking Partner</span>
-                      <span className="text-[10px] text-slate-400 block font-normal">Real-vaqtda mikrofonda suhbat</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">
+                        {tx('Real-vaqtda mikrofonda suhbat', 'Разговор с ИИ в реальном времени', 'Real-time voice conversation')}
+                      </span>
                     </div>
                   </button>
 
@@ -390,7 +394,7 @@ export default function Navbar({
                   >
                     <Gamepad2 className="w-4 h-4 text-amber-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">IELTS So&apos;z O&apos;yinlari</span>
+                      <span className="font-bold block">{tx("IELTS So'z O'yinlari", 'Словесные игры IELTS', 'IELTS Word Games')}</span>
                       <span className="text-[10px] text-slate-400 block font-normal">Word Match &amp; Collocations arena</span>
                     </div>
                   </button>
@@ -401,15 +405,15 @@ export default function Navbar({
                   >
                     <BookA className="w-4 h-4 text-emerald-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">20,000+ Lug&apos;at (CEFR A1–C2)</span>
-                      <span className="text-[10px] text-slate-400 block font-normal">Flashcard &amp; 2026 qidiruv</span>
+                      <span className="font-bold block">{tx("20,000+ Lug'at (CEFR A1–C2)", 'Словарь 20,000+ (CEFR A1–C2)', '20,000+ Dictionary (CEFR A1–C2)')}</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">Flashcard &amp; 2026</span>
                     </div>
                   </button>
 
                   <div className="w-full h-px bg-slate-100 dark:bg-slate-800 my-1" />
 
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 px-2 block">
-                    Digital SAT &amp; Matematika
+                    {tx('Digital SAT & Matematika', 'Digital SAT и Математика', 'Digital SAT & Math')}
                   </span>
 
                   <button
@@ -418,8 +422,10 @@ export default function Navbar({
                   >
                     <Calculator className="w-4 h-4 text-sky-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">Desmos Kalkulyator</span>
-                      <span className="text-[10px] text-slate-400 block font-normal">100% rasmiy grafik chizish</span>
+                      <span className="font-bold block">{tx('Desmos Kalkulyator', 'Калькулятор Desmos', 'Desmos Calculator')}</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">
+                        {tx('100% rasmiy grafik chizish', '100% официальные графики', '100% official graphing engine')}
+                      </span>
                     </div>
                   </button>
 
@@ -429,8 +435,10 @@ export default function Navbar({
                   >
                     <Sparkles className="w-4 h-4 text-indigo-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">Formulalar Varaqasi</span>
-                      <span className="text-[10px] text-slate-400 block font-normal">College Board rasmiy varaqasi</span>
+                      <span className="font-bold block">{tx('Formulalar Varaqasi', 'Лист формул SAT', 'Formula Sheet')}</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">
+                        {tx('College Board rasmiy varaqasi', 'Официальные формулы College Board', 'Official College Board reference')}
+                      </span>
                     </div>
                   </button>
 
@@ -440,8 +448,8 @@ export default function Navbar({
                   >
                     <Compass className="w-4 h-4 text-blue-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">Xalqaro Grant Kompasi</span>
-                      <span className="text-[10px] text-slate-400 block font-normal">Ivy League, KAIST &amp; Grantlar</span>
+                      <span className="font-bold block">{tx('Xalqaro Grant Kompasi', 'Компас международных грантов', 'Global Scholarship Compass')}</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">Ivy League, KAIST &amp; Grants</span>
                     </div>
                   </button>
 
@@ -453,8 +461,10 @@ export default function Navbar({
                   >
                     <Gem className="w-4 h-4 text-purple-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">Tariflar &amp; Obunalar</span>
-                      <span className="text-[10px] text-slate-400 block font-normal">Cheksiz testlar va AI tahlili</span>
+                      <span className="font-bold block">{tx('Tariflar & Obunalar', 'Тарифы и Подписки', 'Plans & Subscriptions')}</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">
+                        {tx('Cheksiz testlar va AI tahlili', 'Безлимитные тесты и ИИ-разбор', 'Unlimited mocks & AI analysis')}
+                      </span>
                     </div>
                   </button>
                 </div>
@@ -557,7 +567,7 @@ export default function Navbar({
                         {theme === 'dark' ? <Moon className="w-3.5 h-3.5 text-indigo-400" /> : <Sun className="w-3.5 h-3.5 text-amber-500" />}
                         <span>{theme === 'dark' ? t('theme_dark', '🌙 Tun') : t('theme_light', '☀️ Kun')}</span>
                       </span>
-                      <span className="text-[10px] text-sky-600 dark:text-sky-400 font-bold">Mavzu</span>
+                      <span className="text-[10px] text-sky-600 dark:text-sky-400 font-bold">{tx('Mavzu', 'Тема', 'Theme')}</span>
                     </button>
                   </div>
                 </div>
@@ -570,7 +580,7 @@ export default function Navbar({
                 <button
                   onClick={() => { sound.playClick(); setUserDropdownOpen(!userDropdownOpen); }}
                   className="h-8 sm:h-9 inline-flex items-center gap-1.5 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition-all cursor-pointer"
-                  title={`${user.name} profil sozlamalari`}
+                  title={`${user.name}`}
                 >
                   {user.role === 'teacher' ? (
                     <School className="w-3.5 h-3.5 text-amber-500 shrink-0" />
@@ -592,7 +602,7 @@ export default function Navbar({
                           {user.name}
                         </span>
                         <span className="text-[10px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20">
-                          {user.role === 'teacher' ? 'Ustoz' : 'O\'quvchi'}
+                          {user.role === 'teacher' ? tx('Ustoz', 'Учитель', 'Teacher') : tx("O'quvchi", 'Ученик', 'Student')}
                         </span>
                       </div>
                       <span className="text-[11px] text-slate-400 truncate block mt-0.5">
@@ -606,7 +616,7 @@ export default function Navbar({
                         className="w-full flex items-center gap-2.5 p-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 hover:text-cyan-600 dark:hover:text-cyan-400 transition-all text-left cursor-pointer"
                       >
                         <BarChart3 className="w-4 h-4 text-cyan-500 shrink-0" />
-                        <span>Akkaunt Tahlili &amp; Natijalarim</span>
+                        <span>{tx('Akkaunt Tahlili & Natijalarim', 'Аналитика и Мои результаты', 'Account Analytics & Results')}</span>
                       </button>
 
                       <button
@@ -614,7 +624,7 @@ export default function Navbar({
                         className="w-full flex items-center gap-2.5 p-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-amber-50 dark:hover:bg-amber-950/40 hover:text-amber-600 dark:hover:text-amber-400 transition-all text-left cursor-pointer"
                       >
                         <Zap className="w-4 h-4 text-amber-500 shrink-0" />
-                        <span>Kunlik Reja &amp; XP ({xp.toLocaleString()})</span>
+                        <span>{tx('Kunlik Reja & XP', 'Ежедневный план & XP', 'Daily Goal & XP')} ({xp.toLocaleString()})</span>
                       </button>
 
                       {isTeacher && (
@@ -623,7 +633,7 @@ export default function Navbar({
                           className="w-full flex items-center gap-2.5 p-2 rounded-xl text-xs font-semibold text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-all text-left cursor-pointer"
                         >
                           <PlusCircle className="w-4 h-4 text-amber-500 shrink-0" />
-                          <span>Ustoz Test Studiyasi</span>
+                          <span>{tx('Ustoz Test Studiyasi', 'Студия тестов учителя', 'Teacher Test Studio')}</span>
                         </button>
                       )}
 
@@ -632,7 +642,7 @@ export default function Navbar({
                         className="w-full flex items-center gap-2.5 p-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all text-left cursor-pointer"
                       >
                         <Gem className="w-4 h-4 text-purple-500 shrink-0" />
-                        <span>Tariflar &amp; Obunalar</span>
+                        <span>{tx('Tariflar & Obunalar', 'Тарифы и Подписки', 'Plans & Subscriptions')}</span>
                       </button>
                     </div>
 
@@ -643,7 +653,7 @@ export default function Navbar({
                       className="w-full flex items-center gap-2.5 p-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all text-left cursor-pointer"
                     >
                       <LogOut className="w-4 h-4 text-rose-500 shrink-0" />
-                      <span>Akkauntdan Chiqish</span>
+                      <span>{tx('Akkauntdan Chiqish', 'Выйти из аккаунта', 'Sign Out')}</span>
                     </button>
                   </div>
                 )}
@@ -795,7 +805,7 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>🎓</span>
-                  <span>{t('nav_ielts', 'IELTS')} Tayyorgarlik &amp; Testlar</span>
+                  <span>{tx('IELTS Tayyorgarlik & Testlar', 'IELTS Подготовка и Тесты', 'IELTS Prep & Tests')}</span>
                 </div>
               </Link>
 
@@ -827,7 +837,7 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>📖</span>
-                  <span>20,000+ Lug&apos;at (CEFR A1–C2)</span>
+                  <span>{tx("20,000+ Lug'at (CEFR A1–C2)", 'Словарь 20,000+ (CEFR A1–C2)', '20,000+ Dictionary (CEFR A1–C2)')}</span>
                 </div>
               </button>
 
@@ -837,7 +847,7 @@ export default function Navbar({
               >
                 <div className="flex items-center gap-2">
                   <span>💎</span>
-                  <span>Tariflar &amp; Obunalar</span>
+                  <span>{tx('Tariflar & Obunalar', 'Тарифы и Подписки', 'Plans & Subscriptions')}</span>
                 </div>
               </button>
             </div>
