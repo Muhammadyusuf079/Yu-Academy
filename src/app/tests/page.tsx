@@ -1099,54 +1099,103 @@ function TestsPageContent() {
             )}
 
             {/* Permanent Question Count & Direct Clickable Navigator */}
-            <div className="col-span-1 lg:col-span-12 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900">
-                    {tx('Jami:', 'Всего:', 'Total:')} {questions.length}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30">
-                    {tx('Bajarilgan:', 'Решено:', 'Answered:')} {Object.keys(userAnswers).length}
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                    {tx('Qoldi:', 'Осталось:', 'Left:')} {Math.max(0, questions.length - Object.keys(userAnswers).length)}
-                  </span>
-                </div>
-                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  {tx(`Istalgan savol raqamiga bosing (1 → ${questions.length})`, `Нажмите номер любого вопроса (1 → ${questions.length})`, `Jump to any question number (1 → ${questions.length})`)}
-                </span>
-              </div>
-              <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
-                {questions.map((_, i) => {
-                  const isAnswered = userAnswers[i] !== undefined && userAnswers[i] !== '';
-                  const isCurrent = i === currentIdx;
-                  const isFlagged = flagged[i];
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => {
-                        sound.playClick();
-                        setCurrentIdx(i);
-                      }}
-                      title={`${i + 1}-savolga o'tish`}
-                      className={`min-w-[32px] h-8 px-2 rounded-lg text-xs font-extrabold transition-all cursor-pointer relative ${
-                        isCurrent
-                          ? 'bg-cyan-600 text-white ring-2 ring-cyan-400 ring-offset-1 dark:ring-offset-slate-900 shadow-sm scale-105'
-                          : isAnswered
-                          ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25'
-                          : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
-                      }`}
-                    >
-                      {i + 1}
-                      {isFlagged && (
-                        <span className="w-2 h-2 rounded-full bg-amber-400 border border-white dark:border-slate-900 absolute -top-0.5 -right-0.5" />
+            {(() => {
+              const qCount = questions.length;
+              const answeredCount = Object.keys(userAnswers).length;
+              const flaggedCount = Object.values(flagged).filter(Boolean).length;
+              const nextUnansweredIdx = questions.findIndex(
+                (_, idx) => userAnswers[idx] === undefined || userAnswers[idx] === ''
+              );
+              const gridColsClass =
+                qCount === 44
+                  ? 'grid-cols-6 sm:grid-cols-11 xl:grid-cols-[repeat(22,minmax(0,1fr))]'
+                  : qCount === 54
+                  ? 'grid-cols-6 sm:grid-cols-9 xl:grid-cols-[repeat(18,minmax(0,1fr))]'
+                  : qCount % 10 === 0 && qCount >= 20
+                  ? 'grid-cols-5 sm:grid-cols-10 xl:grid-cols-[repeat(20,minmax(0,1fr))]'
+                  : 'grid-cols-6 sm:grid-cols-10 md:grid-cols-12';
+
+              return (
+                <div className="col-span-1 lg:col-span-12 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+                      <span className="px-2.5 py-1 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 tabular-nums">
+                        {tx('Jami:', 'Всего:', 'Total:')} {qCount}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/30 tabular-nums">
+                        {tx('Bajarilgan:', 'Решено:', 'Answered:')} {answeredCount}
+                      </span>
+                      <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 tabular-nums">
+                        {tx('Qoldi:', 'Осталось:', 'Left:')} {Math.max(0, qCount - answeredCount)}
+                      </span>
+                      {flaggedCount > 0 && (
+                        <span className="px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 tabular-nums">
+                          ⚑ {flaggedCount}
+                        </span>
                       )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded bg-cyan-600 inline-block" />
+                        {tx('Joriy', 'Текущий', 'Current')}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2.5 h-2.5 rounded bg-cyan-500/25 border border-cyan-500/60 inline-block" />
+                        {tx('Belgilangan', 'Отвечен', 'Answered')}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-amber-400 inline-block" />
+                        {tx('Bayroqcha', 'Флажок', 'Flagged')}
+                      </span>
+                      {nextUnansweredIdx !== -1 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            sound.playClick();
+                            setCurrentIdx(nextUnansweredIdx);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-cyan-500/15 hover:text-cyan-600 dark:hover:text-cyan-300 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold transition-colors cursor-pointer"
+                        >
+                          {tx("Bo'sh savolga →", 'К пропуску →', 'Next blank →')}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className={`grid ${gridColsClass} gap-1.5 max-h-36 overflow-y-auto p-0.5`}>
+                    {questions.map((_, i) => {
+                      const isAnswered = userAnswers[i] !== undefined && userAnswers[i] !== '';
+                      const isCurrent = i === currentIdx;
+                      const isFlagged = flagged[i];
+                      return (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => {
+                            sound.playClick();
+                            setCurrentIdx(i);
+                          }}
+                          aria-label={`${i + 1}-savolga o'tish`}
+                          className={`w-full h-8 rounded-lg text-xs font-extrabold tabular-nums transition-all cursor-pointer relative flex items-center justify-center ${
+                            isCurrent
+                              ? 'bg-cyan-600 text-white ring-2 ring-cyan-400 ring-offset-1 dark:ring-offset-slate-900 shadow-sm z-10'
+                              : isAnswered
+                              ? 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700'
+                          }`}
+                        >
+                          {i + 1}
+                          {isFlagged && (
+                            <span className="w-2 h-2 rounded-full bg-amber-400 border border-white dark:border-slate-900 absolute -top-0.5 -right-0.5" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Left Column: Stimulus */}
             <div className="lg:col-span-6 bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 h-full min-h-[440px] overflow-y-auto shadow-sm">

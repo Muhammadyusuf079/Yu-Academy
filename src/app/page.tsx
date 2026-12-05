@@ -333,34 +333,79 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ================= 2. 3-STEP PROCESS WORKFLOW ================= */}
-        <section className="topqir-workflow-steps scroll-reveal stagger-2 w-full max-w-4xl mx-auto">
-          <div className="workflow-step-item group cursor-default">
-            <div className="step-circle step-circle-purple group-hover:scale-110 transition-transform">
-              <span>🎯</span>
-            </div>
-            <h4>{tx('1. Maqsadni tanlang', '1. Выберите цель', '1. Set Your Target')}</h4>
-            <p>{tx('SAT (1500+), IELTS (8.5) yoki fan modullarini tanlang', 'Выберите SAT (1500+), IELTS (8.5) или нужные модули', 'Choose SAT (1500+), IELTS (8.5), or focused drills')}</p>
-          </div>
-
-          <div className="workflow-connector-line" />
-
-          <div className="workflow-step-item group cursor-default">
-            <div className="step-circle step-circle-violet group-hover:scale-110 transition-transform">
-              <span>⚡</span>
-            </div>
-            <h4>{tx('2. Mashq qiling', '2. Практикуйтесь', '2. Practice Smarter')}</h4>
-            <p>{tx('Desmos, interaktiv trenajyorlar va AI yordamida yeching', 'Решайте с Desmos, тренажёрами и поддержкой ИИ', 'Solve with Desmos, interactive labs, and AI feedback')}</p>
-          </div>
-
-          <div className="workflow-connector-line" />
-
-          <div className="workflow-step-item group cursor-default">
-            <div className="step-circle step-circle-orange group-hover:scale-110 transition-transform">
-              <span>🏆</span>
-            </div>
-            <h4>{tx('3. Natijaga erishing!', '3. Добейтесь результата!', '3. Hit Peak Score!')}</h4>
-            <p>{tx('Rasmiy Bluebook simulyatori bilan eng yuqori ball oling', 'Получите максимальный балл на симуляторе Bluebook', 'Achieve your top score with Bluebook-grade mocks')}</p>
+        {/* ================= 2. 4 DEDICATED EXAM BENCHMARKS ================= */}
+        <section className="w-full max-w-7xl mx-auto mt-4 mb-2 scroll-reveal stagger-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {[
+              {
+                badge: '400 – 1600 Ball',
+                title: 'Digital SAT 2026',
+                desc: tx(
+                  '44 Math & 54 R&W adaptiv modullar, Desmos va formula varaqasi',
+                  '44 Math и 54 R&W адаптивные модули, Desmos и формулы',
+                  '44 Math & 54 R&W adaptive modules, Desmos & formula sheet'
+                ),
+                href: '/tests?exam=sat_math',
+                pill: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/25',
+                border: 'hover:border-cyan-500/60',
+              },
+              {
+                badge: 'Band 4.5 – 9.0',
+                title: 'Cambridge IELTS 19–20',
+                desc: tx(
+                  'Listening, Academic Reading, Writing va AI Speaking baholash',
+                  'Listening, Academic Reading, Writing и оценка AI Speaking',
+                  'Listening, Academic Reading, Writing & AI Speaking scoring'
+                ),
+                href: '/tests?exam=ielts_reading',
+                pill: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25',
+                border: 'hover:border-emerald-500/60',
+              },
+              {
+                badge: 'B1 – C2 • 75 Ball',
+                title: 'CEFR Milliy Sertifikat',
+                desc: tx(
+                  'Alohida CEFR Reading, Use of English va grammatik mashqlar bazasi',
+                  'Отдельная база CEFR Reading, Use of English и грамматики',
+                  'Dedicated CEFR Reading, Use of English & grammar bank'
+                ),
+                href: '/tests?exam=cefr',
+                pill: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/25',
+                border: 'hover:border-indigo-500/60',
+              },
+              {
+                badge: '0 – 120 Ball',
+                title: 'TOEFL iBT Academic',
+                desc: tx(
+                  'Universitet kirish matnlari, ilmiy lug‘at va struktura testlari',
+                  'Академические тексты, научная лексика и тесты структуры',
+                  'Academic reading passages, university vocab & structure drills'
+                ),
+                href: '/tests?exam=toefl',
+                pill: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25',
+                border: 'hover:border-amber-500/60',
+              },
+            ].map((track) => (
+              <Link
+                key={track.title}
+                href={track.href}
+                onClick={() => sound.playClick()}
+                className={`group rounded-2xl p-4 sm:p-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${track.border} shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3`}
+              >
+                <div>
+                  <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black border mb-2.5 ${track.pill}`}>
+                    {track.badge}
+                  </span>
+                  <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white flex items-center justify-between gap-2">
+                    <span>{track.title}</span>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                  </h4>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 mt-1.5 leading-relaxed">
+                    {track.desc}
+                  </p>
+                </div>
+              </Link>
+            ))}
           </div>
         </section>
 
@@ -464,154 +509,212 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* ================= 3. SECTION HEADING WITH 3-COLOR DASHES ================= */}
-        <div className="topqir-section-heading scroll-reveal stagger-3 w-full max-w-3xl mx-auto mt-6">
-          <h3 className="dark:text-white">{tx('YU Academy kimlar uchun?', 'Для кого создана платформа YU Academy?', 'Who is YU Academy built for?')}</h3>
-          <div className="three-color-dashes">
-            <span className="dash-blue" />
-            <span className="dash-purple" />
-            <span className="dash-red" />
-          </div>
-          <p className="dark:text-slate-400">
-            {tx(
-              "YU Academy — ta'lim jarayonini zamonaviy texnologiyalar va interaktivlik orqali yuqori natijaga eltuvchi platforma",
-              'YU Academy — образовательная платформа, ведущая к высоким баллам благодаря современным технологиям и интерактивности',
-              'YU Academy brings modern analytics and interactive tools together to help every learner reach peak SAT and IELTS scores.'
-            )}
-          </p>
-        </div>
-
-        {/* 3 Audience Cards */}
-        <div className="topqir-audience-grid max-w-7xl mx-auto w-full scroll-reveal stagger-4">
-
-          {/* Audience 1: Teachers */}
-          <div className="audience-card card-teacher dark:bg-slate-900 dark:border-slate-800 hover-card-pop">
-            <div className="audience-card-header">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-2xl font-bold">
-                👨‍🏫
-              </div>
-              <div>
-                <h4 className="font-extrabold text-slate-900 dark:text-white">{tx("O'qituvchilar va Repetitorlar", 'Преподаватели и Репетиторы', 'Teachers & Tutors')}</h4>
-                <span className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">{tx('Darslarni yuqori darajaga olib chiqing', 'Выведите уроки на новый уровень', 'Elevate every class session')}</span>
-              </div>
-            </div>
-            <p className="audience-desc-text text-slate-600 dark:text-slate-300">
+        {/* ================= 3. INTERACTIVE LABS & PLATFORM SUITE ================= */}
+        <section className="w-full max-w-7xl mx-auto mt-6 scroll-reveal stagger-3 space-y-6">
+          <div className="text-center max-w-3xl mx-auto space-y-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 text-xs font-black uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{tx('Eksklyuziv Ekotizim 2026', 'Эксклюзивная экосистема 2026', 'Exclusive Toolkit 2026')}</span>
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+              {tx('Tayyorgarlikni Tezlashtiruvchi Aqlli Vositalar', 'Умные инструменты для максимального результата', 'Smart Interactive Tools Built for Peak Scores')}
+            </h3>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
               {tx(
-                "O'quvchilar e'tiborini 100% jalb qiluvchi interaktiv testlar, Desmos metodikasi va sinf natijalarini real vaqtda monitoring qilish.",
-                'Интерактивные тесты, вовлекающие учеников на 100%, методика Desmos и мониторинг прогресса группы в реальном времени.',
-                'Keep students 100% engaged with interactive mock exams, Desmos workflows, and real-time cohort analytics.'
+                "AI Speaking tahlilchi, Retina Desmos grafik laboratoriya va rasmiy QR-sertifikatlar hammasi bir joyda ishlaydi.",
+                'ИИ-экзаменатор Speaking, графический калькулятор Desmos и официальные QR-сертификаты доступны в один клик.',
+                'Launch our AI Speaking coach, Retina Desmos graphing studio, 50,000+ audio dictionary, and QR certificates in one click.'
               )}
             </p>
-            <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{tx('Jonli sinf musobaqalari va guruhlar', 'Живые командные турниры и группы', 'Live classroom competitions & cohorts')}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{tx('Ustoz Studiyasida 1 soniyada test tuzish', 'Создание теста за 1 секунду в Студии учителя', 'Create custom exams in 1 click')}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{tx("O'quvchilar reytingi va o'zlashtirish tahlillari", 'Рейтинг учеников и аналитика успеваемости', 'Student leaderboards & mastery insights')}</span>
-              </li>
-            </ul>
-            <button
-              onClick={() => {
-                sound.playClick();
-                setAdminModalOpen(true);
-              }}
-              className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-md mt-auto cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <span>{tx('Ustoz sifatida boshlash ➔', 'Начать как преподаватель ➔', 'Start as Instructor ➔')}</span>
-            </button>
           </div>
 
-          {/* Audience 2: Students */}
-          <div className="audience-card card-student dark:bg-slate-900 dark:border-slate-800 hover-card-pop">
-            <div className="audience-card-header">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-2xl font-bold">
-                👨‍🎓
-              </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {/* Card 1: AI Speaking & Voice Lab */}
+            <div className="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between">
               <div>
-                <h4 className="font-extrabold text-slate-900 dark:text-white">{tx("O'quvchilar va Abituriyentlar", 'Ученики и Абитуриенты', 'Students & Applicants')}</h4>
-                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold">{tx('1500+ SAT va 8.5 IELTS sari', 'На пути к 1500+ SAT и 8.5 IELTS', 'On the path to 1500+ SAT & 8.5 IELTS')}</span>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                    <Headphones className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
+                      {tx('AI Speaking & Ovoz Studiyasi', 'ИИ Speaking и Голосовая студия', 'AI Speaking & Voice Studio')}
+                    </h4>
+                    <span className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">
+                      {tx('US / UK / AU • Erkak & Ayol spikerlar', 'US / UK / AU • Мужской и женский голос', 'US / UK / AU • Male & Female voices')}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                  {tx(
+                    "Mikrofon orqali real vaqtda nutqingizni yozib oling, so'zma-so'z talaffuzni tekshiring va IELTS Band mezonlari asosida darhol baho oling.",
+                    'Записывайте речь в реальном времени, проверяйте произношение по словам и получайте мгновенную оценку по критериям IELTS Band.',
+                    'Record real spoken answers via microphone, inspect word-level clarity, and receive instant IELTS Band feedback.'
+                  )}
+                </p>
+                <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{tx('IELTS Part 1, 2, 3 AI suhbat simulyatori', 'Симулятор IELTS Part 1, 2, 3 с ИИ', 'IELTS Part 1, 2, 3 AI interviewer')}</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{tx("Shadowingda har bir so'zni alohida tinglash", 'Озвучка каждого слова в Shadowing', 'Word-by-word instant playback')}</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{tx('Leksik boylik va ravonlik tahlili', 'Анализ лексики и беглости речи', 'Lexical richness & fluency scoring')}</span>
+                  </li>
+                </ul>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setSpeakingAiOpen(true);
+                }}
+                className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <span>{tx('AI Speaking Boshlash ➔', 'Запустить AI Speaking ➔', 'Launch AI Speaking ➔')}</span>
+              </button>
+            </div>
+
+            {/* Card 2: Desmos & Formula Lab */}
+            <div className="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between">
+              <div>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 flex items-center justify-center shrink-0">
+                    <Calculator className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
+                      {tx('Desmos & Formulalar Laboratoriyasi', 'Лаборатория Desmos и формул', 'Desmos & Formula Lab')}
+                    </h4>
+                    <span className="text-xs text-cyan-600 dark:text-cyan-400 font-bold">
+                      {tx('Digital SAT Module 2 Standarti', 'Стандарт Digital SAT Module 2', 'Digital SAT Module 2 Standard')}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                  {tx(
+                    "Hard Module 2 parametrli tenglamalarini k-slayder bilan 3 soniyada yeching va College Board rasmiy geometriya formulalaridan foydalaning.",
+                    'Решайте сложные уравнения Module 2 с помощью k-слайдера за 3 секунды и используйте официальный лист формул SAT.',
+                    'Solve parametric SAT Module 2 equations in seconds using k-sliders alongside the official College Board formula sheet.'
+                  )}
+                </p>
+                <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{tx('Kesishish nuqtalari va k-parametr slayder', 'Точки пересечения и k-слайдер', 'Auto intersection & k-parameter slider')}</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{tx('SAT Hard Module 2 tayyor andozalari', 'Готовые шаблоны SAT Hard Module 2', 'Ready-to-run SAT Hard Module 2 presets')}</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{tx('2D / 3D geometriya va uchburchak formulalari', 'Формулы 2D / 3D геометрии и треугольников', '2D / 3D geometry & special triangles sheet')}</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setDesmosOpen(true);
+                  }}
+                  className="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs bg-cyan-600 hover:bg-cyan-700 text-white transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <span>{tx('Desmosni Ochish ➔', 'Открыть Desmos ➔', 'Open Desmos ➔')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setFormulaOpen(true);
+                  }}
+                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
+                >
+                  {tx('Formulalar', 'Формулы', 'Formulas')}
+                </button>
               </div>
             </div>
-            <p className="audience-desc-text text-slate-600 dark:text-slate-300">
-              {tx(
-                "Zerikarli yodlashdan voz keching! Interaktiv trenajyorlar, formula sirlari va AI murabbiy yordamida xatolarni o'z vaqtida to'g'irlang.",
-                'Забудьте про скучную зубрёжку! Исправляйте слабые места с помощью интерактивных тренажёров, формул и ИИ-наставника.',
-                'Ditch rote memorization! Master weak spots early with interactive labs, Desmos shortcuts, and an adaptive AI coach.'
-              )}
-            </p>
-            <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>1,060+ IELTS &amp; SAT Shadowing Studio</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{tx('Rasmiy 2026 Bluebook & CD-IELTS simulyatori', 'Официальный симулятор Bluebook & CD-IELTS', 'Official 2026 Bluebook & CD-IELTS Simulator')}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{tx("O'rnatilgan Desmos va qadamma-qadam yechimlar", 'Встроенный Desmos и пошаговые решения', 'Built-in Desmos & step-by-step explanations')}</span>
-              </li>
-            </ul>
-            <Link
-              href="/sat"
-              onClick={() => sound.playClick()}
-              className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white transition-all shadow-md mt-auto cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <span>{tx("O'quvchi sifatida boshlash ➔", 'Начать как ученик ➔', 'Start as Student ➔')}</span>
-            </Link>
-          </div>
 
-          {/* Audience 3: Schools & Parents */}
-          <div className="audience-card card-institution dark:bg-slate-900 dark:border-slate-800 hover-card-pop">
-            <div className="audience-card-header">
-              <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center text-2xl font-bold">
-                🏫
-              </div>
+            {/* Card 3: Dictionary, Certificates & Instructor Studio */}
+            <div className="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between">
               <div>
-                <h4 className="font-extrabold text-slate-900 dark:text-white">{tx("O'quv Markazlari va Maktablar", 'Учебные центры и Школы', 'Learning Centers & Schools')}</h4>
-                <span className="text-xs text-amber-600 dark:text-amber-400 font-bold">{tx('Shaffof va real natijalar nazorati', 'Прозрачный контроль реальных результатов', 'Transparent performance tracking')}</span>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+                    <Award className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
+                      {tx("Sertifikatlar & 50,000+ Lug'at", 'Сертификаты и Словарь 50,000+', 'Certificates & 50,000+ Dictionary')}
+                    </h4>
+                    <span className="text-xs text-amber-600 dark:text-amber-400 font-bold">
+                      {tx('PNG/PDF Diplom & Ustoz Studiyasi', 'PNG/PDF диплом и Студия учителя', 'PNG/PDF Diploma & Instructor Studio')}
+                    </span>
+                  </div>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
+                  {tx(
+                    "SAT, IELTS, CEFR va TOEFL bo'yicha alohida lug'atlardan o'rganing, yuqori natijalaringiz uchun QR-verifikatsiyali sertifikat yuklab oling.",
+                    'Изучайте раздельные словари для SAT, IELTS, CEFR и TOEFL, и скачивайте официальный сертификат с QR-верификацией.',
+                    'Study separated vocab banks for SAT, IELTS, CEFR & TOEFL and export QR-verified diplomas in PNG or PDF.'
+                  )}
+                </p>
+                <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{tx("50,500+ akademik so'z (Ovozli talaffuz bilan)", '50,500+ слов с мгновенным аудио', '50,500+ vocab words with instant audio')}</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{tx('Klassik & Qirollik Ko‘k PDF diplom shablonlari', 'Дипломы Classic Ivory & Royal Dark', 'Classic Ivory & Royal Dark PDF diplomas')}</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span>{tx("Ustoz Studiyasida shaxsiy test qo'shish", 'Добавление тестов в Студии учителя', 'Custom exam builder in Instructor Studio')}</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setDictOpen(true);
+                  }}
+                  className="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs bg-amber-600 hover:bg-amber-700 text-white transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
+                >
+                  <span>{tx("Lug'at & Diplom ➔", 'Словарь и Диплом ➔', 'Vocab & Diploma ➔')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setCertModalOpen(true);
+                  }}
+                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
+                >
+                  🎓
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setAdminModalOpen(true);
+                  }}
+                  title={tx('Ustoz Studiyasi', 'Студия учителя', 'Instructor Studio')}
+                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
+                >
+                  ⚙️
+                </button>
               </div>
             </div>
-            <p className="audience-desc-text text-slate-600 dark:text-slate-300">
-              {tx(
-                "Butun markaz yoki maktab bo'yicha o'quvchilarning real tayyorgarlik darajasi, zaif mavzular tahlili va shaffof ball prognozi.",
-                'Реальный уровень подготовки всего центра или школы, анализ слабых тем и точный прогноз экзаменационного балла.',
-                'Measure school-wide readiness, pinpoint weak domains, and forecast official SAT & IELTS score bands.'
-              )}
-            </p>
-            <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{tx('Guruhlar va sinflar monitoring boshqaruv paneli', 'Панель мониторинга групп и классов', 'Cohort & classroom monitoring dashboard')}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{tx('Rasmiy ball bashorati (SAT 400–1600, IELTS 0–9.0)', 'Прогноз баллов (SAT 400–1600, IELTS 0–9.0)', 'Score prediction (SAT 400–1600, IELTS 0–9.0)')}</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>{tx('Xalqaro universitetlar grant kalkulyatori', 'Калькулятор грантов зарубежных вузов', 'International university scholarship calculator')}</span>
-              </li>
-            </ul>
-            <button
-              onClick={() => {
-                sound.playClick();
-                document.getElementById('yu-pricing-section')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="w-full py-2.5 px-4 rounded-xl font-bold text-xs bg-amber-600 hover:bg-amber-700 text-white transition-all shadow-md mt-auto cursor-pointer flex items-center justify-center gap-1.5"
-            >
-              <span>{tx("Tariflarni ko'rish ➔", 'Смотреть тарифы ➔', 'View Plans ➔')}</span>
-            </button>
           </div>
-
-        </div>
+        </section>
 
         {/* ================= 4. DYNAMIC DAILY CHALLENGE ("KUN SAVOLI") ================= */}
         <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
