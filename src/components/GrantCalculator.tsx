@@ -634,8 +634,18 @@ export default function GrantCalculator() {
             </div>
           </div>
 
-          {/* Cards Grid: 1 col on mobile, 2 col on tablet, 4 col on desktop */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
+          {/* Balanced Responsive Cards Grid (zero trailing empty columns on any plan or filter) */}
+          <div
+            className={`grid gap-4 sm:gap-6 ${
+              filteredUniversities.length === 1
+                ? 'grid-cols-1 max-w-xl mx-auto'
+                : filteredUniversities.length === 2
+                ? 'grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto'
+                : filteredUniversities.length % 4 === 0
+                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'
+                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
             {filteredUniversities.map((uni) => {
               const isSatEligible = satScore >= uni.minSat;
               const isIeltsEligible = ieltsScore >= uni.minIelts;
