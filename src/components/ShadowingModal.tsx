@@ -25,7 +25,7 @@ import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
 import { speakTextWithGender, stopSpeech, preloadSpeechAudio, preloadSpeechBatch } from '@/lib/speech';
 import { useShadowingRecorder } from '@/lib/use-shadowing-recorder';
-import { useGamification } from '@/lib/xp-store';
+import { useGamification, splitByQuotaAcrossCategories } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import {
   SHADOWING_CATEGORIES,
@@ -61,9 +61,14 @@ export default function ShadowingModal({
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
 
+  // Balanced per-plan phrase pool across all 8 Shadowing categories (200 Free | 400 Plus | 700 Pro | 1,060 Full Premium)
+  const planAllowedPhrases = useMemo(() => {
+    return splitByQuotaAcrossCategories(SHADOWING_PHRASES_2026, (p) => p.category, quota.maxShadowing);
+  }, [quota.maxShadowing]);
+
   // Filtered Phrases
   const filteredPhrases = useMemo(() => {
-    let pool = SHADOWING_PHRASES_2026;
+    let pool = planAllowedPhrases;
     if (selectedCategory !== 'all') {
       pool = pool.filter((p) => p.category === selectedCategory);
     }
@@ -77,7 +82,7 @@ export default function ShadowingModal({
       );
     }
     return pool;
-  }, [selectedCategory, searchQuery]);
+  }, [planAllowedPhrases, selectedCategory, searchQuery]);
 
   // Current active phrase
   const activePhrase = useMemo(() => {

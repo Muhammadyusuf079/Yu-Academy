@@ -97,7 +97,8 @@ const HARD_CHALLENGES_BANK: RawChallenge[] = [
 
 export default function DailyChallenge() {
   const { tx } = useLanguage();
-  const { streak, addXP } = useGamification();
+  const { streak, addXP, quota, dailyChallengesUsed, recordDailyChallengeUsage } = useGamification();
+  const isDailyLimitReached = !quota.fullAccess && dailyChallengesUsed >= quota.maxDailyChallenges;
 
   // Pick question based on day or cycle
   const [questionSeed, setQuestionSeed] = useState<number>(0);
@@ -147,9 +148,14 @@ export default function DailyChallenge() {
 
   const handleSelect = (idx: number) => {
     if (isAnswered) return;
+    if (isDailyLimitReached) {
+      sound.playError();
+      return;
+    }
     sound.playClick();
     setSelectedOption(idx);
     setIsAnswered(true);
+    recordDailyChallengeUsage();
 
     if (idx === activeChallenge.correctIndex) {
       sound.playSuccess();
@@ -214,6 +220,11 @@ export default function DailyChallenge() {
                 <Zap className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                 <span>{tx('+35 XP Mukofot', '+35 XP Награда', '+35 XP Reward')}</span>
               </div>
+              <div className="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold">
+                {quota.fullAccess
+                  ? tx('Cheksiz (VIP)', 'Безлимит (VIP)', 'Unlimited (VIP)')
+                  : `${dailyChallengesUsed}/${quota.maxDailyChallenges}`}
+              </div>
               <button
                 onClick={nextChallenge}
                 title={tx("Boshqa qiyin savolga o'tish", 'Перейти к другому сложному вопросу', 'Try another hard question')}
@@ -237,6 +248,15 @@ export default function DailyChallenge() {
           </div>
 
           {/* Options (A, B, C, D Shuffled and Distributed!) */}
+          {isDailyLimitReached && !isAnswered && (
+            <div className="mb-4 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs sm:text-sm font-bold">
+              {tx(
+                `Tarif bo'yicha kunlik sinov limiti tugadi (${dailyChallengesUsed}/${quota.maxDailyChallenges}). Plus, Pro yoki Premium tarifida ko'proq savollar ochiladi.`,
+                `Дневной лимит по тарифу исчерпан (${dailyChallengesUsed}/${quota.maxDailyChallenges}). Откройте больше в тарифах Plus, Pro или Premium.`,
+                `Daily challenge limit reached (${dailyChallengesUsed}/${quota.maxDailyChallenges}). Upgrade to Plus, Pro, or Premium for more.`
+              )}
+            </div>
+          )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
             {activeChallenge.options.map((opt, idx) => {
               let btnClass = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800';
@@ -254,7 +274,7 @@ export default function DailyChallenge() {
                 <button
                   key={idx}
                   onClick={() => handleSelect(idx)}
-                  disabled={isAnswered}
+                  disabled={isAnswered || isDailyLimitReached}
                   className={`p-4 rounded-xl border text-left text-sm font-semibold transition-all flex items-center justify-between cursor-pointer ${btnClass}`}
                 >
                   <span className="leading-snug">{opt}</span>

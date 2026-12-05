@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ShieldCheck, Printer, X, Download, Pencil } from 'lucide-react';
+import { ShieldCheck, Printer, X, Download, Pencil, Lock } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useAuth } from '@/lib/auth-store';
 import { useLanguage } from '@/lib/i18n';
+import { useGamification } from '@/lib/xp-store';
 import { YuBookEmblem } from '@/components/YuLogo';
 
 interface CertificateModalProps {
@@ -64,6 +65,7 @@ export default function CertificateModal({
 }: CertificateModalProps) {
   const { tx } = useLanguage();
   const { user } = useAuth();
+  const { quota, certDownloadsUsed, recordCertDownload } = useGamification();
   const [candidateName, setCandidateName] = useState(
     initialCandidateName || user?.name || "O'quvchi"
   );
@@ -265,6 +267,13 @@ export default function CertificateModal({
 
   const handleDownloadPng = async () => {
     sound.playClick();
+    if (!quota.fullAccess && certDownloadsUsed >= quota.maxCertificates) {
+      sound.playError();
+      setStatusMsg(
+        `Tarif limiti tugadi (${certDownloadsUsed}/${quota.maxCertificates} sertifikat). Cheksiz sertifikatlar uchun Plus, Pro yoki Premium tarifiga o'ting.`
+      );
+      return;
+    }
     setExporting('png');
     setStatusMsg(null);
     try {
@@ -283,6 +292,7 @@ export default function CertificateModal({
           resolve();
         }, 'image/png');
       });
+      recordCertDownload();
       sound.playSuccess();
       setStatusMsg(`✓ Sertifikat PNG shaklida yuklab olindi (${fileName})`);
     } catch {
@@ -295,6 +305,14 @@ export default function CertificateModal({
 
   const handlePrintPdf = async () => {
     sound.playClick();
+    if (!quota.fullAccess && certDownloadsUsed >= quota.maxCertificates) {
+      sound.playError();
+      setStatusMsg(
+        `Tarif limiti tugadi (${certDownloadsUsed}/${quota.maxCertificates} sertifikat). Cheksiz sertifikatlar uchun Plus, Pro yoki Premium tarifiga o'ting.`
+      );
+      return;
+    }
+    recordCertDownload();
     setExporting('pdf');
     setStatusMsg(null);
     try {
@@ -400,9 +418,19 @@ export default function CertificateModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => { sound.playClick(); setCertTheme('royal_dark'); }}
-                  className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                    certTheme === 'royal_dark'
+                  onClick={() => {
+                    sound.playClick();
+                    if (!quota.allowRoyalCert) {
+                      sound.playError();
+                      setStatusMsg("🔒 Qirollik Ko'k (Royal Dark) dizayni Pro va Premium tariflarida ochiladi.");
+                      return;
+                    }
+                    setCertTheme('royal_dark');
+                  }}
+                  className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                    !quota.allowRoyalCert
+                      ? 'text-slate-400 opacity-75 hover:opacity-100'
+                      : certTheme === 'royal_dark'
                       ? 'bg-[#1D396A] text-white shadow-sm'
                       : 'text-slate-300 hover:text-white'
                   }`}

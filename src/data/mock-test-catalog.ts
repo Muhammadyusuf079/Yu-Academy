@@ -174,7 +174,7 @@ function buildSeparatedTestDatabases(): SeparatedTestDatabases {
       topic: SAT_MATH_TOPICS[topicIdx],
       badge: isHardModule ? '⚡ Hard Module 2' : 'Bluebook 2026',
       attempts: 850 + ((i * 47) % 3200),
-      rating: 4.8 + ((i % 3) * 0.1),
+      rating: Number((4.8 + ((i % 3) * 0.1)).toFixed(1)),
     });
   }
 
@@ -317,6 +317,70 @@ export function getSeparatedTestDatabases(): SeparatedTestDatabases {
 
 export function getTestsByCertificateDatabase(category: MockTestCategory): MockTestPackage[] {
   return getSeparatedTestDatabases()[category];
+}
+
+// Per-plan proportional distribution across all 7 separated certificate databases
+// Free = 500 | Plus = 1,500 | Pro = 4,000 | Premium = Full 6,200
+const PLAN_TEST_CATEGORY_QUOTAS: Record<'free' | 'plus' | 'pro', Record<MockTestCategory, number>> = {
+  free: {
+    sat_math: 120,
+    sat_rw: 120,
+    ielts_reading: 80,
+    ielts_listening: 65,
+    ielts_writing: 35,
+    cefr: 45,
+    toefl: 35,
+  },
+  plus: {
+    sat_math: 360,
+    sat_rw: 360,
+    ielts_reading: 240,
+    ielts_listening: 195,
+    ielts_writing: 100,
+    cefr: 145,
+    toefl: 100,
+  },
+  pro: {
+    sat_math: 970,
+    sat_rw: 970,
+    ielts_reading: 645,
+    ielts_listening: 515,
+    ielts_writing: 260,
+    cefr: 380,
+    toefl: 260,
+  },
+};
+
+export function getPlanBalancedSeparatedDatabases(
+  planId: 'free' | 'plus' | 'pro' | 'premium'
+): SeparatedTestDatabases {
+  const full = getSeparatedTestDatabases();
+  if (planId === 'premium') return full;
+  const limits = PLAN_TEST_CATEGORY_QUOTAS[planId] || PLAN_TEST_CATEGORY_QUOTAS.free;
+  return {
+    sat_math: full.sat_math.slice(0, limits.sat_math),
+    sat_rw: full.sat_rw.slice(0, limits.sat_rw),
+    ielts_reading: full.ielts_reading.slice(0, limits.ielts_reading),
+    ielts_listening: full.ielts_listening.slice(0, limits.ielts_listening),
+    ielts_writing: full.ielts_writing.slice(0, limits.ielts_writing),
+    cefr: full.cefr.slice(0, limits.cefr),
+    toefl: full.toefl.slice(0, limits.toefl),
+  };
+}
+
+export function getPlanBalancedTestCatalog(
+  planId: 'free' | 'plus' | 'pro' | 'premium'
+): MockTestPackage[] {
+  const dbs = getPlanBalancedSeparatedDatabases(planId);
+  return [
+    ...dbs.sat_math,
+    ...dbs.sat_rw,
+    ...dbs.ielts_reading,
+    ...dbs.ielts_listening,
+    ...dbs.ielts_writing,
+    ...dbs.cefr,
+    ...dbs.toefl,
+  ];
 }
 
 // 6,200 distinct mock tests across all separated certificate databases

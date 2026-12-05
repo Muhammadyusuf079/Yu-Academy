@@ -33,9 +33,11 @@ import { getAll5000Questions } from '@/data/question-bank-generator';
 import { Question } from '@/types';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
+import { useGamification, splitByQuotaAcrossCategories } from '@/lib/xp-store';
 
 export default function QuestionsPage() {
   const { tx } = useLanguage();
+  const { quota } = useGamification();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [examFilter, setExamFilter] = useState<'all' | 'SAT' | 'IELTS' | 'CEFR' | 'TOEFL'>('all');
@@ -125,9 +127,13 @@ export default function QuestionsPage() {
     },
   ];
 
+  const planQuestionsPool = useMemo(() => {
+    return splitByQuotaAcrossCategories(questionsPool, (item) => item.exam || 'SAT', quota.maxQuestions);
+  }, [questionsPool, quota.maxQuestions]);
+
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return questionsPool.filter((item) => {
+    return planQuestionsPool.filter((item) => {
       // Category filter
       if (selectedCategory !== 'all') {
         if (selectedCategory === 'TeacherCreated' && !item.tags?.includes('TeacherCreated')) {
@@ -163,7 +169,7 @@ export default function QuestionsPage() {
 
       return inQuestion || inStimulus || inSection || inTags;
     });
-  }, [questionsPool, searchQuery, examFilter, difficultyFilter, selectedCategory]);
+  }, [planQuestionsPool, searchQuery, examFilter, difficultyFilter, selectedCategory]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-200">
@@ -333,7 +339,7 @@ export default function QuestionsPage() {
 
             {/* Quick Count */}
             <div className="text-slate-500 dark:text-slate-400 font-mono">
-              {tx('Tanlangan:', 'Найдено:', 'Selected:')} <b className="text-cyan-600 dark:text-cyan-400">{filtered.length}</b> ({tx('jami 6,250+', 'всего 6,250+', '6,250+ total')})
+              {tx('Tanlangan:', 'Найдено:', 'Selected:')} <b className="text-cyan-600 dark:text-cyan-400">{filtered.length}</b> ({planQuestionsPool.length.toLocaleString()} / {questionsPool.length.toLocaleString()})
             </div>
           </div>
         </div>

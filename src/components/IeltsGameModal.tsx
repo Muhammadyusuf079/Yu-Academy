@@ -42,13 +42,20 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
   const { tx } = useLanguage();
   const router = useRouter();
   const pathname = usePathname();
-  const { xp, activePlan, addXP, claimPlanWithXP } = useGamification();
+  const { xp, activePlan, quota, addXP, claimPlanWithXP } = useGamification();
   const [activeGameId, setActiveGameId] = useState<string>(initialGameId || 'hub');
   const [hasStarted, setHasStarted] = useState<boolean>(false);
   const [showRulesHint, setShowRulesHint] = useState<boolean>(false);
   const [xpError, setXpError] = useState<string | null>(null);
 
   const hasPro = activePlan === 'pro' || activePlan === 'premium';
+
+  const isGameLocked = (game: (typeof IELTS_GAMES_CATALOG)[number] | null) => {
+    if (!game || quota.fullAccess) return false;
+    const globalIdx = IELTS_GAMES_CATALOG.findIndex((x) => x.id === game.id);
+    if (globalIdx >= quota.maxGames) return true;
+    return Boolean(game.isPro) && !hasPro;
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -62,7 +69,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
   if (!isOpen) return null;
 
   const activeGame = IELTS_GAMES_CATALOG.find((g) => g.id === activeGameId) || null;
-  const isProLocked = Boolean(activeGame?.isPro) && !hasPro;
+  const isProLocked = isGameLocked(activeGame);
 
   const awardWinXP = (amount: number, label: string) => {
     const scaled = Math.max(15, Math.round(amount / 4));
@@ -174,7 +181,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
           {!activeGame ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
               {IELTS_GAMES_CATALOG.map((g) => {
-                const locked = Boolean(g.isPro) && !hasPro;
+                const locked = isGameLocked(g);
                 return (
                   <button
                     key={g.id}
@@ -186,14 +193,14 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
                     }}
                     style={{ background: g.bgCss }}
                     className={`relative rounded-2xl p-4 text-white text-center shadow-md hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col items-center justify-between min-h-[168px] cursor-pointer border ${
-                      g.isPro ? 'border-amber-300/60' : 'border-white/20'
+                      g.isPro || locked ? 'border-amber-300/60' : 'border-white/20'
                     }`}
                   >
                     <span className="self-end text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-black/40 inline-flex items-center gap-1">
                       {locked ? (
                         <>
                           <Lock className="w-2.5 h-2.5 text-amber-300" />
-                          <span className="text-amber-300">PRO</span>
+                          <span className="text-amber-300">{hasPro ? 'VIP' : g.isPro ? 'PRO' : 'PLUS+'}</span>
                         </>
                       ) : (
                         g.badge

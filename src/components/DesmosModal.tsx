@@ -15,9 +15,11 @@ import {
   Sliders,
   Maximize2,
   Minimize2,
+  Lock,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
+import { useGamification } from '@/lib/xp-store';
 
 interface DesmosModalProps {
   isOpen: boolean;
@@ -225,6 +227,7 @@ function compileMathExpr(raw: string): ((x: number, k: number) => number | null)
 
 export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
   const { tx } = useLanguage();
+  const { quota } = useGamification();
   const [activeTab, setActiveTab] = useState<'canvas' | 'desmos'>('canvas');
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -270,7 +273,7 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
   };
 
   const addRow = () => {
-    if (rows.length >= 5) return;
+    if (rows.length >= quota.maxDesmosExprs) return;
     sound.playClick();
     const newId = 'r' + Date.now();
     const nextColor = ROW_COLORS[rows.length % ROW_COLORS.length];
@@ -683,6 +686,7 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
               }`}
             >
               <span>Desmos.com Rasmiy</span>
+              {!quota.allowDesmosWeb && <Lock className="w-3 h-3 text-amber-400" />}
             </button>
           </div>
 
@@ -726,9 +730,9 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
             <div className="w-full md:w-[340px] bg-slate-900/95 border-b md:border-b-0 md:border-r border-slate-800 p-4 space-y-4 overflow-y-auto shrink-0 max-h-[42vh] md:max-h-full">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Funksiyalar ({rows.length}/5)
+                  Funksiyalar ({rows.length}/{Number.isFinite(quota.maxDesmosExprs) ? quota.maxDesmosExprs : '∞'})
                 </span>
-                {rows.length < 5 && (
+                {rows.length < quota.maxDesmosExprs ? (
                   <button
                     onClick={addRow}
                     className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/25 border border-cyan-500/30 text-[11px] font-bold cursor-pointer"
@@ -736,7 +740,11 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
                     <Plus className="w-3.5 h-3.5" />
                     <span>Qo&apos;shish</span>
                   </button>
-                )}
+                ) : !quota.fullAccess ? (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-[10px] font-bold">
+                    <Lock className="w-3 h-3" /> Limit
+                  </span>
+                ) : null}
               </div>
 
               <div className="space-y-2.5">
@@ -798,26 +806,33 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
               </div>
 
               {usesK && (
-                <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-amber-300 flex items-center gap-1.5">
-                      <Sliders className="w-3.5 h-3.5" />
-                      <span>Parametr slayder: k =</span>
-                    </span>
-                    <span className="font-mono font-black text-amber-200 bg-slate-900 px-2 py-0.5 rounded-lg border border-amber-500/30">
-                      {kSlider}
-                    </span>
+                quota.allowDesmosKSlider ? (
+                  <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-bold text-amber-300 flex items-center gap-1.5">
+                        <Sliders className="w-3.5 h-3.5" />
+                        <span>Parametr slayder: k =</span>
+                      </span>
+                      <span className="font-mono font-black text-amber-200 bg-slate-900 px-2 py-0.5 rounded-lg border border-amber-500/30">
+                        {kSlider}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={-25}
+                      max={35}
+                      step={0.5}
+                      value={kSlider}
+                      onChange={(e) => setKSlider(Number(e.target.value))}
+                      className="w-full accent-amber-400 cursor-pointer"
+                    />
                   </div>
-                  <input
-                    type="range"
-                    min={-25}
-                    max={35}
-                    step={0.5}
-                    value={kSlider}
-                    onChange={(e) => setKSlider(Number(e.target.value))}
-                    className="w-full accent-amber-400 cursor-pointer"
-                  />
-                </div>
+                ) : (
+                  <div className="p-3 rounded-2xl bg-slate-800/60 border border-amber-500/30 text-[11px] text-amber-300 font-semibold flex items-center gap-2">
+                    <Lock className="w-4 h-4 shrink-0" />
+                    <span>k-parametr slayderi Plus, Pro va Premium tariflarida ochiladi.</span>
+                  </div>
+                )
               )}
 
               <div>
@@ -843,26 +858,42 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
                   SAT Hard Module 2 Andozalar:
                 </span>
                 <div className="space-y-1.5">
-                  {presets.map((p, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => {
-                        sound.playClick();
-                        setRows([
-                          { id: 'r1', expr: p.f1, color: ROW_COLORS[0], visible: true },
-                          { id: 'r2', expr: p.f2, color: ROW_COLORS[1], visible: true },
-                        ]);
-                        setKSlider(p.k);
-                        setZoom(38);
-                        setPanX(0);
-                        setPanY(0);
-                      }}
-                      className="w-full px-3 py-2 rounded-xl text-left text-xs bg-slate-800/60 hover:bg-slate-800 border border-slate-700/60 hover:border-cyan-500 text-slate-300 hover:text-white transition-all flex items-center justify-between cursor-pointer"
-                    >
-                      <span className="truncate pr-2">{p.label}</span>
-                      <span className="text-[10px] text-cyan-400 font-mono shrink-0">Yuklash →</span>
-                    </button>
-                  ))}
+                  {presets.map((p, idx) => {
+                    const presetLocked = !quota.fullAccess && idx >= quota.maxDesmosPresets;
+                    return (
+                      <button
+                        key={idx}
+                        disabled={presetLocked}
+                        onClick={() => {
+                          if (presetLocked) {
+                            sound.playError();
+                            return;
+                          }
+                          sound.playClick();
+                          setRows([
+                            { id: 'r1', expr: p.f1, color: ROW_COLORS[0], visible: true },
+                            { id: 'r2', expr: p.f2, color: ROW_COLORS[1], visible: true },
+                          ]);
+                          setKSlider(p.k);
+                          setZoom(38);
+                          setPanX(0);
+                          setPanY(0);
+                        }}
+                        className={`w-full px-3 py-2 rounded-xl text-left text-xs border transition-all flex items-center justify-between ${
+                          presetLocked
+                            ? 'bg-slate-900/60 border-slate-800 text-slate-500 cursor-not-allowed opacity-70'
+                            : 'bg-slate-800/60 hover:bg-slate-800 border-slate-700/60 hover:border-cyan-500 text-slate-300 hover:text-white cursor-pointer'
+                        }`}
+                      >
+                        <span className="truncate pr-2">{p.label}</span>
+                        {presetLocked ? (
+                          <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        ) : (
+                          <span className="text-[10px] text-cyan-400 font-mono shrink-0">Yuklash →</span>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -888,12 +919,36 @@ export default function DesmosModal({ isOpen, onClose }: DesmosModalProps) {
           </div>
         ) : (
           <div className="flex-1 w-full bg-slate-950 relative flex flex-col">
-            <iframe
-              src="https://www.desmos.com/calculator?embed"
-              title="Desmos Graphing Calculator"
-              className="w-full flex-1 border-0 bg-white"
-              allow="fullscreen"
-            />
+            {!quota.allowDesmosWeb ? (
+              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
+                <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
+                  <Lock className="w-8 h-8" />
+                </div>
+                <h4 className="text-lg font-black text-white">
+                  {tx("Desmos.com Rasmiy Rejimi — Pro va Premium", "Официальный Desmos.com — Pro и Premium", "Official Desmos.com — Pro & Premium")}
+                </h4>
+                <p className="text-sm text-slate-400 max-w-md">
+                  {tx(
+                    "Bepul va Plus tariflarida o'rnatilgan Yu Grafik Kalkulyator ochiq. Rasmiy Desmos.com integratsiyasi Pro va Premium tariflarida ishlaydi.",
+                    "В тарифах Бесплатный и Plus доступен встроенный калькулятор Yu. Официальный Desmos.com открывается в Pro и Premium.",
+                    "The built-in Yu Graphing Calculator is open on Free & Plus. Official Desmos.com embeds unlock on Pro & Premium."
+                  )}
+                </p>
+                <button
+                  onClick={() => { sound.playClick(); setActiveTab('canvas'); }}
+                  className="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+                >
+                  {tx("Yu Kalkulyatoriga qaytish", "Вернуться к калькулятору Yu", "Back to Yu Calculator")}
+                </button>
+              </div>
+            ) : (
+              <iframe
+                src="https://www.desmos.com/calculator?embed"
+                title="Desmos Graphing Calculator"
+                className="w-full flex-1 border-0 bg-white"
+                allow="fullscreen"
+              />
+            )}
           </div>
         )}
 

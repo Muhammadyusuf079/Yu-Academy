@@ -19,9 +19,11 @@ import {
   Layers,
   ChevronRight,
   Sliders,
+  Lock,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
+import { useGamification } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 
 interface UniversityScholarship {
@@ -242,6 +244,7 @@ const UNIVERSITIES_DATABASE: UniversityScholarship[] = [
 
 export default function GrantCalculator() {
   const { tx } = useLanguage();
+  const { quota } = useGamification();
   const [satScore, setSatScore] = useState<number>(1480);
   const [ieltsScore, setIeltsScore] = useState<number>(7.5);
   const [selectedRegion, setSelectedRegion] = useState<'all' | 'us' | 'asia' | 'uk' | 'europe'>('all');
@@ -279,8 +282,16 @@ export default function GrantCalculator() {
 
   // Filtered Universities based on Region Tab
   const filteredUniversities = useMemo(() => {
-    if (selectedRegion === 'all') return UNIVERSITIES_DATABASE;
-    return UNIVERSITIES_DATABASE.filter((u) => u.region === selectedRegion);
+    const base =
+      selectedRegion === 'all'
+        ? UNIVERSITIES_DATABASE
+        : UNIVERSITIES_DATABASE.filter((u) => u.region === selectedRegion);
+    return quota.fullAccess ? base : base.slice(0, quota.maxGrantUnis);
+  }, [selectedRegion, quota]);
+
+  const totalRegionCount = useMemo(() => {
+    if (selectedRegion === 'all') return UNIVERSITIES_DATABASE.length;
+    return UNIVERSITIES_DATABASE.filter((u) => u.region === selectedRegion).length;
   }, [selectedRegion]);
 
   const handleCelebrate = () => {
@@ -585,6 +596,12 @@ export default function GrantCalculator() {
                   `Siz tanlagan ko'rsatkichlar (${satScore} SAT • Band ${ieltsScore}) asosida grantlar mosligi`,
                   `Соответствие грантам по вашим баллам (${satScore} SAT • Band ${ieltsScore})`,
                   `Scholarship eligibility matched to your profile (${satScore} SAT • Band ${ieltsScore})`
+                )}
+                {!quota.fullAccess && totalRegionCount > filteredUniversities.length && (
+                  <span className="ml-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-[11px] font-bold">
+                    <Lock className="w-3 h-3" />
+                    {filteredUniversities.length}/{totalRegionCount} {tx('tarif limiti', 'лимит тарифа', 'plan limit')}
+                  </span>
                 )}
               </p>
             </div>

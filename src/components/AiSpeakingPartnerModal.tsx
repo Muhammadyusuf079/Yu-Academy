@@ -95,7 +95,8 @@ const SPEAKING_PROMPTS: QuestionPrompt[] = [
 
 export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPartnerModalProps) {
   const { tx } = useLanguage();
-  const { addXP } = useGamification();
+  const { addXP, quota, aiSpeakingUsed, recordAiSpeakingUsage } = useGamification();
+  const isAiSpeakingLimitReached = !quota.fullAccess && aiSpeakingUsed >= quota.maxAiSpeaking;
   const [currentPromptIdx, setCurrentPromptIdx] = useState(0);
   const [isAiSpeaking, setIsAiSpeaking] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -263,6 +264,17 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
 
   const startListening = async () => {
     sound.playClick();
+    if (isAiSpeakingLimitReached) {
+      sound.playError();
+      setMicError(
+        tx(
+          `Tarif limiti tugadi (${aiSpeakingUsed}/${quota.maxAiSpeaking} AI suhbat). Plus, Pro yoki Premium tarifida limitni oshiring!`,
+          `Лимит тарифа исчерпан (${aiSpeakingUsed}/${quota.maxAiSpeaking} сессий). Обновите до Plus, Pro или Premium!`,
+          `Plan limit reached (${aiSpeakingUsed}/${quota.maxAiSpeaking} AI sessions). Upgrade to Plus, Pro, or Premium!`
+        )
+      );
+      return;
+    }
     stopSpeech();
     setIsAiSpeaking(false);
     setMicError(null);
@@ -350,6 +362,18 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       return;
     }
 
+    if (isAiSpeakingLimitReached) {
+      sound.playError();
+      setMicError(
+        tx(
+          `Tarif limiti tugadi (${aiSpeakingUsed}/${quota.maxAiSpeaking} AI tahlil). Plus, Pro yoki Premium tarifida ko'proq ochiladi!`,
+          `Лимит анализа исчерпан (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Обновите до Plus, Pro или Premium!`,
+          `Evaluation limit reached (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Upgrade to Plus, Pro, or Premium!`
+        )
+      );
+      return;
+    }
+
     const matchedVocab = prompt.suggestedVocab.filter((v) =>
       cleanSpoken.toLowerCase().includes(v.toLowerCase())
     );
@@ -377,6 +401,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       ],
     });
 
+    recordAiSpeakingUsage();
     addXP(40, `IELTS Speaking (${prompt.part}) mashqi uchun`);
     sound.playSuccess();
     try {

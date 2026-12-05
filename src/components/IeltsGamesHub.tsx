@@ -10,12 +10,19 @@ import { useLanguage } from '@/lib/i18n';
 
 export default function IeltsGamesHub() {
   const { tx } = useLanguage();
-  const { activePlan } = useGamification();
+  const { activePlan, quota } = useGamification();
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedGameId, setSelectedGameId] = useState<string>('tug_of_war');
   const [filterMode, setFilterMode] = useState<'all' | 'free' | 'pro'>('all');
 
   const hasPro = activePlan === 'pro' || activePlan === 'premium';
+
+  const isGameLockedByPlan = (game: IeltsGameMeta) => {
+    if (quota.fullAccess) return false;
+    const globalIdx = IELTS_GAMES_CATALOG.findIndex((x) => x.id === game.id);
+    if (globalIdx >= quota.maxGames) return true;
+    return Boolean(game.isPro) && !hasPro;
+  };
 
   const filteredGames = IELTS_GAMES_CATALOG.filter((g) => {
     if (filterMode === 'pro') return Boolean(g.isPro);
@@ -105,7 +112,7 @@ export default function IeltsGamesHub() {
         {/* Vibrant Modern 3D Topqir-style Colorful Cards Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
           {filteredGames.map((game) => {
-            const isLocked = Boolean(game.isPro) && !hasPro;
+            const isLocked = isGameLockedByPlan(game);
 
             return (
               <button
@@ -114,7 +121,7 @@ export default function IeltsGamesHub() {
                 onClick={() => handleLaunchGame(game)}
                 style={{ background: game.bgCss }}
                 className={`group relative rounded-[26px] p-4 sm:p-5 text-white text-center shadow-lg hover:shadow-2xl hover:-translate-y-1.5 active:scale-[0.98] transition-all duration-200 flex flex-col items-center justify-between min-h-[215px] sm:min-h-[232px] overflow-hidden cursor-pointer border ${
-                  game.isPro ? 'border-amber-300/60 ring-2 ring-amber-400/25' : 'border-white/25'
+                  game.isPro || isLocked ? 'border-amber-300/60 ring-2 ring-amber-400/25' : 'border-white/25'
                 }`}
               >
                 {/* Top gloss reflection & ambient orb */}
@@ -128,30 +135,28 @@ export default function IeltsGamesHub() {
                   </span>
                 )}
 
-                {/* Top-right pill badge (BEPUL / • Jonli / 🔒 PRO) */}
+                {/* Top-right pill badge (BEPUL / • Jonli / 🔒 PRO / VIP) */}
                 <span
                   className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm inline-flex items-center gap-1 ${
-                    game.isPro
-                      ? isLocked
-                        ? 'bg-slate-950/85 text-amber-300 border border-amber-400/50'
-                        : 'bg-amber-400 text-slate-950'
+                    isLocked
+                      ? 'bg-slate-950/85 text-amber-300 border border-amber-400/50'
+                      : game.isPro
+                      ? 'bg-amber-400 text-slate-950'
                       : game.badge === '• Jonli'
                       ? 'bg-rose-600 text-white'
                       : 'bg-emerald-950/75 text-emerald-100'
                   }`}
                 >
-                  {game.isPro ? (
-                    isLocked ? (
-                      <>
-                        <Lock className="w-2.5 h-2.5" />
-                        <span>PRO</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-2.5 h-2.5" />
-                        <span>PRO OCHIQ</span>
-                      </>
-                    )
+                  {isLocked ? (
+                    <>
+                      <Lock className="w-2.5 h-2.5" />
+                      <span>{hasPro ? 'VIP' : game.isPro ? 'PRO' : 'PLUS+'}</span>
+                    </>
+                  ) : game.isPro ? (
+                    <>
+                      <Sparkles className="w-2.5 h-2.5" />
+                      <span>PRO OCHIQ</span>
+                    </>
                   ) : (
                     game.badge
                   )}

@@ -37,7 +37,8 @@ import DictionaryModal from '@/components/DictionaryModal';
 import CertificateModal from '@/components/CertificateModal';
 import {
   getAll6200MockTestPackages,
-  getSeparatedTestDatabases,
+  getPlanBalancedTestCatalog,
+  getPlanBalancedSeparatedDatabases,
   getQuestionsForPackage,
   MockTestPackage,
 } from '@/data/mock-test-catalog';
@@ -54,8 +55,10 @@ function TestsPageContent() {
   const { tx } = useLanguage();
   const searchParams = useSearchParams();
   const { user } = useAuth();
+  const { activePlan, quota, testsUsedCount, canTakeTest, recordTestUsage, addXP } = useGamification();
   const allPackages = useMemo(() => getAll6200MockTestPackages(), []);
-  const separatedDBs = useMemo(() => getSeparatedTestDatabases(), []);
+  const planPackages = useMemo(() => getPlanBalancedTestCatalog(activePlan), [activePlan]);
+  const separatedDBs = useMemo(() => getPlanBalancedSeparatedDatabases(activePlan), [activePlan]);
 
   const [selectedPackageId, setSelectedPackageId] = useState<string>('sat-math-pkg-1');
   const [currentIdx, setCurrentIdx] = useState<number>(0);
@@ -85,8 +88,6 @@ function TestsPageContent() {
   const [earned3000Bonus, setEarned3000Bonus] = useState(false);
   const [testQuotaError, setTestQuotaError] = useState<string | null>(null);
   const submitRef = useRef<() => void>(() => {});
-
-  const { activePlan, quota, testsUsedCount, canTakeTest, recordTestUsage, addXP } = useGamification();
 
   // Stop any playing audio on unmount or when global speech stops
   useEffect(() => {
@@ -312,15 +313,15 @@ function TestsPageContent() {
   const handleRandomHardTest = () => {
     stopSpeech();
     sound.playClick();
-    // Stay strictly inside the active certificate database
-    const sameCertPool = allPackages.filter(p => p.category === currentPkg.category);
-    const randomPkg = sameCertPool[Math.floor(Math.random() * sameCertPool.length)] || allPackages[0];
+    // Stay strictly inside the active certificate database within the plan's unlocked quota
+    const sameCertPool = planPackages.filter(p => p.category === currentPkg.category);
+    const randomPkg = sameCertPool[Math.floor(Math.random() * sameCertPool.length)] || planPackages[0] || allPackages[0];
     handleSwitchPackage(randomPkg.id);
   };
 
-  // Filter 6,200+ separated tests catalog
+  // Filter proportionally distributed per-plan tests catalog
   const filteredCatalog = useMemo(() => {
-    let list = allPackages;
+    let list = planPackages;
 
     if (catalogCategory === 'sat_math') {
       list = separatedDBs.sat_math;
@@ -351,7 +352,7 @@ function TestsPageContent() {
     }
 
     return list;
-  }, [allPackages, catalogCategory, catalogSearch]);
+  }, [planPackages, separatedDBs, catalogCategory, catalogSearch]);
 
   const totalCatalogPages = Math.max(1, Math.ceil(filteredCatalog.length / CATALOG_PAGE_SIZE));
   const currentCatalogPageItems = useMemo(() => {
@@ -672,10 +673,10 @@ function TestsPageContent() {
             {/* Search & Category Filter Bar */}
             <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
               
-              {/* Category Pills (Strictly Separated Certificate DBs) */}
+              {/* Category Pills (Strictly Separated Certificate DBs, Balanced per Plan Quota) */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
                 {[
-                  { id: 'all', label: `🌐 ${tx('Barchasi', 'Все', 'All')} (${allPackages.length.toLocaleString()})` },
+                  { id: 'all', label: `🌐 ${tx('Barchasi', 'Все', 'All')} (${planPackages.length.toLocaleString()}${!quota.fullAccess ? ` / ${allPackages.length.toLocaleString()}` : ''})` },
                   { id: 'sat_math', label: `📐 SAT Math (${separatedDBs.sat_math.length.toLocaleString()})` },
                   { id: 'sat_rw', label: `📖 SAT R&W (${separatedDBs.sat_rw.length.toLocaleString()})` },
                   { id: 'ielts_reading', label: `🎓 IELTS Reading (${separatedDBs.ielts_reading.length.toLocaleString()})` },
@@ -747,7 +748,7 @@ function TestsPageContent() {
 
                   <div className="flex items-center justify-between text-[11px] text-slate-400 mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
                     <span>{pkg.questionsCount} ta savol</span>
-                    <span className="text-amber-500 font-bold">★ {pkg.rating} ({pkg.attempts.toLocaleString()})</span>
+                    <span className="text-amber-500 font-bold">★ {Number(pkg.rating).toFixed(1)} ({pkg.attempts.toLocaleString()})</span>
                   </div>
                 </button>
               ))}
@@ -1077,7 +1078,7 @@ function TestsPageContent() {
               <div className="col-span-1 lg:col-span-12 rounded-2xl bg-gradient-to-r from-[#0E1E40] via-[#18315c] to-[#0E1E40] text-white px-4 py-3 shadow-md flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="px-2.5 py-1 rounded-full bg-cyan-400 text-slate-950 font-black">
-                    {allPackages.length.toLocaleString()}+ {tx('Alohida Testlar', 'Отдельных тестов', 'Separated Tests')}
+                    {planPackages.length.toLocaleString()}{!quota.fullAccess ? ` / ${allPackages.length.toLocaleString()}` : '+'} {tx('Alohida Testlar', 'Отдельных тестов', 'Separated Tests')}
                   </span>
                   <span className="text-slate-200 font-semibold">
                     {tx(
