@@ -42,28 +42,47 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
 
   const allDatabaseWords = useMemo(() => getAll50000DictionaryWords(), []);
 
-  // Total 50,500+ counts per certificate track (shown openly across tabs so user always sees full 50,500+ DB size)
+  // Split plan quota equally across all 5 certificate categories so users get balanced access from EVERY category
+  // without ever exceeding the tier cap (Free: 1,000×5=5,000 | Plus: 4,000×5=20,000 | Pro: 8,000×5=40,000 | Premium: All 50,500+)
+  const planAccessiblePool = useMemo(() => {
+    if (quota.fullAccess || !Number.isFinite(quota.maxWords)) {
+      return allDatabaseWords;
+    }
+    const perCatLimit = Math.floor(quota.maxWords / 5);
+    const taken: Record<string, number> = { cefr: 0, ielts: 0, sat: 0, math: 0, toefl: 0 };
+    const balanced: DictionaryEntry[] = [];
+    for (let i = 0; i < allDatabaseWords.length; i++) {
+      const item = allDatabaseWords[i];
+      const cat = (item.category || '').toLowerCase();
+      if (cat in taken && taken[cat] < perCatLimit) {
+        taken[cat]++;
+        balanced.push(item);
+      }
+    }
+    return balanced;
+  }, [allDatabaseWords, quota.fullAccess, quota.maxWords]);
+
   const categoryCounts = useMemo(() => {
-    const counts = { all: allDatabaseWords.length, cefr: 0, ielts: 0, sat: 0, math: 0, toefl: 0 };
-    allDatabaseWords.forEach((w) => {
-      const c = (w.category || '').toLowerCase();
+    const counts = { all: planAccessiblePool.length, cefr: 0, ielts: 0, sat: 0, math: 0, toefl: 0 };
+    for (let i = 0; i < planAccessiblePool.length; i++) {
+      const c = (planAccessiblePool[i].category || '').toLowerCase();
       if (c === 'cefr') counts.cefr++;
       else if (c === 'ielts') counts.ielts++;
       else if (c === 'sat') counts.sat++;
       else if (c === 'math') counts.math++;
       else if (c === 'toefl') counts.toefl++;
-    });
+    }
     return counts;
-  }, [allDatabaseWords]);
+  }, [planAccessiblePool]);
 
-  const maxAllowedWords = quota.fullAccess || !Number.isFinite(quota.maxWords) ? allDatabaseWords.length : quota.maxWords;
+  const maxAllowedWords = planAccessiblePool.length;
+  const perCategoryCapLabel = quota.fullAccess || !Number.isFinite(quota.maxWords) ? null : Math.floor(quota.maxWords / 5);
 
-  // Match words across the ENTIRE 50,500+ database first so Search ALWAYS works cleanly,
-  // prioritizing exact & prefix word matches, then apply the tier's max display quota cleanly.
-  const allMatchedWords = useMemo(() => {
+  // Filter & search strictly inside the balanced per-category tier pool so total words NEVER exceed plan limit
+  const filteredWords = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
 
-    const filtered = allDatabaseWords.filter((item: DictionaryEntry) => {
+    const filtered = planAccessiblePool.filter((item: DictionaryEntry) => {
       if (q) {
         const matchText =
           item.word?.toLowerCase().includes(q) ||
@@ -107,20 +126,15 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
     }
 
     return filtered;
-  }, [allDatabaseWords, searchQuery, filterCategory, filterLevel, filterBand, filterTopic]);
+  }, [planAccessiblePool, searchQuery, filterCategory, filterLevel, filterBand, filterTopic]);
 
-  // Enforce plan word limit (Free: 5,000 | Plus: 20,000 | Pro: 40,000 | Premium: Full 50,500+)
-  const filteredWords = useMemo(() => {
-    return allMatchedWords.slice(0, maxAllowedWords);
-  }, [allMatchedWords, maxAllowedWords]);
-
-  // If narrowed filters return 0 during a search, compute global matches so user can clear filters with 1 click
+  // If narrowed filters return 0 during a search, check inside planAccessiblePool first, then full 50k DB
   const globalSearchFallbackCount = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
     if (!q || filteredWords.length > 0) return 0;
     let count = 0;
-    for (let i = 0; i < allDatabaseWords.length; i++) {
-      const item = allDatabaseWords[i];
+    for (let i = 0; i < planAccessiblePool.length; i++) {
+      const item = planAccessiblePool[i];
       if (
         item.word?.toLowerCase().includes(q) ||
         item.uz?.toLowerCase().includes(q) ||
@@ -130,7 +144,7 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
       }
     }
     return count;
-  }, [allDatabaseWords, searchQuery, filteredWords.length]);
+  }, [planAccessiblePool, searchQuery, filteredWords.length]);
 
   // Reset pagination when filters change
   useEffect(() => {
@@ -243,11 +257,17 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                   </span>
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {tx(
-                    `Jami baza: ${allDatabaseWords.length.toLocaleString()} ta so'z • Tarifingizda ko'rish limiti: ${maxAllowedWords.toLocaleString()} ta`,
-                    `Общая база: ${allDatabaseWords.length.toLocaleString()} слов • Лимит вашего тарифа: ${maxAllowedWords.toLocaleString()}`,
-                    `Total database: ${allDatabaseWords.length.toLocaleString()} words • Viewable on your plan: ${maxAllowedWords.toLocaleString()}`
-                  )}
+                  {perCategoryCapLabel
+                    ? tx(
+                        `50,500+ so'zlik bazadan tarifingiz bo'yicha ${maxAllowedWords.toLocaleString()} ta so'z (har 5 kategoriyadan ${perCategoryCapLabel.toLocaleString()} tadan)`,
+                        `Из 50,500+ слов по тарифу открыто ${maxAllowedWords.toLocaleString()} (по ${perCategoryCapLabel.toLocaleString()} в каждой категории)`,
+                        `${maxAllowedWords.toLocaleString()} of 50,500+ words unlocked (${perCategoryCapLabel.toLocaleString()} per each of 5 categories)`
+                      )
+                    : tx(
+                        `Premium: To'liq ${allDatabaseWords.length.toLocaleString()} ta so'z barcha 5 kategoriyada 100% ochiq`,
+                        `Premium: Полная база ${allDatabaseWords.length.toLocaleString()} слов открыта на 100%`,
+                        `Premium: Full ${allDatabaseWords.length.toLocaleString()} words unlocked across all 5 categories`
+                      )}
                 </p>
               </div>
             </div>
@@ -358,7 +378,7 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
             {/* Separated Certificate Tabs */}
             <div className="flex items-center gap-1 bg-slate-200/60 dark:bg-slate-950/60 p-1 rounded-xl border border-slate-200 dark:border-slate-800 overflow-x-auto max-w-full">
               {[
-                { id: 'all', label: `${tx('Barchasi', 'Все', 'All')} (${categoryCounts.all.toLocaleString()})`, activeClass: 'bg-cyan-500 text-slate-950' },
+                { id: 'all', label: `${tx('Barchasi', 'Все', 'All')} (${categoryCounts.all.toLocaleString()}${perCategoryCapLabel ? ` / ${allDatabaseWords.length.toLocaleString()}` : ''})`, activeClass: 'bg-cyan-500 text-slate-950' },
                 { id: 'cefr', label: `📘 CEFR (${categoryCounts.cefr.toLocaleString()})`, activeClass: 'bg-indigo-500 text-white' },
                 { id: 'ielts', label: `🇬🇧 IELTS (${categoryCounts.ielts.toLocaleString()})`, activeClass: 'bg-emerald-500 text-white' },
                 { id: 'sat', label: `🎯 SAT R&W (${categoryCounts.sat.toLocaleString()})`, activeClass: 'bg-sky-500 text-white' },
@@ -447,9 +467,9 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                 >
                   {globalSearchFallbackCount > 0
                     ? tx(
-                        `Barcha 50,500+ so'zdan ${globalSearchFallbackCount} ta topildi — Filtrlarsiz ko'rsatish`,
-                        `Найдено ${globalSearchFallbackCount} слов во всей базе — Сбросить фильтры`,
-                        `Found ${globalSearchFallbackCount} matches across all certificates — Reset filters`
+                        `Boshqa bo'limda ${globalSearchFallbackCount} ta so'z topildi — Filtrlarsiz ko'rsatish`,
+                        `Найдено ${globalSearchFallbackCount} слов в другом разделе — Сбросить фильтры`,
+                        `Found ${globalSearchFallbackCount} matches in other categories — Reset filters`
                       )
                     : tx("Barcha filtrlarni tozalash", "Сбросить все фильтры", "Reset all filters")}
                 </button>
@@ -651,7 +671,8 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
           <span>
             {tx("Ko'rsatilyapti:", "Показано:", "Showing:")}{' '}
             <strong className="text-cyan-600 dark:text-cyan-400">{filteredWords.length.toLocaleString()}</strong> /{' '}
-            <span>{allMatchedWords.length.toLocaleString()}</span> {tx("ta so'z", "слов", "words")}
+            <span>{maxAllowedWords.toLocaleString()}</span> {tx("ta so'z", "слов", "words")}
+            {perCategoryCapLabel ? ` (${tx('jami', 'из', 'of')} ${allDatabaseWords.length.toLocaleString()})` : ''}
           </span>
           <span className="inline-flex items-center gap-1.5 font-bold">
             {!quota.fullAccess && <Lock className="w-3.5 h-3.5 text-amber-500" />}
