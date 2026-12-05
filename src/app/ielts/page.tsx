@@ -136,16 +136,16 @@ export default function IeltsPage() {
               </span>
               <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
                 {tx(
-                  "Cambridge IELTS Tayyorgarlik, Qiyin Testlar va 17 ta O'yin",
-                  'Подготовка к Cambridge IELTS, сложные тесты и 17 игр',
-                  'Cambridge IELTS Prep, Extreme Mocks & 17 Interactive Games'
+                  'Cambridge IELTS Tayyorgarlik, Qiyin Testlar va 17 ta Akademik Lab',
+                  'Подготовка к Cambridge IELTS, сложные тесты и 17 академ-модулей',
+                  'Cambridge IELTS Prep, Extreme Mocks & 17 Academic Labs'
                 )}
               </h1>
               <p className="text-sm sm:text-base text-emerald-50/90 leading-relaxed">
                 {tx(
-                  "Bu yerda faqat IELTS imtihoniga oid Listening, Academic Reading, Writing va Speaking testlari, 17 ta C1–C2 darajadagi interaktiv o'yinlar hamda Shadowing studiyasi jamlangan.",
-                  'Здесь собраны исключительно тесты IELTS: Listening, Academic Reading, Writing и Speaking, 17 интерактивных игр уровня C1–C2 и студия Shadowing.',
-                  'Focused purely on IELTS: Listening, Academic Reading, Writing, and Speaking exams, 17 C1–C2 interactive games, and the Shadowing Studio.'
+                  "Bu yerda faqat IELTS imtihoniga oid Listening, Academic Reading, Writing va Speaking testlari, 17 ta C1–C2 darajadagi akademik trenajyorlar hamda Shadowing studiyasi jamlangan.",
+                  'Здесь собраны исключительно тесты IELTS: Listening, Academic Reading, Writing и Speaking, 17 академических тренажёров уровня C1–C2 и студия Shadowing.',
+                  'Focused purely on IELTS: Listening, Academic Reading, Writing, and Speaking exams, 17 C1–C2 academic skill labs, and the Shadowing Studio.'
                 )}
               </p>
 
@@ -175,7 +175,7 @@ export default function IeltsPage() {
                   className="px-6 py-3.5 rounded-full bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl hover:brightness-110 transition-all inline-flex items-center gap-2 cursor-pointer"
                 >
                   <Gamepad2 className="w-4 h-4" />
-                  <span>{tx("17 ta IELTS O'yinlar", '17 Игр IELTS', '17 IELTS Games')}</span>
+                  <span>{tx('17 ta IELTS Akademik Lab', '17 Модулей IELTS', '17 IELTS Skill Labs')}</span>
                 </button>
               </div>
             </div>

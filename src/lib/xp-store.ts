@@ -120,12 +120,89 @@ export interface GamificationState {
 }
 
 const STORAGE_KEY_XP = 'yu_user_xp';
-const STORAGE_KEY_STREAK = 'yu_user_streak';
+const STORAGE_KEY_STREAK = 'yu_user_streak_v2';
+const STORAGE_KEY_STREAK_DATE = 'yu_user_streak_last_date';
 const STORAGE_KEY_PLAN = 'yu_active_plan';
 const STORAGE_KEY_COMPLETED = 'yu_daily_completed_tasks';
 const STORAGE_KEY_QUOTAS = 'yu_usage_quotas_v1';
 
 const DEFAULT_XP = 250;
+
+function getTodayLocalDateStr(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function parseLocalDateDays(dateStr: string): number | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (!match) return null;
+  const y = Number(match[1]);
+  const m = Number(match[2]);
+  const d = Number(match[3]);
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+/**
+ * Evaluates and persists the user's daily flame streak:
+ * - Same day: preserves current count (deterministic, never random).
+ * - Next day (+1 calendar day): increments +1.
+ * - Missed 1-2 days: preserves current count until day 3.
+ * - Missed 3 or more days (>= 3 days gap): resets all flame streak back to 0.
+ * - First visit: initializes cleanly at 0.
+ */
+export function syncAndGetDailyStreak(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const todayStr = getTodayLocalDateStr();
+    const todayDays = parseLocalDateDays(todayStr) ?? Math.floor(Date.now() / 86400000);
+    const savedDate = localStorage.getItem(STORAGE_KEY_STREAK_DATE);
+    const savedRaw = localStorage.getItem(STORAGE_KEY_STREAK);
+    const parsedVal = savedRaw !== null && !isNaN(Number(savedRaw)) ? Math.max(0, parseInt(savedRaw, 10)) : 0;
+
+    if (!savedDate) {
+      localStorage.setItem(STORAGE_KEY_STREAK, '0');
+      localStorage.setItem(STORAGE_KEY_STREAK_DATE, todayStr);
+      return 0;
+    }
+
+    const lastDays = parseLocalDateDays(savedDate);
+    if (lastDays === null) {
+      localStorage.setItem(STORAGE_KEY_STREAK, '0');
+      localStorage.setItem(STORAGE_KEY_STREAK_DATE, todayStr);
+      return 0;
+    }
+
+    const diffDays = todayDays - lastDays;
+    let nextStreak = parsedVal;
+
+    if (diffDays <= 0) {
+      // Same calendar day (or clock adjusted back)
+      nextStreak = parsedVal;
+    } else if (diffDays === 1) {
+      // Entered consecutively next day -> +1 flame
+      nextStreak = parsedVal + 1;
+      localStorage.setItem(STORAGE_KEY_STREAK, nextStreak.toString());
+      localStorage.setItem(STORAGE_KEY_STREAK_DATE, todayStr);
+    } else if (diffDays < 3) {
+      // Missed 1-2 days (< 3 days) -> keep count, record today's visit
+      nextStreak = parsedVal;
+      localStorage.setItem(STORAGE_KEY_STREAK, nextStreak.toString());
+      localStorage.setItem(STORAGE_KEY_STREAK_DATE, todayStr);
+    } else {
+      // Missed 3+ days -> reset flame to 0 and restart from 0
+      nextStreak = 0;
+      localStorage.setItem(STORAGE_KEY_STREAK, '0');
+      localStorage.setItem(STORAGE_KEY_STREAK_DATE, todayStr);
+    }
+
+    return nextStreak;
+  } catch {
+    return 0;
+  }
+}
 
 export function getStoredXP(): number {
   if (typeof window === 'undefined') return DEFAULT_XP;
@@ -137,12 +214,12 @@ export function getStoredXP(): number {
 }
 
 export function getStoredStreak(): number {
-  if (typeof window === 'undefined') return 3;
+  if (typeof window === 'undefined') return 0;
   try {
     const val = localStorage.getItem(STORAGE_KEY_STREAK);
-    if (val !== null && !isNaN(Number(val))) return Math.max(1, parseInt(val, 10));
+    if (val !== null && !isNaN(Number(val))) return Math.max(0, parseInt(val, 10));
   } catch {}
-  return 3;
+  return 0;
 }
 
 export function getStoredPlan(): PlanId {
@@ -238,7 +315,7 @@ export function splitByQuotaAcrossCategories<T>(
 
 export function useGamification() {
   const [xp, setXp] = useState<number>(DEFAULT_XP);
-  const [streak, setStreak] = useState<number>(3);
+  const [streak, setStreak] = useState<number>(0);
   const [activePlan, setActivePlan] = useState<PlanId>('free');
   const [completedToday, setCompletedToday] = useState<{ light?: boolean; medium?: boolean; hard?: boolean }>({});
   const [usage, setUsage] = useState<UsageStats>({
@@ -252,7 +329,7 @@ export function useGamification() {
 
   useEffect(() => {
     setXp(getStoredXP());
-    setStreak(getStoredStreak());
+    setStreak(syncAndGetDailyStreak());
     setActivePlan(getStoredPlan());
     setUsage(getStoredUsage());
 

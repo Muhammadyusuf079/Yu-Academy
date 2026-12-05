@@ -87,11 +87,14 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
         {/* Big Cards: Streak + XP */}
         <div className="grid grid-cols-2 gap-4 mb-6">
           <div className="p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-slate-900 border border-amber-500/30 text-center relative overflow-hidden">
-            <Flame className="w-8 h-8 text-amber-400 mx-auto mb-2 animate-bounce" />
+            <Flame className="w-8 h-8 text-amber-400 mx-auto mb-2" />
             <span className="text-3xl sm:text-4xl font-black text-white font-mono block">
               {streak} {tx('Kun', 'Дн.', 'Days')}
             </span>
-            <span className="text-xs text-amber-300 font-medium">{tx('Uzluksiz Streak', 'Непрерывная серия', 'Current Streak')}</span>
+            <span className="text-xs text-amber-300 font-medium block">{tx('Uzluksiz Streak', 'Непрерывная серия', 'Current Streak')}</span>
+            <span className="text-[10px] text-slate-400 block mt-1">
+              {tx('Har kuni kirganda +1 🔥 • 3 kun kirmasangiz 0 ga tushadi', 'Каждый день +1 🔥 • 3 дня пропуска = сброс на 0', '+1 🔥 daily • resets to 0 after 3 missed days')}
+            </span>
           </div>
 
           <div className="p-5 rounded-2xl bg-gradient-to-br from-cyan-500/10 via-sky-500/5 to-slate-900 border border-cyan-500/30 text-center relative overflow-hidden">

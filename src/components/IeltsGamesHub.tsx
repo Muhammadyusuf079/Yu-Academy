@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Gamepad2, Flame, Lock, Crown, Sparkles } from 'lucide-react';
+import { BrainCircuit, Flame, Lock, Crown, Sparkles, ArrowRight } from 'lucide-react';
 import { IELTS_GAMES_CATALOG, IeltsGameMeta } from '@/data/ielts-games-data';
 import IeltsGameModal from '@/components/IeltsGameModal';
 import { useGamification } from '@/lib/xp-store';
@@ -48,18 +48,18 @@ export default function IeltsGamesHub() {
         {/* Section Header + Filter Pills */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-black uppercase tracking-wider mb-3">
-              <Gamepad2 className="w-4 h-4" />
-              <span>{tx("IELTS Band 8.5–9.0 O'yinlar Arenasi (C1–C2 Hard)", 'Арена игр IELTS Band 8.5–9.0 (C1–C2 Hard)', 'IELTS Band 8.5–9.0 Games Arena (C1–C2 Hard)')}</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 text-xs font-black uppercase tracking-wider mb-3">
+              <BrainCircuit className="w-4 h-4" />
+              <span>{tx('IELTS Band 8.5–9.0 Akademik Laboratoriyalar (C1–C2)', 'Академические тренажёры IELTS Band 8.5–9.0', 'IELTS Band 8.5–9.0 Academic Skill Labs')}</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-              {tx("17 ta Interaktiv IELTS O'yinlari", '17 Интерактивных игр IELTS', '17 Interactive IELTS Games')}
+              {tx('17 ta Interaktiv IELTS & C2 Trenajyorlar', '17 Интерактивных тренажёров IELTS & C2', '17 Interactive IELTS & C2 Skill Labs')}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
               {tx(
-                'Har bir o‘yin boshida aniq yo‘riqnoma (“Qanday o‘ynaladi?”) beriladi. 5 ta maxsus PRO O‘yin esa Pro / VIP obunachilar uchun yanada boyitilgan!',
-                'В начале каждой игры есть понятная инструкция («Как играть?»). 5 специальных PRO-игр открыты для подписчиков Pro и VIP!',
-                'Each game starts with clear instructions. Five exclusive PRO games are unlocked for Pro / VIP subscribers!'
+                `Cambridge darajasidagi leksika, TFNG, inversiya va Band 9 coherence modullari. Joriy tarifingizda ${quota.fullAccess ? 17 : Math.min(17, quota.maxGames)}/17 ta modul ochiq.`,
+                `Академическая лексика, TFNG, инверсия и логика Band 9. На вашем тарифе доступно ${quota.fullAccess ? 17 : Math.min(17, quota.maxGames)}/17 модулей.`,
+                `Cambridge-grade vocabulary, TFNG, grammar inversion, and Band 9 coherence labs. ${quota.fullAccess ? 17 : Math.min(17, quota.maxGames)}/17 labs unlocked on your current plan.`
               )}
             </p>
           </div>
@@ -109,8 +109,8 @@ export default function IeltsGamesHub() {
           </div>
         </div>
 
-        {/* Vibrant Modern 3D Topqir-style Colorful Cards Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5">
+        {/* Sleek Executive Academic Labs Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredGames.map((game) => {
             const isLocked = isGameLockedByPlan(game);
 
@@ -119,65 +119,66 @@ export default function IeltsGamesHub() {
                 key={game.id}
                 type="button"
                 onClick={() => handleLaunchGame(game)}
-                style={{ background: game.bgCss }}
-                className={`group relative rounded-[26px] p-4 sm:p-5 text-white text-center shadow-lg hover:shadow-2xl hover:-translate-y-1.5 active:scale-[0.98] transition-all duration-200 flex flex-col items-center justify-between min-h-[215px] sm:min-h-[232px] overflow-hidden cursor-pointer border ${
-                  game.isPro || isLocked ? 'border-amber-300/60 ring-2 ring-amber-400/25' : 'border-white/25'
+                className={`group relative rounded-2xl p-5 bg-white dark:bg-slate-900 text-left shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between min-h-[176px] overflow-hidden cursor-pointer border ${
+                  isLocked
+                    ? 'border-slate-200 dark:border-slate-800 opacity-90'
+                    : game.isPro
+                    ? 'border-amber-500/40 hover:border-amber-400'
+                    : 'border-slate-200 dark:border-slate-800 hover:border-cyan-500/60'
                 }`}
               >
-                {/* Top gloss reflection & ambient orb */}
-                <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-white/20 to-transparent pointer-events-none" />
-                <div className="absolute -bottom-10 -right-10 w-28 h-28 rounded-full bg-black/15 blur-xl pointer-events-none" />
+                {/* Top sleek gradient hairline accent */}
+                <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: game.bgCss }} />
 
-                {/* Top-left tag (3D / HARD / C1-C2 / BAND 9) */}
-                {game.leftBadge && (
-                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-slate-950/75 backdrop-blur-sm text-white text-[10px] font-black tracking-wide shadow-sm border border-white/15">
-                    {game.leftBadge}
-                  </span>
-                )}
-
-                {/* Top-right pill badge (BEPUL / • Jonli / 🔒 PRO / VIP) */}
-                <span
-                  className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-full text-[10px] font-black tracking-wide shadow-sm inline-flex items-center gap-1 ${
-                    isLocked
-                      ? 'bg-slate-950/85 text-amber-300 border border-amber-400/50'
-                      : game.isPro
-                      ? 'bg-amber-400 text-slate-950'
-                      : game.badge === '• Jonli'
-                      ? 'bg-rose-600 text-white'
-                      : 'bg-emerald-950/75 text-emerald-100'
-                  }`}
-                >
-                  {isLocked ? (
-                    <>
-                      <Lock className="w-2.5 h-2.5" />
-                      <span>{hasPro ? 'VIP' : game.isPro ? 'PRO' : 'PLUS+'}</span>
-                    </>
-                  ) : game.isPro ? (
-                    <>
-                      <Sparkles className="w-2.5 h-2.5" />
-                      <span>PRO OCHIQ</span>
-                    </>
-                  ) : (
-                    game.badge
-                  )}
-                </span>
-
-                {/* Center Elevated Glass Pod */}
-                <div className="mt-7 mb-2 relative flex items-center justify-center">
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/20 backdrop-blur-md border border-white/35 flex items-center justify-center shadow-[0_8px_20px_rgba(0,0,0,0.18)] group-hover:scale-110 group-hover:rotate-2 transition-all duration-200">
-                    <span className="text-4xl sm:text-5xl drop-shadow-md select-none">{game.emoji}</span>
+                <div className="flex items-start justify-between gap-3 pt-1">
+                  <div
+                    style={{ background: game.bgCss }}
+                    className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shadow-md border border-white/15 shrink-0 group-hover:scale-105 transition-transform"
+                  >
+                    <span className="select-none">{game.emoji}</span>
                   </div>
-                  <span className="absolute -bottom-1.5 -right-2 w-7 h-7 rounded-full bg-white text-sm flex items-center justify-center shadow-md border border-slate-100">
-                    {isLocked ? '🔒' : game.accentEmoji}
-                  </span>
+
+                  <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                    {game.leftBadge && (
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-black tracking-wide uppercase">
+                        {game.leftBadge}
+                      </span>
+                    )}
+                    <span
+                      className={`px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide inline-flex items-center gap-1 uppercase ${
+                        isLocked
+                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30'
+                          : game.isPro
+                          ? 'bg-amber-500 text-slate-950'
+                          : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                      }`}
+                    >
+                      {isLocked ? (
+                        <>
+                          <Lock className="w-2.5 h-2.5" />
+                          <span>{hasPro ? 'VIP' : game.isPro ? 'PRO' : 'PLUS+'}</span>
+                        </>
+                      ) : game.isPro ? (
+                        <>
+                          <Sparkles className="w-2.5 h-2.5" />
+                          <span>PRO</span>
+                        </>
+                      ) : (
+                        tx('OCHIQ', 'ОТКРЫТО', 'OPEN')
+                      )}
+                    </span>
+                  </div>
                 </div>
 
-                {/* Title & Subtitle */}
-                <div className="w-full pt-1 relative z-10">
-                  <h3 className="text-sm sm:text-base font-black tracking-tight text-white leading-tight drop-shadow-sm">
-                    {game.title}
-                  </h3>
-                  <p className="text-[11px] text-white/90 font-medium mt-1 leading-snug line-clamp-2">
+                {/* Title, Subtitle & Action */}
+                <div className="mt-4 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white leading-snug">
+                      {game.title}
+                    </h3>
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-500 group-hover:translate-x-0.5 transition-all shrink-0" />
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
                     {game.subtitle}
                   </p>
                 </div>

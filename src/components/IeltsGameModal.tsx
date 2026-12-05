@@ -131,13 +131,13 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
 
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                <span>{activeGame ? `${activeGame.emoji} ${activeGame.title}` : tx("IELTS Band 8.5–9.0 O'yinlar Arenasi", "Арена игр IELTS Band 8.5–9.0", "IELTS Band 8.5–9.0 Games Arena")}</span>
+                <span>{activeGame ? `${activeGame.emoji} ${activeGame.title}` : tx('IELTS Band 8.5–9.0 Akademik Lab', 'Академическая лаборатория IELTS', 'IELTS Band 8.5–9.0 Academic Lab')}</span>
                 {activeGame?.isPro ? (
                   <span className="text-[10px] font-black uppercase bg-amber-500/20 text-amber-600 dark:text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-500/35 inline-flex items-center gap-1">
                     <Crown className="w-3 h-3" /> PRO
                   </span>
                 ) : (
-                  <span className="text-[10px] font-black uppercase bg-rose-500/15 text-rose-600 dark:text-rose-400 px-2.5 py-0.5 rounded-full border border-rose-500/30">
+                  <span className="text-[10px] font-black uppercase bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 px-2.5 py-0.5 rounded-full border border-cyan-500/30">
                     C1–C2 Hard
                   </span>
                 )}
@@ -146,9 +146,9 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
                 {activeGame
                   ? activeGame.subtitle
                   : tx(
-                      "12 ta Bepul + 5 ta PRO o'yin — boshlashdan oldin har birining qoidasi tushuntiriladi",
-                      "12 бесплатных + 5 PRO игр — правила каждой объясняются перед началом",
-                      "12 Free + 5 PRO games — clear instructions provided before you start"
+                      '17 ta Cambridge C1–C2 interaktiv trenajyor — boshlashdan oldin yo‘riqnoma beriladi',
+                      '17 интерактивных модулей C1–C2 — перед началом даётся точная инструкция',
+                      '17 C1–C2 interactive skill labs — clear briefing provided before each drill'
                     )}
               </p>
             </div>
@@ -235,13 +235,13 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
               </div>
 
               <div className="p-4 rounded-2xl bg-white/5 border border-white/10 text-left text-xs space-y-2">
-                <div className="font-bold text-amber-300">PRO / VIP tarifini sotib olsangiz quyidagi 5 ta kuchli o&apos;yin ochiladi:</div>
+                <div className="font-bold text-amber-300">PRO / VIP tarifida barcha C1–C2 Akademik Lab modullari ochiladi:</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-200">
-                  <div>✓ 🚀 Gravitatsiya (C2 Meteorlar)</div>
-                  <div>✓ ⬛ Krossvord (Akademik C1–C2)</div>
-                  <div>✓ 🚘 IELTS 3D poyga (Nitro)</div>
-                  <div>✓ 🐪 Karvon (Band 9 Insho)</div>
-                  <div>✓ 📱 IELTS Live (Jonli Reyting)</div>
+                  <div>✓ 🧠 Rapid C2 Recall Reflex</div>
+                  <div>✓ 🧩 C1–C2 Academic Crossword</div>
+                  <div>✓ ⚡ Paraphrase Speed Lab</div>
+                  <div>✓ 📜 Essay Coherence Sequencer</div>
+                  <div>✓ 📡 Cambridge Live Sprint</div>
                 </div>
               </div>
 
@@ -280,7 +280,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
 
               <div>
                 <span className="text-[11px] font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
-                  📘 O&apos;yin Yo&apos;riqnomasi (Qanday o&apos;ynaladi?)
+                  📘 Akademik Modul Yo&apos;riqnomasi
                 </span>
                 <h4 className="text-2xl font-black text-slate-900 dark:text-white mt-1">
                   {activeGame.title}
@@ -308,7 +308,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
                 className="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-black text-sm shadow-xl hover:brightness-110 transition-all cursor-pointer inline-flex items-center justify-center gap-2"
               >
                 <Play className="w-4 h-4 fill-current" />
-                <span>Tushundim, O&apos;yinni Boshlash →</span>
+                <span>Mashqni Boshlash →</span>
               </button>
             </div>
           ) : (
@@ -325,9 +325,9 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
 
         {/* Footer */}
         <div className="px-6 py-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between shrink-0">
-          <span>⚡ IELTS o&apos;yinlarida to&apos;plangan XP umumiy profilingizga qo&apos;shiladi.</span>
-          <span className="font-mono font-bold text-rose-500">
-            {hasPro ? '👑 PRO Barcha 17 O‘yin Ochiq' : '12 Bepul • 5 PRO O‘yin'}
+          <span>⚡ Akademik trenajyorlarda to&apos;plangan XP umumiy profilingizga qo&apos;shiladi.</span>
+          <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">
+            {quota.fullAccess ? '👑 VIP Barcha 17 Modul Ochiq' : `${Math.min(17, quota.maxGames)} / 17 Modul Ochiq`}
           </span>
         </div>
       </div>
@@ -434,13 +434,13 @@ function TugOfWarGame({ onWin }: { onWin: (xp: number, label: string) => void })
       setFeedback(`To'g'ri! (+20% tortish) — ${q.explanation}`);
       if (nextPos >= 100) {
         setFinished('won');
-        onWin(180, 'IELTS Arqon tortish g‘alabasi!');
+        onWin(180, 'Examiner Synonym Duel g‘alabasi!');
       }
     } else {
       sound.playError();
       const nextPos = Math.max(0, ropePos - 15);
       setRopePos(nextPos);
-      setFeedback(`Xato! AI Examiner tortib ketdi (-15%). ${q.explanation}`);
+      setFeedback(`Xato! AI Examiner ustunlik oldi (-15%). ${q.explanation}`);
       if (nextPos <= 0) setFinished('lost');
     }
   };
@@ -455,15 +455,13 @@ function TugOfWarGame({ onWin }: { onWin: (xp: number, label: string) => void })
     <div className="space-y-5">
       <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
         <div className="flex justify-between text-xs font-black">
-          <span className="text-rose-500">🤖 Cambridge Examiner AI</span>
-          <span className="text-cyan-600 dark:text-cyan-400">Kuch balansi: {ropePos}%</span>
-          <span className="text-emerald-500">🎓 Siz (Band 9)</span>
+          <span className="text-rose-500">Cambridge Examiner AI</span>
+          <span className="text-cyan-600 dark:text-cyan-400">Akademik ustunlik: {ropePos}%</span>
+          <span className="text-emerald-500">Siz (Band 9)</span>
         </div>
-        <div className="w-full h-5 rounded-full bg-rose-500/20 overflow-hidden relative border border-slate-300 dark:border-slate-700">
+        <div className="w-full h-4 rounded-full bg-rose-500/20 overflow-hidden relative border border-slate-300 dark:border-slate-700">
           <div className="h-full bg-gradient-to-r from-cyan-500 to-emerald-500 transition-all duration-300" style={{ width: `${ropePos}%` }} />
-          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 text-base transition-all duration-300" style={{ left: `${ropePos}%` }}>
-            🪢
-          </div>
+          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-white border-2 border-cyan-600 shadow transition-all duration-300" style={{ left: `${ropePos}%` }} />
         </div>
       </div>
 
@@ -535,19 +533,19 @@ function SpinWheelGame({ onWin }: { onWin: (xp: number, label: string) => void }
             className="w-32 h-32 rounded-full border-4 border-white dark:border-slate-700 shadow-xl flex items-center justify-center text-3xl transition-transform duration-700 ease-out"
             style={{
               transform: `rotate(${rotation}deg)`,
-              background: 'conic-gradient(#ec4899 0deg 60deg, #6366f1 60deg 120deg, #10b981 120deg 180deg, #f59e0b 180deg 240deg, #06b6d4 240deg 300deg, #8b5cf6 300deg 360deg)',
+              background: 'conic-gradient(#0284c7 0deg 60deg, #4f46e5 60deg 120deg, #059669 120deg 180deg, #d97706 180deg 240deg, #0891b2 240deg 300deg, #7c3aed 300deg 360deg)',
             }}
           >
-            🎡
+            🧭
           </div>
         </div>
         <div className="text-center sm:text-left space-y-2">
-          <div className="text-xs font-bold uppercase text-pink-500">IELTS C1–C2 Charxpalak Sinovi</div>
+          <div className="text-xs font-bold uppercase text-cyan-600 dark:text-cyan-400">IELTS C1–C2 Tasodifiy Modul Generator</div>
           <p className="text-sm text-slate-600 dark:text-slate-300">
-            G&apos;ildirakni aylantiring va tushgan murakkab IELTS topshirig&apos;ini yechib 2x XP bonusi oling!
+            Sektor generatorini ishga tushiring va tushgan murakkab Cambridge IELTS topshirig&apos;ini yechib 2x XP bonusi oling!
           </p>
-          <button onClick={spin} disabled={spinning} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 text-white font-bold text-xs shadow-lg cursor-pointer disabled:opacity-50">
-            {spinning ? 'Aylanmoqda...' : '🎯 G‘ildirakni Aylantirish'}
+          <button onClick={spin} disabled={spinning} className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-700 text-white font-bold text-xs shadow-lg cursor-pointer disabled:opacity-50">
+            {spinning ? 'Tanlanmoqda...' : '🧭 Tasodifiy Modul Tanlash'}
           </button>
         </div>
       </div>
@@ -863,8 +861,8 @@ function MysteryBoxGame({ onWin }: { onWin: (xp: number, label: string) => void 
                 isOpened ? 'bg-sky-500/15 border-sky-500 text-sky-600 dark:text-sky-300' : 'bg-gradient-to-br from-sky-500 to-blue-600 border-white/20 text-white shadow-lg hover:scale-105'
               }`}
             >
-              <span className="text-3xl">{isOpened ? '🔓' : '🎁'}</span>
-              <span className="text-[11px] font-black mt-1">Quti #{b + 1}</span>
+              <span className="text-2xl">{isOpened ? '📂' : '🗂️'}</span>
+              <span className="text-[11px] font-black mt-1">Keys #{b + 1}</span>
             </button>
           );
         })}
@@ -873,14 +871,14 @@ function MysteryBoxGame({ onWin }: { onWin: (xp: number, label: string) => void 
         <McqCard
           q={q}
           pickedIdx={pickedIdx}
-          badgeText={`🎁 Quti #${(currentBox ?? 0) + 1} Sinovi`}
+          badgeText={`🗂️ Keys #${(currentBox ?? 0) + 1} Tahlili`}
           feedback={feedback}
           onAnswer={(idx) => {
             if (pickedIdx !== null) return;
             setPickedIdx(idx);
             if (idx === q.correct) {
               setFeedback(`Ajoyib! +110 XP — ${q.explanation}`);
-              onWin(110, 'Sirli IELTS Quti yechimi!');
+              onWin(110, 'Distractor Trap Vault yechimi!');
             } else {
               sound.playError();
               setFeedback(`Xato! ${q.explanation}`);
@@ -889,7 +887,7 @@ function MysteryBoxGame({ onWin }: { onWin: (xp: number, label: string) => void 
         />
       ) : (
         <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/60 text-center text-sm text-slate-500">
-          Yuqoridagi sirli qutilardan birini oching!
+          Yuqoridagi imtihon keyslaridan birini ochib tahlil qiling!
         </div>
       )}
     </div>
@@ -987,8 +985,8 @@ function FishingGame({ onWin }: { onWin: (xp: number, label: string) => void }) 
     setLocked(true);
     if (isCorrect) {
       setScore((s) => s + 1);
-      setFeedback(`🎣 Tutildi! "${target.word}" = "${label}" (${target.uz})`);
-      onWin(75, `Baliq ovlash: ${target.word}`);
+      setFeedback(`✓ Aniq tanlov! "${target.word}" = "${label}" (${target.uz})`);
+      onWin(75, `C2 Precision Target: ${target.word}`);
       setTimeout(() => {
         setFeedback(null);
         setLocked(false);
@@ -996,7 +994,7 @@ function FishingGame({ onWin }: { onWin: (xp: number, label: string) => void }) 
       }, 950);
     } else {
       sound.playError();
-      setFeedback(`❌ Noto'g'ri baliq! "${target.word}" so'zining sinonimi "${target.synonym}". Keyingisi...`);
+      setFeedback(`✗ Xato! "${target.word}" so'zining aniq sinonimi: "${target.synonym}". Keyingisi...`);
       setTimeout(() => {
         setFeedback(null);
         setLocked(false);
@@ -1007,28 +1005,28 @@ function FishingGame({ onWin }: { onWin: (xp: number, label: string) => void }) 
 
   return (
     <div className="space-y-5">
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-sky-500 to-cyan-600 text-white flex items-center justify-between">
+      <div className="p-5 rounded-3xl bg-gradient-to-r from-slate-800 to-cyan-900 text-white flex items-center justify-between border border-cyan-500/30">
         <div>
-          <span className="text-[11px] font-bold uppercase opacity-80">Nishondagi C2 So&apos;z:</span>
+          <span className="text-[11px] font-bold uppercase opacity-80">Nishondagi C2 Atama:</span>
           <h4 className="text-2xl sm:text-3xl font-black tracking-wide">{target.word}</h4>
           <p className="text-xs opacity-90 mt-1">{target.definition}</p>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-black font-mono">{score} 🐟</div>
-          <div className="text-[11px] opacity-80">Ovlash hisobi</div>
+          <div className="text-2xl font-black font-mono">{score} 🎯</div>
+          <div className="text-[11px] opacity-80">Aniq natija</div>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         {options.map((opt, i) => (
           <button
             key={i}
             disabled={locked}
             onClick={() => catchFish(opt.correct, opt.label)}
-            className="p-5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border-2 border-sky-200 dark:border-sky-800 hover:border-sky-500 hover:scale-[1.03] transition-all flex items-center justify-between cursor-pointer disabled:opacity-70"
+            className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-cyan-500 hover:scale-[1.02] transition-all flex items-center justify-between cursor-pointer disabled:opacity-70"
           >
-            <span className="text-2xl">🐠</span>
+            <span className="text-xs font-mono text-cyan-600 dark:text-cyan-400 font-bold">0{i + 1}</span>
             <span className="text-sm sm:text-base font-black text-slate-900 dark:text-white">{opt.label}</span>
-            <span className="text-xs text-sky-500 font-bold">Tutish</span>
+            <span className="text-xs text-cyan-600 dark:text-cyan-400 font-bold">Tanlash →</span>
           </button>
         ))}
       </div>
@@ -1049,12 +1047,12 @@ function BasketSortGame({ onWin }: { onWin: (xp: number, label: string) => void 
     if (done) return;
     if (curr.categoryId === catId) {
       sound.playSuccess();
-      setFeedback(`✓ "${curr.text}" (${curr.hint}) to'g'ri savatga tushdi!`);
-      if (itemIdx + 1 >= items.length) onWin(160, 'IELTS Savat saralash muvaffaqiyati!');
+      setFeedback(`✓ "${curr.text}" (${curr.hint}) to'g'ri toifaga ajratildi!`);
+      if (itemIdx + 1 >= items.length) onWin(160, 'Discourse Classifier C2 muvaffaqiyati!');
       setItemIdx((i) => i + 1);
     } else {
       sound.playError();
-      setFeedback(`✗ Noto'g'ri savat! "${curr.text}" — "${curr.hint}" ma'nosini bildiradi.`);
+      setFeedback(`✗ Noto'g'ri toifa! "${curr.text}" — "${curr.hint}" funksiyasini bajaradi.`);
     }
   };
 
@@ -1062,20 +1060,20 @@ function BasketSortGame({ onWin }: { onWin: (xp: number, label: string) => void 
     <div className="space-y-5">
       {done ? (
         <div className="p-6 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
-          <div className="text-4xl">🧺</div>
-          <h4 className="text-xl font-black text-emerald-600 dark:text-emerald-300">Barcha {items.length} ta C2 ibora to&apos;g&apos;ri saralandi! (+160 XP)</h4>
-          <button onClick={() => { setItemIdx(0); setFeedback(null); }} className="px-5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold cursor-pointer">Qayta o&apos;ynash</button>
+          <div className="text-4xl">🔗</div>
+          <h4 className="text-xl font-black text-emerald-600 dark:text-emerald-300">Barcha {items.length} ta C2 diskurs ibora to&apos;g&apos;ri tasniflandi! (+160 XP)</h4>
+          <button onClick={() => { setItemIdx(0); setFeedback(null); }} className="px-5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold cursor-pointer">Qayta mashq qilish</button>
         </div>
       ) : (
         <>
           <div className="p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center">
-            <span className="text-xs font-bold uppercase text-amber-600 dark:text-amber-400">Savatga joylang ({itemIdx + 1}/{items.length}):</span>
+            <span className="text-xs font-bold uppercase text-amber-600 dark:text-amber-400">Funksional toifani tanlang ({itemIdx + 1}/{items.length}):</span>
             <h4 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mt-1">{curr.text}</h4>
           </div>
           <div className="grid grid-cols-2 gap-3">
             {BASKET_SORT_DATA.categories.map((cat) => (
               <button key={cat.id} onClick={() => handleSort(cat.id)} className={`p-4 rounded-2xl bg-gradient-to-r ${cat.color} text-white font-black text-xs sm:text-sm shadow-md hover:brightness-110 active:scale-95 transition-all cursor-pointer`}>
-                🧺 {cat.label}
+                {cat.label}
               </button>
             ))}
           </div>
@@ -1103,7 +1101,7 @@ function CaravanSequenceGame({ onWin }: { onWin: (xp: number, label: string) => 
   const verify = () => {
     const ok = chosen.length === 4 && chosen.every((s, i) => s === puzzle.correctOrder[i]);
     setChecked(ok);
-    if (ok) onWin(200, '👑 PRO Band 9 Karvon Coherence ustasi!');
+    if (ok) onWin(200, '👑 PRO Band 9 Essay Coherence ustasi!');
     else sound.playError();
   };
 
@@ -1210,7 +1208,7 @@ function GravityMeteorGame({ onWin }: { onWin: (xp: number, label: string) => vo
       setIdx((i) => i + 1);
       if (next % 4 === 0) {
         setWave((w) => w + 1);
-        onWin(180, '👑 PRO Gravitatsiya C2 Himoyasi!');
+        onWin(180, '👑 PRO Rapid C2 Recall Reflex!');
       }
     } else {
       sound.playError();
@@ -1221,24 +1219,24 @@ function GravityMeteorGame({ onWin }: { onWin: (xp: number, label: string) => vo
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center text-xs font-black bg-slate-900 text-white p-3.5 rounded-2xl border border-cyan-500/30">
-        <span>❤️ Qalqon: {Math.max(0, lives)}/3</span>
-        <span className="text-amber-300">🌊 To&apos;lqin: {wave}</span>
-        <span className="text-cyan-300">☄️ Yo&apos;q qilingan: {stopped}</span>
+        <span>🛡️ Imkoniyat: {Math.max(0, lives)}/3</span>
+        <span className="text-amber-300">📊 Daraja: {wave}</span>
+        <span className="text-cyan-300">✓ Yechilgan C2: {stopped}</span>
       </div>
       {gameOver ? (
         <div className="p-6 rounded-3xl bg-slate-900 text-white text-center space-y-3">
-          <div className="text-4xl">🚀</div>
-          <h4 className="text-xl font-black">Missiya yakunlandi! {stopped} ta C2 meteorit to&apos;xtatildi.</h4>
-          <button onClick={() => { setLives(3); setStopped(0); setWave(1); setAltitude(0); setGameOver(false); }} className="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer">Qayta uchish</button>
+          <div className="text-4xl">🧠</div>
+          <h4 className="text-xl font-black">Sessiya yakunlandi! {stopped} ta C2 atama aniq topildi.</h4>
+          <button onClick={() => { setLives(3); setStopped(0); setWave(1); setAltitude(0); setGameOver(false); }} className="px-5 py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-black text-xs cursor-pointer">Qayta boshlash</button>
         </div>
       ) : (
         <>
           <div className="relative h-48 rounded-3xl bg-[radial-gradient(ellipse_at_top,_#0e7490,_#020617)] border border-cyan-500/40 overflow-hidden p-4 shadow-inner">
             <div
-              className="absolute left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-gradient-to-r from-rose-600 to-orange-500 border border-amber-300/60 text-white font-black text-sm shadow-xl transition-all duration-200 whitespace-nowrap"
+              className="absolute left-1/2 -translate-x-1/2 px-4 py-2 rounded-2xl bg-slate-900/95 border border-cyan-400/60 text-white font-black text-sm shadow-xl transition-all duration-200 whitespace-nowrap"
               style={{ top: `${Math.min(72, altitude * 0.72)}%` }}
             >
-              ☄️ {target.word}
+              {target.word}
             </div>
             <div className="absolute bottom-3 inset-x-4 text-center text-xs text-cyan-200 font-mono bg-black/40 py-1 rounded-xl">
               Ma&apos;nosi: &ldquo;{target.uz}&rdquo; — Aniq sinonimni bosing!
@@ -1247,7 +1245,7 @@ function GravityMeteorGame({ onWin }: { onWin: (xp: number, label: string) => vo
           <div className="grid grid-cols-2 gap-3">
             {choices.map((c, i) => (
               <button key={i} onClick={() => shoot(c.ok)} className="p-3.5 rounded-2xl bg-slate-800 hover:bg-cyan-600 text-white font-bold text-xs sm:text-sm border border-slate-700 transition-all cursor-pointer">
-                🚀 {c.label}
+                {c.label}
               </button>
             ))}
           </div>
@@ -1373,33 +1371,29 @@ function Pro3DRaceGame({ onWin }: { onWin: (xp: number, label: string) => void }
       const nextDist = Math.min(100, distancePct + 20);
       setDistancePct(nextDist);
       setSpeedKmh((s) => Math.min(260, s + 30));
-      setFeedback(`💨 NITRO BOOST! (+30 km/h) — ${q.explanation}`);
+      setFeedback(`✓ Aniqlik oshdi! (+30 WPM tezlik) — ${q.explanation}`);
       if (nextDist >= 100) {
         setFinished(true);
-        onWin(220, '👑 PRO IELTS 3D Poyga Chempioni!');
+        onWin(220, '👑 PRO Paraphrase Speed Lab Ustasi!');
       }
     } else {
       sound.playError();
       setSpeedKmh((s) => Math.max(80, s - 25));
-      setFeedback(`⚠️ Tormoz! ${q.explanation}`);
+      setFeedback(`✗ Distraktor! ${q.explanation}`);
     }
   };
 
   return (
     <div className="space-y-4">
-      <div className="relative h-40 rounded-3xl bg-gradient-to-b from-sky-900 via-slate-900 to-slate-950 border border-emerald-500/40 overflow-hidden p-4 flex flex-col justify-between text-white">
+      <div className="relative h-32 rounded-3xl bg-gradient-to-b from-slate-900 to-slate-950 border border-emerald-500/40 overflow-hidden p-5 flex flex-col justify-between text-white">
         <div className="flex justify-between items-center text-xs font-black z-10">
-          <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950">🚘 3D NITRO TRASSA</span>
-          <span className="font-mono text-amber-300 text-base">{speedKmh} km/soat</span>
-          <span className="font-mono">Marra: {distancePct}%</span>
+          <span className="px-2.5 py-1 rounded-full bg-emerald-500 text-slate-950">⚡ PARAPHRASE LAB</span>
+          <span className="font-mono text-amber-300 text-base">{speedKmh} WPM</span>
+          <span className="font-mono">Natija: {distancePct}%</span>
         </div>
-        {/* 3D Perspective Road */}
-        <div className="relative h-16 w-full flex items-center justify-center">
+        <div className="relative w-full">
           <div className="w-full h-3 rounded-full bg-slate-800 border border-slate-700 overflow-hidden">
             <div className="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style={{ width: `${distancePct}%` }} />
-          </div>
-          <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 text-3xl transition-all duration-300" style={{ left: `${Math.max(8, Math.min(92, distancePct))}%` }}>
-            🏎️
           </div>
         </div>
       </div>
@@ -1407,9 +1401,9 @@ function Pro3DRaceGame({ onWin }: { onWin: (xp: number, label: string) => void }
       {finished ? (
         <div className="p-6 rounded-3xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-3">
           <div className="text-4xl">🏆</div>
-          <h4 className="text-xl font-black text-emerald-600 dark:text-emerald-300">Marra #1! Siz 3D Nitro poygada g&apos;olib bo&apos;ldingiz (+220 XP)</h4>
+          <h4 className="text-xl font-black text-emerald-600 dark:text-emerald-300">100% Aniqlik! Siz Paraphrase Speed Lab modulini yakunladingiz (+220 XP)</h4>
           <button onClick={() => { setDistancePct(0); setSpeedKmh(120); setFinished(false); setPickedIdx(null); setFeedback(null); setQIdx((p) => p + 1); }} className="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-black text-xs cursor-pointer">
-            Yana poyga qilish
+            Yana mashq qilish
           </button>
         </div>
       ) : (

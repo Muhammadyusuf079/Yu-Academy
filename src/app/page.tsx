@@ -300,7 +300,7 @@ export default function HomePage() {
               { title: 'IELTS Reading', sub: 'Cambridge 17–20', emoji: '🎓', href: '/tests?exam=ielts_reading', accent: 'hover:border-emerald-500' },
               { title: 'IELTS Listening', sub: tx('Audio Tuzoqlar', 'Аудио-ловушки', 'Audio Traps'), emoji: '🎧', href: '/tests?exam=ielts_listening', accent: 'hover:border-teal-500' },
               { title: 'Desmos Studio', sub: tx('Retina Kalkulyator', 'График-калькулятор', 'Graphing Engine'), emoji: '🧮', onClick: () => setDesmosOpen(true), accent: 'hover:border-sky-500' },
-              { title: tx('17 IELTS O‘yin', '17 Игр IELTS', '17 IELTS Games'), sub: 'C1–C2 Arena', emoji: '🎮', href: '/ielts#ielts-games-hub', accent: 'hover:border-rose-500' },
+              { title: tx('17 IELTS Lab', '17 Модулей IELTS', '17 IELTS Labs'), sub: 'C1–C2 Academic', emoji: '🧪', href: '/ielts#ielts-games-hub', accent: 'hover:border-rose-500' },
             ].map((item) =>
               item.href ? (
                 <Link

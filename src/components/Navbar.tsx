@@ -394,8 +394,8 @@ export default function Navbar({
                   >
                     <Gamepad2 className="w-4 h-4 text-amber-500 shrink-0" />
                     <div>
-                      <span className="font-bold block">{tx("IELTS So'z O'yinlari", 'Словесные игры IELTS', 'IELTS Word Games')}</span>
-                      <span className="text-[10px] text-slate-400 block font-normal">Word Match &amp; Collocations arena</span>
+                      <span className="font-bold block">{tx("IELTS C1–C2 Akademik Lab", 'Академ-лаб IELTS C1–C2', 'IELTS C1–C2 Skill Labs')}</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">Lexis, TFNG &amp; Coherence arena</span>
                     </div>
                   </button>
 
