@@ -129,9 +129,9 @@ export default function HomePage() {
         'What features are available for teachers and students?'
       ),
       a: tx(
-        "O'quvchilar 5,000+ qiyin darajadagi test topshirib sertifikat va grant strategiyasini olishlari, ustozlar esa o'z hisoblariga kirib, 'Ustoz Test Studiyasi' orqali yangi SAT va IELTS testlarini qo'shishlari mumkin.",
-        'Ученики могут решать 5,000+ сложных тестов, получать сертификаты и расчёт грантов, а преподаватели — добавлять собственные тесты SAT и IELTS через «Студию тестов учителя».',
-        'Students can solve 5,000+ hard questions, earn verified certificates, and plan scholarships, while instructors can author custom SAT & IELTS exams via the Teacher Studio.'
+        "O'quvchilar 6,200+ alohida test topshirib sertifikat va grant strategiyasini olishlari, ustozlar esa o'z hisoblariga kirib, 'Ustoz Test Studiyasi' orqali yangi SAT, IELTS, CEFR va TOEFL testlarini qo'shishlari mumkin.",
+        'Ученики могут решать 6,200+ отдельных тестов, получать сертификаты и расчёт грантов, а преподаватели — добавлять собственные тесты через «Студию тестов учителя».',
+        'Students can solve 6,200+ separated mock tests, earn verified certificates, and plan scholarships, while instructors can author custom SAT & IELTS exams via Teacher Studio.'
       ),
     },
     {
@@ -221,7 +221,7 @@ export default function HomePage() {
             <p className="topqir-hero-subtitle">
               {t(
                 'hero_subtitle',
-                "Rasmiy College Board Bluebook va Cambridge standartlari, o'rnatilgan Desmos grafik kalkulyatori, 5,000+ yangi savollar bazasi, 200+ multfilm Shadowing studiyasi va xatolarni tahlil qiluvchi Yu AI murabbiyi."
+                "Rasmiy College Board Bluebook va Cambridge standartlari, o'rnatilgan Desmos grafik kalkulyatori, 6,200+ alohida testlar bazasi, 1,060+ Shadowing studiyasi va 50,500+ so'zlik lug'at."
               )}
             </p>
 

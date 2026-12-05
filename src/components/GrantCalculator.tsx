@@ -561,7 +561,7 @@ export default function GrantCalculator() {
                 </Link>
 
                 <p className="text-[11px] text-slate-400 text-center font-medium">
-                  🚀 {tx('5,250+ ta rasmiy Digital SAT va IELTS savollari orqali ballingizni oshiring', 'Повысьте балл с базой из 5,250+ тестов SAT и IELTS', 'Boost your scores across 5,250+ official SAT & IELTS tests')}
+                  🚀 {tx('6,200+ ta rasmiy Digital SAT, IELTS, CEFR va TOEFL testlari orqali ballingizni oshiring', 'Повысьте балл с базой из 6,200+ тестов SAT, IELTS, CEFR и TOEFL', 'Boost your scores across 6,200+ official SAT, IELTS, CEFR & TOEFL tests')}
                 </p>
               </div>
 

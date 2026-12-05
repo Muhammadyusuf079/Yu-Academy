@@ -2,11 +2,12 @@ import { Question } from '@/types';
 import { shuffleQuestionListChoices } from '@/lib/question-utils';
 import { ALL_SAT_QUESTIONS } from './sat-questions';
 import { ALL_IELTS_QUESTIONS } from './ielts-questions';
+import { CEFR_MULTILEVEL_POOL, TOEFL_IBT_POOL } from './cefr-toefl-pools';
 
-// Generates an expansive pool of 5,000+ realistic, highly challenging Hard Module 2 practice questions
+// Generates an expansive pool of 6,250+ realistic Hard Module 2, IELTS, CEFR & TOEFL practice questions
 export function generateExpanded5000Questions(): Question[] {
-  const basePool = [...ALL_SAT_QUESTIONS, ...ALL_IELTS_QUESTIONS];
-  const targetCount = 5020;
+  const basePool = [...ALL_SAT_QUESTIONS, ...ALL_IELTS_QUESTIONS, ...CEFR_MULTILEVEL_POOL, ...TOEFL_IBT_POOL];
+  const targetCount = 6250;
   const generated: Question[] = [...basePool];
 
   const mathDomains = [
@@ -271,12 +272,12 @@ export function generateExpanded5000Questions(): Question[] {
   return shuffleQuestionListChoices(generated);
 }
 
-// Global cached question bank (5,000+ items)
-let CACHED_5000_BANK: Question[] | null = null;
+// Global cached question bank (6,250+ items across SAT, IELTS, CEFR, TOEFL)
+let CACHED_6250_BANK: Question[] | null = null;
 
-export function getAll5000Questions(): Question[] {
-  if (!CACHED_5000_BANK) {
-    CACHED_5000_BANK = generateExpanded5000Questions();
+export function getAll6250Questions(): Question[] {
+  if (!CACHED_6250_BANK) {
+    CACHED_6250_BANK = generateExpanded5000Questions();
   }
 
   // Check if teacher created custom tests exist in localStorage
@@ -286,12 +287,13 @@ export function getAll5000Questions(): Question[] {
       if (teacherTestsRaw) {
         const teacherTests: Question[] = JSON.parse(teacherTestsRaw);
         if (Array.isArray(teacherTests) && teacherTests.length > 0) {
-          // Merge teacher tests at the very beginning of the pool
-          return [...teacherTests, ...CACHED_5000_BANK];
+          return [...teacherTests, ...CACHED_6250_BANK];
         }
       }
     } catch {}
   }
 
-  return CACHED_5000_BANK;
+  return CACHED_6250_BANK;
 }
+
+export const getAll5000Questions = getAll6250Questions;

@@ -11,6 +11,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        slate: {
+          750: '#273549',
+          850: '#162032',
+        },
         brand: {
           cyan: '#00E5FF',
           sky: '#38BDF8',

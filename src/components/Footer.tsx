@@ -76,8 +76,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/questions" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
-                  {tx('5,000+ Savollar Bazasi', 'База из 5,000+ вопросов', '5,000+ Question Bank')}
+                <Link href="/tests?catalog=1" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+                  {tx('6,200+ Testlar Kutubxonasi', 'Библиотека 6,200+ тестов', '6,200+ Mock Tests Library')}
                 </Link>
               </li>
               <li>

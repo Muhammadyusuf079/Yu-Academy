@@ -492,6 +492,19 @@ export default function Navbar({
               </span>
             </button>
 
+            {/* Direct 1-click Dark / Light Mode Toggle */}
+            <button
+              onClick={() => {
+                sound.playClick();
+                toggleTheme();
+              }}
+              title={theme === 'dark' ? tx("Kunduzgi rejimga o'tish", 'Переключить на светлую тему', 'Switch to Light Mode') : tx("Tungi rejimga o'tish", 'Переключить на тёмную тему', 'Switch to Dark Mode')}
+              className="capsule-circle-btn w-8 h-8 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0"
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-500" />}
+            </button>
+
             {/* 🌐 Language Switcher Dropdown Window (O'zbek, Rus, Ingliz) */}
             <div className="relative shrink-0" ref={langDropdownRef}>
               <button

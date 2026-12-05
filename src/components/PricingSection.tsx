@@ -182,7 +182,7 @@ export default function PricingSection() {
       priceClass: 'text-amber-600 dark:text-amber-400',
       xpPrice: 25000,
       features: [
-        { text: tx('CHEKSIZ (6,200+) barcha SAT, IELTS, CEFR & TOEFL testlari', 'БЕЗЛИМИТ (6,200+) все тесты SAT, IELTS, CEFR и TOEFL', 'UNLIMITED (6,200+) SAT, IELTS, CEFR & TOEFL tests'), ok: true },
+        { text: tx('CHEKSIZ (6,200+ alohida test & 6,250+ savol)', 'БЕЗЛИМИТ (6,200+ тестов и 6,250+ вопросов)', 'UNLIMITED (6,200+ mock tests & 6,250+ questions)'), ok: true },
         { text: tx('CHEKSIZ (1,060+) Shadowing Studio & 0ms Neyron Ovozlar', 'БЕЗЛИМИТ (1,060+) Shadowing и 0мс нейронные голоса', 'UNLIMITED (1,060+) Shadowing Studio & 0ms Neural Voices'), ok: true },
         { text: tx("TO'LIQ 50,500+ so'zlik Lug'at & Flashcard ekotizimi", 'ПОЛНЫЙ словарь 50,500+ слов по всем сертификатам', 'FULL 50,500+ Dictionary across every certificate'), ok: true },
         { text: tx("Saytdagi BARCHA 17 o'yinlar, AI Speaking & Writing tahlili", 'ВСЕ 17 игр, AI Speaking и разбор Writing', 'ALL 17 Arena games, AI Speaking & Writing audit'), ok: true },
@@ -215,7 +215,7 @@ export default function PricingSection() {
         { text: tx("15 nafargacha o'quvchi va 2 ta guruh boshqaruvi", 'До 15 учеников и управление 2 группами', 'Up to 15 students & 2 cohorts'), ok: true },
         { text: tx('Ustoz Test Studiyasida mualliflik SAT/IELTS testlari tuzish', 'Создание авторских тестов SAT/IELTS', 'Author custom SAT & IELTS tests in Teacher Studio'), ok: true },
         { text: tx("Har bir o'quvchining xatolar statistikasi", 'Статистика ошибок по каждому ученику', 'Per-student mistake diagnostics'), ok: true },
-        { text: tx("5,000+ bankdan uyga vazifa to'plami yaratish", 'Генерация домашних заданий из базы 5,000+', 'Assign homework from the 5,000+ question bank'), ok: true },
+        { text: tx("6,200+ testlar bazasidan uyga vazifa to'plami yaratish", 'Генерация домашних заданий из базы 6,200+', 'Assign homework from the 6,200+ test bank'), ok: true },
         { text: tx('White-Label brending va markaz logotipi', 'Брендинг White-Label и логотип центра', 'White-label school branding'), ok: false },
       ],
     },

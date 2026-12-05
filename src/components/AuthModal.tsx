@@ -434,7 +434,7 @@ export default function AuthModal({
                   <span className="text-2xl sm:text-3xl font-black text-cyan-600 dark:text-cyan-400 font-mono">
                     {totalTests} ta
                   </span>
-                  <span className="text-[10px] text-slate-500 block mt-0.5">Jami 5,250+ to&apos;plamdan</span>
+                  <span className="text-[10px] text-slate-500 block mt-0.5">Jami 6,200+ testdan</span>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center shadow-sm hover:border-emerald-500/50 transition-all">
@@ -530,7 +530,7 @@ export default function AuthModal({
                           Siz hali imtihon topshirmagansiz
                         </h5>
                         <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
-                          5,250+ ta Digital SAT va IELTS rasmiy Bluebook simulator testlarimizdan birini tanlang va natijangizni shu yerda tahlil qiling.
+                          6,200+ ta Digital SAT, IELTS, CEFR va TOEFL rasmiy simulator testlarimizdan birini tanlang va natijangizni shu yerda tahlil qiling.
                         </p>
                         <Link
                           href="/tests"
@@ -723,7 +723,7 @@ export default function AuthModal({
                       <span className="font-bold text-sm">🎓 O&apos;quvchi (Student)</span>
                     </div>
                     <span className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
-                      5,250+ test topshirish, real-vaqtda AI Speaking va AQSH grantlarini yutish
+                      6,200+ test topshirish, real-vaqtda AI Speaking va AQSH grantlarini yutish
                     </span>
                   </button>
 

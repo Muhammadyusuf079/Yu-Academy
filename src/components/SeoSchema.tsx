@@ -98,7 +98,7 @@ export default function SeoSchema() {
             'name': 'Platformadan foydalanish bepulmi?',
             'acceptedAnswer': {
               '@type': 'Answer',
-              'text': 'Ha, asosiy mock imtihonlar, 1,850+ savollar bazasi, Desmos kalkulyatori va 5,000+ lug\'at barcha o\'quvchilar uchun bepul ochiq.',
+              'text': 'Ha, boshlang‘ich mock imtihonlar, 6,200+ testlar ekotizimi, Desmos kalkulyatori va 50,500+ lug\'at mavjud.',
             },
           },
         ],

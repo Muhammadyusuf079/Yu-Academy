@@ -11164,8 +11164,6 @@ button:active {
   }
 }
 
-
-
 /* ================= 2026 EKSKLYUZIV AVZALLIKLAR MODALLARI ================= */
 .grant-modal-overlay,
 .verifier-modal-overlay,
@@ -12953,5 +12951,122 @@ button:active {
     font-size: 12px !important;
   }
 }
+
+/* ========================================================
+   UNIFIED HTML.DARK / HTML.LIGHT MODE OVERRIDES
+   Cleanly matches ThemeProvider (.dark / .light on <html>)
+   without clobbering Tailwind color utilities.
+   ======================================================== */
+html.dark {
+  --bg-canvas: #020617;
+  --bg-card: #0F172A;
+  --bg-card-subtle: #162032;
+  --bg-card-hover: #1E293B;
+  --slate-900: #F8FAFC;
+  --slate-800: #F1F5F9;
+  --slate-700: #E2E8F0;
+  --slate-600: #CBD5E1;
+  --slate-500: #94A3B8;
+  --border: #1E293B;
+  color-scheme: dark;
+}
+
+html.light {
+  --bg-canvas: #F8FAFC;
+  --bg-card: #FFFFFF;
+  --bg-card-subtle: #F0F9FF;
+  --bg-card-hover: #E0F2FE;
+  --slate-900: #0F172A;
+  --slate-800: #1E293B;
+  --slate-700: #334155;
+  --slate-600: #475569;
+  --slate-500: #64748B;
+  --border: #E2E8F0;
+  color-scheme: light;
+}
+
+html.dark .header-capsule-container {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(51, 65, 85, 0.85);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+html.dark .capsule-brand-name {
+  color: #F8FAFC;
+}
+
+html.dark .capsule-brand-name .brand-badge {
+  background: rgba(14, 165, 233, 0.16);
+  color: #38BDF8;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+html.dark .capsule-nav-item {
+  color: #CBD5E1;
+}
+
+html.dark .capsule-nav-item:hover {
+  color: #F8FAFC;
+  background: rgba(51, 65, 85, 0.55);
+}
+
+html.dark .capsule-nav-item.active {
+  color: #38BDF8;
+  background: rgba(56, 189, 248, 0.14);
+}
+
+html.dark .capsule-circle-btn,
+html.dark .capsule-flag-pill,
+html.dark .capsule-btn-outline,
+html.dark .header-user-pill-btn {
+  background: #1E293B;
+  border-color: #334155;
+  color: #E2E8F0;
+}
+
+html.dark .capsule-circle-btn:hover,
+html.dark .capsule-btn-outline:hover {
+  background: #334155;
+  border-color: #475569;
+}
+
+html.dark .topqir-section-heading h3,
+html.dark .workflow-step-item h4,
+html.dark .audience-card-header h4 {
+  color: #F8FAFC;
+}
+
+html.dark .topqir-section-heading p,
+html.dark .workflow-step-item p,
+html.dark .audience-desc-text {
+  color: #94A3B8;
+}
+
+html.dark .workflow-connector-line {
+  border-top-color: #334155;
+}
+
+html.dark .audience-card {
+  background: #0F172A;
+  border-color: #1E293B;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+}
+
+html.dark .audience-features-list li {
+  color: #CBD5E1;
+}
+
+html.dark .btn-audience-action {
+  background: #1E293B;
+  color: #F8FAFC;
+  border-color: #334155;
+}
+
+html.dark .btn-audience-action:hover {
+  background: #0284C7;
+  border-color: #38BDF8;
+  color: #FFFFFF;
+}
+
 
 

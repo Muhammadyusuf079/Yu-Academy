@@ -121,9 +121,13 @@ export default function RootLayout({
                 if (savedTheme === 'light') {
                   document.documentElement.classList.remove('dark');
                   document.documentElement.classList.add('light');
+                  document.documentElement.dataset.theme = 'light';
+                  document.documentElement.style.colorScheme = 'light';
                 } else {
                   document.documentElement.classList.add('dark');
                   document.documentElement.classList.remove('light');
+                  document.documentElement.dataset.theme = 'dark';
+                  document.documentElement.style.colorScheme = 'dark';
                 }
               } catch (_) {}
             `,

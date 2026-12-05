@@ -38,7 +38,7 @@ export default function QuestionsPage() {
   const { tx } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [examFilter, setExamFilter] = useState<'all' | 'SAT' | 'IELTS'>('all');
+  const [examFilter, setExamFilter] = useState<'all' | 'SAT' | 'IELTS' | 'CEFR' | 'TOEFL'>('all');
   const [difficultyFilter, setDifficultyFilter] = useState<string>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(30);
@@ -186,10 +186,10 @@ export default function QuestionsPage() {
         {/* Page Header */}
         <div className="mb-8 text-center max-w-3xl mx-auto">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-500/20 mb-3">
-            <BookOpen className="w-4 h-4" /> {tx('5,000+ Rasmiy Savollar Ekotizimi', 'Экосистема из 5,000+ вопросов', '5,000+ Official Questions Ecosystem')}
+            <BookOpen className="w-4 h-4" /> {tx('6,250+ Rasmiy Savollar & 6,200+ Testlar', 'Экосистема из 6,250+ вопросов и 6,200+ тестов', '6,250+ Official Questions & 6,200+ Tests')}
           </span>
           <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
-            {tx('5,000+ Digital SAT & IELTS Savollar Banki', 'Банк из 5,000+ вопросов Digital SAT и IELTS', '5,000+ Digital SAT & IELTS Question Bank')}
+            {tx('6,250+ SAT, IELTS, CEFR & TOEFL Savollar Banki', 'Банк из 6,250+ вопросов SAT, IELTS, CEFR и TOEFL', '6,250+ SAT, IELTS, CEFR & TOEFL Question Bank')}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-sm mt-3">
             {tx(
@@ -299,7 +299,7 @@ export default function QuestionsPage() {
             {/* Exam Filter */}
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-slate-500 font-bold mr-1">{tx('Imtihon:', 'Экзамен:', 'Exam:')}</span>
-              {(['all', 'SAT', 'IELTS'] as const).map((type) => (
+              {(['all', 'SAT', 'IELTS', 'CEFR', 'TOEFL'] as const).map((type) => (
                 <button
                   key={type}
                   onClick={() => { sound.playClick(); setExamFilter(type); setVisibleCount(30); }}
@@ -333,7 +333,7 @@ export default function QuestionsPage() {
 
             {/* Quick Count */}
             <div className="text-slate-500 dark:text-slate-400 font-mono">
-              {tx('Tanlangan:', 'Найдено:', 'Selected:')} <b className="text-cyan-600 dark:text-cyan-400">{filtered.length}</b> ({tx('jami 5,000+', 'всего 5,000+', '5,000+ total')})
+              {tx('Tanlangan:', 'Найдено:', 'Selected:')} <b className="text-cyan-600 dark:text-cyan-400">{filtered.length}</b> ({tx('jami 6,250+', 'всего 6,250+', '6,250+ total')})
             </div>
           </div>
         </div>
