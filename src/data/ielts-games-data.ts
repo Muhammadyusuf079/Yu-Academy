@@ -27,7 +27,10 @@ export interface IeltsGameMeta {
     | 'marathon'
     | 'turbo_race'
     | 'gravity'
-    | 'crossword';
+    | 'crossword'
+    | 'collocations'
+    | 'hedging_audit'
+    | 'data_trends';
 }
 
 export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
@@ -273,6 +276,51 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     gradient: 'from-violet-900 to-slate-950',
     bgCss: 'linear-gradient(135deg, #4C1D95 0%, #0F172A 100%)',
     mechanic: 'crossword',
+  },
+  {
+    id: 'collocations',
+    title: 'Academic Collocations Lab',
+    subtitle: 'Band 9.0 rasmiy fe’l + ot birikmalari aniqligi',
+    howToPlay:
+      "PRO Collocations Lab: 60 soniya ichida Cambridge Writing & Speaking uchun eng tabiiy akademik so'z birikmalarini tanlang va seriyani saqlang.",
+    isPro: true,
+    badge: 'PRO',
+    leftBadge: 'LEXIS PRO',
+    emoji: '📘',
+    accentEmoji: '✨',
+    gradient: 'from-sky-900 to-slate-950',
+    bgCss: 'linear-gradient(135deg, #0369A1 0%, #0F172A 100%)',
+    mechanic: 'collocations',
+  },
+  {
+    id: 'hedging_audit',
+    title: 'Hedging & Academic Tone',
+    subtitle: 'Writing Task 2 ehtiyotkor uslub va modal tahlil',
+    howToPlay:
+      "PRO Tone Calibrator: Qaysi akademik gap keskin umumlashtirishdan holi va haqiqiy Band 9 ehtiyotkor ilmiy ohang (hedging) da yozilganini toping.",
+    isPro: true,
+    badge: 'PRO',
+    leftBadge: 'TONE C2',
+    emoji: '🏛️',
+    accentEmoji: '⚖️',
+    gradient: 'from-indigo-900 to-slate-950',
+    bgCss: 'linear-gradient(135deg, #3730A3 0%, #0F172A 100%)',
+    mechanic: 'hedging_audit',
+  },
+  {
+    id: 'data_trends',
+    title: 'Task 1 Data & Trend Lab',
+    subtitle: 'Grafik, foiz va o‘sish dinamikasi bo‘yicha aniq tasvir',
+    howToPlay:
+      "PRO Task 1 Data Lab: Academic Writing Task 1 jadval va diagrammalarini tasvirlashda Band 8.5–9.0 darajasidagi aniq miqdoriy iboralarni tanlang.",
+    isPro: true,
+    badge: 'PRO',
+    leftBadge: 'TASK 1 DATA',
+    emoji: '📈',
+    accentEmoji: '🎯',
+    gradient: 'from-teal-900 to-slate-950',
+    bgCss: 'linear-gradient(135deg, #0F766E 0%, #0F172A 100%)',
+    mechanic: 'data_trends',
   },
 ];
 

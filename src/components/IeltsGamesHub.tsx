@@ -53,13 +53,13 @@ export default function IeltsGamesHub() {
               <span>{tx('IELTS Band 8.5–9.0 Akademik Laboratoriyalar (C1–C2)', 'Академические тренажёры IELTS Band 8.5–9.0', 'IELTS Band 8.5–9.0 Academic Skill Labs')}</span>
             </div>
             <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
-              {tx('17 ta Interaktiv IELTS & C2 Trenajyorlar', '17 Интерактивных тренажёров IELTS & C2', '17 Interactive IELTS & C2 Skill Labs')}
+              {tx('20 ta Interaktiv IELTS & C2 Trenajyorlar', '20 Интерактивных тренажёров IELTS & C2', '20 Interactive IELTS & C2 Skill Labs')}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
               {tx(
-                `Cambridge darajasidagi leksika, TFNG, inversiya va Band 9 coherence modullari. Joriy tarifingizda ${quota.fullAccess ? 17 : Math.min(17, quota.maxGames)}/17 ta modul ochiq.`,
-                `Академическая лексика, TFNG, инверсия и логика Band 9. На вашем тарифе доступно ${quota.fullAccess ? 17 : Math.min(17, quota.maxGames)}/17 модулей.`,
-                `Cambridge-grade vocabulary, TFNG, grammar inversion, and Band 9 coherence labs. ${quota.fullAccess ? 17 : Math.min(17, quota.maxGames)}/17 labs unlocked on your current plan.`
+                `Cambridge darajasidagi leksika, TFNG, inversiya va Band 9 coherence modullari. Joriy tarifingizda ${quota.fullAccess ? 20 : Math.min(20, quota.maxGames)}/20 ta modul ochiq.`,
+                `Академическая лексика, TFNG, инверсия и логика Band 9. На вашем тарифе доступно ${quota.fullAccess ? 20 : Math.min(20, quota.maxGames)}/20 модулей.`,
+                `Cambridge-grade vocabulary, TFNG, grammar inversion, and Band 9 coherence labs. ${quota.fullAccess ? 20 : Math.min(20, quota.maxGames)}/20 labs unlocked on your current plan.`
               )}
             </p>
           </div>
@@ -75,7 +75,7 @@ export default function IeltsGamesHub() {
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                {tx('Barchasi (17)', 'Все (17)', 'All (17)')}
+                {tx('Barchasi (20)', 'Все (20)', 'All (20)')}
               </button>
               <button
                 type="button"
@@ -98,7 +98,7 @@ export default function IeltsGamesHub() {
                 }`}
               >
                 <Crown className="w-3.5 h-3.5" />
-                <span>PRO (5)</span>
+                <span>PRO (8)</span>
               </button>
             </div>
 
@@ -109,8 +109,8 @@ export default function IeltsGamesHub() {
           </div>
         </div>
 
-        {/* Sleek Executive Academic Labs Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        {/* Sleek Executive Academic Labs Grid (20/12/8 divide cleanly into 2 & 4 cols with 0 trailing blanks) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {filteredGames.map((game) => {
             const isLocked = isGameLockedByPlan(game);
 

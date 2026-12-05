@@ -146,9 +146,9 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
                 {activeGame
                   ? activeGame.subtitle
                   : tx(
-                      '17 ta Cambridge C1–C2 interaktiv trenajyor — boshlashdan oldin yo‘riqnoma beriladi',
-                      '17 интерактивных модулей C1–C2 — перед началом даётся точная инструкция',
-                      '17 C1–C2 interactive skill labs — clear briefing provided before each drill'
+                      '20 ta Cambridge C1–C2 interaktiv trenajyor — boshlashdan oldin yo‘riqnoma beriladi',
+                      '20 интерактивных модулей C1–C2 — перед началом даётся точная инструкция',
+                      '20 C1–C2 interactive skill labs — clear briefing provided before each drill'
                     )}
               </p>
             </div>
@@ -179,7 +179,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {!activeGame ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
               {IELTS_GAMES_CATALOG.map((g) => {
                 const locked = isGameLocked(g);
                 return (
@@ -327,7 +327,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
         <div className="px-6 py-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400 flex items-center justify-between shrink-0">
           <span>⚡ Akademik trenajyorlarda to&apos;plangan XP umumiy profilingizga qo&apos;shiladi.</span>
           <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">
-            {quota.fullAccess ? '👑 VIP Barcha 17 Modul Ochiq' : `${Math.min(17, quota.maxGames)} / 17 Modul Ochiq`}
+            {quota.fullAccess ? '👑 VIP Barcha 20 Modul Ochiq' : `${Math.min(20, quota.maxGames)} / 20 Modul Ochiq`}
           </span>
         </div>
       </div>
@@ -355,6 +355,7 @@ function GameArenaRouter({
     case 'anagram':
       return <AnagramGame onWin={onWin} />;
     case 'which_stronger':
+    case 'hedging_audit':
       return <WhichStrongerGame onWin={onWin} />;
     case 'mystery_box':
       return <MysteryBoxGame onWin={onWin} />;
@@ -377,6 +378,8 @@ function GameArenaRouter({
     case 'race':
     case 'flash_card':
     case 'marathon':
+    case 'collocations':
+    case 'data_trends':
     default:
       return <TrackBlitzGame game={game} onWin={onWin} />;
   }

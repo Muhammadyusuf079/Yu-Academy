@@ -566,23 +566,6 @@ export default function Navbar({
                       );
                     })}
                   </div>
-
-                  {/* Mavzu (Kun / Tun) tugmasi */}
-                  <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800">
-                    <button
-                      onClick={() => {
-                        sound.playClick();
-                        toggleTheme();
-                      }}
-                      className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
-                    >
-                      <span className="flex items-center gap-2">
-                        {theme === 'dark' ? <Moon className="w-3.5 h-3.5 text-indigo-400" /> : <Sun className="w-3.5 h-3.5 text-amber-500" />}
-                        <span>{theme === 'dark' ? t('theme_dark', '🌙 Tun') : t('theme_light', '☀️ Kun')}</span>
-                      </span>
-                      <span className="text-[10px] text-sky-600 dark:text-sky-400 font-bold">{tx('Mavzu', 'Тема', 'Theme')}</span>
-                    </button>
-                  </div>
                 </div>
               )}
             </div>

@@ -300,7 +300,7 @@ export default function HomePage() {
               { title: 'IELTS Reading', sub: 'Cambridge 17–20', emoji: '🎓', href: '/tests?exam=ielts_reading', accent: 'hover:border-emerald-500' },
               { title: 'IELTS Listening', sub: tx('Audio Tuzoqlar', 'Аудио-ловушки', 'Audio Traps'), emoji: '🎧', href: '/tests?exam=ielts_listening', accent: 'hover:border-teal-500' },
               { title: 'Desmos Studio', sub: tx('Retina Kalkulyator', 'График-калькулятор', 'Graphing Engine'), emoji: '🧮', onClick: () => setDesmosOpen(true), accent: 'hover:border-sky-500' },
-              { title: tx('17 IELTS Lab', '17 Модулей IELTS', '17 IELTS Labs'), sub: 'C1–C2 Academic', emoji: '🧪', href: '/ielts#ielts-games-hub', accent: 'hover:border-rose-500' },
+              { title: tx('20 IELTS Lab', '20 Модулей IELTS', '20 IELTS Labs'), sub: 'C1–C2 Academic', emoji: '🧪', href: '/ielts#ielts-games-hub', accent: 'hover:border-rose-500' },
             ].map((item) =>
               item.href ? (
                 <Link
@@ -475,9 +475,9 @@ export default function HomePage() {
                 </h2>
                 <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed mb-6">
                   {tx(
-                    "SAT dan to'liq alohida IELTS ekotizimi: Listening audio simulyatsiyasi, Cambridge 19–20 Reading, Writing Task 1/2, AI Speaking hamda 17 ta qiyin C1–C2 o'yinlari.",
-                    'Полностью отдельная экосистема IELTS: аудиосимуляция Listening, тексты Cambridge 19–20 Reading, Writing Task 1/2, AI Speaking и 17 игр уровня C1–C2.',
-                    'Dedicated IELTS ecosystem: Listening audio simulations, Cambridge 19–20 Reading passages, Writing Task 1/2, AI Speaking, and 17 C1–C2 games.'
+                    "SAT dan to'liq alohida IELTS ekotizimi: Listening audio simulyatsiyasi, Cambridge 19–20 Reading, Writing Task 1/2, AI Speaking hamda 20 ta C1–C2 Akademik Lab modullari.",
+                    'Полностью отдельная экосистема IELTS: аудиосимуляция Listening, тексты Cambridge 19–20 Reading, Writing Task 1/2, AI Speaking и 20 модулей C1–C2 Академ-лаб.',
+                    'Dedicated IELTS ecosystem: Listening audio simulations, Cambridge 19–20 Reading passages, Writing Task 1/2, AI Speaking, and 20 C1–C2 Academic Labs.'
                   )}
                 </p>
               </div>
