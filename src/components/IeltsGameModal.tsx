@@ -94,10 +94,10 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
 
   const handleUnlockWithXP = () => {
     sound.playClick();
-    const ok = claimPlanWithXP('pro', 20000);
+    const ok = claimPlanWithXP('pro', 35000);
     if (!ok) {
       setXpError(
-        `Yetarli XP mavjud emas. PRO tarifini ochish uchun 20,000 XP kerak (Sizda: ${xp.toLocaleString()} XP). Testlarni ≤ 3 xato bilan ishlab +350 XP yuting yoki pastdagi tugma orqali Pro Master sotib oling!`
+        `Yetarli XP mavjud emas. PRO tarifini ochish uchun 35,000 XP kerak (Sizda: ${xp.toLocaleString()} XP). Testlarni ≤ 3 xato bilan ishlab +350 XP yuting yoki pastdagi tugma orqali Pro Master sotib oling!`
       );
     } else {
       setXpError(null);
@@ -264,7 +264,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
                   className="flex-1 py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Zap className="w-4 h-4 text-amber-400" />
-                  <span>20,000 XP bilan Ochish</span>
+                  <span>35,000 XP bilan Ochish</span>
                 </button>
               </div>
             </div>

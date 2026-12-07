@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getTelemetryState, saveTelemetryState, appendAuditLog } from '@/lib/platform-telemetry';
+import {
+  getTelemetryStateAsync,
+  saveTelemetryStateAsync,
+  appendAuditLog,
+} from '@/lib/platform-telemetry';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,11 +23,68 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const stats = getTelemetryState();
+    const stats = await getTelemetryStateAsync();
+    let mutated = false;
+
+    // Atomically merge any browser-side registered users sent with the Admin request
+    if (Array.isArray(body?.syncUsers) && body.syncUsers.length > 0) {
+      for (const item of body.syncUsers) {
+        const email = String(item?.email || '').trim().toLowerCase();
+        if (!email) continue;
+        const exists = stats.recentUsers.some((u) => u.email.toLowerCase() === email);
+        if (!exists) {
+          const validPlan = ['free', 'plus', 'pro', 'premium'].includes(item?.plan)
+            ? item.plan
+            : 'free';
+          stats.recentUsers.unshift({
+            id: String(item?.id || `u-${Date.now()}`),
+            name: String(item?.name || email.split('@')[0]).trim(),
+            email,
+            role: item?.role === 'teacher' ? 'teacher' : 'student',
+            plan: validPlan,
+            targetExam: String(item?.targetExam || 'BOTH'),
+            xp: Number(item?.xp) || 250,
+            joinedAt: String(item?.joinedDate || item?.joinedAt || new Date().toLocaleDateString('uz-UZ')),
+          });
+          mutated = true;
+        }
+      }
+      if (mutated) {
+        stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
+        stats.activeTeachers = stats.recentUsers.filter((u) => u.role === 'teacher').length;
+      }
+    }
+
     const action = String(body?.action || 'verify');
     let actionMessage: string | null = null;
 
-    if (action === 'update_user') {
+    if (action === 'add_user') {
+      const email = String(body?.email || '').trim().toLowerCase();
+      const name = String(body?.name || '').trim();
+      if (email && name) {
+        const exists = stats.recentUsers.some((u) => u.email.toLowerCase() === email);
+        if (!exists) {
+          const validPlan = ['free', 'plus', 'pro', 'premium'].includes(body?.plan) ? body.plan : 'free';
+          stats.recentUsers.unshift({
+            id: `adm-u-${Date.now()}`,
+            name,
+            email,
+            role: body?.role === 'teacher' ? 'teacher' : 'student',
+            plan: validPlan,
+            targetExam: String(body?.targetExam || 'BOTH'),
+            xp: Math.max(0, Number(body?.xp) || 250),
+            joinedAt: new Date().toLocaleDateString('uz-UZ'),
+          });
+          stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
+          stats.activeTeachers = stats.recentUsers.filter((u) => u.role === 'teacher').length;
+          appendAuditLog(stats, 'USER_ADD', `${name} <${email}> (${validPlan})`);
+          mutated = true;
+          actionMessage = `Foydalanuvchi qo'shildi: ${name}`;
+        } else {
+          actionMessage = `Bu email (${email}) allaqachon ro'yxatda bor.`;
+        }
+      }
+    } else if (action === 'update_user') {
       const targetEmail = String(body?.email || '').trim().toLowerCase();
       const idx = stats.recentUsers.findIndex((u) => u.email.toLowerCase() === targetEmail);
       if (idx !== -1) {
@@ -43,12 +104,12 @@ export async function POST(request: NextRequest) {
         }
         if (typeof body.isBlocked === 'boolean') {
           user.isBlocked = body.isBlocked;
-          changes.push(body.isBlocked ? 'blocked' : 'unblocked');
+          changes.push(body.isBlocked ? 'blocked' : 'active');
         }
         stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
         stats.activeTeachers = stats.recentUsers.filter((u) => u.role === 'teacher').length;
         appendAuditLog(stats, 'USER_UPDATE', `${targetEmail} (${changes.join(', ')})`);
-        saveTelemetryState(stats);
+        mutated = true;
         actionMessage = `Foydalanuvchi yangilandi: ${targetEmail}`;
       }
     } else if (action === 'delete_user') {
@@ -59,7 +120,7 @@ export async function POST(request: NextRequest) {
         stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
         stats.activeTeachers = stats.recentUsers.filter((u) => u.role === 'teacher').length;
         appendAuditLog(stats, 'USER_DELETE', targetEmail);
-        saveTelemetryState(stats);
+        mutated = true;
         actionMessage = `Foydalanuvchi ro'yxatdan o'chirildi: ${targetEmail}`;
       }
     } else if (action === 'add_package') {
@@ -76,7 +137,7 @@ export async function POST(request: NextRequest) {
           createdAt: new Date().toISOString().slice(0, 10),
         });
         appendAuditLog(stats, 'PKG_ADD', `${name} (${category}, ${questionsCount} Q)`);
-        saveTelemetryState(stats);
+        mutated = true;
         actionMessage = `Yangi paket saqlandi: ${name}`;
       }
     } else if (action === 'toggle_package') {
@@ -85,7 +146,7 @@ export async function POST(request: NextRequest) {
       if (pkg) {
         pkg.status = pkg.status === 'Active' ? 'Paused' : 'Active';
         appendAuditLog(stats, 'PKG_TOGGLE', `${pkg.name} -> ${pkg.status}`);
-        saveTelemetryState(stats);
+        mutated = true;
         actionMessage = `${pkg.name}: ${pkg.status}`;
       }
     } else if (action === 'delete_package') {
@@ -94,14 +155,19 @@ export async function POST(request: NextRequest) {
       if (target) {
         stats.customPackages = stats.customPackages.filter((p) => p.id !== pkgId);
         appendAuditLog(stats, 'PKG_DELETE', target.name);
-        saveTelemetryState(stats);
+        mutated = true;
         actionMessage = `Paket o'chirildi: ${target.name}`;
       }
     } else if (action === 'set_banner') {
       stats.platformBanner = String(body?.banner || '').trim();
       appendAuditLog(stats, 'BANNER_SET', stats.platformBanner || 'Cleared');
-      saveTelemetryState(stats);
-      actionMessage = stats.platformBanner ? "Platforma e'loni saqlandi!" : "E'lon tozalandi.";
+      mutated = true;
+      actionMessage = stats.platformBanner ? "Sayt e'loni saqlandi!" : "Sayt e'loni o'chirildi.";
+    }
+
+    if (mutated) {
+      stats.lastUpdated = new Date().toISOString();
+      await saveTelemetryStateAsync(stats);
     }
 
     const rawQuery = String(body?.query || '').trim().toLowerCase();

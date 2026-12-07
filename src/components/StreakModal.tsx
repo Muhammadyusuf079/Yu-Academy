@@ -285,17 +285,17 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
               </div>
               <div>
                 <span className="text-xs font-bold text-sky-300 block">Pro {tx('Tarifi', 'Тариф', 'Plan')}</span>
-                <span className="text-lg font-black text-white font-mono my-1 block">20,000 XP</span>
+                <span className="text-lg font-black text-white font-mono my-1 block">35,000 XP</span>
                 <p className="text-[11px] text-slate-400 mb-3">
                   {tx("4,000 ta test • 700 ta Shadowing • 40,000 ta so'z", '4,000 тестов • 700 Shadowing • 40,000 слов', '4,000 tests • 700 Shadowing • 40,000 words')}
                 </p>
               </div>
               <button
-                onClick={() => handleClaim('pro', 20000)}
-                disabled={xp < 20000 || activePlan === 'pro'}
+                onClick={() => handleClaim('pro', 35000)}
+                disabled={xp < 35000 || activePlan === 'pro'}
                 className="w-full py-2 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 hover:bg-sky-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
-                {activePlan === 'pro' ? tx('Faol', 'Активен', 'Active') : tx('20,000 XP ga Olish', 'Взять за 20,000 XP', 'Unlock 20,000 XP')}
+                {activePlan === 'pro' ? tx('Faol', 'Активен', 'Active') : tx('35,000 XP ga Olish', 'Взять за 35,000 XP', 'Unlock 35,000 XP')}
               </button>
             </div>
 
@@ -303,17 +303,17 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
             <div className="p-4 rounded-xl bg-slate-800/80 border border-amber-500/40 flex flex-col justify-between">
               <div>
                 <span className="text-xs font-bold text-amber-400 block">Premium VIP</span>
-                <span className="text-lg font-black text-white font-mono my-1 block">25,000 XP</span>
+                <span className="text-lg font-black text-white font-mono my-1 block">45,000 XP</span>
                 <p className="text-[11px] text-slate-400 mb-3">
                   {tx('CHEKSIZ (6,200+ test, 1,060+ Shadowing, 50k+ lug‘at, Full)', 'БЕЗЛИМИТ: 6,200+ тестов, 1,060+ Shadowing, 50k+ слов', 'UNLIMITED 6,200+ tests, 1,060+ Shadowing, 50k+ words')}
                 </p>
               </div>
               <button
-                onClick={() => handleClaim('premium', 25000)}
-                disabled={xp < 25000 || activePlan === 'premium'}
+                onClick={() => handleClaim('premium', 45000)}
+                disabled={xp < 45000 || activePlan === 'premium'}
                 className="w-full py-2 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
-                {activePlan === 'premium' ? tx('Faol', 'Активен', 'Active') : tx('25,000 XP ga Olish', 'Взять за 25,000 XP', 'Unlock 25,000 XP')}
+                {activePlan === 'premium' ? tx('Faol', 'Активен', 'Active') : tx('45,000 XP ga Olish', 'Взять за 45,000 XP', 'Unlock 45,000 XP')}
               </button>
             </div>
           </div>

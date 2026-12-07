@@ -21,6 +21,10 @@ import {
   PlayCircle,
   ShieldCheck,
   Sparkles,
+  UserPlus,
+  Ban,
+  Megaphone,
+  FileJson,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import confetti from 'canvas-confetti';
@@ -53,7 +57,42 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [newPkgName, setNewPkgName] = useState('');
   const [newPkgCategory, setNewPkgCategory] = useState('SAT Math Extreme');
   const [newPkgCount, setNewPkgCount] = useState(44);
+  const [bannerText, setBannerText] = useState('');
+  const [showAddUserForm, setShowAddUserForm] = useState(false);
+  const [newUserName, setNewUserName] = useState('');
+  const [newUserEmail, setNewUserEmail] = useState('');
+  const [newUserRole, setNewUserRole] = useState<'student' | 'teacher'>('student');
+  const [newUserPlan, setNewUserPlan] = useState<'free' | 'plus' | 'pro' | 'premium'>('free');
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
+
+  const collectLocalUsers = () => {
+    try {
+      const uRaw = localStorage.getItem('yu_registered_users');
+      const parsedUsers = uRaw ? JSON.parse(uRaw) : [];
+      const activeAuthRaw = localStorage.getItem('yu_auth_user');
+      const activeAuth = activeAuthRaw ? JSON.parse(activeAuthRaw) : null;
+      const activePlanLocal = localStorage.getItem('yu_active_plan') || 'free';
+      const activeXpLocal = Number(localStorage.getItem('yu_user_xp')) || undefined;
+      const byEmail = new Map<string, any>();
+      if (Array.isArray(parsedUsers)) {
+        parsedUsers.forEach((u) => {
+          if (u?.email) byEmail.set(u.email.toLowerCase(), u);
+        });
+      }
+      if (activeAuth?.email) {
+        const existing = byEmail.get(activeAuth.email.toLowerCase()) || {};
+        byEmail.set(activeAuth.email.toLowerCase(), {
+          ...existing,
+          ...activeAuth,
+          plan: activePlanLocal,
+          xp: activeXpLocal ?? activeAuth.xp ?? existing.xp,
+        });
+      }
+      return Array.from(byEmail.values());
+    } catch {
+      return [];
+    }
+  };
 
   const callAdminApi = async (
     payload: Record<string, any>,
@@ -63,13 +102,15 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       (options.codeOverride ?? (typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null) ?? accessCode).trim();
     if (!codeToUse) return null;
 
+    const syncedLocal = collectLocalUsers();
+    setLocalUsers(syncedLocal);
     setIsChecking(true);
     setAuthError(null);
     try {
       const res = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, code: codeToUse }),
+        body: JSON.stringify({ ...payload, code: codeToUse, syncUsers: syncedLocal }),
       });
       const data = await res.json();
       if (!res.ok || !data.authorized) {
@@ -83,6 +124,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       }
       setIsAuthorized(true);
       setTelemetry(data.stats);
+      setBannerText(data.stats?.platformBanner || '');
       sessionStorage.setItem(ADMIN_SESSION_KEY, codeToUse);
       if (data.actionMessage) {
         setAlertMsg(data.actionMessage);
@@ -104,59 +146,21 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   useEffect(() => {
     if (!isOpen) return;
 
-    let mergedLocal: any[] = [];
+    const mergedLocal = collectLocalUsers();
+    setLocalUsers(mergedLocal);
     try {
       const tRaw = localStorage.getItem('yu_test_history');
       if (tRaw) setLocalTests(JSON.parse(tRaw));
-      const uRaw = localStorage.getItem('yu_registered_users');
-      const parsedUsers = uRaw ? JSON.parse(uRaw) : [];
-      const activeAuthRaw = localStorage.getItem('yu_auth_user');
-      const activeAuth = activeAuthRaw ? JSON.parse(activeAuthRaw) : null;
-      const activePlanLocal = localStorage.getItem('yu_active_plan') || 'free';
-      const byEmail = new Map<string, any>();
-      if (Array.isArray(parsedUsers)) {
-        parsedUsers.forEach((u) => {
-          if (u?.email) byEmail.set(u.email.toLowerCase(), u);
-        });
-      }
-      if (activeAuth?.email) {
-        const existing = byEmail.get(activeAuth.email.toLowerCase()) || {};
-        byEmail.set(activeAuth.email.toLowerCase(), { ...existing, ...activeAuth, plan: activePlanLocal });
-      }
-      mergedLocal = Array.from(byEmail.values());
-      setLocalUsers(mergedLocal);
       const sRaw = localStorage.getItem('yu_shadowing_history');
       if (sRaw) setLocalShadowingCount(JSON.parse(sRaw).length || 0);
     } catch {}
 
-    const syncLocalAndVerify = async () => {
-      for (const u of mergedLocal) {
-        try {
-          await fetch('/api/analytics', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'new_student',
-              id: u.id,
-              name: u.name,
-              email: u.email,
-              role: u.role,
-              plan: u.plan || 'free',
-              targetExam: u.targetExam,
-              xp: u.xp,
-            }),
-          });
-        } catch {}
-      }
-      const savedCode = typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null;
-      if (savedCode) {
-        callAdminApi({ action: 'verify' }, { silent: true, codeOverride: savedCode });
-      } else {
-        setIsAuthorized(false);
-      }
-    };
-
-    syncLocalAndVerify();
+    const savedCode = typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null;
+    if (savedCode) {
+      callAdminApi({ action: 'verify' }, { silent: true, codeOverride: savedCode });
+    } else {
+      setIsAuthorized(false);
+    }
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -271,6 +275,34 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
     a.download = `yu-academy-users-${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleExportJsonBackup = () => {
+    sound.playClick();
+    const json = JSON.stringify({ users: mergedUsers, tests: mergedTests, telemetry }, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `yu-academy-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleManualAddUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newUserName.trim() || !newUserEmail.trim()) return;
+    sound.playSuccess();
+    await callAdminApi({
+      action: 'add_user',
+      name: newUserName.trim(),
+      email: newUserEmail.trim(),
+      role: newUserRole,
+      plan: newUserPlan,
+    });
+    setNewUserName('');
+    setNewUserEmail('');
+    setShowAddUserForm(false);
   };
 
   return (
@@ -618,8 +650,73 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                           <Download className="w-3.5 h-3.5" />
                           <span>CSV</span>
                         </button>
+                        <button
+                          type="button"
+                          onClick={handleExportJsonBackup}
+                          className="px-3 py-2 rounded-xl text-xs font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30 hover:bg-indigo-500/25 cursor-pointer inline-flex items-center gap-1"
+                          title="To'liq JSON zaxira nusxa"
+                        >
+                          <FileJson className="w-3.5 h-3.5" />
+                          <span>JSON</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => { sound.playClick(); setShowAddUserForm((v) => !v); }}
+                          className="px-3 py-2 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 hover:brightness-110 cursor-pointer inline-flex items-center gap-1"
+                        >
+                          <UserPlus className="w-3.5 h-3.5" />
+                          <span>+ Qo&apos;shish</span>
+                        </button>
                       </div>
                     </div>
+
+                    {showAddUserForm && (
+                      <form
+                        onSubmit={handleManualAddUser}
+                        className="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 grid grid-cols-1 sm:grid-cols-5 gap-2"
+                      >
+                        <input
+                          type="text"
+                          value={newUserName}
+                          onChange={(e) => setNewUserName(e.target.value)}
+                          placeholder="Foydalanuvchi ismi..."
+                          className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"
+                          required
+                        />
+                        <input
+                          type="email"
+                          value={newUserEmail}
+                          onChange={(e) => setNewUserEmail(e.target.value)}
+                          placeholder="Email manzili..."
+                          className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"
+                          required
+                        />
+                        <select
+                          value={newUserRole}
+                          onChange={(e) => setNewUserRole(e.target.value as 'student' | 'teacher')}
+                          className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"
+                        >
+                          <option value="student">O&apos;quvchi</option>
+                          <option value="teacher">Ustoz</option>
+                        </select>
+                        <select
+                          value={newUserPlan}
+                          onChange={(e) => setNewUserPlan(e.target.value as any)}
+                          className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"
+                        >
+                          <option value="free">Free</option>
+                          <option value="plus">Plus</option>
+                          <option value="pro">Pro</option>
+                          <option value="premium">Premium VIP</option>
+                        </select>
+                        <button
+                          type="submit"
+                          className="py-2 px-3 rounded-xl text-xs font-black bg-cyan-500 text-slate-950 hover:brightness-110 cursor-pointer"
+                        >
+                          Saqlash ✓
+                        </button>
+                      </form>
+                    )}
 
                     <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">
                       <span>
@@ -705,6 +802,23 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                               >
                                 <Sparkles className="w-3 h-3" />
                                 <span>+500 XP</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  sound.playClick();
+                                  callAdminApi({ action: 'update_user', email: u.email, isBlocked: !u.isBlocked });
+                                }}
+                                className={`px-2 py-1.5 rounded-lg border cursor-pointer inline-flex items-center gap-1 ${
+                                  u.isBlocked
+                                    ? 'bg-rose-500/15 text-rose-600 dark:text-rose-300 border-rose-500/35'
+                                    : 'bg-white dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-700 hover:border-rose-400'
+                                }`}
+                                title={u.isBlocked ? "Blokdan chiqarish" : "Vaqtincha bloklash"}
+                              >
+                                <Ban className="w-3 h-3" />
+                                <span>{u.isBlocked ? 'Blokda' : 'Faol'}</span>
                               </button>
 
                               <button
@@ -803,9 +917,32 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 );
               })()}
 
-              {/* TAB 4: PERSISTENT PACKAGE MANAGER & SETTINGS */}
+              {/* TAB 4: PERSISTENT PACKAGE MANAGER, ANNOUNCEMENTS & SETTINGS */}
               {activeTab === 'settings' && (
                 <div className="space-y-5">
+                  <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                    <span className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                      <Megaphone className="w-4 h-4 text-amber-500" />
+                      <span>Platforma E&apos;loni (Serverga Saqlanadi):</span>
+                    </span>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        type="text"
+                        value={bannerText}
+                        onChange={(e) => setBannerText(e.target.value)}
+                        placeholder="Masalan: Digital SAT 2026 yangi Mocklar qo'shildi..."
+                        className="flex-1 px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => { sound.playClick(); callAdminApi({ action: 'set_banner', banner: bannerText }); }}
+                        className="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 hover:brightness-110 cursor-pointer"
+                      >
+                        Saqlash
+                      </button>
+                    </div>
+                  </div>
+
                   <form
                     onSubmit={handleAddPackage}
                     className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3"

@@ -256,6 +256,15 @@ export default function HomePage() {
                 <span>{t('hero_shadowing_btn', '🎙️ Shadowing Studio (1,060+ Rasmiy Gap)')}</span>
                 <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
               </button>
+
+              <Link
+                href="/dictionary"
+                onClick={() => sound.playClick()}
+                className="px-6 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm shadow-xl shadow-indigo-600/30 transition-all hover:-translate-y-0.5 inline-flex items-center gap-2"
+                title={tx("50,000+ Rasmiy Lug'at sahifasini ochish", 'Открыть страницу словаря 50,000+', 'Open 50,000+ Dictionary page')}
+              >
+                <span>📖 {tx("Lug'at (50,000+)", 'Словарь (50,000+)', 'Dictionary (50,000+)')}</span>
+              </Link>
             </div>
 
             {/* Embedded Bottom 3-Column Stats Row */}

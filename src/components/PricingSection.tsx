@@ -152,7 +152,7 @@ export default function PricingSection() {
       badgeClass: 'bg-[#0E1E40] dark:bg-[#6F90A2] text-white dark:text-[#081022] font-black shadow-md',
       btnClass: 'bg-gradient-to-r from-[#0E1E40] via-[#1B355C] to-[#557A8E] hover:brightness-110 text-white shadow-[#0E1E40]/35',
       priceClass: 'text-[#0E1E40] dark:text-[#9EC0D3]',
-      xpPrice: 20000,
+      xpPrice: 35000,
       features: [
         { text: tx('4,000 tagacha Bluebook SAT, IELTS, CEFR & TOEFL testi', 'До 4,000 тестов SAT, IELTS, CEFR и TOEFL', 'Up to 4,000 tests across SAT, IELTS, CEFR & TOEFL'), ok: true },
         { text: tx('700 tagacha Akademik Shadowing (UK/US/AU ovozlar)', 'До 700 фраз Shadowing (голоса UK/US/AU)', 'Up to 700 Academic Shadowing phrases (UK/US/AU)'), ok: true },
@@ -180,7 +180,7 @@ export default function PricingSection() {
       badgeClass: 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black shadow-md',
       btnClass: 'bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:brightness-110 text-slate-950 font-black shadow-amber-500/35',
       priceClass: 'text-amber-600 dark:text-amber-400',
-      xpPrice: 25000,
+      xpPrice: 45000,
       features: [
         { text: tx('CHEKSIZ (6,200+ alohida test & 6,250+ savol)', 'БЕЗЛИМИТ (6,200+ тестов и 6,250+ вопросов)', 'UNLIMITED (6,200+ mock tests & 6,250+ questions)'), ok: true },
         { text: tx("CHEKSIZ (1,060+) Shadowing & Limitsiz (1,050+) AI Speaking", 'БЕЗЛИМИТ Shadowing (1,060+) и AI Speaking (1,050+)', 'UNLIMITED Shadowing (1,060+) & AI Speaking (1,050+)'), ok: true },

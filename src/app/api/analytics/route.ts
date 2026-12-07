@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getTelemetryState, saveTelemetryState } from '@/lib/platform-telemetry';
+import { getTelemetryStateAsync, saveTelemetryStateAsync } from '@/lib/platform-telemetry';
 
 export const dynamic = 'force-dynamic';
 
 // Public GET never exposes registered user counts (admin-only via /api/admin)
 export async function GET() {
-  const stats = getTelemetryState();
+  const stats = await getTelemetryStateAsync();
   return NextResponse.json({
     success: true,
     stats: {
       testsCompleted: stats.testsCompleted,
       questionsSolved: stats.questionsSolved,
+      platformBanner: stats.platformBanner || '',
       lastUpdated: new Date().toISOString(),
     },
   });
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const { action } = body;
-    const stats = getTelemetryState();
+    const stats = await getTelemetryStateAsync();
 
     if (action === 'increment_test') {
       stats.testsCompleted += 1;
@@ -84,7 +85,7 @@ export async function POST(request: NextRequest) {
     }
 
     stats.lastUpdated = new Date().toISOString();
-    saveTelemetryState(stats);
+    await saveTelemetryStateAsync(stats);
 
     return NextResponse.json({
       success: true,

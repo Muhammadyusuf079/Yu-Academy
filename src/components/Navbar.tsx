@@ -339,6 +339,18 @@ export default function Navbar({
               {t('nav_bank_short', 'Savollar')}
             </Link>
 
+            <Link
+              href="/dictionary"
+              onClick={handleNavClick}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all whitespace-nowrap inline-flex items-center gap-1 ${
+                pathname === '/dictionary'
+                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+              }`}
+            >
+              <span>📖 {tx("Lug'at", 'Словарь', 'Dictionary')}</span>
+            </Link>
+
             {/* Trenajyorlar (Compact Dropdown with Shadowing, Desmos, AI Speaking, Games, Dictionary, Pricing) */}
             <div className="relative shrink-0" ref={toolsDropdownRef}>
               <button
@@ -814,6 +826,17 @@ export default function Navbar({
                 <div className="flex items-center gap-2">
                   <span>📚</span>
                   <span>{t('nav_bank', 'Savollar Bazasi')}</span>
+                </div>
+              </Link>
+
+              <Link
+                href="/dictionary"
+                onClick={handleNavClick}
+                className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-amber-700 dark:text-amber-300 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-950/50"
+              >
+                <div className="flex items-center gap-2">
+                  <span>📖</span>
+                  <span>{tx("50,000+ Rasmiy Lug'at", 'Словарь 50,000+', '50,000+ Dictionary')}</span>
                 </div>
               </Link>
 
