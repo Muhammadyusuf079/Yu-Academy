@@ -21,6 +21,7 @@ const STORAGE_KEY_AUTH = 'yu_auth_user';
 
 function syncUserToTelemetry(profile: UserProfile) {
   try {
+    const plan = localStorage.getItem('yu_active_plan') || 'free';
     fetch('/api/analytics', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -30,6 +31,7 @@ function syncUserToTelemetry(profile: UserProfile) {
         name: profile.name,
         email: profile.email,
         role: profile.role,
+        plan,
         targetExam: profile.targetExam,
         xp: profile.xp,
       }),

@@ -666,16 +666,13 @@ export default function HomePage() {
                 </ul>
               </div>
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playClick();
-                    setDictOpen(true);
-                  }}
+                <Link
+                  href="/dictionary"
+                  onClick={() => sound.playClick()}
                   className="flex-1 py-2.5 px-3 rounded-xl font-bold text-xs bg-amber-600 hover:bg-amber-700 text-white transition-all shadow-md cursor-pointer flex items-center justify-center gap-1.5"
                 >
-                  <span>{tx("Lug'at & Diplom ➔", 'Словарь и Диплом ➔', 'Vocab & Diploma ➔')}</span>
-                </button>
+                  <span>{tx("Lug'at Sahifasi ➔", 'Открыть Словарь ➔', 'Open Dictionary ➔')}</span>
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -953,19 +950,6 @@ export default function HomePage() {
         </section>
 
       </main>
-
-      {/* Floating 20,000+ Dictionary & Translator Button */}
-      <button
-        onClick={() => {
-          sound.playClick();
-          setDictOpen(true);
-        }}
-        className="fixed bottom-5 right-5 z-40 px-4 py-2.5 rounded-full bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs shadow-xl shadow-purple-600/35 flex items-center gap-2 border border-white/20 transition-all hover:scale-105 active:scale-95 cursor-pointer backdrop-blur-md"
-        title={tx("50,000+ Rasmiy Lug'at & Barcha Sertifikatlar Tarjimonini ochish", 'Открыть словарь 50,000+ (CEFR • IELTS • SAT • TOEFL)', 'Open 50,000+ Multi-Certificate Dictionary')}
-      >
-        <BookA className="w-4 h-4 text-white" />
-        <span>📖 {tx("Lug'at & Tarjima (50,000+)", 'Словарь и Перевод (50,000+)', 'Dictionary & Translator (50,000+)')}</span>
-      </button>
 
       {/* Footer */}
       <Footer />

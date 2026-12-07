@@ -20,9 +20,27 @@ export interface TelemetryUser {
   name: string;
   email: string;
   role: 'student' | 'teacher';
+  plan?: 'free' | 'plus' | 'pro' | 'premium';
   targetExam?: string;
   xp: number;
   joinedAt: string;
+  isBlocked?: boolean;
+}
+
+export interface TelemetryCustomPackage {
+  id: string;
+  name: string;
+  category: string;
+  questionsCount: number;
+  status: 'Active' | 'Paused';
+  createdAt: string;
+}
+
+export interface TelemetryAuditEntry {
+  id: string;
+  action: string;
+  detail: string;
+  timestamp: string;
 }
 
 export interface PlatformTelemetryState {
@@ -38,6 +56,9 @@ export interface PlatformTelemetryState {
   certifiedScholars: number;
   recentTests: TelemetryTestEvent[];
   recentUsers: TelemetryUser[];
+  customPackages: TelemetryCustomPackage[];
+  adminAuditLog: TelemetryAuditEntry[];
+  platformBanner?: string;
   lastUpdated: string;
 }
 
@@ -62,6 +83,15 @@ function createEmptyTelemetry(): PlatformTelemetryState {
     certifiedScholars: 0,
     recentTests: [],
     recentUsers: [],
+    customPackages: [
+      { id: 'pkg-1', name: 'Digital SAT Official Bluebook Mock 2026 #1', questionsCount: 44, status: 'Active', category: 'SAT Math Extreme', createdAt: '2026-12-01' },
+      { id: 'pkg-2', name: 'Digital SAT Reading & Writing Hard Module 2', questionsCount: 54, status: 'Active', category: 'SAT RW Hard', createdAt: '2026-12-01' },
+      { id: 'pkg-3', name: 'Cambridge IELTS 19 Academic Reading Band 9', questionsCount: 40, status: 'Active', category: 'IELTS Reading', createdAt: '2026-12-01' },
+      { id: 'pkg-4', name: 'Cambridge IELTS 19 Hard Listening Distractor Sim', questionsCount: 40, status: 'Active', category: 'IELTS Listening', createdAt: '2026-12-01' },
+      { id: 'pkg-5', name: 'IELTS Writing Task 1 & 2 Band 9 Precision Drill', questionsCount: 15, status: 'Active', category: 'IELTS Writing', createdAt: '2026-12-01' },
+    ],
+    adminAuditLog: [],
+    platformBanner: '',
     lastUpdated: new Date().toISOString(),
   };
 }
@@ -74,17 +104,30 @@ function loadTelemetryFromDisk(): PlatformTelemetryState | null {
     const recentUsers: TelemetryUser[] = Array.isArray(parsed.recentUsers) ? parsed.recentUsers : [];
     const students = recentUsers.filter((u) => u.role !== 'teacher').length;
     const teachers = recentUsers.filter((u) => u.role === 'teacher').length;
+    const defaults = createEmptyTelemetry();
     return {
-      ...createEmptyTelemetry(),
+      ...defaults,
       ...parsed,
       recentUsers,
       recentTests: Array.isArray(parsed.recentTests) ? parsed.recentTests : [],
-      activeStudents: Math.max(students, Number(parsed.activeStudents) || 0),
-      activeTeachers: Math.max(teachers, Number(parsed.activeTeachers) || 0),
+      customPackages: Array.isArray(parsed.customPackages) ? parsed.customPackages : defaults.customPackages,
+      adminAuditLog: Array.isArray(parsed.adminAuditLog) ? parsed.adminAuditLog : [],
+      activeStudents: students,
+      activeTeachers: teachers,
     };
   } catch {
     return null;
   }
+}
+
+export function appendAuditLog(state: PlatformTelemetryState, action: string, detail: string): void {
+  state.adminAuditLog.unshift({
+    id: `aud-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    action,
+    detail,
+    timestamp: new Date().toISOString(),
+  });
+  state.adminAuditLog = state.adminAuditLog.slice(0, 50);
 }
 
 export function saveTelemetryState(state: PlatformTelemetryState): void {

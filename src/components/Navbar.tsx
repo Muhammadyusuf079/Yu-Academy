@@ -399,16 +399,17 @@ export default function Navbar({
                     </div>
                   </button>
 
-                  <button
-                    onClick={handleOpenDictionary}
+                  <Link
+                    href="/dictionary"
+                    onClick={() => { sound.playClick(); setToolsDropdownOpen(false); }}
                     className="w-full flex items-center gap-2.5 p-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all text-left cursor-pointer"
                   >
                     <BookA className="w-4 h-4 text-emerald-500 shrink-0" />
                     <div>
                       <span className="font-bold block">{tx("50,000+ Lug'at (CEFR • SAT • IELTS • TOEFL)", 'Словарь 50,000+ (CEFR • SAT • IELTS • TOEFL)', '50,000+ Dictionary (CEFR • SAT • IELTS • TOEFL)')}</span>
-                      <span className="text-[10px] text-slate-400 block font-normal">Flashcard &amp; 2026</span>
+                      <span className="text-[10px] text-slate-400 block font-normal">{tx("Alohida sahifa • Flashcard", 'Отдельная страница • Flashcard', 'Dedicated Page • Flashcard')}</span>
                     </div>
-                  </button>
+                  </Link>
 
                   <div className="w-full h-px bg-slate-100 dark:bg-slate-800 my-1" />
 

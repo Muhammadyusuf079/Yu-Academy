@@ -19,6 +19,7 @@ import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
 import { useGamification, splitByQuotaAcrossCategories } from '@/lib/xp-store';
 import { speakTextWithGender, stopSpeech, preloadSpeechAudio, registerAudioElement } from '@/lib/speech';
+import { AI_SPEAKING_PROMPTS, AiSpeakingPrompt } from '@/data/ai-speaking-prompts';
 import confetti from 'canvas-confetti';
 
 interface AiSpeakingPartnerModalProps {
@@ -26,118 +27,12 @@ interface AiSpeakingPartnerModalProps {
   onClose: () => void;
 }
 
-interface QuestionPrompt {
-  id: number;
-  part: 'Part 1' | 'Part 2' | 'Part 3';
-  topic: string;
-  examinerPrompt: string;
-  suggestedVocab: string[];
-  modelAnswer: string;
-}
-
-const SPEAKING_PROMPTS: QuestionPrompt[] = [
-  {
-    id: 1,
-    part: 'Part 1',
-    topic: 'Artificial Intelligence & Future Tech',
-    examinerPrompt: "Do you think artificial intelligence will replace teachers in the future? Why or why not?",
-    suggestedVocab: ['indispensable', 'pedagogical', 'cognitive empathy', 'augment', 'automation'],
-    modelAnswer: "In my perspective, while AI can significantly augment the pedagogical process by tailoring lessons to individual learning paces, it cannot wholly replace human educators. Teachers cultivate critical thinking, emotional resilience, and moral discernment—qualities that no algorithmic neural network can replicate.",
-  },
-  {
-    id: 2,
-    part: 'Part 1',
-    topic: 'Hometown & Urban Transformation',
-    examinerPrompt: "What changes have you noticed in your hometown over the past five years?",
-    suggestedVocab: ['rapid urbanization', 'infrastructure', 'bustling metropolis', 'residential complexes', 'green spaces'],
-    modelAnswer: "Over the last half-decade, my city has undergone unprecedented infrastructural metamorphosis. Traditional low-rise quarters have made way for modern residential complexes and commercial hubs, though this expansion has unfortunately placed substantial strain on public transport and green spaces.",
-  },
-  {
-    id: 3,
-    part: 'Part 2',
-    topic: 'An Ambitious Goal (Cue Card)',
-    examinerPrompt: "Describe an ambitious academic or personal goal you have set for yourself. You should say: what the goal is, why you chose it, what steps you are taking, and how achieving it will affect your future.",
-    suggestedVocab: ['milestone', 'rigorous regimen', 'tenacity', 'ivy league aspirations', 'full-ride scholarship'],
-    modelAnswer: "One of the most defining aspirations I have embraced is securing a full-ride scholarship at a world-class institution with a 1500+ Digital SAT score and an 8.5 in IELTS. To realize this, I have adhered to a rigorous daily practice regimen, honing analytical problem-solving and immersing myself in academic literature.",
-  },
-  {
-    id: 4,
-    part: 'Part 3',
-    topic: 'Global Environmental Solutions',
-    examinerPrompt: "In what ways can international collaboration address the pressing crisis of climate change?",
-    suggestedVocab: ['mitigate', 'unilateral', 'ecological equilibrium', 'renewable initiatives', 'stringent policies'],
-    modelAnswer: "Climate degradation transcends geopolitical frontiers; hence, unilateral measures inevitably fall short. Effective global collaboration entails concerted technological transfer, multilateral funding for renewable infrastructure in developing economies, and enforcing stringent carbon emission caps across all industrial sectors.",
-  },
-  {
-    id: 5,
-    part: 'Part 3',
-    topic: 'Education & Socio-Economic Mobility',
-    examinerPrompt: "Should higher education be made completely free for all citizens regardless of income?",
-    suggestedVocab: ['meritocracy', 'fiscal burden', 'equitable access', 'socio-economic mobility', 'subsidize'],
-    modelAnswer: "Providing universally subsidized higher education fosters equal socio-economic mobility and prevents generational inequality. However, it imposes a considerable fiscal burden on national budgets, which means governments must balance accessibility with uncompromising academic excellence.",
-  },
-  {
-    id: 6,
-    part: 'Part 1',
-    topic: 'Daily Habits & Productivity',
-    examinerPrompt: "What is your daily routine for studying, and how do you maintain focus throughout the day?",
-    suggestedVocab: ['time-blocking', 'cognitive stamina', 'procrastination', 'optimal efficiency', 'interleaved learning'],
-    modelAnswer: "I adhere to a structured time-blocking method, dedicating my earliest morning hours to cognitively demanding tasks like SAT Math. By eliminating digital distractions and taking scheduled short breaks, I sustain peak mental clarity throughout intensive study sessions.",
-  },
-  {
-    id: 7,
-    part: 'Part 3',
-    topic: 'Global Economy & Digital Currencies',
-    examinerPrompt: "Do you believe cash will become completely obsolete in modern transactions?",
-    suggestedVocab: ['cashless society', 'digital ledger', 'financial inclusion', 'cybersecurity vulnerabilities', 'seamless transactions'],
-    modelAnswer: "The transition toward a cashless economy appears practically irreversible due to the seamless efficiency and transparency of digital payments. Nevertheless, complete obsolescence may be delayed until universal digital inclusion and robust cybersecurity infrastructures are fully guaranteed across all demographics.",
-  },
-  {
-    id: 8,
-    part: 'Part 1',
-    topic: 'Reading & Media Consumption',
-    examinerPrompt: "Do you prefer reading printed academic books or digital articles? Why?",
-    suggestedVocab: ['tactile engagement', 'deep comprehension', 'cognitive retention', 'hyperlinked', 'ubiquitous'],
-    modelAnswer: "When engaging with dense theoretical material, I overwhelmingly favor printed volumes because their tactile presence fosters uninterrupted deep comprehension and stronger spatial retention. Conversely, for rapid literature reviews, digital articles offer unmatched searchability and cross-referencing.",
-  },
-  {
-    id: 9,
-    part: 'Part 2',
-    topic: 'A Challenging Problem Solved (Cue Card)',
-    examinerPrompt: "Describe a complex academic or analytical challenge you successfully overcame. You should say: what the problem was, how you approached it, what strategies helped, and what you learned.",
-    suggestedVocab: ['methodical', 'diagnostic', 'iterative', 'breakthrough', 'resilience'],
-    modelAnswer: "A particularly demanding challenge was breaking through a persistent plateau in SAT Quantitative Reasoning. By adopting a diagnostic error-log and systematically decomposing multi-step word problems into algebraic models, I transformed my weakest domain into a consistent strength.",
-  },
-  {
-    id: 10,
-    part: 'Part 2',
-    topic: 'An Inspiring Innovator (Cue Card)',
-    examinerPrompt: "Describe a scientist, educator, or innovator whose work you admire. You should say: who they are, what field they work in, what they achieved, and why their contribution matters.",
-    suggestedVocab: ['trailblazer', 'empirical rigor', 'paradigm shift', 'altruistic', 'enduring legacy'],
-    modelAnswer: "I deeply admire educators who pioneer open-access scientific literacy for underserved youth. Through uncompromising empirical rigor and accessible digital pedagogy, their work catalyzes a genuine paradigm shift in global educational equity.",
-  },
-  {
-    id: 11,
-    part: 'Part 2',
-    topic: 'A Memorable Cultural Experience (Cue Card)',
-    examinerPrompt: "Describe an international cultural or intellectual event you attended or read about. You should say: what it involved, who participated, why it stood out, and what insight you gained.",
-    suggestedVocab: ['cosmopolitan', 'cross-cultural dialogue', 'enlightening', 'perspective', 'synthesis'],
-    modelAnswer: "Participating in a regional debate symposium offered an enlightening arena for cross-cultural dialogue. Exchanging evidence-based arguments with peers from diverse backgrounds sharpened my intellectual synthesis and broadened my global outlook.",
-  },
-  {
-    id: 12,
-    part: 'Part 3',
-    topic: 'Scientific Research & Ethics',
-    examinerPrompt: "Should governments prioritize fundamental theoretical research or immediate applied technology?",
-    suggestedVocab: ['foundational inquiry', 'catalyze', 'short-sighted', 'long-term dividends', 'interdisciplinary'],
-    modelAnswer: "Neglecting foundational inquiry in favor of exclusively commercial applications is profoundly short-sighted. Virtually every transformative applied technology—from medical imaging to modern computing—emerged unpredictably from curiosity-driven basic science.",
-  },
-];
-
 export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPartnerModalProps) {
   const { tx } = useLanguage();
   const { addXP, quota, aiSpeakingUsed, recordAiSpeakingUsage } = useGamification();
   const isAiSpeakingLimitReached = !quota.fullAccess && aiSpeakingUsed >= quota.maxAiSpeaking;
+  const [partFilter, setPartFilter] = useState<'ALL' | 'Part 1' | 'Part 2' | 'Part 3'>('ALL');
+  const [promptSearch, setPromptSearch] = useState('');
   const [currentPromptIdx, setCurrentPromptIdx] = useState(0);
   const [isAiSpeaking, setIsAiSpeaking] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -171,12 +66,26 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
   const usedPromptSessionsRef = useRef<Set<number>>(new Set());
 
   const allowedPrompts = useMemo(
-    () => splitByQuotaAcrossCategories(SPEAKING_PROMPTS, (p) => p.part, quota.maxAiSpeaking),
+    () => splitByQuotaAcrossCategories(AI_SPEAKING_PROMPTS, (p) => p.part, quota.maxAiSpeaking),
     [quota.maxAiSpeaking]
   );
 
-  const safePromptIdx = allowedPrompts.length > 0 ? currentPromptIdx % allowedPrompts.length : 0;
-  const prompt = allowedPrompts[safePromptIdx] || SPEAKING_PROMPTS[0];
+  const filteredPrompts = useMemo(() => {
+    const q = promptSearch.trim().toLowerCase();
+    return allowedPrompts.filter((item: AiSpeakingPrompt) => {
+      if (partFilter !== 'ALL' && item.part !== partFilter) return false;
+      if (!q) return true;
+      return (
+        item.topic.toLowerCase().includes(q) ||
+        item.examinerPrompt.toLowerCase().includes(q) ||
+        String(item.id) === q
+      );
+    });
+  }, [allowedPrompts, partFilter, promptSearch]);
+
+  const activePool = filteredPrompts.length > 0 ? filteredPrompts : allowedPrompts;
+  const safePromptIdx = activePool.length > 0 ? currentPromptIdx % activePool.length : 0;
+  const prompt = activePool[safePromptIdx] || AI_SPEAKING_PROMPTS[0];
 
   const ensureSpeakingQuota = (promptId: number): boolean => {
     if (quota.fullAccess) return true;
@@ -540,7 +449,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     setQuotaError(null);
     setEvaluation(null);
     setUserAudioUrl(null);
-    setCurrentPromptIdx((prev) => (prev + 1) % Math.max(1, allowedPrompts.length));
+    setCurrentPromptIdx((prev) => (prev + 1) % Math.max(1, activePool.length));
   };
 
   return (
@@ -594,7 +503,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                   {prompt.part}
                 </span>
                 <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
-                  {tx('Savol', 'Вопрос', 'Prompt')} {safePromptIdx + 1} / {allowedPrompts.length}
+                  {tx('Savol', 'Вопрос', 'Prompt')} {safePromptIdx + 1} / {activePool.length}
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[11px] font-bold border border-slate-300 dark:border-slate-700">
                   {tx('Limit:', 'Лимит:', 'Quota:')} {aiSpeakingUsed}/{Number.isFinite(quota.maxAiSpeaking) ? quota.maxAiSpeaking : '∞'}
@@ -611,6 +520,33 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>{tx("Boshqa savol", "Другой вопрос", "Next Question")}</span>
               </button>
+            </div>
+
+            {/* Part Filter & Quick Prompt Search across 200 / 400 / 700 / 1,050+ prompts */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px] font-bold">
+                {(['ALL', 'Part 1', 'Part 2', 'Part 3'] as const).map((pf) => (
+                  <button
+                    key={pf}
+                    type="button"
+                    onClick={() => { sound.playClick(); setPartFilter(pf); setCurrentPromptIdx(0); }}
+                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
+                      partFilter === pf
+                        ? 'bg-cyan-500 text-slate-950 font-black shadow-sm'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                    }`}
+                  >
+                    {pf === 'ALL' ? `${tx('Barchasi', 'Все', 'All')} (${allowedPrompts.length})` : pf}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="text"
+                value={promptSearch}
+                onChange={(e) => { setPromptSearch(e.target.value); setCurrentPromptIdx(0); }}
+                placeholder={tx("Mavzu yoki savol qidirish...", "Поиск темы или вопроса...", "Search topic or prompt...")}
+                className="w-full sm:w-56 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-cyan-500"
+              />
             </div>
 
             {(quotaError || isAiSpeakingLimitReached) && (

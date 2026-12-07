@@ -53,23 +53,27 @@ export async function POST(request: NextRequest) {
         );
         if (existingIdx === -1) {
           const isTeacher = body.role === 'teacher';
+          const validPlan = ['free', 'plus', 'pro', 'premium'].includes(body.plan) ? body.plan : 'free';
           stats.recentUsers.unshift({
             id: String(body.id || 'u-' + Date.now()),
             name: String(body.name || 'Yangi Foydalanuvchi').trim(),
             email: normalizedEmail,
             role: isTeacher ? 'teacher' : 'student',
+            plan: validPlan,
             targetExam: String(body.targetExam || 'BOTH'),
             xp: Number(body.xp) || 250,
             joinedAt: new Date().toLocaleDateString('uz-UZ'),
           });
         } else {
           const prev = stats.recentUsers[existingIdx];
+          const validPlan = ['free', 'plus', 'pro', 'premium'].includes(body.plan) ? body.plan : prev.plan || 'free';
           stats.recentUsers[existingIdx] = {
             ...prev,
             name: body.name ? String(body.name).trim() : prev.name,
             role: body.role === 'teacher' ? 'teacher' : body.role === 'student' ? 'student' : prev.role,
+            plan: validPlan,
             targetExam: body.targetExam ? String(body.targetExam) : prev.targetExam,
-            xp: typeof body.xp === 'number' ? body.xp : prev.xp,
+            xp: typeof body.xp === 'number' ? Math.max(prev.xp || 0, body.xp) : prev.xp,
           };
         }
         stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;

@@ -3,9 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import {
   X,
-  ShieldAlert,
   Users,
-  BookOpen,
   Settings,
   Plus,
   Trash2,
@@ -16,13 +14,17 @@ import {
   Unlock,
   Search,
   KeyRound,
-  Trophy,
-  Mic,
   Activity,
+  Download,
+  Crown,
+  PauseCircle,
+  PlayCircle,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import confetti from 'canvas-confetti';
-import type { PlatformTelemetryState } from '@/lib/platform-telemetry';
+import type { PlatformTelemetryState, TelemetryUser } from '@/lib/platform-telemetry';
 
 interface AdminModalProps {
   isOpen: boolean;
@@ -45,48 +47,55 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [activeTab, setActiveTab] = useState<'stats' | 'tests' | 'users' | 'settings'>('stats');
   const [searchQuery, setSearchQuery] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'student' | 'teacher'>('all');
-
-  const [testPackages, setTestPackages] = useState([
-    { id: 'pkg-1', name: 'Digital SAT Official Bluebook Mock 2026 #1', questionsCount: 44, status: 'Active', category: 'SAT Math Extreme' },
-    { id: 'pkg-2', name: 'Digital SAT Reading & Writing Hard Module 2', questionsCount: 54, status: 'Active', category: 'SAT RW Hard' },
-    { id: 'pkg-3', name: 'Cambridge IELTS 19 Academic Reading Band 9', questionsCount: 40, status: 'Active', category: 'IELTS Reading' },
-    { id: 'pkg-4', name: 'Cambridge IELTS 19 Hard Listening Distractor Sim', questionsCount: 40, status: 'Active', category: 'IELTS Listening' },
-    { id: 'pkg-5', name: 'IELTS Writing Task 1 & 2 Band 9 Precision Drill', questionsCount: 15, status: 'Active', category: 'IELTS Writing' },
-  ]);
+  const [testSearchQuery, setTestSearchQuery] = useState('');
+  const [testExamFilter, setTestExamFilter] = useState<'all' | 'SAT' | 'IELTS'>('all');
 
   const [newPkgName, setNewPkgName] = useState('');
   const [newPkgCategory, setNewPkgCategory] = useState('SAT Math Extreme');
+  const [newPkgCount, setNewPkgCount] = useState(44);
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
 
-  const verifyWithServer = async (codeToVerify: string, silent = false) => {
-    if (!codeToVerify.trim()) return;
+  const callAdminApi = async (
+    payload: Record<string, any>,
+    options: { silent?: boolean; codeOverride?: string } = {}
+  ) => {
+    const codeToUse =
+      (options.codeOverride ?? (typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null) ?? accessCode).trim();
+    if (!codeToUse) return null;
+
     setIsChecking(true);
     setAuthError(null);
     try {
       const res = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: codeToVerify.trim() }),
+        body: JSON.stringify({ ...payload, code: codeToUse }),
       });
       const data = await res.json();
       if (!res.ok || !data.authorized) {
         setIsAuthorized(false);
         sessionStorage.removeItem(ADMIN_SESSION_KEY);
-        if (!silent) {
+        if (!options.silent) {
           sound.playError();
           setAuthError(data.error || "Admin kodi noto'g'ri! Kirish rad etildi.");
         }
-      } else {
-        setIsAuthorized(true);
-        setTelemetry(data.stats);
-        sessionStorage.setItem(ADMIN_SESSION_KEY, codeToVerify.trim());
-        if (!silent) sound.playSuccess();
+        return null;
       }
+      setIsAuthorized(true);
+      setTelemetry(data.stats);
+      sessionStorage.setItem(ADMIN_SESSION_KEY, codeToUse);
+      if (data.actionMessage) {
+        setAlertMsg(data.actionMessage);
+        setTimeout(() => setAlertMsg(null), 3500);
+      }
+      if (!options.silent && !payload.action) sound.playSuccess();
+      return data;
     } catch {
-      if (!silent) {
+      if (!options.silent) {
         sound.playError();
         setAuthError("Server bilan bog'lanishda xatolik yuz berdi.");
       }
+      return null;
     } finally {
       setIsChecking(false);
     }
@@ -95,7 +104,6 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   useEffect(() => {
     if (!isOpen) return;
 
-    // Collect local registered & active user records and push any unsynced entries to server telemetry
     let mergedLocal: any[] = [];
     try {
       const tRaw = localStorage.getItem('yu_test_history');
@@ -104,14 +112,16 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       const parsedUsers = uRaw ? JSON.parse(uRaw) : [];
       const activeAuthRaw = localStorage.getItem('yu_auth_user');
       const activeAuth = activeAuthRaw ? JSON.parse(activeAuthRaw) : null;
+      const activePlanLocal = localStorage.getItem('yu_active_plan') || 'free';
       const byEmail = new Map<string, any>();
       if (Array.isArray(parsedUsers)) {
         parsedUsers.forEach((u) => {
           if (u?.email) byEmail.set(u.email.toLowerCase(), u);
         });
       }
-      if (activeAuth?.email && !byEmail.has(activeAuth.email.toLowerCase())) {
-        byEmail.set(activeAuth.email.toLowerCase(), activeAuth);
+      if (activeAuth?.email) {
+        const existing = byEmail.get(activeAuth.email.toLowerCase()) || {};
+        byEmail.set(activeAuth.email.toLowerCase(), { ...existing, ...activeAuth, plan: activePlanLocal });
       }
       mergedLocal = Array.from(byEmail.values());
       setLocalUsers(mergedLocal);
@@ -131,6 +141,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
               name: u.name,
               email: u.email,
               role: u.role,
+              plan: u.plan || 'free',
               targetExam: u.targetExam,
               xp: u.xp,
             }),
@@ -139,7 +150,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       }
       const savedCode = typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null;
       if (savedCode) {
-        verifyWithServer(savedCode, true);
+        callAdminApi({ action: 'verify' }, { silent: true, codeOverride: savedCode });
       } else {
         setIsAuthorized(false);
       }
@@ -152,7 +163,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
   const handleUnlockSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    verifyWithServer(accessCode, false);
+    callAdminApi({ action: 'verify' }, { silent: false, codeOverride: accessCode });
   };
 
   const handleLockAdmin = () => {
@@ -164,29 +175,25 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
     setAuthError(null);
   };
 
-  const handleAddPackage = (e: React.FormEvent) => {
+  const handleAddPackage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPkgName.trim()) return;
-    const newPkg = {
-      id: `pkg-${Date.now()}`,
+    sound.playSuccess();
+    await callAdminApi({
+      action: 'add_package',
       name: newPkgName.trim(),
       category: newPkgCategory,
-      questionsCount: 44,
-      status: 'Active',
-    };
-    setTestPackages([newPkg, ...testPackages]);
+      questionsCount: newPkgCount,
+    });
     setNewPkgName('');
-    sound.playSuccess();
-    setAlertMsg("Yangi test to'plami tizimga qo'shildi!");
     try {
-      confetti({ particleCount: 60, spread: 55, origin: { y: 0.6 } });
+      confetti({ particleCount: 55, spread: 50, origin: { y: 0.6 } });
     } catch {}
-    setTimeout(() => setAlertMsg(null), 3000);
   };
 
-  // Merge server + local registered users cleanly (real registered accounts only, zero fake defaults)
-  const mergedUsers = (() => {
-    const map = new Map<string, any>();
+  // Deduplicated real registered users list (Server + Local)
+  const mergedUsers: TelemetryUser[] = (() => {
+    const map = new Map<string, TelemetryUser>();
     (telemetry?.recentUsers || []).forEach((u) => {
       if (u?.email) map.set(u.email.toLowerCase(), u);
     });
@@ -198,6 +205,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
           name: u.name,
           email: u.email,
           role: u.role || 'student',
+          plan: u.plan || 'free',
           targetExam: u.targetExam || 'BOTH',
           xp: u.xp || 250,
           joinedAt: u.joinedDate || 'Bugun',
@@ -218,49 +226,85 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       scoreDisplay: t.scoreDisplay,
       percentage: t.percentage || 0,
       wrong: typeof t.total === 'number' && typeof t.correct === 'number' ? t.total - t.correct : 0,
-      bonus3000: typeof t.total === 'number' && typeof t.correct === 'number' ? (t.total - t.correct) <= 3 : false,
+      bonus3000: typeof t.total === 'number' && typeof t.correct === 'number' ? t.total - t.correct <= 3 : false,
       timestamp: t.timestamp || Date.now(),
     }));
-    return [...localFormatted, ...serverTests].slice(0, 40);
+    return [...localFormatted, ...serverTests].slice(0, 60);
   })();
 
-  const totalStudentsCount = Math.max(
-    telemetry?.activeStudents ?? 0,
-    mergedUsers.filter((u) => u.role !== 'teacher').length
-  );
-  const totalTeachersCount = Math.max(
-    telemetry?.activeTeachers ?? 0,
-    mergedUsers.filter((u) => u.role === 'teacher').length
-  );
-  const totalRegisteredCount = totalStudentsCount + totalTeachersCount;
+  const totalStudentsCount = mergedUsers.filter((u) => u.role !== 'teacher').length;
+  const totalTeachersCount = mergedUsers.filter((u) => u.role === 'teacher').length;
+  const totalRegisteredCount = mergedUsers.length;
   const totalTestsDone = (telemetry?.testsCompleted ?? 0) + localTests.length;
   const satTestsDone = (telemetry?.satTestsCompleted ?? 0) + localTests.filter((t) => t.exam === 'SAT').length;
   const ieltsTestsDone = (telemetry?.ieltsTestsCompleted ?? 0) + localTests.filter((t) => t.exam === 'IELTS').length;
+  const customPackages = telemetry?.customPackages || [];
+  const auditLogs = telemetry?.adminAuditLog || [];
+
+  const planBreakdown = {
+    free: mergedUsers.filter((u) => !u.plan || u.plan === 'free').length,
+    plus: mergedUsers.filter((u) => u.plan === 'plus').length,
+    pro: mergedUsers.filter((u) => u.plan === 'pro').length,
+    premium: mergedUsers.filter((u) => u.plan === 'premium').length,
+  };
+
+  const handleExportUsersCsv = () => {
+    sound.playClick();
+    const header = ['ID', 'Ism', 'Email', 'Rol', 'Tarif', 'Imtihon', 'XP', 'Sana'].join(',');
+    const rows = mergedUsers.map((u) =>
+      [
+        `"${u.id || ''}"`,
+        `"${(u.name || '').replace(/"/g, '""')}"`,
+        `"${u.email || ''}"`,
+        u.role || 'student',
+        u.plan || 'free',
+        u.targetExam || 'BOTH',
+        u.xp || 0,
+        `"${u.joinedAt || ''}"`,
+      ].join(',')
+    );
+    const csv = [header, ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `yu-academy-users-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl max-h-[90vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-2.5 sm:p-5 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
+      <div className="relative w-full max-w-6xl max-h-[92vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+        {/* Executive Header */}
+        <div className="flex items-center justify-between px-5 sm:px-6 py-4 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shrink-0">
           <div className="flex items-center gap-3">
-            <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md ${isAuthorized ? 'bg-gradient-to-tr from-emerald-500 to-cyan-600' : 'bg-gradient-to-tr from-rose-500 to-amber-600'}`}>
+            <div
+              className={`w-10 h-10 rounded-2xl flex items-center justify-center text-white shadow-md ${
+                isAuthorized
+                  ? 'bg-gradient-to-tr from-emerald-500 to-cyan-600'
+                  : 'bg-gradient-to-tr from-rose-500 to-amber-600'
+              }`}
+            >
               {isAuthorized ? <Unlock className="w-5 h-5" /> : <Lock className="w-5 h-5" />}
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>YU Academy Admin Markazi</span>
-                <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
-                  isAuthorized
-                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
-                    : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'
-                }`}>
-                  {isAuthorized ? 'Tasdiqlangan Admin' : 'Kod bilan himoyalangan'}
+              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
+                <span>YU Academy Admin Command Center</span>
+                <span
+                  className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                    isAuthorized
+                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                      : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30'
+                  }`}
+                >
+                  {isAuthorized ? 'Tasdiqlangan Admin' : 'Himoyalangan'}
                 </span>
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isAuthorized
-                  ? 'Platformadagi barcha o‘quvchilar, ishlangan testlar va jonli analitika nazorati'
-                  : 'Oddiy foydalanuvchilar uchun yopiq. Davom etish uchun maxsus Admin kodini kiriting.'}
+                  ? 'Haqiqiy ro‘yxatdan o‘tgan foydalanuvchilar, tariflar, test paketlari va audit nazorati'
+                  : 'Faqat sayt administratori kodi bilan kirish mumkin'}
               </p>
             </div>
           </div>
@@ -272,11 +316,14 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 className="px-3 py-1.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/25 text-xs font-bold hover:bg-rose-500/20 cursor-pointer flex items-center gap-1"
               >
                 <Lock className="w-3.5 h-3.5" />
-                <span>Qulflash</span>
+                <span className="hidden sm:inline">Qulflash</span>
               </button>
             )}
             <button
-              onClick={() => { sound.playClick(); onClose(); }}
+              onClick={() => {
+                sound.playClick();
+                onClose();
+              }}
               className="p-2 text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
               title="Yopish"
             >
@@ -285,17 +332,17 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
           </div>
         </div>
 
-        {/* SECURITY GATE SCREEN (Shown to unauthorized users — ZERO admin data exposed) */}
+        {/* SECURITY GATE SCREEN */}
         {!isAuthorized ? (
           <div className="p-8 sm:p-12 flex flex-col items-center justify-center text-center">
             <div className="w-16 h-16 rounded-3xl bg-rose-500/10 border border-rose-500/30 text-rose-500 flex items-center justify-center mb-5 shadow-inner">
               <KeyRound className="w-8 h-8" />
             </div>
             <h4 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-2">
-              Admin Ruxsat Kodingizni Kiriting
+              Administrator Kodini Kiriting
             </h4>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
-              Sayt statistikasi, ishlangan testlar jurnali va o&apos;quvchilar ro&apos;yxati faqat sayt egasi / administrator kodi orqali ochiladi.
+              Ro&apos;yxatdan o&apos;tgan foydalanuvchilar, tarif boshqaruvi va sayt analitikasi oddiy foydalanuvchilar uchun yopiq.
             </p>
 
             <form onSubmit={handleUnlockSubmit} className="w-full max-w-sm space-y-3">
@@ -326,8 +373,8 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
           </div>
         ) : (
           <>
-            {/* Tab Navigation */}
-            <div className="flex border-b border-slate-200 dark:border-slate-800 px-6 pt-2.5 bg-white dark:bg-slate-900 gap-4 overflow-x-auto whitespace-nowrap shrink-0">
+            {/* Navigation Tabs */}
+            <div className="flex border-b border-slate-200 dark:border-slate-800 px-6 pt-2.5 bg-white dark:bg-slate-900 gap-5 overflow-x-auto whitespace-nowrap shrink-0">
               <button
                 onClick={() => { sound.playClick(); setActiveTab('stats'); }}
                 className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
@@ -335,7 +382,16 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 }`}
               >
                 <BarChart3 className="w-4 h-4" />
-                <span>Jonli Nazorat &amp; Analitika</span>
+                <span>Analitika &amp; Audit</span>
+              </button>
+              <button
+                onClick={() => { sound.playClick(); setActiveTab('users'); }}
+                className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === 'users' ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400' : 'border-transparent text-slate-500'
+                }`}
+              >
+                <Users className="w-4 h-4" />
+                <span>Foydalanuvchilar ({totalRegisteredCount})</span>
               </button>
               <button
                 onClick={() => { sound.playClick(); setActiveTab('tests'); }}
@@ -347,39 +403,31 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 <span>Ishlangan Testlar ({mergedTests.length})</span>
               </button>
               <button
-                onClick={() => { sound.playClick(); setActiveTab('users'); }}
-                className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
-                  activeTab === 'users' ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400' : 'border-transparent text-slate-500'
-                }`}
-              >
-                <Users className="w-4 h-4" />
-                <span>O&apos;quvchilar &amp; Ustozlar ({mergedUsers.length})</span>
-              </button>
-              <button
                 onClick={() => { sound.playClick(); setActiveTab('settings'); }}
                 className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'settings' ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400' : 'border-transparent text-slate-500'
                 }`}
               >
                 <Settings className="w-4 h-4" />
-                <span>Boshqaruv &amp; Paketlar</span>
+                <span>Paketlar &amp; Sozlamalar ({customPackages.length})</span>
               </button>
             </div>
 
             {/* Content Area */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6">
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
               {alertMsg && (
                 <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{alertMsg}</span>
                 </div>
               )}
 
+              {/* TAB 1: ANALYTICS & AUDIT */}
               {activeTab === 'stats' && (
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
                     <div className="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/25">
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Ro&apos;yxatdan O&apos;tgan (Jami)</span>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Jami Ro&apos;yxatdan O&apos;tgan</span>
                       <span className="text-2xl font-black text-cyan-600 dark:text-cyan-400 font-mono">{totalRegisteredCount.toLocaleString()}</span>
                     </div>
                     <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/25">
@@ -395,12 +443,59 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       <span className="text-lg font-black text-sky-600 dark:text-sky-400 font-mono">{satTestsDone} / {ieltsTestsDone}</span>
                     </div>
                     <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25">
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">≤3 Xato Mukofotlar</span>
-                      <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">{(telemetry?.grandmasterBonuses ?? 0) + localTests.filter((t) => (t.total - t.correct) <= 3).length}</span>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">≤3 Xato Mukofot</span>
+                      <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">
+                        {(telemetry?.grandmasterBonuses ?? 0) + localTests.filter((t) => t.total - t.correct <= 3).length}
+                      </span>
                     </div>
                     <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/25">
                       <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Shadowing Mashq</span>
-                      <span className="text-2xl font-black text-purple-600 dark:text-purple-400 font-mono">{((telemetry?.shadowingCompleted ?? 0) + localShadowingCount).toLocaleString()}</span>
+                      <span className="text-2xl font-black text-purple-600 dark:text-purple-400 font-mono">
+                        {((telemetry?.shadowingCompleted ?? 0) + localShadowingCount).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Plan Breakdown & Exam Share */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
+                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                        <Crown className="w-4 h-4 text-amber-500" />
+                        <span>Tariflar Bo&apos;yicha Taqsimot</span>
+                      </h4>
+                      <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                        {[
+                          { label: 'Free', count: planBreakdown.free, cls: 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200' },
+                          { label: 'Plus', count: planBreakdown.plus, cls: 'bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-500/30' },
+                          { label: 'Pro', count: planBreakdown.pro, cls: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 border border-indigo-500/30' },
+                          { label: 'VIP', count: planBreakdown.premium, cls: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30' },
+                        ].map((p) => (
+                          <div key={p.label} className={`p-3 rounded-xl font-bold ${p.cls}`}>
+                            <div className="text-lg font-black font-mono">{p.count}</div>
+                            <div className="text-[10px] uppercase">{p.label}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
+                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                        <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                        <span>Admin Audit Jurnali</span>
+                      </h4>
+                      {auditLogs.length === 0 ? (
+                        <p className="text-xs text-slate-500 dark:text-slate-400">Hozircha o&apos;zgartirishlar qayd etilmagan.</p>
+                      ) : (
+                        <div className="space-y-1.5 max-h-28 overflow-y-auto pr-1 text-[11px]">
+                          {auditLogs.slice(0, 8).map((log) => (
+                            <div key={log.id} className="flex items-center justify-between gap-2 py-1 border-b border-slate-200/70 dark:border-slate-700/50">
+                              <span className="font-mono font-bold text-cyan-600 dark:text-cyan-400">{log.action}</span>
+                              <span className="truncate text-slate-600 dark:text-slate-300 flex-1">{log.detail}</span>
+                              <span className="text-slate-400 font-mono shrink-0">{log.timestamp.slice(11, 19)}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -409,60 +504,39 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                     <div className="flex items-center justify-between">
                       <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
                         <Activity className="w-4 h-4 text-emerald-500" />
-                        <span>So&apos;nggi Topshirilgan Testlar Jurnali</span>
+                        <span>So&apos;nggi Topshirilgan Testlar</span>
                       </h4>
-                      <span className="text-[11px] font-mono text-slate-400">Jonli monitoring</span>
+                      <span className="text-[11px] font-mono text-slate-400">Real vaqt</span>
                     </div>
-                    <div className="space-y-2">
-                      {mergedTests.slice(0, 6).map((t) => (
-                        <div key={t.id} className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-                          <div>
-                            <span className="font-bold text-slate-900 dark:text-white">{t.studentName}</span>
-                            <span className="text-slate-400 mx-1.5">•</span>
-                            <span className="text-slate-600 dark:text-slate-300">{t.title}</span>
+                    {mergedTests.length === 0 ? (
+                      <p className="text-xs text-slate-500 dark:text-slate-400">Hozircha topshirilgan testlar yo&apos;q.</p>
+                    ) : (
+                      <div className="space-y-2">
+                        {mergedTests.slice(0, 6).map((t) => (
+                          <div
+                            key={t.id}
+                            className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs"
+                          >
+                            <div>
+                              <span className="font-bold text-slate-900 dark:text-white">{t.studentName}</span>
+                              <span className="text-slate-400 mx-1.5">•</span>
+                              <span className="text-slate-600 dark:text-slate-300">{t.title}</span>
+                            </div>
+                            <div className="flex items-center gap-2 font-mono">
+                              <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold">
+                                {t.exam}
+                              </span>
+                              <span className="font-black text-emerald-600 dark:text-emerald-400">{t.scoreDisplay}</span>
+                            </div>
                           </div>
-                          <div className="flex items-center gap-2 font-mono">
-                            <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 font-bold">{t.exam}</span>
-                            <span className="font-black text-emerald-600 dark:text-emerald-400">{t.scoreDisplay}</span>
-                            {t.bonus3000 && (
-                              <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-300 font-black">+3000 XP</span>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'tests' && (
-                <div className="space-y-4">
-                  <h4 className="text-sm font-black text-slate-900 dark:text-white">
-                    Barcha Ishlangan Testlar Ro&apos;yxati ({mergedTests.length})
-                  </h4>
-                  <div className="space-y-2">
-                    {mergedTests.map((t) => (
-                      <div key={t.id} className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
-                        <div>
-                          <div className="font-bold text-slate-900 dark:text-white">{t.title}</div>
-                          <div className="text-slate-500 mt-0.5">
-                            O&apos;quvchi: <b>{t.studentName}</b> • Xatolar: <b>{t.wrong}</b> • Aniqlik: <b>{t.percentage}%</b>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 font-mono">
-                          <span className="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">
-                            {t.scoreDisplay}
-                          </span>
-                          {t.bonus3000 && (
-                            <span className="px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-black">🏆 +350 XP</span>
-                          )}
-                        </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
                   </div>
                 </div>
               )}
 
+              {/* TAB 2: USERS DIRECTORY + FULL ADMIN CONTROLS */}
               {activeTab === 'users' && (() => {
                 const q = searchQuery.trim().toLowerCase();
                 const filteredUsers = mergedUsers.filter((u) => {
@@ -479,15 +553,14 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                   );
                 });
 
-                const refreshFromServer = () => {
+                const refreshUsers = () => {
                   sound.playClick();
-                  const savedCode = typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null;
-                  if (savedCode) verifyWithServer(savedCode, true);
+                  callAdminApi({ action: 'verify', query: searchQuery }, { silent: true });
                 };
 
                 return (
                   <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="flex flex-col lg:flex-row gap-2">
                       <div className="relative flex-1">
                         <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
                         <input
@@ -497,7 +570,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                               e.preventDefault();
-                              refreshFromServer();
+                              refreshUsers();
                             }
                           }}
                           placeholder="Saytdagi foydalanuvchining ismi, emaili yoki ID sini kiriting..."
@@ -508,13 +581,12 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                             type="button"
                             onClick={() => setSearchQuery('')}
                             className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold p-1 cursor-pointer"
-                            title="Tozalash"
                           >
                             ✕
                           </button>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {(['all', 'student', 'teacher'] as const).map((rf) => (
                           <button
                             key={rf}
@@ -531,11 +603,20 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                         ))}
                         <button
                           type="button"
-                          onClick={refreshFromServer}
+                          onClick={refreshUsers}
                           disabled={isChecking}
-                          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-all cursor-pointer disabled:opacity-50"
+                          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 cursor-pointer disabled:opacity-50"
                         >
                           {isChecking ? 'Yuklanmoqda...' : 'Qidirish / Yangilash'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleExportUsersCsv}
+                          className="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 cursor-pointer inline-flex items-center gap-1"
+                          title="Ro'yxatni CSV fayl qilib yuklab olish"
+                        >
+                          <Download className="w-3.5 h-3.5" />
+                          <span>CSV</span>
                         </button>
                       </div>
                     </div>
@@ -552,38 +633,91 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                         <div className="text-2xl">🔎</div>
                         <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
                           {q
-                            ? `"${searchQuery}" bo'yicha saytda ro'yxatdan o'tgan foydalanuvchi topilmadi.`
+                            ? `"${searchQuery}" bo'yicha ro'yxatdan o'tgan foydalanuvchi topilmadi.`
                             : "Hozircha ro'yxatdan o'tgan foydalanuvchilar yo'q."}
-                        </p>
-                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                          Foydalanuvchi saytda ro&apos;yxatdan o&apos;tganda uning ismi, emaili va XP natijalari darhol shu ro&apos;yxatda chiqadi.
                         </p>
                       </div>
                     ) : (
-                      <div className="space-y-2">
+                      <div className="space-y-2.5">
                         {filteredUsers.map((u) => (
                           <div
                             key={u.id || u.email}
-                            className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3"
+                            className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                           >
-                            <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-600 text-white font-bold text-sm flex items-center justify-center uppercase">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-cyan-500 to-blue-600 text-white font-black text-sm flex items-center justify-center uppercase shrink-0">
                                 {(u.name || u.email || 'U').charAt(0)}
                               </div>
-                              <div>
-                                <span className="text-xs font-bold text-slate-900 dark:text-white block">{u.name}</span>
-                                <span className="text-[11px] text-slate-500 font-mono">
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white truncate">{u.name}</span>
+                                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-mono font-bold">
+                                    {(u.xp || 0).toLocaleString()} XP
+                                  </span>
+                                </div>
+                                <span className="text-[11px] text-slate-500 font-mono block truncate">
                                   {u.email} • {u.joinedAt} {u.targetExam ? `• ${u.targetExam}` : ''}
                                 </span>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2 text-xs font-semibold">
-                              <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+
+                            {/* Executive Admin Controls per user */}
+                            <div className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
+                              <select
+                                value={u.plan || 'free'}
+                                onChange={(e) => {
+                                  sound.playClick();
+                                  callAdminApi({ action: 'update_user', email: u.email, plan: e.target.value });
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold cursor-pointer"
+                                title="Tarifni o'zgartirish"
+                              >
+                                <option value="free">Free</option>
+                                <option value="plus">Plus</option>
+                                <option value="pro">Pro</option>
+                                <option value="premium">Premium VIP</option>
+                              </select>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  sound.playClick();
+                                  callAdminApi({
+                                    action: 'update_user',
+                                    email: u.email,
+                                    role: u.role === 'teacher' ? 'student' : 'teacher',
+                                  });
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-cyan-500 cursor-pointer"
+                                title="Rolni almashtirish"
+                              >
                                 {u.role === 'teacher' ? '👨‍🏫 Ustoz' : "🎓 O'quvchi"}
-                              </span>
-                              <span className="text-cyan-600 dark:text-cyan-400 font-mono font-bold">
-                                {(u.xp || 0).toLocaleString()} XP
-                              </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  sound.playSuccess();
+                                  callAdminApi({ action: 'update_user', email: u.email, bonusXp: 500 });
+                                }}
+                                className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 cursor-pointer inline-flex items-center gap-1"
+                                title="+500 XP berish"
+                              >
+                                <Sparkles className="w-3 h-3" />
+                                <span>+500 XP</span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  sound.playClick();
+                                  callAdminApi({ action: 'delete_user', email: u.email });
+                                }}
+                                className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/30 cursor-pointer"
+                                title="Foydalanuvchini o'chirish"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
                             </div>
                           </div>
                         ))}
@@ -593,13 +727,93 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 );
               })()}
 
+              {/* TAB 3: COMPLETED TESTS WITH SEARCH & EXAM FILTER */}
+              {activeTab === 'tests' && (() => {
+                const tq = testSearchQuery.trim().toLowerCase();
+                const filteredTests = mergedTests.filter((t) => {
+                  if (testExamFilter !== 'all' && t.exam !== testExamFilter) return false;
+                  if (!tq) return true;
+                  return (
+                    (t.title || '').toLowerCase().includes(tq) ||
+                    (t.studentName || '').toLowerCase().includes(tq)
+                  );
+                });
+
+                return (
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                        <input
+                          type="text"
+                          value={testSearchQuery}
+                          onChange={(e) => setTestSearchQuery(e.target.value)}
+                          placeholder="Test nomi yoki o'quvchi bo'yicha qidirish..."
+                          className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
+                        />
+                      </div>
+                      <div className="flex gap-1.5">
+                        {(['all', 'SAT', 'IELTS'] as const).map((ex) => (
+                          <button
+                            key={ex}
+                            type="button"
+                            onClick={() => { sound.playClick(); setTestExamFilter(ex); }}
+                            className={`px-3 py-2 rounded-xl text-xs font-bold border cursor-pointer ${
+                              testExamFilter === ex
+                                ? 'bg-cyan-500 text-slate-950 border-cyan-500'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                            }`}
+                          >
+                            {ex === 'all' ? 'Barchasi' : ex}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {filteredTests.length === 0 ? (
+                      <div className="p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-center text-xs text-slate-500">
+                        Mos natija topilmadi.
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {filteredTests.map((t) => (
+                          <div
+                            key={t.id}
+                            className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs"
+                          >
+                            <div>
+                              <div className="font-bold text-slate-900 dark:text-white">{t.title}</div>
+                              <div className="text-slate-500 mt-0.5">
+                                O&apos;quvchi: <b>{t.studentName}</b> • Xatolar: <b>{t.wrong}</b> • Aniqlik: <b>{t.percentage}%</b>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 font-mono">
+                              <span className="px-2.5 py-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold">
+                                {t.scoreDisplay}
+                              </span>
+                              {t.bonus3000 && (
+                                <span className="px-2.5 py-1 rounded-xl bg-amber-500 text-slate-950 font-black">🏆 +350 XP</span>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* TAB 4: PERSISTENT PACKAGE MANAGER & SETTINGS */}
               {activeTab === 'settings' && (
                 <div className="space-y-5">
-                  <form onSubmit={handleAddPackage} className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+                  <form
+                    onSubmit={handleAddPackage}
+                    className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3"
+                  >
                     <span className="text-xs font-bold text-slate-700 dark:text-slate-300 block">
-                      Yangi Extreme Test Paketini Qo&apos;shish:
+                      Serverga Saqlanadigan Yangi Test Paketini Qo&apos;shish:
                     </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-6 gap-2">
                       <input
                         type="text"
                         value={newPkgName}
@@ -611,15 +825,29 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       <select
                         value={newPkgCategory}
                         onChange={(e) => setNewPkgCategory(e.target.value)}
-                        className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"
+                        className="sm:col-span-2 px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"
                       >
                         <option value="SAT Math Extreme">SAT Math Extreme</option>
                         <option value="SAT RW Hard">SAT RW Hard</option>
                         <option value="IELTS Reading">IELTS Reading Band 9</option>
                         <option value="IELTS Listening">IELTS Listening Band 9</option>
                         <option value="IELTS Writing">IELTS Writing Band 9</option>
+                        <option value="CEFR C1–C2">CEFR Multi-Level</option>
+                        <option value="TOEFL iBT">TOEFL Academic</option>
                       </select>
-                      <button type="submit" className="py-2 px-4 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 cursor-pointer flex items-center justify-center gap-1">
+                      <input
+                        type="number"
+                        min={5}
+                        max={200}
+                        value={newPkgCount}
+                        onChange={(e) => setNewPkgCount(Number(e.target.value) || 40)}
+                        className="px-3 py-2 rounded-xl text-xs bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono"
+                        title="Savollar soni"
+                      />
+                      <button
+                        type="submit"
+                        className="py-2 px-4 rounded-xl text-xs font-bold bg-cyan-500 text-slate-950 cursor-pointer flex items-center justify-center gap-1"
+                      >
                         <Plus className="w-4 h-4" />
                         <span>Qo&apos;shish</span>
                       </button>
@@ -627,18 +855,44 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                   </form>
 
                   <div className="space-y-2">
-                    {testPackages.map((pkg) => (
-                      <div key={pkg.id} className="p-3.5 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-center justify-between text-xs">
+                    {customPackages.map((pkg) => (
+                      <div
+                        key={pkg.id}
+                        className="p-3.5 rounded-2xl bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs"
+                      >
                         <div>
                           <span className="font-bold text-slate-900 dark:text-white">{pkg.name}</span>
-                          <span className="text-slate-400 ml-2">({pkg.category})</span>
+                          <span className="text-slate-400 ml-2">
+                            ({pkg.category} • {pkg.questionsCount} savol)
+                          </span>
                         </div>
-                        <button
-                          onClick={() => setTestPackages(testPackages.filter((p) => p.id !== pkg.id))}
-                          className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              sound.playClick();
+                              callAdminApi({ action: 'toggle_package', id: pkg.id });
+                            }}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer ${
+                              pkg.status === 'Active'
+                                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
+                                : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                            }`}
+                          >
+                            {pkg.status === 'Active' ? <PlayCircle className="w-3.5 h-3.5" /> : <PauseCircle className="w-3.5 h-3.5" />}
+                            <span>{pkg.status}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              sound.playClick();
+                              callAdminApi({ action: 'delete_package', id: pkg.id });
+                            }}
+                            className="p-1.5 text-rose-500 hover:bg-rose-500/10 rounded-lg cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -647,7 +901,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
             </div>
 
             <div className="px-6 py-3 bg-slate-100 dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 text-xs flex items-center justify-between">
-              <span className="text-slate-500">🔒 Himoyalangan Admin Sessiyasi • Barcha ma&apos;lumotlar jonli</span>
+              <span className="text-slate-500">🔒 Himoyalangan Admin Sessiyasi • Barcha o&apos;zgarishlar serverga saqlanadi</span>
               <button
                 onClick={handleLockAdmin}
                 className="px-3.5 py-1.5 rounded-xl bg-slate-900 dark:bg-slate-700 text-white font-bold text-xs cursor-pointer"

@@ -110,6 +110,11 @@ export default function Footer() {
                 </a>
               </li>
               <li>
+                <Link href="/dictionary" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+                  {tx("50,000+ Alohida Lug'at", 'Отдельный словарь 50,000+', '50,000+ Dedicated Dictionary')}
+                </Link>
+              </li>
+              <li>
                 <a href="#yu-pricing-section" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
                   {tx('Pro & VIP Tariflar', 'Тарифы Pro & VIP', 'Pro & VIP Plans')}
                 </a>

@@ -11,10 +11,11 @@ import { DictionaryEntry } from '@/types';
 
 interface DictionaryModalProps {
   isOpen: boolean;
-  onClose: () => void;
+  onClose?: () => void;
+  inline?: boolean;
 }
 
-export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProps) {
+export default function DictionaryModal({ isOpen, onClose, inline = false }: DictionaryModalProps) {
   const { tx } = useLanguage();
   const { activePlan, quota } = useGamification();
   const [searchQuery, setSearchQuery] = useState('');
@@ -239,8 +240,18 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
   const currentFlashcard = filteredWords[cardIndex] || filteredWords[0];
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-2.5 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-4xl h-[90vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-slate-100 transition-colors">
+    <div
+      className={
+        inline
+          ? 'w-full'
+          : 'fixed inset-0 z-[9999] flex items-center justify-center p-2.5 sm:p-6 bg-slate-950/85 backdrop-blur-md animate-in fade-in duration-200'
+      }
+    >
+      <div
+        className={`relative w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden text-slate-900 dark:text-slate-100 transition-colors ${
+          inline ? 'min-h-[78vh] max-h-[84vh]' : 'max-w-4xl h-[90vh]'
+        }`}
+      >
         
         {/* Header */}
         <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
@@ -338,13 +349,15 @@ export default function DictionaryModal({ isOpen, onClose }: DictionaryModalProp
                 ))}
               </div>
 
-              <button
-                onClick={() => { sound.playClick(); stopSpeech(); onClose(); }}
-                className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors"
-                title="Yopish"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              {!inline && onClose && (
+                <button
+                  onClick={() => { sound.playClick(); stopSpeech(); onClose(); }}
+                  className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-200 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                  title="Yopish"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              )}
             </div>
           </div>
 
