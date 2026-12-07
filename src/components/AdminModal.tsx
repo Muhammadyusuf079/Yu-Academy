@@ -44,6 +44,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
   const [activeTab, setActiveTab] = useState<'stats' | 'tests' | 'users' | 'settings'>('stats');
   const [searchQuery, setSearchQuery] = useState('');
+  const [roleFilter, setRoleFilter] = useState<'all' | 'student' | 'teacher'>('all');
 
   const [testPackages, setTestPackages] = useState([
     { id: 'pkg-1', name: 'Digital SAT Official Bluebook Mock 2026 #1', questionsCount: 44, status: 'Active', category: 'SAT Math Extreme' },
@@ -94,22 +95,57 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   useEffect(() => {
     if (!isOpen) return;
 
-    // Load local activity data only if authorized later
+    // Collect local registered & active user records and push any unsynced entries to server telemetry
+    let mergedLocal: any[] = [];
     try {
       const tRaw = localStorage.getItem('yu_test_history');
       if (tRaw) setLocalTests(JSON.parse(tRaw));
       const uRaw = localStorage.getItem('yu_registered_users');
-      if (uRaw) setLocalUsers(JSON.parse(uRaw));
+      const parsedUsers = uRaw ? JSON.parse(uRaw) : [];
+      const activeAuthRaw = localStorage.getItem('yu_auth_user');
+      const activeAuth = activeAuthRaw ? JSON.parse(activeAuthRaw) : null;
+      const byEmail = new Map<string, any>();
+      if (Array.isArray(parsedUsers)) {
+        parsedUsers.forEach((u) => {
+          if (u?.email) byEmail.set(u.email.toLowerCase(), u);
+        });
+      }
+      if (activeAuth?.email && !byEmail.has(activeAuth.email.toLowerCase())) {
+        byEmail.set(activeAuth.email.toLowerCase(), activeAuth);
+      }
+      mergedLocal = Array.from(byEmail.values());
+      setLocalUsers(mergedLocal);
       const sRaw = localStorage.getItem('yu_shadowing_history');
       if (sRaw) setLocalShadowingCount(JSON.parse(sRaw).length || 0);
     } catch {}
 
-    const savedCode = typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null;
-    if (savedCode) {
-      verifyWithServer(savedCode, true);
-    } else {
-      setIsAuthorized(false);
-    }
+    const syncLocalAndVerify = async () => {
+      for (const u of mergedLocal) {
+        try {
+          await fetch('/api/analytics', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'new_student',
+              id: u.id,
+              name: u.name,
+              email: u.email,
+              role: u.role,
+              targetExam: u.targetExam,
+              xp: u.xp,
+            }),
+          });
+        } catch {}
+      }
+      const savedCode = typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null;
+      if (savedCode) {
+        verifyWithServer(savedCode, true);
+      } else {
+        setIsAuthorized(false);
+      }
+    };
+
+    syncLocalAndVerify();
   }, [isOpen]);
 
   if (!isOpen) return null;
@@ -427,52 +463,135 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 </div>
               )}
 
-              {activeTab === 'users' && (
-                <div className="space-y-4">
-                  <div className="relative">
-                    <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Ism yoki email bo'yicha qidirish..."
-                      className="w-full pl-9 pr-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    {mergedUsers
-                      .filter(
-                        (u) =>
-                          u.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          u.email?.toLowerCase().includes(searchQuery.toLowerCase())
-                      )
-                      .map((u) => (
-                        <div
-                          key={u.id || u.email}
-                          className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3"
+              {activeTab === 'users' && (() => {
+                const q = searchQuery.trim().toLowerCase();
+                const filteredUsers = mergedUsers.filter((u) => {
+                  const matchesRole =
+                    roleFilter === 'all' ||
+                    (roleFilter === 'teacher' ? u.role === 'teacher' : u.role !== 'teacher');
+                  if (!matchesRole) return false;
+                  if (!q) return true;
+                  return (
+                    (u.name || '').toLowerCase().includes(q) ||
+                    (u.email || '').toLowerCase().includes(q) ||
+                    (u.id || '').toLowerCase().includes(q) ||
+                    (u.targetExam || '').toLowerCase().includes(q)
+                  );
+                });
+
+                const refreshFromServer = () => {
+                  sound.playClick();
+                  const savedCode = typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null;
+                  if (savedCode) verifyWithServer(savedCode, true);
+                };
+
+                return (
+                  <div className="space-y-4">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <div className="relative flex-1">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              refreshFromServer();
+                            }
+                          }}
+                          placeholder="Saytdagi foydalanuvchining ismi, emaili yoki ID sini kiriting..."
+                          className="w-full pl-10 pr-8 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                        />
+                        {searchQuery && (
+                          <button
+                            type="button"
+                            onClick={() => setSearchQuery('')}
+                            className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold p-1 cursor-pointer"
+                            title="Tozalash"
+                          >
+                            ✕
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        {(['all', 'student', 'teacher'] as const).map((rf) => (
+                          <button
+                            key={rf}
+                            type="button"
+                            onClick={() => { sound.playClick(); setRoleFilter(rf); }}
+                            className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                              roleFilter === rf
+                                ? 'bg-cyan-500 text-slate-950 border-cyan-500'
+                                : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                            }`}
+                          >
+                            {rf === 'all' ? 'Barchasi' : rf === 'student' ? "O'quvchilar" : 'Ustozlar'}
+                          </button>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={refreshFromServer}
+                          disabled={isChecking}
+                          className="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-all cursor-pointer disabled:opacity-50"
                         >
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-600 text-white font-bold text-sm flex items-center justify-center">
-                              {(u.name || 'U').charAt(0)}
+                          {isChecking ? 'Yuklanmoqda...' : 'Qidirish / Yangilash'}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">
+                      <span>
+                        Topildi: <b className="text-cyan-600 dark:text-cyan-400">{filteredUsers.length}</b> / {mergedUsers.length} ta ro&apos;yxatdan o&apos;tgan foydalanuvchi
+                      </span>
+                      {q && <span>Qidiruv: &ldquo;{searchQuery}&rdquo;</span>}
+                    </div>
+
+                    {filteredUsers.length === 0 ? (
+                      <div className="p-8 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1.5">
+                        <div className="text-2xl">🔎</div>
+                        <p className="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
+                          {q
+                            ? `"${searchQuery}" bo'yicha saytda ro'yxatdan o'tgan foydalanuvchi topilmadi.`
+                            : "Hozircha ro'yxatdan o'tgan foydalanuvchilar yo'q."}
+                        </p>
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                          Foydalanuvchi saytda ro&apos;yxatdan o&apos;tganda uning ismi, emaili va XP natijalari darhol shu ro&apos;yxatda chiqadi.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {filteredUsers.map((u) => (
+                          <div
+                            key={u.id || u.email}
+                            className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-3"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-600 text-white font-bold text-sm flex items-center justify-center uppercase">
+                                {(u.name || u.email || 'U').charAt(0)}
+                              </div>
+                              <div>
+                                <span className="text-xs font-bold text-slate-900 dark:text-white block">{u.name}</span>
+                                <span className="text-[11px] text-slate-500 font-mono">
+                                  {u.email} • {u.joinedAt} {u.targetExam ? `• ${u.targetExam}` : ''}
+                                </span>
+                              </div>
                             </div>
-                            <div>
-                              <span className="text-xs font-bold text-slate-900 dark:text-white block">{u.name}</span>
-                              <span className="text-[11px] text-slate-500 font-mono">{u.email} • {u.joinedAt}</span>
+                            <div className="flex items-center gap-2 text-xs font-semibold">
+                              <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                {u.role === 'teacher' ? '👨‍🏫 Ustoz' : "🎓 O'quvchi"}
+                              </span>
+                              <span className="text-cyan-600 dark:text-cyan-400 font-mono font-bold">
+                                {(u.xp || 0).toLocaleString()} XP
+                              </span>
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 text-xs font-semibold">
-                            <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                              {u.role === 'teacher' ? '👨‍🏫 Ustoz' : "🎓 O'quvchi"}
-                            </span>
-                            <span className="text-cyan-600 dark:text-cyan-400 font-mono font-bold">
-                              {(u.xp || 0).toLocaleString()} XP
-                            </span>
-                          </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {activeTab === 'settings' && (
                 <div className="space-y-5">

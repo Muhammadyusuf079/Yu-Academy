@@ -20,9 +20,21 @@ export async function POST(request: NextRequest) {
     }
 
     const stats = getTelemetryState();
+    const rawQuery = String(body?.query || '').trim().toLowerCase();
+    const matchedUsers = rawQuery
+      ? stats.recentUsers.filter(
+          (u) =>
+            u.name.toLowerCase().includes(rawQuery) ||
+            u.email.toLowerCase().includes(rawQuery) ||
+            u.id.toLowerCase().includes(rawQuery) ||
+            (u.targetExam || '').toLowerCase().includes(rawQuery)
+        )
+      : stats.recentUsers;
+
     return NextResponse.json({
       success: true,
       authorized: true,
+      matchedUsers,
       stats: {
         ...stats,
         lastUpdated: new Date().toISOString(),

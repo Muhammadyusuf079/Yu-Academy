@@ -19,6 +19,24 @@ export interface UserProfile {
 
 const STORAGE_KEY_AUTH = 'yu_auth_user';
 
+function syncUserToTelemetry(profile: UserProfile) {
+  try {
+    fetch('/api/analytics', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'new_student',
+        id: profile.id,
+        name: profile.name,
+        email: profile.email,
+        role: profile.role,
+        targetExam: profile.targetExam,
+        xp: profile.xp,
+      }),
+    }).catch(() => {});
+  } catch {}
+}
+
 export function getStoredUser(): UserProfile | null {
   if (typeof window === 'undefined') return null;
   try {
@@ -33,8 +51,12 @@ export function useAuth() {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    setUser(getStoredUser());
+    const stored = getStoredUser();
+    setUser(stored);
     setIsLoaded(true);
+    if (stored?.email) {
+      syncUserToTelemetry(stored);
+    }
 
     const handleAuthSync = (e: any) => {
       setUser(e.detail || null);
@@ -49,24 +71,15 @@ export function useAuth() {
       localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(profile));
       const existingRaw = localStorage.getItem('yu_registered_users');
       const existing: UserProfile[] = existingRaw ? JSON.parse(existingRaw) : [];
-      if (!existing.some((u) => u.email === profile.email)) {
+      const idx = existing.findIndex((u) => u.email?.toLowerCase() === profile.email?.toLowerCase());
+      if (idx === -1) {
         existing.unshift(profile);
-        localStorage.setItem('yu_registered_users', JSON.stringify(existing.slice(0, 100)));
-        fetch('/api/analytics', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'new_student',
-            id: profile.id,
-            name: profile.name,
-            email: profile.email,
-            role: profile.role,
-            targetExam: profile.targetExam,
-            xp: profile.xp,
-          }),
-        }).catch(() => {});
+      } else {
+        existing[idx] = { ...existing[idx], ...profile };
       }
+      localStorage.setItem('yu_registered_users', JSON.stringify(existing.slice(0, 200)));
     } catch {}
+    syncUserToTelemetry(profile);
     setUser(profile);
     sound.playSuccess();
     try {

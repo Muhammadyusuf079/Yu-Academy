@@ -48,21 +48,32 @@ export async function POST(request: NextRequest) {
     } else if (action === 'new_student') {
       const normalizedEmail = String(body.email || '').trim().toLowerCase();
       if (normalizedEmail) {
-        const exists = stats.recentUsers.some((u) => u.email.toLowerCase() === normalizedEmail);
-        if (!exists) {
+        const existingIdx = stats.recentUsers.findIndex(
+          (u) => u.email.toLowerCase() === normalizedEmail
+        );
+        if (existingIdx === -1) {
           const isTeacher = body.role === 'teacher';
           stats.recentUsers.unshift({
             id: String(body.id || 'u-' + Date.now()),
-            name: String(body.name || 'Yangi Foydalanuvchi'),
+            name: String(body.name || 'Yangi Foydalanuvchi').trim(),
             email: normalizedEmail,
             role: isTeacher ? 'teacher' : 'student',
             targetExam: String(body.targetExam || 'BOTH'),
             xp: Number(body.xp) || 250,
             joinedAt: new Date().toLocaleDateString('uz-UZ'),
           });
-          stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
-          stats.activeTeachers = stats.recentUsers.filter((u) => u.role === 'teacher').length;
+        } else {
+          const prev = stats.recentUsers[existingIdx];
+          stats.recentUsers[existingIdx] = {
+            ...prev,
+            name: body.name ? String(body.name).trim() : prev.name,
+            role: body.role === 'teacher' ? 'teacher' : body.role === 'student' ? 'student' : prev.role,
+            targetExam: body.targetExam ? String(body.targetExam) : prev.targetExam,
+            xp: typeof body.xp === 'number' ? body.xp : prev.xp,
+          };
         }
+        stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
+        stats.activeTeachers = stats.recentUsers.filter((u) => u.role === 'teacher').length;
       }
     } else if (action === 'shadowing_done') {
       stats.shadowingCompleted += 1;
