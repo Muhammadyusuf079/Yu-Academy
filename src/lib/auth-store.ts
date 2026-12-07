@@ -2,6 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { sound } from '@/lib/sound';
+import {
+  getStoredXP,
+  getStoredStreak,
+  getStoredPlan,
+  getStoredUsage,
+  getStoredOverrideVersion,
+  applyServerUserOverride,
+} from '@/lib/xp-store';
 
 export interface UserProfile {
   id: string;
@@ -21,7 +29,8 @@ const STORAGE_KEY_AUTH = 'yu_auth_user';
 
 function syncUserToTelemetry(profile: UserProfile) {
   try {
-    const plan = localStorage.getItem('yu_active_plan') || 'free';
+    const plan = getStoredPlan();
+    const u = getStoredUsage();
     fetch('/api/analytics', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -33,9 +42,23 @@ function syncUserToTelemetry(profile: UserProfile) {
         role: profile.role,
         plan,
         targetExam: profile.targetExam,
-        xp: profile.xp,
+        xp: getStoredXP(),
+        streak: getStoredStreak(),
+        testsUsedCount: u.usedTestIds.length,
+        shadowingUsedCount: u.usedShadowingIds.length,
+        aiSpeakingUsed: u.aiSpeakingUsed,
+        certDownloadsUsed: u.certDownloadsUsed,
+        dailyChallengesUsed: u.dailyChallengesUsed,
+        clientOverrideVersion: getStoredOverrideVersion(),
       }),
-    }).catch(() => {});
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.serverOverride) {
+          applyServerUserOverride({ ...data.serverOverride, email: profile.email });
+        }
+      })
+      .catch(() => {});
   } catch {}
 }
 

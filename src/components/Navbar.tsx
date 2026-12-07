@@ -95,7 +95,7 @@ export default function Navbar({
   const userDropdownRef = useRef<HTMLDivElement | null>(null);
   const langDropdownRef = useRef<HTMLDivElement | null>(null);
 
-  const { xp, streak } = useGamification();
+  const { xp, streak, isBlocked } = useGamification();
   const { theme, toggleTheme } = useTheme();
   const { user, isTeacher, logout } = useAuth();
   const { lang, setLang, t, tx, currentFlag, LANGUAGES } = useLanguage();
@@ -265,6 +265,15 @@ export default function Navbar({
     <>
       {/* Spacer for fixed floating capsule navbar */}
       <div className="h-[64px] sm:h-[72px] w-full shrink-0" aria-hidden="true" />
+      {isBlocked && (
+        <div className="w-full bg-rose-600 text-white text-center text-xs font-bold py-2 px-4 shadow-md">
+          ⚠️ {tx(
+            "Hisobingiz administrator tomonidan vaqtincha cheklangan. Qo'shimcha ma'lumot uchun adminga murojaat qiling.",
+            'Ваш аккаунт временно ограничен администратором.',
+            'Your account has been restricted by an administrator.'
+          )}
+        </div>
+      )}
       {/* ================= 1. EXECUTIVE COMPACT FLOATING CAPSULE NAVBAR ================= */}
       <header className="topqir-floating-header fixed top-2 sm:top-3 left-0 right-0 z-50 w-full max-w-[1320px] mx-auto px-2 sm:px-4">
         <div className="header-capsule-container bg-white/90 dark:bg-slate-900/90 backdrop-blur-2xl border border-slate-200/90 dark:border-slate-800/90 rounded-full shadow-[0_8px_30px_rgba(15,23,42,0.08)] !h-12 sm:!h-[54px] !px-3.5 sm:!px-5 flex items-center justify-between !gap-3 lg:!gap-5 transition-all">

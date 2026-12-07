@@ -125,8 +125,163 @@ const STORAGE_KEY_STREAK_DATE = 'yu_user_streak_last_date';
 const STORAGE_KEY_PLAN = 'yu_active_plan';
 const STORAGE_KEY_COMPLETED = 'yu_daily_completed_tasks';
 const STORAGE_KEY_QUOTAS = 'yu_usage_quotas_v1';
+const STORAGE_KEY_ADMIN_OVERRIDE_VER = 'yu_admin_override_ver';
+const STORAGE_KEY_BLOCKED = 'yu_account_blocked';
 
 const DEFAULT_XP = 250;
+
+let syncPushTimer: ReturnType<typeof setTimeout> | null = null;
+let lastStatePullTs = 0;
+
+export function getStoredOverrideVersion(): number {
+  if (typeof window === 'undefined') return 0;
+  try {
+    const val = localStorage.getItem(STORAGE_KEY_ADMIN_OVERRIDE_VER);
+    return val ? Math.max(0, Number(val) || 0) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function getStoredBlockedState(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem(STORAGE_KEY_BLOCKED) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function applyServerUserOverride(override: {
+  email?: string;
+  xp?: number;
+  plan?: PlanId;
+  role?: 'student' | 'teacher';
+  isBlocked?: boolean;
+  adminOverrideVersion?: number;
+}): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const authRaw = localStorage.getItem('yu_auth_user');
+    const authUser = authRaw ? JSON.parse(authRaw) : null;
+    if (
+      override.email &&
+      authUser?.email &&
+      override.email.toLowerCase() !== String(authUser.email).toLowerCase()
+    ) {
+      return;
+    }
+
+    const nextVer = Number(override.adminOverrideVersion) || Date.now();
+    const curVer = getStoredOverrideVersion();
+    if (nextVer < curVer) return;
+
+    const nextXP =
+      typeof override.xp === 'number' && !isNaN(override.xp)
+        ? Math.max(0, Math.round(override.xp))
+        : getStoredXP();
+    const nextPlan: PlanId =
+      override.plan && ['free', 'plus', 'pro', 'premium'].includes(override.plan)
+        ? override.plan
+        : getStoredPlan();
+    const nextBlocked = Boolean(override.isBlocked);
+
+    localStorage.setItem(STORAGE_KEY_XP, nextXP.toString());
+    localStorage.setItem(STORAGE_KEY_PLAN, nextPlan);
+    localStorage.setItem(STORAGE_KEY_ADMIN_OVERRIDE_VER, nextVer.toString());
+    localStorage.setItem(STORAGE_KEY_BLOCKED, nextBlocked ? '1' : '0');
+
+    if (authUser) {
+      const updatedUser = {
+        ...authUser,
+        xp: nextXP,
+        role: override.role === 'teacher' || override.role === 'student' ? override.role : authUser.role,
+      };
+      localStorage.setItem('yu_auth_user', JSON.stringify(updatedUser));
+      window.dispatchEvent(new CustomEvent('yu_auth_updated', { detail: updatedUser }));
+    }
+
+    window.dispatchEvent(
+      new CustomEvent('yu_gamification_updated', {
+        detail: {
+          xp: nextXP,
+          streak: getStoredStreak(),
+          plan: nextPlan,
+          isBlocked: nextBlocked,
+          usage: getStoredUsage(),
+        },
+      })
+    );
+  } catch {}
+}
+
+export function syncCurrentAccountToServer(): void {
+  if (typeof window === 'undefined') return;
+  if (syncPushTimer) clearTimeout(syncPushTimer);
+  syncPushTimer = setTimeout(async () => {
+    try {
+      const authRaw = localStorage.getItem('yu_auth_user');
+      if (!authRaw) return;
+      const authUser = JSON.parse(authRaw);
+      if (!authUser?.email) return;
+
+      const u = getStoredUsage();
+      const res = await fetch('/api/analytics', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'sync_user_state',
+          id: authUser.id,
+          name: authUser.name,
+          email: authUser.email,
+          role: authUser.role,
+          targetExam: authUser.targetExam,
+          xp: getStoredXP(),
+          streak: getStoredStreak(),
+          plan: getStoredPlan(),
+          testsUsedCount: u.usedTestIds.length,
+          shadowingUsedCount: u.usedShadowingIds.length,
+          aiSpeakingUsed: u.aiSpeakingUsed,
+          certDownloadsUsed: u.certDownloadsUsed,
+          dailyChallengesUsed: u.dailyChallengesUsed,
+          clientOverrideVersion: getStoredOverrideVersion(),
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.serverOverride) {
+          applyServerUserOverride({ ...data.serverOverride, email: authUser.email });
+        }
+      }
+    } catch {}
+  }, 350);
+}
+
+export async function pullAdminUpdatesForActiveUser(force = false): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const now = Date.now();
+  if (!force && now - lastStatePullTs < 6000) return;
+  lastStatePullTs = now;
+  try {
+    const authRaw = localStorage.getItem('yu_auth_user');
+    if (!authRaw) return;
+    const authUser = JSON.parse(authRaw);
+    if (!authUser?.email) return;
+
+    const res = await fetch(
+      `/api/user-state?email=${encodeURIComponent(String(authUser.email).trim().toLowerCase())}`,
+      { cache: 'no-store' }
+    );
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data?.found && data?.user) {
+      const serverVer = Number(data.user.adminOverrideVersion) || 0;
+      if (serverVer > getStoredOverrideVersion()) {
+        applyServerUserOverride(data.user);
+      }
+    }
+  } catch {}
+}
 
 function getTodayLocalDateStr(): string {
   const now = new Date();
@@ -317,6 +472,7 @@ export function useGamification() {
   const [xp, setXp] = useState<number>(DEFAULT_XP);
   const [streak, setStreak] = useState<number>(0);
   const [activePlan, setActivePlan] = useState<PlanId>('free');
+  const [isBlocked, setIsBlocked] = useState<boolean>(false);
   const [completedToday, setCompletedToday] = useState<{ light?: boolean; medium?: boolean; hard?: boolean }>({});
   const [usage, setUsage] = useState<UsageStats>({
     usedTestIds: [],
@@ -331,6 +487,7 @@ export function useGamification() {
     setXp(getStoredXP());
     setStreak(syncAndGetDailyStreak());
     setActivePlan(getStoredPlan());
+    setIsBlocked(getStoredBlockedState());
     setUsage(getStoredUsage());
 
     try {
@@ -338,16 +495,37 @@ export function useGamification() {
       if (savedTasks) setCompletedToday(JSON.parse(savedTasks));
     } catch {}
 
+    // Two-way Admin <-> User sync on mount, focus, and periodic 15s check
+    pullAdminUpdatesForActiveUser();
+    syncCurrentAccountToServer();
+
+    const handleFocusPull = () => {
+      if (document.visibilityState === 'visible') {
+        pullAdminUpdatesForActiveUser();
+      }
+    };
+    const interval = setInterval(() => {
+      pullAdminUpdatesForActiveUser();
+    }, 15000);
+
     const handleSync = (e: any) => {
       if (e.detail?.xp !== undefined) setXp(e.detail.xp);
       if (e.detail?.streak !== undefined) setStreak(e.detail.streak);
       if (e.detail?.plan !== undefined) setActivePlan(e.detail.plan);
+      if (e.detail?.isBlocked !== undefined) setIsBlocked(e.detail.isBlocked);
       if (e.detail?.completed !== undefined) setCompletedToday(e.detail.completed);
       if (e.detail?.usage !== undefined) setUsage(e.detail.usage);
     };
 
     window.addEventListener('yu_gamification_updated', handleSync);
-    return () => window.removeEventListener('yu_gamification_updated', handleSync);
+    window.addEventListener('focus', handleFocusPull);
+    document.addEventListener('visibilitychange', handleFocusPull);
+    return () => {
+      clearInterval(interval);
+      window.removeEventListener('yu_gamification_updated', handleSync);
+      window.removeEventListener('focus', handleFocusPull);
+      document.removeEventListener('visibilitychange', handleFocusPull);
+    };
   }, []);
 
   const triggerUpdate = (
@@ -388,6 +566,7 @@ export function useGamification() {
       setTimeout(() => setNotification(null), 3500);
 
       triggerUpdate(updated, streak, activePlan, completedToday);
+      syncCurrentAccountToServer();
     },
     [streak, activePlan, completedToday]
   );
@@ -413,6 +592,7 @@ export function useGamification() {
       } catch {}
 
       triggerUpdate(updated, streak, planId, completedToday);
+      syncCurrentAccountToServer();
       return true;
     },
     [streak, completedToday]
@@ -429,6 +609,7 @@ export function useGamification() {
         confetti({ particleCount: 120, spread: 80, origin: { y: 0.5 } });
       } catch {}
       triggerUpdate(getStoredXP(), streak, planId, completedToday);
+      syncCurrentAccountToServer();
     },
     [streak, completedToday]
   );
@@ -469,6 +650,7 @@ export function useGamification() {
     } catch {}
     setUsage(nextUsage);
     triggerUpdate(getStoredXP(), streak, activePlan, completedToday, nextUsage);
+    syncCurrentAccountToServer();
   };
 
   const canTakeTest = useCallback((testId: string): boolean => {
@@ -551,6 +733,7 @@ export function useGamification() {
     xp,
     streak,
     activePlan,
+    isBlocked,
     quota,
     usedTestIds: usage.usedTestIds,
     usedShadowingIds: usage.usedShadowingIds,

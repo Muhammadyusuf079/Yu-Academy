@@ -24,8 +24,16 @@ export interface TelemetryUser {
   plan?: 'free' | 'plus' | 'pro' | 'premium';
   targetExam?: string;
   xp: number;
+  streak?: number;
+  testsUsedCount?: number;
+  shadowingUsedCount?: number;
+  aiSpeakingUsed?: number;
+  certDownloadsUsed?: number;
+  dailyChallengesUsed?: number;
   joinedAt: string;
+  lastSeen?: string;
   isBlocked?: boolean;
+  adminOverrideVersion?: number;
 }
 
 export interface TelemetryCustomPackage {
@@ -142,7 +150,6 @@ export function saveTelemetryState(state: PlatformTelemetryState): void {
     fs.writeFileSync(LOCAL_TELEMETRY_FILE, payload, 'utf8');
     return;
   } catch {}
-  // Read-only filesystem fallback (e.g., Vercel Serverless /tmp)
   try {
     fs.writeFileSync(TMP_TELEMETRY_FILE, payload, 'utf8');
   } catch {}

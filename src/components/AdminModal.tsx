@@ -27,6 +27,7 @@ import {
   FileJson,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
+import { applyServerUserOverride, getStoredStreak, getStoredUsage } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import type { PlatformTelemetryState, TelemetryUser } from '@/lib/platform-telemetry';
 
@@ -63,6 +64,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [newUserEmail, setNewUserEmail] = useState('');
   const [newUserRole, setNewUserRole] = useState<'student' | 'teacher'>('student');
   const [newUserPlan, setNewUserPlan] = useState<'free' | 'plus' | 'pro' | 'premium'>('free');
+  const [xpDraftByEmail, setXpDraftByEmail] = useState<Record<string, string>>({});
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
 
   const collectLocalUsers = () => {
@@ -72,7 +74,8 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       const activeAuthRaw = localStorage.getItem('yu_auth_user');
       const activeAuth = activeAuthRaw ? JSON.parse(activeAuthRaw) : null;
       const activePlanLocal = localStorage.getItem('yu_active_plan') || 'free';
-      const activeXpLocal = Number(localStorage.getItem('yu_user_xp')) || undefined;
+      const activeXpLocal = Number(localStorage.getItem('yu_user_xp'));
+      const usageLocal = getStoredUsage();
       const byEmail = new Map<string, any>();
       if (Array.isArray(parsedUsers)) {
         parsedUsers.forEach((u) => {
@@ -85,7 +88,14 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
           ...existing,
           ...activeAuth,
           plan: activePlanLocal,
-          xp: activeXpLocal ?? activeAuth.xp ?? existing.xp,
+          xp: !isNaN(activeXpLocal) ? activeXpLocal : activeAuth.xp ?? existing.xp ?? 250,
+          streak: getStoredStreak(),
+          testsUsedCount: usageLocal.usedTestIds.length,
+          shadowingUsedCount: usageLocal.usedShadowingIds.length,
+          aiSpeakingUsed: usageLocal.aiSpeakingUsed,
+          certDownloadsUsed: usageLocal.certDownloadsUsed,
+          dailyChallengesUsed: usageLocal.dailyChallengesUsed,
+          lastSeen: new Date().toISOString(),
         });
       }
       return Array.from(byEmail.values());
@@ -126,6 +136,29 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       setTelemetry(data.stats);
       setBannerText(data.stats?.platformBanner || '');
       sessionStorage.setItem(ADMIN_SESSION_KEY, codeToUse);
+
+      // Push Admin edits instantaneously to active client session if this user is logged in here
+      if (payload.action === 'update_user' && payload.email && Array.isArray(data.stats?.recentUsers)) {
+        const edited = data.stats.recentUsers.find(
+          (u: TelemetryUser) => u.email.toLowerCase() === String(payload.email).toLowerCase()
+        );
+        if (edited) {
+          setXpDraftByEmail((prev) => {
+            const next = { ...prev };
+            delete next[edited.email];
+            return next;
+          });
+          applyServerUserOverride({
+            email: edited.email,
+            xp: edited.xp,
+            plan: edited.plan,
+            role: edited.role,
+            isBlocked: edited.isBlocked,
+            adminOverrideVersion: edited.adminOverrideVersion,
+          });
+        }
+      }
+
       if (data.actionMessage) {
         setAlertMsg(data.actionMessage);
         setTimeout(() => setAlertMsg(null), 3500);
@@ -751,10 +784,36 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-mono font-bold">
                                     {(u.xp || 0).toLocaleString()} XP
                                   </span>
+                                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-black uppercase">
+                                    {(u.plan || 'free').toUpperCase()}
+                                  </span>
+                                  {u.isBlocked && (
+                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold">
+                                      Blokda
+                                    </span>
+                                  )}
                                 </div>
                                 <span className="text-[11px] text-slate-500 font-mono block truncate">
                                   {u.email} • {u.joinedAt} {u.targetExam ? `• ${u.targetExam}` : ''}
+                                  {u.lastSeen ? ` • Oxirgi: ${u.lastSeen.slice(0, 10)}` : ''}
                                 </span>
+                                <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    🔥 {u.streak ?? 0} kun
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    📝 {u.testsUsedCount ?? 0} test
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    🎙️ {u.shadowingUsedCount ?? 0} shad
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    🤖 {u.aiSpeakingUsed ?? 0} AI
+                                  </span>
+                                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                                    🎓 {u.certDownloadsUsed ?? 0} cert
+                                  </span>
+                                </div>
                               </div>
                             </div>
 
@@ -774,6 +833,33 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                                 <option value="pro">Pro</option>
                                 <option value="premium">Premium VIP</option>
                               </select>
+
+                              <div className="inline-flex items-center rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 overflow-hidden">
+                                <input
+                                  type="number"
+                                  min={0}
+                                  value={xpDraftByEmail[u.email] ?? String(u.xp ?? 0)}
+                                  onChange={(e) =>
+                                    setXpDraftByEmail((prev) => ({ ...prev, [u.email]: e.target.value }))
+                                  }
+                                  className="w-20 px-2 py-1.5 text-xs font-mono bg-transparent text-slate-900 dark:text-white focus:outline-none"
+                                  title="Yangi XP miqdori"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const nextVal = Number(xpDraftByEmail[u.email] ?? u.xp ?? 0);
+                                    if (!isNaN(nextVal)) {
+                                      sound.playSuccess();
+                                      callAdminApi({ action: 'update_user', email: u.email, setXp: nextVal });
+                                    }
+                                  }}
+                                  className="px-2 py-1.5 bg-cyan-500 text-slate-950 font-black text-[11px] hover:brightness-110 cursor-pointer"
+                                  title="Belgilangan XP ni saqlash"
+                                >
+                                  XP ✓
+                                </button>
+                              </div>
 
                               <button
                                 type="button"

@@ -26,13 +26,13 @@ export async function POST(request: NextRequest) {
     const stats = await getTelemetryStateAsync();
     let mutated = false;
 
-    // Atomically merge any browser-side registered users sent with the Admin request
+    // Atomically merge browser-side registered users without overwriting Admin overrides
     if (Array.isArray(body?.syncUsers) && body.syncUsers.length > 0) {
       for (const item of body.syncUsers) {
         const email = String(item?.email || '').trim().toLowerCase();
         if (!email) continue;
-        const exists = stats.recentUsers.some((u) => u.email.toLowerCase() === email);
-        if (!exists) {
+        const existingIdx = stats.recentUsers.findIndex((u) => u.email.toLowerCase() === email);
+        if (existingIdx === -1) {
           const validPlan = ['free', 'plus', 'pro', 'premium'].includes(item?.plan)
             ? item.plan
             : 'free';
@@ -43,10 +43,34 @@ export async function POST(request: NextRequest) {
             role: item?.role === 'teacher' ? 'teacher' : 'student',
             plan: validPlan,
             targetExam: String(item?.targetExam || 'BOTH'),
-            xp: Number(item?.xp) || 250,
+            xp: typeof item?.xp === 'number' ? Math.max(0, item.xp) : 250,
+            streak: typeof item?.streak === 'number' ? Math.max(0, item.streak) : 0,
+            testsUsedCount: Number(item?.testsUsedCount) || 0,
+            shadowingUsedCount: Number(item?.shadowingUsedCount) || 0,
+            aiSpeakingUsed: Number(item?.aiSpeakingUsed) || 0,
+            certDownloadsUsed: Number(item?.certDownloadsUsed) || 0,
+            dailyChallengesUsed: Number(item?.dailyChallengesUsed) || 0,
             joinedAt: String(item?.joinedDate || item?.joinedAt || new Date().toLocaleDateString('uz-UZ')),
+            lastSeen: item?.lastSeen || new Date().toISOString(),
+            adminOverrideVersion: 0,
           });
           mutated = true;
+        } else {
+          const prev = stats.recentUsers[existingIdx];
+          if ((prev.adminOverrideVersion || 0) === 0 && typeof item?.xp === 'number') {
+            if (item.xp > prev.xp) {
+              prev.xp = item.xp;
+              mutated = true;
+            }
+          }
+          if (typeof item?.testsUsedCount === 'number' && item.testsUsedCount > (prev.testsUsedCount || 0)) {
+            prev.testsUsedCount = item.testsUsedCount;
+            mutated = true;
+          }
+          if (typeof item?.shadowingUsedCount === 'number' && item.shadowingUsedCount > (prev.shadowingUsedCount || 0)) {
+            prev.shadowingUsedCount = item.shadowingUsedCount;
+            mutated = true;
+          }
         }
       }
       if (mutated) {
@@ -73,7 +97,15 @@ export async function POST(request: NextRequest) {
             plan: validPlan,
             targetExam: String(body?.targetExam || 'BOTH'),
             xp: Math.max(0, Number(body?.xp) || 250),
+            streak: 0,
+            testsUsedCount: 0,
+            shadowingUsedCount: 0,
+            aiSpeakingUsed: 0,
+            certDownloadsUsed: 0,
+            dailyChallengesUsed: 0,
             joinedAt: new Date().toLocaleDateString('uz-UZ'),
+            lastSeen: new Date().toISOString(),
+            adminOverrideVersion: Date.now(),
           });
           stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
           stats.activeTeachers = stats.recentUsers.filter((u) => u.role === 'teacher').length;
@@ -98,19 +130,23 @@ export async function POST(request: NextRequest) {
           user.plan = body.plan;
           changes.push(`plan=${body.plan}`);
         }
-        if (typeof body.bonusXp === 'number' && body.bonusXp !== 0) {
-          user.xp = Math.max(0, (user.xp || 0) + body.bonusXp);
-          changes.push(`+${body.bonusXp} XP`);
+        if (typeof body.setXp === 'number' && !isNaN(body.setXp)) {
+          user.xp = Math.max(0, Math.round(body.setXp));
+          changes.push(`xp=${user.xp}`);
+        } else if (typeof body.bonusXp === 'number' && body.bonusXp !== 0) {
+          user.xp = Math.max(0, (user.xp || 0) + Math.round(body.bonusXp));
+          changes.push(`+${body.bonusXp} XP (${user.xp})`);
         }
         if (typeof body.isBlocked === 'boolean') {
           user.isBlocked = body.isBlocked;
           changes.push(body.isBlocked ? 'blocked' : 'active');
         }
+        user.adminOverrideVersion = Date.now();
         stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
         stats.activeTeachers = stats.recentUsers.filter((u) => u.role === 'teacher').length;
         appendAuditLog(stats, 'USER_UPDATE', `${targetEmail} (${changes.join(', ')})`);
         mutated = true;
-        actionMessage = `Foydalanuvchi yangilandi: ${targetEmail}`;
+        actionMessage = `Foydalanuvchi yangilandi (${targetEmail}): ${changes.join(', ')}`;
       }
     } else if (action === 'delete_user') {
       const targetEmail = String(body?.email || '').trim().toLowerCase();
