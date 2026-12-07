@@ -148,19 +148,22 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
     setTimeout(() => setAlertMsg(null), 3000);
   };
 
-  // Merge server + local telemetry cleanly
+  // Merge server + local registered users cleanly (real registered accounts only, zero fake defaults)
   const mergedUsers = (() => {
     const map = new Map<string, any>();
-    (telemetry?.recentUsers || []).forEach((u) => map.set(u.email, u));
+    (telemetry?.recentUsers || []).forEach((u) => {
+      if (u?.email) map.set(u.email.toLowerCase(), u);
+    });
     localUsers.forEach((u) => {
-      if (u?.email && !map.has(u.email)) {
-        map.set(u.email, {
+      const key = u?.email?.toLowerCase();
+      if (key && !map.has(key)) {
+        map.set(key, {
           id: u.id,
           name: u.name,
           email: u.email,
           role: u.role || 'student',
           targetExam: u.targetExam || 'BOTH',
-          xp: u.xp || 1450,
+          xp: u.xp || 250,
           joinedAt: u.joinedDate || 'Bugun',
         });
       }
@@ -185,11 +188,18 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
     return [...localFormatted, ...serverTests].slice(0, 40);
   })();
 
-  const totalStudentsCount = (telemetry?.activeStudents || 1458) + localUsers.filter((u) => u.role !== 'teacher').length;
-  const totalTeachersCount = (telemetry?.activeTeachers || 64) + localUsers.filter((u) => u.role === 'teacher').length;
-  const totalTestsDone = (telemetry?.testsCompleted || 12840) + localTests.length;
-  const satTestsDone = (telemetry?.satTestsCompleted || 7420) + localTests.filter((t) => t.exam === 'SAT').length;
-  const ieltsTestsDone = (telemetry?.ieltsTestsCompleted || 5420) + localTests.filter((t) => t.exam === 'IELTS').length;
+  const totalStudentsCount = Math.max(
+    telemetry?.activeStudents ?? 0,
+    mergedUsers.filter((u) => u.role !== 'teacher').length
+  );
+  const totalTeachersCount = Math.max(
+    telemetry?.activeTeachers ?? 0,
+    mergedUsers.filter((u) => u.role === 'teacher').length
+  );
+  const totalRegisteredCount = totalStudentsCount + totalTeachersCount;
+  const totalTestsDone = (telemetry?.testsCompleted ?? 0) + localTests.length;
+  const satTestsDone = (telemetry?.satTestsCompleted ?? 0) + localTests.filter((t) => t.exam === 'SAT').length;
+  const ieltsTestsDone = (telemetry?.ieltsTestsCompleted ?? 0) + localTests.filter((t) => t.exam === 'IELTS').length;
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-slate-950/90 backdrop-blur-md animate-in fade-in duration-200">
@@ -333,12 +343,12 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 <div className="space-y-6">
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5">
                     <div className="p-4 rounded-2xl bg-cyan-500/10 border border-cyan-500/25">
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Faol O&apos;quvchilar</span>
-                      <span className="text-2xl font-black text-cyan-600 dark:text-cyan-400 font-mono">{totalStudentsCount.toLocaleString()}</span>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Ro&apos;yxatdan O&apos;tgan (Jami)</span>
+                      <span className="text-2xl font-black text-cyan-600 dark:text-cyan-400 font-mono">{totalRegisteredCount.toLocaleString()}</span>
                     </div>
                     <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/25">
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Ustozlar Soni</span>
-                      <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">{totalTeachersCount.toLocaleString()}</span>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">O&apos;quvchilar / Ustozlar</span>
+                      <span className="text-xl font-black text-indigo-600 dark:text-indigo-400 font-mono">{totalStudentsCount} / {totalTeachersCount}</span>
                     </div>
                     <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
                       <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Jami Testlar</span>
@@ -349,12 +359,12 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       <span className="text-lg font-black text-sky-600 dark:text-sky-400 font-mono">{satTestsDone} / {ieltsTestsDone}</span>
                     </div>
                     <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25">
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">3,000 XP G&apos;oliblar</span>
-                      <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">{(telemetry?.grandmasterBonuses || 189) + localTests.filter((t) => (t.total - t.correct) <= 3).length}</span>
+                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">≤3 Xato Mukofotlar</span>
+                      <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">{(telemetry?.grandmasterBonuses ?? 0) + localTests.filter((t) => (t.total - t.correct) <= 3).length}</span>
                     </div>
                     <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/25">
                       <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Shadowing Mashq</span>
-                      <span className="text-2xl font-black text-purple-600 dark:text-purple-400 font-mono">{((telemetry?.shadowingCompleted || 6310) + localShadowingCount).toLocaleString()}</span>
+                      <span className="text-2xl font-black text-purple-600 dark:text-purple-400 font-mono">{((telemetry?.shadowingCompleted ?? 0) + localShadowingCount).toLocaleString()}</span>
                     </div>
                   </div>
 

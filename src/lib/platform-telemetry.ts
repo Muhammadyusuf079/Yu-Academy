@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 export interface TelemetryTestEvent {
   id: string;
   studentName: string;
@@ -38,99 +41,64 @@ export interface PlatformTelemetryState {
   lastUpdated: string;
 }
 
+const DATA_DIR = path.join(process.cwd(), '.data');
+const TELEMETRY_FILE = path.join(DATA_DIR, 'yu-telemetry.json');
+
 const globalForTelemetry = globalThis as unknown as {
   __yuTelemetry?: PlatformTelemetryState;
 };
 
-function createInitialTelemetry(): PlatformTelemetryState {
+function createEmptyTelemetry(): PlatformTelemetryState {
   return {
-    activeStudents: 1458,
-    activeTeachers: 64,
-    testsCompleted: 12840,
-    satTestsCompleted: 7420,
-    ieltsTestsCompleted: 5420,
-    questionsSolved: 418920,
-    shadowingCompleted: 6310,
-    grandmasterBonuses: 189,
-    averageSatisfactionRate: '99.4%',
-    certifiedScholars: 842,
-    recentTests: [
-      {
-        id: 'seed-t-1',
-        studentName: 'Shohruh Bekmirzayev',
-        studentEmail: 'shohruh@yuacademy.uz',
-        title: 'Digital SAT Math Adaptive Hard Module 2 Drill #1',
-        exam: 'SAT',
-        category: 'sat_math',
-        scoreDisplay: '780 / 800',
-        percentage: 95,
-        wrong: 2,
-        bonus3000: true,
-        timestamp: Date.now() - 1000 * 60 * 18,
-      },
-      {
-        id: 'seed-t-2',
-        studentName: 'Madina Karimova',
-        studentEmail: 'madina@yuacademy.uz',
-        title: 'Cambridge IELTS 19 Academic Reading Test #1',
-        exam: 'IELTS',
-        category: 'ielts_reading',
-        scoreDisplay: 'Band 8.5 / 9.0',
-        percentage: 92,
-        wrong: 3,
-        bonus3000: true,
-        timestamp: Date.now() - 1000 * 60 * 42,
-      },
-      {
-        id: 'seed-t-3',
-        studentName: 'Bobur Mirzayev',
-        studentEmail: 'bobur@yuacademy.uz',
-        title: 'Cambridge IELTS 19 Hard Listening Simulation #1',
-        exam: 'IELTS',
-        category: 'ielts_listening',
-        scoreDisplay: 'Band 8.0 / 9.0',
-        percentage: 85,
-        wrong: 6,
-        bonus3000: false,
-        timestamp: Date.now() - 1000 * 60 * 95,
-      },
-    ],
-    recentUsers: [
-      {
-        id: 'usr-1',
-        name: 'Shohruh Bekmirzayev',
-        email: 'shohruh@yuacademy.uz',
-        role: 'student',
-        targetExam: 'BOTH',
-        xp: 7850,
-        joinedAt: '2026-11-28',
-      },
-      {
-        id: 'usr-2',
-        name: 'Ustoz Jasur Aliyev',
-        email: 'jasur@yuacademy.uz',
-        role: 'teacher',
-        targetExam: 'SAT',
-        xp: 12400,
-        joinedAt: '2026-11-20',
-      },
-      {
-        id: 'usr-3',
-        name: 'Madina Karimova',
-        email: 'madina@yuacademy.uz',
-        role: 'student',
-        targetExam: 'IELTS',
-        xp: 6200,
-        joinedAt: '2026-11-29',
-      },
-    ],
+    activeStudents: 0,
+    activeTeachers: 0,
+    testsCompleted: 0,
+    satTestsCompleted: 0,
+    ieltsTestsCompleted: 0,
+    questionsSolved: 0,
+    shadowingCompleted: 0,
+    grandmasterBonuses: 0,
+    averageSatisfactionRate: '100%',
+    certifiedScholars: 0,
+    recentTests: [],
+    recentUsers: [],
     lastUpdated: new Date().toISOString(),
   };
 }
 
+function loadTelemetryFromDisk(): PlatformTelemetryState | null {
+  try {
+    if (!fs.existsSync(TELEMETRY_FILE)) return null;
+    const raw = fs.readFileSync(TELEMETRY_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    const recentUsers: TelemetryUser[] = Array.isArray(parsed.recentUsers) ? parsed.recentUsers : [];
+    const students = recentUsers.filter((u) => u.role !== 'teacher').length;
+    const teachers = recentUsers.filter((u) => u.role === 'teacher').length;
+    return {
+      ...createEmptyTelemetry(),
+      ...parsed,
+      recentUsers,
+      recentTests: Array.isArray(parsed.recentTests) ? parsed.recentTests : [],
+      activeStudents: Math.max(students, Number(parsed.activeStudents) || 0),
+      activeTeachers: Math.max(teachers, Number(parsed.activeTeachers) || 0),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveTelemetryState(state: PlatformTelemetryState): void {
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    fs.writeFileSync(TELEMETRY_FILE, JSON.stringify(state, null, 2), 'utf8');
+  } catch {}
+}
+
 export function getTelemetryState(): PlatformTelemetryState {
   if (!globalForTelemetry.__yuTelemetry) {
-    globalForTelemetry.__yuTelemetry = createInitialTelemetry();
+    globalForTelemetry.__yuTelemetry = loadTelemetryFromDisk() || createEmptyTelemetry();
   }
   return globalForTelemetry.__yuTelemetry;
 }

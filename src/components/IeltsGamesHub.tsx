@@ -119,18 +119,15 @@ export default function IeltsGamesHub() {
                 key={game.id}
                 type="button"
                 onClick={() => handleLaunchGame(game)}
-                className={`group relative rounded-2xl p-5 bg-white dark:bg-slate-900 text-left shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between min-h-[176px] overflow-hidden cursor-pointer border ${
+                className={`group relative rounded-2xl p-5 bg-white dark:bg-slate-900 text-left shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between min-h-[172px] cursor-pointer border ${
                   isLocked
-                    ? 'border-slate-200 dark:border-slate-800 opacity-90'
+                    ? 'border-slate-200 dark:border-slate-800 opacity-90 hover:border-amber-400/50'
                     : game.isPro
                     ? 'border-amber-500/40 hover:border-amber-400'
                     : 'border-slate-200 dark:border-slate-800 hover:border-cyan-500/60'
                 }`}
               >
-                {/* Top sleek gradient hairline accent */}
-                <div className="absolute inset-x-0 top-0 h-1.5" style={{ background: game.bgCss }} />
-
-                <div className="flex items-start justify-between gap-3 pt-1">
+                <div className="flex items-start justify-between gap-3">
                   <div
                     style={{ background: game.bgCss }}
                     className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shadow-md border border-white/15 shrink-0 group-hover:scale-105 transition-transform"

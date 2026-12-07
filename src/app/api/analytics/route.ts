@@ -1,18 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getTelemetryState } from '@/lib/platform-telemetry';
+import { getTelemetryState, saveTelemetryState } from '@/lib/platform-telemetry';
 
 export const dynamic = 'force-dynamic';
 
-// Public GET returns ONLY high-level aggregate numbers (never private user lists or admin logs)
+// Public GET never exposes registered user counts (admin-only via /api/admin)
 export async function GET() {
   const stats = getTelemetryState();
   return NextResponse.json({
     success: true,
     stats: {
-      activeStudents: stats.activeStudents,
       testsCompleted: stats.testsCompleted,
       questionsSolved: stats.questionsSolved,
-      averageSatisfactionRate: stats.averageSatisfactionRate,
       lastUpdated: new Date().toISOString(),
     },
   });
@@ -48,22 +46,22 @@ export async function POST(request: NextRequest) {
         stats.recentTests = stats.recentTests.slice(0, 50);
       }
     } else if (action === 'new_student') {
-      if (body.role === 'teacher') stats.activeTeachers += 1;
-      else stats.activeStudents += 1;
-
-      if (body.email) {
-        const exists = stats.recentUsers.some((u) => u.email === body.email);
+      const normalizedEmail = String(body.email || '').trim().toLowerCase();
+      if (normalizedEmail) {
+        const exists = stats.recentUsers.some((u) => u.email.toLowerCase() === normalizedEmail);
         if (!exists) {
+          const isTeacher = body.role === 'teacher';
           stats.recentUsers.unshift({
             id: String(body.id || 'u-' + Date.now()),
             name: String(body.name || 'Yangi Foydalanuvchi'),
-            email: String(body.email),
-            role: body.role === 'teacher' ? 'teacher' : 'student',
+            email: normalizedEmail,
+            role: isTeacher ? 'teacher' : 'student',
             targetExam: String(body.targetExam || 'BOTH'),
-            xp: Number(body.xp) || 1450,
+            xp: Number(body.xp) || 250,
             joinedAt: new Date().toLocaleDateString('uz-UZ'),
           });
-          stats.recentUsers = stats.recentUsers.slice(0, 50);
+          stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
+          stats.activeTeachers = stats.recentUsers.filter((u) => u.role === 'teacher').length;
         }
       }
     } else if (action === 'shadowing_done') {
@@ -71,11 +69,11 @@ export async function POST(request: NextRequest) {
     }
 
     stats.lastUpdated = new Date().toISOString();
+    saveTelemetryState(stats);
 
     return NextResponse.json({
       success: true,
       stats: {
-        activeStudents: stats.activeStudents,
         testsCompleted: stats.testsCompleted,
         questionsSolved: stats.questionsSolved,
       },

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   X,
   Mic,
@@ -13,10 +13,11 @@ import {
   Square,
   BrainCircuit,
   Gauge,
+  Lock,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
-import { useGamification } from '@/lib/xp-store';
+import { useGamification, splitByQuotaAcrossCategories } from '@/lib/xp-store';
 import { speakTextWithGender, stopSpeech, preloadSpeechAudio, registerAudioElement } from '@/lib/speech';
 import confetti from 'canvas-confetti';
 
@@ -91,6 +92,46 @@ const SPEAKING_PROMPTS: QuestionPrompt[] = [
     suggestedVocab: ['cashless society', 'digital ledger', 'financial inclusion', 'cybersecurity vulnerabilities', 'seamless transactions'],
     modelAnswer: "The transition toward a cashless economy appears practically irreversible due to the seamless efficiency and transparency of digital payments. Nevertheless, complete obsolescence may be delayed until universal digital inclusion and robust cybersecurity infrastructures are fully guaranteed across all demographics.",
   },
+  {
+    id: 8,
+    part: 'Part 1',
+    topic: 'Reading & Media Consumption',
+    examinerPrompt: "Do you prefer reading printed academic books or digital articles? Why?",
+    suggestedVocab: ['tactile engagement', 'deep comprehension', 'cognitive retention', 'hyperlinked', 'ubiquitous'],
+    modelAnswer: "When engaging with dense theoretical material, I overwhelmingly favor printed volumes because their tactile presence fosters uninterrupted deep comprehension and stronger spatial retention. Conversely, for rapid literature reviews, digital articles offer unmatched searchability and cross-referencing.",
+  },
+  {
+    id: 9,
+    part: 'Part 2',
+    topic: 'A Challenging Problem Solved (Cue Card)',
+    examinerPrompt: "Describe a complex academic or analytical challenge you successfully overcame. You should say: what the problem was, how you approached it, what strategies helped, and what you learned.",
+    suggestedVocab: ['methodical', 'diagnostic', 'iterative', 'breakthrough', 'resilience'],
+    modelAnswer: "A particularly demanding challenge was breaking through a persistent plateau in SAT Quantitative Reasoning. By adopting a diagnostic error-log and systematically decomposing multi-step word problems into algebraic models, I transformed my weakest domain into a consistent strength.",
+  },
+  {
+    id: 10,
+    part: 'Part 2',
+    topic: 'An Inspiring Innovator (Cue Card)',
+    examinerPrompt: "Describe a scientist, educator, or innovator whose work you admire. You should say: who they are, what field they work in, what they achieved, and why their contribution matters.",
+    suggestedVocab: ['trailblazer', 'empirical rigor', 'paradigm shift', 'altruistic', 'enduring legacy'],
+    modelAnswer: "I deeply admire educators who pioneer open-access scientific literacy for underserved youth. Through uncompromising empirical rigor and accessible digital pedagogy, their work catalyzes a genuine paradigm shift in global educational equity.",
+  },
+  {
+    id: 11,
+    part: 'Part 2',
+    topic: 'A Memorable Cultural Experience (Cue Card)',
+    examinerPrompt: "Describe an international cultural or intellectual event you attended or read about. You should say: what it involved, who participated, why it stood out, and what insight you gained.",
+    suggestedVocab: ['cosmopolitan', 'cross-cultural dialogue', 'enlightening', 'perspective', 'synthesis'],
+    modelAnswer: "Participating in a regional debate symposium offered an enlightening arena for cross-cultural dialogue. Exchanging evidence-based arguments with peers from diverse backgrounds sharpened my intellectual synthesis and broadened my global outlook.",
+  },
+  {
+    id: 12,
+    part: 'Part 3',
+    topic: 'Scientific Research & Ethics',
+    examinerPrompt: "Should governments prioritize fundamental theoretical research or immediate applied technology?",
+    suggestedVocab: ['foundational inquiry', 'catalyze', 'short-sighted', 'long-term dividends', 'interdisciplinary'],
+    modelAnswer: "Neglecting foundational inquiry in favor of exclusively commercial applications is profoundly short-sighted. Virtually every transformative applied technology—from medical imaging to modern computing—emerged unpredictably from curiosity-driven basic science.",
+  },
 ];
 
 export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPartnerModalProps) {
@@ -103,6 +144,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [transcript, setTranscript] = useState('');
   const [micError, setMicError] = useState<string | null>(null);
+  const [quotaError, setQuotaError] = useState<string | null>(null);
   const [userAudioUrl, setUserAudioUrl] = useState<string | null>(null);
   const [isPlayingUserAudio, setIsPlayingUserAudio] = useState(false);
 
@@ -126,8 +168,46 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
   const isListeningRef = useRef<boolean>(false);
   const accumulatedTranscriptRef = useRef<string>('');
   const transcriptRef = useRef<string>('');
+  const usedPromptSessionsRef = useRef<Set<number>>(new Set());
 
-  const prompt = SPEAKING_PROMPTS[currentPromptIdx];
+  const allowedPrompts = useMemo(
+    () => splitByQuotaAcrossCategories(SPEAKING_PROMPTS, (p) => p.part, quota.maxAiSpeaking),
+    [quota.maxAiSpeaking]
+  );
+
+  const safePromptIdx = allowedPrompts.length > 0 ? currentPromptIdx % allowedPrompts.length : 0;
+  const prompt = allowedPrompts[safePromptIdx] || SPEAKING_PROMPTS[0];
+
+  const ensureSpeakingQuota = (promptId: number): boolean => {
+    if (quota.fullAccess) return true;
+    if (usedPromptSessionsRef.current.has(promptId)) return true;
+    if (aiSpeakingUsed >= quota.maxAiSpeaking) {
+      sound.playError();
+      setQuotaError(
+        tx(
+          `Tarif bo'yicha AI Speaking limiti to'ldi (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Cheksiz AI ovoz & tahlil uchun Plus, Pro yoki Premium tarifiga o'ting!`,
+          `Лимит тарифа AI Speaking исчерпан (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Перейдите на Plus, Pro или Premium!`,
+          `Plan limit reached for AI Voice Speaking (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Upgrade to Plus, Pro, or Premium!`
+        )
+      );
+      return false;
+    }
+    const ok = recordAiSpeakingUsage();
+    if (!ok) {
+      sound.playError();
+      setQuotaError(
+        tx(
+          `Tarif bo'yicha AI Speaking limiti to'ldi (${aiSpeakingUsed}/${quota.maxAiSpeaking}).`,
+          `Лимит AI Speaking исчерпан (${aiSpeakingUsed}/${quota.maxAiSpeaking}).`,
+          `AI Speaking quota reached (${aiSpeakingUsed}/${quota.maxAiSpeaking}).`
+        )
+      );
+      return false;
+    }
+    usedPromptSessionsRef.current.add(promptId);
+    setQuotaError(null);
+    return true;
+  };
 
   // Preload browser voices safely
   useEffect(() => {
@@ -249,6 +329,9 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       setIsAiSpeaking(false);
       return;
     }
+    if (!ensureSpeakingQuota(prompt.id)) {
+      return;
+    }
 
     setIsAiSpeaking(true);
     speakTextWithGender(
@@ -264,15 +347,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
 
   const startListening = async () => {
     sound.playClick();
-    if (isAiSpeakingLimitReached) {
-      sound.playError();
-      setMicError(
-        tx(
-          `Tarif limiti tugadi (${aiSpeakingUsed}/${quota.maxAiSpeaking} AI suhbat). Plus, Pro yoki Premium tarifida limitni oshiring!`,
-          `Лимит тарифа исчерпан (${aiSpeakingUsed}/${quota.maxAiSpeaking} сессий). Обновите до Plus, Pro или Premium!`,
-          `Plan limit reached (${aiSpeakingUsed}/${quota.maxAiSpeaking} AI sessions). Upgrade to Plus, Pro, or Premium!`
-        )
-      );
+    if (!ensureSpeakingQuota(prompt.id)) {
       return;
     }
     stopSpeech();
@@ -362,15 +437,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       return;
     }
 
-    if (isAiSpeakingLimitReached) {
-      sound.playError();
-      setMicError(
-        tx(
-          `Tarif limiti tugadi (${aiSpeakingUsed}/${quota.maxAiSpeaking} AI tahlil). Plus, Pro yoki Premium tarifida ko'proq ochiladi!`,
-          `Лимит анализа исчерпан (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Обновите до Plus, Pro или Premium!`,
-          `Evaluation limit reached (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Upgrade to Plus, Pro, or Premium!`
-        )
-      );
+    if (!ensureSpeakingQuota(prompt.id)) {
       return;
     }
 
@@ -401,7 +468,6 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       ],
     });
 
-    recordAiSpeakingUsage();
     addXP(40, `IELTS Speaking (${prompt.part}) mashqi uchun`);
     sound.playSuccess();
     try {
@@ -471,9 +537,10 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     transcriptRef.current = '';
     accumulatedTranscriptRef.current = '';
     setMicError(null);
+    setQuotaError(null);
     setEvaluation(null);
     setUserAudioUrl(null);
-    setCurrentPromptIdx((prev) => (prev + 1) % SPEAKING_PROMPTS.length);
+    setCurrentPromptIdx((prev) => (prev + 1) % Math.max(1, allowedPrompts.length));
   };
 
   return (
@@ -522,9 +589,15 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
           {/* Active Question Box */}
           <div className="p-5 sm:p-6 rounded-3xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/30">
                   {prompt.part}
+                </span>
+                <span className="text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                  {tx('Savol', 'Вопрос', 'Prompt')} {safePromptIdx + 1} / {allowedPrompts.length}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[11px] font-bold border border-slate-300 dark:border-slate-700">
+                  {tx('Limit:', 'Лимит:', 'Quota:')} {aiSpeakingUsed}/{Number.isFinite(quota.maxAiSpeaking) ? quota.maxAiSpeaking : '∞'}
                 </span>
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
                   {tx("Mavzu:", "Тема:", "Topic:")} {prompt.topic}
@@ -539,6 +612,20 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 <span>{tx("Boshqa savol", "Другой вопрос", "Next Question")}</span>
               </button>
             </div>
+
+            {(quotaError || isAiSpeakingLimitReached) && (
+              <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/35 text-xs font-bold text-amber-800 dark:text-amber-200 flex items-center gap-2">
+                <Lock className="w-4 h-4 shrink-0 text-amber-500" />
+                <span>
+                  {quotaError ||
+                    tx(
+                      `Tarif bo'yicha AI Voice Speaking limiti to'ldi (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Cheksiz AI suhbat va tahlil uchun Plus, Pro yoki Premium tarifiga o'ting!`,
+                      `Лимит тарифа AI Voice Speaking исчерпан (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Перейдите на Plus, Pro или Premium!`,
+                      `Plan quota reached for AI Voice Speaking (${aiSpeakingUsed}/${quota.maxAiSpeaking}). Upgrade to Plus, Pro, or Premium!`
+                    )}
+                </span>
+              </div>
+            )}
 
             {/* Examiner Voice, Accent & Speed Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">

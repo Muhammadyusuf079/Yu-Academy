@@ -19,4 +19,5 @@ __pycache__/
 next-env.d.ts
 legacy_backup/
 scratch/
+.data/
 /2026-*.jpg

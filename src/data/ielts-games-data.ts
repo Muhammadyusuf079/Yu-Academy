@@ -91,21 +91,6 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     mechanic: 'race',
   },
   {
-    id: 'live_blitz',
-    title: 'Cambridge Live Sprint',
-    subtitle: 'Cambridge 19 jonli vaqt bosimi trenajyori',
-    howToPlay:
-      "PRO Jonli Arena: Vaqt bosimi ostida ketma-ket Band 9 savollarini yeching! Har bir uzluksiz to'g'ri seriya +200 XP gacha natija beradi.",
-    isPro: true,
-    badge: 'PRO',
-    leftBadge: '• Jonli',
-    emoji: '📡',
-    accentEmoji: '🎯',
-    gradient: 'from-indigo-900 to-slate-950',
-    bgCss: 'linear-gradient(135deg, #312E81 0%, #0F172A 100%)',
-    mechanic: 'live_blitz',
-  },
-  {
     id: 'anagram',
     title: 'Root & Spelling Lab',
     subtitle: 'Izoh asosida C2 akademik so‘zni konstruksiya qilish',
@@ -217,6 +202,21 @@ export const IELTS_GAMES_CATALOG: IeltsGameMeta[] = [
     gradient: 'from-rose-900 to-slate-950',
     bgCss: 'linear-gradient(135deg, #7F1D1D 0%, #0F172A 100%)',
     mechanic: 'caravan',
+  },
+  {
+    id: 'live_blitz',
+    title: 'Cambridge Live Sprint',
+    subtitle: 'Cambridge 19 jonli vaqt bosimi trenajyori',
+    howToPlay:
+      "PRO Jonli Arena: Vaqt bosimi ostida ketma-ket Band 9 savollarini yeching! Har bir uzluksiz to'g'ri seriya +200 XP gacha natija beradi.",
+    isPro: true,
+    badge: 'PRO',
+    leftBadge: '• Jonli',
+    emoji: '📡',
+    accentEmoji: '🎯',
+    gradient: 'from-indigo-900 to-slate-950',
+    bgCss: 'linear-gradient(135deg, #312E81 0%, #0F172A 100%)',
+    mechanic: 'live_blitz',
   },
   {
     id: 'marathon',

@@ -256,20 +256,6 @@ export default function HomePage() {
                 <span>{t('hero_shadowing_btn', '🎙️ Shadowing Studio (1,060+ Rasmiy Gap)')}</span>
                 <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
               </button>
-
-              {/* Static Student Counter Pill (Non-interactive) */}
-              <div className="topqir-students-counter-pill select-none pointer-events-none">
-                <div className="avatar-stack-circles">
-                  <span className="av-circle av-1">Z</span>
-                  <span className="av-circle av-2">E</span>
-                  <span className="av-circle av-3">Y</span>
-                  <span className="av-circle av-4">U</span>
-                </div>
-                <span className="counter-text">
-                  <strong>1,450+</strong> {t('active_students', "faol o'quvchilar")}
-                </span>
-                <span className="pulse-live-dot" />
-              </div>
             </div>
 
             {/* Embedded Bottom 3-Column Stats Row */}
