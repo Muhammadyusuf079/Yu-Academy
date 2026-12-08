@@ -9,6 +9,8 @@ import {
   getStoredUsage,
   getStoredOverrideVersion,
   applyServerUserOverride,
+  switchActiveAccountStorage,
+  resetActiveAccountToGuest,
 } from '@/lib/xp-store';
 
 export interface UserProfile {
@@ -49,13 +51,13 @@ function syncUserToTelemetry(profile: UserProfile) {
         aiSpeakingUsed: u.aiSpeakingUsed,
         certDownloadsUsed: u.certDownloadsUsed,
         dailyChallengesUsed: u.dailyChallengesUsed,
-        clientOverrideVersion: getStoredOverrideVersion(),
+        clientOverrideVersion: getStoredOverrideVersion(profile.email),
       }),
     })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (data?.serverOverride) {
-          applyServerUserOverride({ ...data.serverOverride, email: profile.email });
+          applyServerUserOverride({ ...data.serverOverride, email: profile.email, forceApply: true });
         }
       })
       .catch(() => {});
@@ -93,6 +95,10 @@ export function useAuth() {
 
   const login = useCallback((profile: UserProfile) => {
     try {
+      const prevRaw = localStorage.getItem(STORAGE_KEY_AUTH);
+      const prevUser = prevRaw ? JSON.parse(prevRaw) : null;
+      switchActiveAccountStorage(profile.email, prevUser?.email || null, profile.xp || 250);
+
       localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(profile));
       const existingRaw = localStorage.getItem('yu_registered_users');
       const existing: UserProfile[] = existingRaw ? JSON.parse(existingRaw) : [];
@@ -114,7 +120,10 @@ export function useAuth() {
 
   const logout = useCallback(() => {
     try {
+      const prevRaw = localStorage.getItem(STORAGE_KEY_AUTH);
+      const prevUser = prevRaw ? JSON.parse(prevRaw) : null;
       localStorage.removeItem(STORAGE_KEY_AUTH);
+      resetActiveAccountToGuest(prevUser?.email || null);
     } catch {}
     setUser(null);
     sound.playClick();

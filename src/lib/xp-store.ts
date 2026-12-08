@@ -125,7 +125,8 @@ const STORAGE_KEY_STREAK_DATE = 'yu_user_streak_last_date';
 const STORAGE_KEY_PLAN = 'yu_active_plan';
 const STORAGE_KEY_COMPLETED = 'yu_daily_completed_tasks';
 const STORAGE_KEY_QUOTAS = 'yu_usage_quotas_v1';
-const STORAGE_KEY_ADMIN_OVERRIDE_VER = 'yu_admin_override_ver';
+const STORAGE_KEY_ADMIN_OVERRIDE_MAP = 'yu_admin_override_map_v1';
+const STORAGE_KEY_ACCOUNT_CACHE = 'yu_account_state_cache_v1';
 const STORAGE_KEY_BLOCKED = 'yu_account_blocked';
 
 const DEFAULT_XP = 250;
@@ -133,14 +134,128 @@ const DEFAULT_XP = 250;
 let syncPushTimer: ReturnType<typeof setTimeout> | null = null;
 let lastStatePullTs = 0;
 
-export function getStoredOverrideVersion(): number {
+function normalizeEmailKey(email?: string | null): string {
+  if (email && email.trim()) return email.trim().toLowerCase();
+  if (typeof window === 'undefined') return '';
+  try {
+    const authRaw = localStorage.getItem('yu_auth_user');
+    const authUser = authRaw ? JSON.parse(authRaw) : null;
+    return authUser?.email ? String(authUser.email).trim().toLowerCase() : '';
+  } catch {
+    return '';
+  }
+}
+
+export function getStoredOverrideVersion(email?: string): number {
   if (typeof window === 'undefined') return 0;
   try {
-    const val = localStorage.getItem(STORAGE_KEY_ADMIN_OVERRIDE_VER);
-    return val ? Math.max(0, Number(val) || 0) : 0;
+    const key = normalizeEmailKey(email);
+    if (!key) return 0;
+    const raw = localStorage.getItem(STORAGE_KEY_ADMIN_OVERRIDE_MAP);
+    if (!raw) return 0;
+    const map = JSON.parse(raw);
+    const val = map?.[key];
+    return typeof val === 'number' && val > 0 ? val : 0;
   } catch {
     return 0;
   }
+}
+
+function setStoredOverrideVersion(email: string, ver: number): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const key = normalizeEmailKey(email);
+    if (!key) return;
+    const raw = localStorage.getItem(STORAGE_KEY_ADMIN_OVERRIDE_MAP);
+    const map = raw ? JSON.parse(raw) : {};
+    map[key] = Math.max(0, ver);
+    localStorage.setItem(STORAGE_KEY_ADMIN_OVERRIDE_MAP, JSON.stringify(map));
+  } catch {}
+}
+
+function saveAccountSnapshot(email?: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const key = normalizeEmailKey(email);
+    if (!key) return;
+    const raw = localStorage.getItem(STORAGE_KEY_ACCOUNT_CACHE);
+    const cache = raw ? JSON.parse(raw) : {};
+    cache[key] = {
+      xp: getStoredXP(),
+      plan: getStoredPlan(),
+      isBlocked: getStoredBlockedState(),
+    };
+    localStorage.setItem(STORAGE_KEY_ACCOUNT_CACHE, JSON.stringify(cache));
+  } catch {}
+}
+
+export function switchActiveAccountStorage(
+  nextEmail: string,
+  prevEmail?: string | null,
+  fallbackXp = DEFAULT_XP
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const prevKey = prevEmail ? prevEmail.trim().toLowerCase() : '';
+    const nextKey = nextEmail.trim().toLowerCase();
+
+    if (prevKey && prevKey !== nextKey) {
+      saveAccountSnapshot(prevKey);
+    }
+
+    if (!prevKey || prevKey !== nextKey) {
+      const raw = localStorage.getItem(STORAGE_KEY_ACCOUNT_CACHE);
+      const cache = raw ? JSON.parse(raw) : {};
+      const cached = cache?.[nextKey];
+
+      const nextXP =
+        typeof cached?.xp === 'number' && !isNaN(cached.xp)
+          ? Math.max(0, Math.round(cached.xp))
+          : Math.max(0, Math.round(fallbackXp));
+      const nextPlan: PlanId =
+        cached?.plan && ['free', 'plus', 'pro', 'premium'].includes(cached.plan)
+          ? cached.plan
+          : 'free';
+      const nextBlocked = Boolean(cached?.isBlocked);
+
+      localStorage.setItem(STORAGE_KEY_XP, nextXP.toString());
+      localStorage.setItem(STORAGE_KEY_PLAN, nextPlan);
+      localStorage.setItem(STORAGE_KEY_BLOCKED, nextBlocked ? '1' : '0');
+
+      window.dispatchEvent(
+        new CustomEvent('yu_gamification_updated', {
+          detail: {
+            xp: nextXP,
+            streak: getStoredStreak(),
+            plan: nextPlan,
+            isBlocked: nextBlocked,
+            usage: getStoredUsage(),
+          },
+        })
+      );
+    }
+  } catch {}
+}
+
+export function resetActiveAccountToGuest(prevEmail?: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (prevEmail) saveAccountSnapshot(prevEmail);
+    localStorage.setItem(STORAGE_KEY_XP, DEFAULT_XP.toString());
+    localStorage.setItem(STORAGE_KEY_PLAN, 'free');
+    localStorage.setItem(STORAGE_KEY_BLOCKED, '0');
+    window.dispatchEvent(
+      new CustomEvent('yu_gamification_updated', {
+        detail: {
+          xp: DEFAULT_XP,
+          streak: getStoredStreak(),
+          plan: 'free',
+          isBlocked: false,
+          usage: getStoredUsage(),
+        },
+      })
+    );
+  } catch {}
 }
 
 export function getStoredBlockedState(): boolean {
@@ -159,22 +274,21 @@ export function applyServerUserOverride(override: {
   role?: 'student' | 'teacher';
   isBlocked?: boolean;
   adminOverrideVersion?: number;
+  forceApply?: boolean;
 }): void {
   if (typeof window === 'undefined') return;
   try {
     const authRaw = localStorage.getItem('yu_auth_user');
     const authUser = authRaw ? JSON.parse(authRaw) : null;
-    if (
-      override.email &&
-      authUser?.email &&
-      override.email.toLowerCase() !== String(authUser.email).toLowerCase()
-    ) {
-      return;
-    }
+    const targetEmail = normalizeEmailKey(override.email || authUser?.email);
+    if (!targetEmail) return;
 
-    const nextVer = Number(override.adminOverrideVersion) || Date.now();
-    const curVer = getStoredOverrideVersion();
-    if (nextVer < curVer) return;
+    const nextVer =
+      typeof override.adminOverrideVersion === 'number' && !isNaN(override.adminOverrideVersion)
+        ? override.adminOverrideVersion
+        : Date.now();
+    const curVer = getStoredOverrideVersion(targetEmail);
+    if (!override.forceApply && nextVer < curVer) return;
 
     const nextXP =
       typeof override.xp === 'number' && !isNaN(override.xp)
@@ -186,20 +300,48 @@ export function applyServerUserOverride(override: {
         : getStoredPlan();
     const nextBlocked = Boolean(override.isBlocked);
 
+    // Always persist in per-email cache & override version map
+    setStoredOverrideVersion(targetEmail, nextVer);
+    try {
+      const cacheRaw = localStorage.getItem(STORAGE_KEY_ACCOUNT_CACHE);
+      const cache = cacheRaw ? JSON.parse(cacheRaw) : {};
+      cache[targetEmail] = { xp: nextXP, plan: nextPlan, isBlocked: nextBlocked };
+      localStorage.setItem(STORAGE_KEY_ACCOUNT_CACHE, JSON.stringify(cache));
+
+      const regRaw = localStorage.getItem('yu_registered_users');
+      if (regRaw) {
+        const regList = JSON.parse(regRaw);
+        if (Array.isArray(regList)) {
+          const rIdx = regList.findIndex((u: any) => u?.email?.toLowerCase() === targetEmail);
+          if (rIdx !== -1) {
+            regList[rIdx] = {
+              ...regList[rIdx],
+              xp: nextXP,
+              plan: nextPlan,
+              role: override.role === 'teacher' || override.role === 'student' ? override.role : regList[rIdx].role,
+            };
+            localStorage.setItem('yu_registered_users', JSON.stringify(regList));
+          }
+        }
+      }
+    } catch {}
+
+    // Only apply to active session storage if override matches the currently signed-in user
+    if (!authUser?.email || String(authUser.email).trim().toLowerCase() !== targetEmail) {
+      return;
+    }
+
     localStorage.setItem(STORAGE_KEY_XP, nextXP.toString());
     localStorage.setItem(STORAGE_KEY_PLAN, nextPlan);
-    localStorage.setItem(STORAGE_KEY_ADMIN_OVERRIDE_VER, nextVer.toString());
     localStorage.setItem(STORAGE_KEY_BLOCKED, nextBlocked ? '1' : '0');
 
-    if (authUser) {
-      const updatedUser = {
-        ...authUser,
-        xp: nextXP,
-        role: override.role === 'teacher' || override.role === 'student' ? override.role : authUser.role,
-      };
-      localStorage.setItem('yu_auth_user', JSON.stringify(updatedUser));
-      window.dispatchEvent(new CustomEvent('yu_auth_updated', { detail: updatedUser }));
-    }
+    const updatedUser = {
+      ...authUser,
+      xp: nextXP,
+      role: override.role === 'teacher' || override.role === 'student' ? override.role : authUser.role,
+    };
+    localStorage.setItem('yu_auth_user', JSON.stringify(updatedUser));
+    window.dispatchEvent(new CustomEvent('yu_auth_updated', { detail: updatedUser }));
 
     window.dispatchEvent(
       new CustomEvent('yu_gamification_updated', {
@@ -244,13 +386,13 @@ export function syncCurrentAccountToServer(): void {
           aiSpeakingUsed: u.aiSpeakingUsed,
           certDownloadsUsed: u.certDownloadsUsed,
           dailyChallengesUsed: u.dailyChallengesUsed,
-          clientOverrideVersion: getStoredOverrideVersion(),
+          clientOverrideVersion: getStoredOverrideVersion(authUser.email),
         }),
       });
       if (res.ok) {
         const data = await res.json();
         if (data?.serverOverride) {
-          applyServerUserOverride({ ...data.serverOverride, email: authUser.email });
+          applyServerUserOverride({ ...data.serverOverride, email: authUser.email, forceApply: true });
         }
       }
     } catch {}
@@ -260,7 +402,7 @@ export function syncCurrentAccountToServer(): void {
 export async function pullAdminUpdatesForActiveUser(force = false): Promise<void> {
   if (typeof window === 'undefined') return;
   const now = Date.now();
-  if (!force && now - lastStatePullTs < 6000) return;
+  if (!force && now - lastStatePullTs < 3000) return;
   lastStatePullTs = now;
   try {
     const authRaw = localStorage.getItem('yu_auth_user');
@@ -268,16 +410,17 @@ export async function pullAdminUpdatesForActiveUser(force = false): Promise<void
     const authUser = JSON.parse(authRaw);
     if (!authUser?.email) return;
 
-    const res = await fetch(
-      `/api/user-state?email=${encodeURIComponent(String(authUser.email).trim().toLowerCase())}`,
-      { cache: 'no-store' }
-    );
+    const emailKey = String(authUser.email).trim().toLowerCase();
+    const res = await fetch(`/api/user-state?email=${encodeURIComponent(emailKey)}`, {
+      cache: 'no-store',
+    });
     if (!res.ok) return;
     const data = await res.json();
     if (data?.found && data?.user) {
       const serverVer = Number(data.user.adminOverrideVersion) || 0;
-      if (serverVer > getStoredOverrideVersion()) {
-        applyServerUserOverride(data.user);
+      const localVer = getStoredOverrideVersion(emailKey);
+      if (serverVer > localVer) {
+        applyServerUserOverride({ ...data.user, forceApply: true });
       }
     }
   } catch {}
@@ -495,18 +638,20 @@ export function useGamification() {
       if (savedTasks) setCompletedToday(JSON.parse(savedTasks));
     } catch {}
 
-    // Two-way Admin <-> User sync on mount, focus, and periodic 15s check
-    pullAdminUpdatesForActiveUser();
-    syncCurrentAccountToServer();
+    // Two-way Admin <-> User sync: pull authoritative server state first, then sync
+    let cancelled = false;
+    pullAdminUpdatesForActiveUser(true).then(() => {
+      if (!cancelled) syncCurrentAccountToServer();
+    });
 
     const handleFocusPull = () => {
       if (document.visibilityState === 'visible') {
-        pullAdminUpdatesForActiveUser();
+        pullAdminUpdatesForActiveUser(true);
       }
     };
     const interval = setInterval(() => {
       pullAdminUpdatesForActiveUser();
-    }, 15000);
+    }, 8000);
 
     const handleSync = (e: any) => {
       if (e.detail?.xp !== undefined) setXp(e.detail.xp);
@@ -521,6 +666,7 @@ export function useGamification() {
     window.addEventListener('focus', handleFocusPull);
     document.addEventListener('visibilitychange', handleFocusPull);
     return () => {
+      cancelled = true;
       clearInterval(interval);
       window.removeEventListener('yu_gamification_updated', handleSync);
       window.removeEventListener('focus', handleFocusPull);

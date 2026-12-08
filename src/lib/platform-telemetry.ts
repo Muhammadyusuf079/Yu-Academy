@@ -80,6 +80,10 @@ const globalForTelemetry = globalThis as unknown as {
   __yuTelemetry?: PlatformTelemetryState;
 };
 
+export function isKvConfigured(): boolean {
+  return Boolean(getKvConfig());
+}
+
 function getKvConfig(): { url: string; token: string } | null {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
@@ -142,6 +146,7 @@ function loadTelemetryFromDisk(): PlatformTelemetryState | null {
 }
 
 export function saveTelemetryState(state: PlatformTelemetryState): void {
+  globalForTelemetry.__yuTelemetry = state;
   const payload = JSON.stringify(state, null, 2);
   try {
     if (!fs.existsSync(LOCAL_DATA_DIR)) {
@@ -166,10 +171,16 @@ export async function getTelemetryStateAsync(): Promise<PlatformTelemetryState> 
       if (res.ok) {
         const data = await res.json();
         if (data?.result) {
-          const parsed = typeof data.result === 'string' ? JSON.parse(data.result) : data.result;
-          const normalized = normalizeState(parsed);
-          globalForTelemetry.__yuTelemetry = normalized;
-          return normalized;
+          let parsed: any = data.result;
+          // Unwrap up to two string layers safely in case older double-encoded payloads exist
+          for (let i = 0; i < 2 && typeof parsed === 'string'; i++) {
+            parsed = JSON.parse(parsed);
+          }
+          if (parsed && typeof parsed === 'object') {
+            const normalized = normalizeState(parsed);
+            globalForTelemetry.__yuTelemetry = normalized;
+            return normalized;
+          }
         }
       }
     } catch {}
@@ -183,13 +194,13 @@ export async function saveTelemetryStateAsync(state: PlatformTelemetryState): Pr
   const kv = getKvConfig();
   if (kv) {
     try {
-      await fetch(`${kv.url}/set/${KV_KEY}`, {
+      await fetch(kv.url, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${kv.token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(JSON.stringify(state)),
+        body: JSON.stringify(['SET', KV_KEY, JSON.stringify(state)]),
       });
     } catch {}
   }
@@ -206,8 +217,14 @@ export function appendAuditLog(state: PlatformTelemetryState, action: string, de
 }
 
 export function getTelemetryState(): PlatformTelemetryState {
+  // Always prefer fresh disk state so separate serverless route bundles share edits
+  const fromDisk = loadTelemetryFromDisk();
+  if (fromDisk) {
+    globalForTelemetry.__yuTelemetry = fromDisk;
+    return fromDisk;
+  }
   if (!globalForTelemetry.__yuTelemetry) {
-    globalForTelemetry.__yuTelemetry = loadTelemetryFromDisk() || createEmptyTelemetry();
+    globalForTelemetry.__yuTelemetry = createEmptyTelemetry();
   }
   return globalForTelemetry.__yuTelemetry;
 }

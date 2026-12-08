@@ -90,6 +90,17 @@ export async function POST(request: NextRequest) {
               isBlocked: Boolean(prev.isBlocked),
               adminOverrideVersion: serverAdminVer,
             };
+          } else if (action === 'new_student' && !body.forceClientOverwrite) {
+            // On login/mount from another browser/device, do not wipe existing server XP/plan with fresh defaults!
+            if (body.name) prev.name = String(body.name).trim();
+            if (body.targetExam) prev.targetExam = String(body.targetExam);
+            serverOverride = {
+              xp: prev.xp,
+              plan: prev.plan || 'free',
+              role: prev.role,
+              isBlocked: Boolean(prev.isBlocked),
+              adminOverrideVersion: serverAdminVer,
+            };
           } else {
             if (body.name) prev.name = String(body.name).trim();
             if (body.role === 'teacher' || body.role === 'student') prev.role = body.role;

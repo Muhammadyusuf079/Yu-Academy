@@ -66,6 +66,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [newUserPlan, setNewUserPlan] = useState<'free' | 'plus' | 'pro' | 'premium'>('free');
   const [xpDraftByEmail, setXpDraftByEmail] = useState<Record<string, string>>({});
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
+  const [storageMode, setStorageMode] = useState<'kv' | 'disk' | null>(null);
 
   const collectLocalUsers = () => {
     try {
@@ -134,6 +135,9 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       }
       setIsAuthorized(true);
       setTelemetry(data.stats);
+      if (data.storageMode === 'kv' || data.storageMode === 'disk') {
+        setStorageMode(data.storageMode);
+      }
       setBannerText(data.stats?.platformBanner || '');
       sessionStorage.setItem(ADMIN_SESSION_KEY, codeToUse);
 
@@ -155,6 +159,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
             role: edited.role,
             isBlocked: edited.isBlocked,
             adminOverrideVersion: edited.adminOverrideVersion,
+            forceApply: true,
           });
         }
       }
@@ -365,6 +370,22 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 >
                   {isAuthorized ? 'Tasdiqlangan Admin' : 'Himoyalangan'}
                 </span>
+                {isAuthorized && storageMode && (
+                  <span
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                      storageMode === 'kv'
+                        ? 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border-cyan-500/30'
+                        : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30'
+                    }`}
+                    title={
+                      storageMode === 'kv'
+                        ? 'Global Redis KV ulangan — barcha qurilmalarda doimiy sinxronizatsiya faol'
+                        : 'Global Redis KV ulanmagan (Vercel Storage da Upstash Redis/KV ulanganda barcha hududlar va deploylar orasida doimiy saqlanadi)'
+                    }
+                  >
+                    {storageMode === 'kv' ? '☁️ Global KV Faol' : '💾 Lokal/Instance Xotira'}
+                  </span>
+                )}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isAuthorized

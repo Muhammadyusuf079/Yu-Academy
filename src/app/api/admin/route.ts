@@ -3,6 +3,7 @@ import {
   getTelemetryStateAsync,
   saveTelemetryStateAsync,
   appendAuditLog,
+  isKvConfigured,
 } from '@/lib/platform-telemetry';
 
 export const dynamic = 'force-dynamic';
@@ -118,7 +119,28 @@ export async function POST(request: NextRequest) {
       }
     } else if (action === 'update_user') {
       const targetEmail = String(body?.email || '').trim().toLowerCase();
-      const idx = stats.recentUsers.findIndex((u) => u.email.toLowerCase() === targetEmail);
+      let idx = stats.recentUsers.findIndex((u) => u.email.toLowerCase() === targetEmail);
+      if (idx === -1 && targetEmail) {
+        stats.recentUsers.unshift({
+          id: `adm-u-${Date.now()}`,
+          name: String(body?.name || targetEmail.split('@')[0]).trim(),
+          email: targetEmail,
+          role: 'student',
+          plan: 'free',
+          targetExam: 'BOTH',
+          xp: 250,
+          streak: 0,
+          testsUsedCount: 0,
+          shadowingUsedCount: 0,
+          aiSpeakingUsed: 0,
+          certDownloadsUsed: 0,
+          dailyChallengesUsed: 0,
+          joinedAt: new Date().toLocaleDateString('uz-UZ'),
+          lastSeen: new Date().toISOString(),
+          adminOverrideVersion: 0,
+        });
+        idx = 0;
+      }
       if (idx !== -1) {
         const user = stats.recentUsers[idx];
         const changes: string[] = [];
@@ -220,6 +242,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       authorized: true,
+      storageMode: isKvConfigured() ? 'kv' : 'disk',
       actionMessage,
       matchedUsers,
       stats: {

@@ -53,9 +53,18 @@ export default function PricingSection() {
     setCheckoutModalPlan(plan);
   };
 
-  const handleConfirmActivation = (planId: 'free' | 'plus' | 'pro' | 'premium', planName: string) => {
+  const handleConfirmActivation = (
+    planId: 'free' | 'plus' | 'pro' | 'premium' | 'teacher_starter' | 'teacher_pro',
+    planName: string
+  ) => {
+    const mappedPlan: 'free' | 'plus' | 'pro' | 'premium' =
+      planId === 'teacher_pro'
+        ? 'premium'
+        : planId === 'teacher_starter'
+        ? 'pro'
+        : planId;
     sound.playSuccess();
-    activatePlanDirectly(planId);
+    activatePlanDirectly(mappedPlan);
     setCheckoutModalPlan(null);
     setActivatedSuccessPlan(planName);
     try {
@@ -224,8 +233,8 @@ export default function PricingSection() {
       name: tx("O'quv Markaz Enterprise", 'Учебный центр Enterprise', 'Academy Enterprise'),
       badge: tx("🏫 O'quv Markaz & Maktab", '🏫 Центр и Школа', '🏫 Center & School'),
       tagline: tx('Katta filiallar, jonli sinf musobaqalari va rasmiy brending uchun', 'Для филиалов, живых турниров и официального брендинга', 'Built for academies, schools & live competitions'),
-      priceUSD: period === 'monthly' ? 19 : 182,
-      priceUZS: period === 'monthly' ? tx("245 000 so'm/oy", '245 000 сум/мес', '$19/mo') : tx("2 350 000 so'm/yil", '2 350 000 сум/год', '$182/yr'),
+      priceUSD: period === 'monthly' ? 14 : 134,
+      priceUZS: period === 'monthly' ? tx("179 000 so'm/oy", '179 000 сум/мес', '$14/mo') : tx("1 720 000 so'm/yil", '1 720 000 сум/год', '$134/yr'),
       periodLabel: period === 'monthly' ? tx('/oy', '/мес', '/mo') : tx('/yil', '/год', '/yr'),
       subText: period === 'monthly' ? tx('Oylik obuna', 'Ежемесячная подписка', 'Monthly billing') : tx('Yillik obuna (-20%)', 'Годовая подписка (-20%)', 'Annual billing (-20%)'),
       featured: true,
