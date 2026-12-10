@@ -39,7 +39,7 @@ export function getStoredUser(): UserProfile | null {
   if (typeof window === 'undefined') return null;
   const saved = readProfile();
   if (verifiedUser) return saved?.id === verifiedUser.id ? { ...verifiedUser, role: saved.role } : verifiedUser;
-  return (saved?.id?.startsWith('yu-demo-') ? saved : null);
+  return null;
 }
 
 function notifyAuth() {
@@ -79,12 +79,11 @@ function loadAccount() {
           adminOverrideVersion: data.adminOverrideVersion,
           forceApply: true,
         });
-      } else if (readProfile() && !getStoredUser()) {
+      } else if (readProfile()) {
         clearProfile();
       }
     } catch {
       accountError = 'Kirish xizmatiga ulanib bo‘lmadi.';
-      // Local demo profiles remain usable when the account service cannot be reached.
     } finally {
       loaded = true;
       notifyAuth();
@@ -112,13 +111,6 @@ export function useAuth() {
     return () => window.removeEventListener('yu_auth_updated', sync);
   }, []);
 
-  const login = (profile: UserProfile) => {
-    if (verifiedUser || !profile.id.startsWith('yu-demo-')) return;
-    setProfile(profile);
-    notifyAuth();
-    sound.playSuccess();
-  };
-
   const logout = async () => {
     if (verifiedUser) {
       try {
@@ -132,8 +124,8 @@ export function useAuth() {
     verifiedUser = null;
     clearProfile();
     notifyAuth();
-    sound.playClick();
+    window.location.replace('/');
   };
 
-  return { user, isLoaded, canSignIn, signInError, isStudent: user?.role === 'student', isTeacher: user?.role === 'teacher', login, logout };
+  return { user, isLoaded, canSignIn, signInError, isStudent: user?.role === 'student', isTeacher: user?.role === 'teacher', logout };
 }

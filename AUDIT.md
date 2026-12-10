@@ -76,3 +76,9 @@
 
 - Loyiha egasining tanlovi bo‘yicha admin paneli alohida email yoki foydalanuvchi akkauntini talab qilmaydi. Admin kodi Vercel server sozlamasida saqlanadi.
 - Avvalgi Clerk urinishida shartlarni tasdiqlash vaqti tugagan. Jonli email ro‘yxati uchun bepul Clerk ulanishini qayta boshladik.
+
+## Tariflar va mashqlarga kirish
+
+- Tarif kartalarida narx, imkoniyatlar va tugmalar bir xil qatorga joylashtirildi. Chizib tashlangan matnlar, takroriy belgilar va ishlamaydigan demo to‘lov oynasi olib tashlandi. Oylik va yillik narxlar hamda o‘quvchi va ustoz tariflari alohida ko‘rinadi.
+- Akkauntsiz demo profillar olib tashlandi. `REQUIRE_ACCOUNT=true` yoqilganda server tasdiqlangan sessiyasiz mashq sahifalari, mashq API manzillari va ovoz fayllariga kirishni yopadi. Bosh sahifada akkaunt ochish va tariflar ko‘rinadi. Admin paneli o‘z kodi bilan ochiladi.
+- Jonli cheklov yangi o‘quvchilar haqiqiy hisob ocha olishi tekshirilganidan keyin yoqiladi. Mahalliy tekshiruvda cheklov `REQUIRE_ACCOUNT=true` orqali yoqildi.

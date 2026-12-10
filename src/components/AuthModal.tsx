@@ -25,11 +25,10 @@ import {
   Layers,
   ChevronRight,
 } from 'lucide-react';
-import { useAuth, UserProfile } from '@/lib/auth-store';
+import { useAuth } from '@/lib/auth-store';
 import { readPracticeHistory } from '@/lib/practice-history';
 import { useGamification } from '@/lib/xp-store';
 import { sound } from '@/lib/sound';
-import confetti from 'canvas-confetti';
 
 const AccountForm = dynamic(() => import('./AccountForm'), {
   ssr: false,
@@ -61,7 +60,6 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultTab?: 'login' | 'register' | 'analytics';
-  defaultRole?: 'student' | 'teacher';
 }
 
 export default function AuthModal({
@@ -69,7 +67,7 @@ export default function AuthModal({
   onClose,
   defaultTab = 'register',
 }: AuthModalProps) {
-  const { user, login, logout, canSignIn, isLoaded, signInError } = useAuth();
+  const { user, logout, canSignIn, isLoaded, signInError } = useAuth();
   const { xp, streak } = useGamification();
 
   const [tab, setTab] = useState<'login' | 'register' | 'analytics'>(user ? 'analytics' : defaultTab);
@@ -144,28 +142,6 @@ export default function AuthModal({
   const avgShadowingScore = totalShadowing > 0
     ? Math.round(shadowingHistory.reduce((acc, s) => acc + (s.score || 0), 0) / totalShadowing)
     : 0;
-
-  const handleDemoLogin = (selectedRole: 'student' | 'teacher') => {
-    sound.playClick();
-    const demoUser: UserProfile = {
-      id: 'yu-demo-' + (selectedRole === 'teacher' ? 't1' : 's1'),
-      name: selectedRole === 'teacher' ? 'Ustoz Jasur Aliyev' : 'Shohruh Bekmirzayev',
-      email: selectedRole === 'teacher' ? 'teacher@yuacademy.uz' : 'student@yuacademy.uz',
-      role: selectedRole,
-      subject: selectedRole === 'teacher' ? 'Digital SAT Math & IELTS' : undefined,
-      institution: selectedRole === 'teacher' ? 'Prezident Maktabi / Yu Academy' : 'Toshkent',
-      targetExam: 'BOTH',
-      targetScore: '1550 SAT / 8.5 IELTS',
-      xp: selectedRole === 'teacher' ? 9800 : 3450,
-      joinedDate: '2026-yil',
-    };
-
-    login(demoUser);
-    try {
-      confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
-    } catch {}
-    setTab('analytics');
-  };
 
   return (
     <div 
@@ -568,33 +544,11 @@ export default function AuthModal({
                 <AccountForm key={tab} mode={tab === 'login' ? 'login' : 'register'} />
               ) : (
                 !signInError && <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
-                  {isLoaded ? 'Email orqali ro‘yxatdan o‘tish hali yoqilmagan. Hozircha demo mashqlarni sinashingiz mumkin.' : 'Kirish imkoniyatlari yuklanmoqda…'}
+                  {isLoaded ? 'Email orqali ro‘yxatdan o‘tish hozircha mavjud emas.' : 'Kirish imkoniyatlari yuklanmoqda…'}
                 </p>
               )}
 
-              <details className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                <summary className="cursor-pointer text-sm text-slate-600 dark:text-slate-300">
-                  Akkauntsiz demo mashqlarni sinash
-                </summary>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleDemoLogin('teacher')}
-                    className="py-2.5 px-3 rounded-2xl text-xs font-bold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-400 border border-amber-500/30 transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <School className="w-4 h-4" />
-                    <span>Ustoz Demo</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDemoLogin('student')}
-                    className="py-2.5 px-3 rounded-2xl text-xs font-bold bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-700 dark:text-cyan-400 border border-cyan-500/30 transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <GraduationCap className="w-4 h-4" />
-                    <span>O&apos;quvchi Demo</span>
-                  </button>
-                </div>
-              </details>
+
             </div>
           )}
         </div>
