@@ -45,10 +45,11 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   const [telemetry, setTelemetry] = useState<PlatformTelemetryState | null>(null);
+  const [accountDirectoryConfigured, setAccountDirectoryConfigured] = useState(false);
 
   const [activeTab, setActiveTab] = useState<'stats' | 'tests' | 'users' | 'settings'>('stats');
   const [searchQuery, setSearchQuery] = useState('');
-  const [activityFilter, setActivityFilter] = useState<'all' | 'recent' | 'inactive' | 'blocked' | 'legacy'>('all');
+  const [activityFilter, setActivityFilter] = useState<'all' | 'recent' | 'inactive' | 'unknown' | 'blocked' | 'legacy'>('all');
   const [userPage, setUserPage] = useState(1);
   const [roleFilter, setRoleFilter] = useState<'all' | 'student' | 'teacher'>('all');
   const [testSearchQuery, setTestSearchQuery] = useState('');
@@ -97,6 +98,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       }
       setIsAuthorized(true);
       setTelemetry(data.stats);
+      setAccountDirectoryConfigured(Boolean(data.accountDirectoryConfigured));
       if (data.directoryWarning) setAuthError(data.directoryWarning);
       if (data.storageMode === 'kv' || data.storageMode === 'disk') {
         setStorageMode(data.storageMode);
@@ -148,6 +150,10 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   useEffect(() => {
     if (!isOpen) return;
 
+    setActivityFilter('all');
+    setRoleFilter('all');
+    setSearchQuery('');
+    setUserPage(1);
     sessionStorage.removeItem('yu_admin_session_code');
     const savedCode = adminCode.current;
     if (savedCode) {
@@ -545,10 +551,13 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
               {activeTab === 'users' && (() => {
                 const q = searchQuery.trim().toLowerCase();
                 const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+                const lastSeenAt = (user: TelemetryUser) => Date.parse(user.lastSeen || '');
+                const recentlySeenCount = mergedUsers.filter((user) => lastSeenAt(user) >= cutoff).length;
                 const filteredUsers = mergedUsers.filter((u) => {
-                  const recentlySeen = Boolean(u.lastSeen && Date.parse(u.lastSeen) >= cutoff);
-                  if (activityFilter === 'recent' && !recentlySeen) return false;
-                  if (activityFilter === 'inactive' && recentlySeen) return false;
+                  const lastSeen = lastSeenAt(u);
+                  if (activityFilter === 'recent' && !(lastSeen >= cutoff)) return false;
+                  if (activityFilter === 'inactive' && !(lastSeen < cutoff)) return false;
+                  if (activityFilter === 'unknown' && Number.isFinite(lastSeen)) return false;
                   if (activityFilter === 'blocked' && !u.isBlocked) return false;
                   if (activityFilter === 'legacy' && u.accountId) return false;
                   const matchesRole =
@@ -562,7 +571,9 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                     (u.id || '').toLowerCase().includes(q) ||
                     (u.targetExam || '').toLowerCase().includes(q)
                   );
-                }).sort((left, right) => (right.lastSeen ?? '').localeCompare(left.lastSeen ?? ''));
+                }).sort((left, right) =>
+                  (lastSeenAt(right) || 0) - (lastSeenAt(left) || 0) || left.email.localeCompare(right.email)
+                );
                 const pageCount = Math.max(1, Math.ceil(filteredUsers.length / 25));
                 const visiblePage = Math.min(userPage, pageCount);
 
@@ -699,6 +710,14 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       </form>
                     )}
 
+                    {!accountDirectoryConfigured && (
+                      <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+                        Email orqali akkaunt ochish xizmati ulanmagan. Hozir faqat serverda saqlangan profillar ko‘rinadi.
+                      </p>
+                    )}
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      Jami {mergedUsers.length} ta profil. So‘nggi 30 kunda {recentlySeenCount} tasi kirgan.
+                    </p>
                     <label className="flex flex-wrap items-center gap-2 text-xs font-semibold">
                       Akkaunt holati
                       <select value={activityFilter} onChange={(event) => {
@@ -708,6 +727,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                         <option value="all">Barcha akkauntlar</option>
                         <option value="recent">So‘nggi 30 kunda kirgan</option>
                         <option value="inactive">30 kundan beri kirmagan</option>
+                        <option value="unknown">Faollik sanasi noma’lum</option>
                         <option value="blocked">Bloklangan</option>
                         <option value="legacy">Eski yoki tasdiqlanmagan profil</option>
                       </select>
@@ -757,7 +777,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                                 </div>
                                 <span className="text-[11px] text-slate-500 font-mono block truncate">
                                   {u.email} • {u.joinedAt} {u.targetExam ? `• ${u.targetExam}` : ''}
-                                  {u.lastSeen ? ` • Oxirgi: ${u.lastSeen.slice(0, 10)}` : ''}
+                                  {Number.isFinite(lastSeenAt(u)) ? ` • Oxirgi: ${new Date(lastSeenAt(u)).toISOString().slice(0, 10)}` : ' • Oxirgi kirish sanasi noma’lum'}
                                 </span>
                                 <div className="flex flex-wrap items-center gap-1.5 mt-1.5 text-[10px] font-bold text-slate-600 dark:text-slate-300">
                                   <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
@@ -771,8 +791,6 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                                   </span>
                                   <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                                     🤖 {u.aiSpeakingUsed ?? 0} AI
-                                  </span>
-                                  <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                                   </span>
                                 </div>
                               </div>

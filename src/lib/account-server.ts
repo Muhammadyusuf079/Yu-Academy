@@ -22,7 +22,7 @@ export function mergeVerifiedAccount(state: PlatformTelemetryState, identity: Us
   const name = identity.fullName || email.split('@')[0];
   const existing = state.recentUsers.find((user) => user.accountId === identity.id)
     ?? state.recentUsers.find((user) => !user.accountId && user.email.toLowerCase() === email);
-  const lastActiveAt = identity.lastActiveAt ?? identity.lastSignInAt;
+  const lastActiveAt = Math.max(identity.lastActiveAt ?? 0, identity.lastSignInAt ?? 0);
   const lastSeen = lastActiveAt ? new Date(lastActiveAt).toISOString() : undefined;
 
   if (existing) {

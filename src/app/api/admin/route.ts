@@ -1,7 +1,7 @@
 import { isSameOrigin } from '@/lib/request-origin';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { listVerifiedAccounts, mergeVerifiedAccount } from '@/lib/account-server';
+import { isAccountSignInConfigured, listVerifiedAccounts, mergeVerifiedAccount } from '@/lib/account-server';
 import {
   TelemetryConflictError, getTelemetryStateAsync,
   saveTelemetryStateAsync,
@@ -43,6 +43,7 @@ export async function POST(request: NextRequest) {
     }
 
     const action = String(body?.action || 'verify');
+    const accountDirectoryConfigured = isAccountSignInConfigured();
     let directoryWarning: string | null = null;
     const identities = action === 'verify'
       ? await listVerifiedAccounts().catch((error) => {
@@ -84,7 +85,6 @@ export async function POST(request: NextRequest) {
             aiSpeakingUsed: 0,
             dailyChallengesUsed: 0,
             joinedAt: new Date().toLocaleDateString('uz-UZ'),
-            lastSeen: new Date().toISOString(),
             adminOverrideVersion: Date.now(),
           });
           stats.activeStudents = stats.recentUsers.filter((u) => u.role !== 'teacher').length;
@@ -114,7 +114,6 @@ export async function POST(request: NextRequest) {
           aiSpeakingUsed: 0,
           dailyChallengesUsed: 0,
           joinedAt: new Date().toLocaleDateString('uz-UZ'),
-          lastSeen: new Date().toISOString(),
           adminOverrideVersion: 0,
         });
         idx = 0;
@@ -314,6 +313,7 @@ export async function POST(request: NextRequest) {
       storageMode: isKvConfigured() ? 'kv' : 'disk',
       actionMessage,
       directoryWarning,
+      accountDirectoryConfigured,
       matchedUsers,
       stats: {
         ...stats,

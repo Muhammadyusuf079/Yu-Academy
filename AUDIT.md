@@ -89,3 +89,9 @@
 - Server yetarli balansni tekshiradi va XP yechimi bilan tarif o‘zgarishini birga saqlaydi. Bir xil yoki undan past tarif uchun qayta XP olinmaydi.
 - Tarif almashganda narx qisqa animatsiya bilan yangilanadi. Kartalar va tugmalar bosish yoki fokusga javob beradi. Qurilmada animatsiyani kamaytirish yoqilsa, bu sozlama ishlaydi.
 - Brauzer va server XP sonlarini bir xil shaklda yozadi. Jonli XP faollashtirish uchun Clerk va doimiy KV kerak. O‘quv mashqlaridan XP yig‘ish hali brauzer ma’lumotiga tayanadi.
+
+## Admin ro‘yxatidagi faol bo‘lmagan foydalanuvchilar
+
+- Admin ochilganda standart filtr barcha saqlangan profillarni ko‘rsatadi. Oxirgi 30 kunda kirganlar, uzoq vaqt kirmaganlar va kirish sanasi noma’lumlar alohida filtrlanadi.
+- Admin qo‘lda qo‘shgan profilga u saytga kirgandek sana yozilmaydi. Clerk’dan haqiqiy ro‘yxat faol yoki faol emasligidan qat’i nazar olinadi.
+- Jonli saytda Clerk hali ulanmagan. Hozir faqat serverda allaqachon saqlangan profillar ko‘rinadi. Oldin faqat foydalanuvchining brauzerida saqlangan profillarning to‘liq ro‘yxati serverda mavjud emas.
