@@ -51,20 +51,6 @@ export interface DictionaryFilterParams {
   limit?: number;
 }
 
-export interface CertificateVerificationResult {
-  valid: boolean;
-  certificateId: string;
-  candidateName: string;
-  examType: 'SAT' | 'IELTS' | 'CEFR' | 'TOEFL' | string;
-  scoreDisplay: string;
-  percentile: string;
-  issueDate: string;
-  leadExaminer: string;
-  academicDirector: string;
-  verificationHash: string;
-  qrCodeUrl?: string;
-}
-
 export interface ShadowingExercise {
   id: string;
   title: string;

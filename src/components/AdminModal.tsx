@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Users,
@@ -27,7 +27,7 @@ import {
   FileJson,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
-import { applyServerUserOverride, getStoredStreak, getStoredUsage } from '@/lib/xp-store';
+import { applyServerUserOverride } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import type { PlatformTelemetryState, TelemetryUser } from '@/lib/platform-telemetry';
 
@@ -36,24 +36,23 @@ interface AdminModalProps {
   onClose: () => void;
 }
 
-const ADMIN_SESSION_KEY = 'yu_admin_session_code';
-
 export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [accessCode, setAccessCode] = useState('');
+  const adminCode = useRef('');
+  const [promoReward, setPromoReward] = useState<'xp' | 'plan'>('xp');
   const [authError, setAuthError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState(false);
 
   const [telemetry, setTelemetry] = useState<PlatformTelemetryState | null>(null);
-  const [localTests, setLocalTests] = useState<any[]>([]);
-  const [localUsers, setLocalUsers] = useState<any[]>([]);
-  const [localShadowingCount, setLocalShadowingCount] = useState(0);
 
   const [activeTab, setActiveTab] = useState<'stats' | 'tests' | 'users' | 'settings'>('stats');
   const [searchQuery, setSearchQuery] = useState('');
+  const [activityFilter, setActivityFilter] = useState<'all' | 'recent' | 'inactive' | 'blocked' | 'legacy'>('all');
+  const [userPage, setUserPage] = useState(1);
   const [roleFilter, setRoleFilter] = useState<'all' | 'student' | 'teacher'>('all');
   const [testSearchQuery, setTestSearchQuery] = useState('');
-  const [testExamFilter, setTestExamFilter] = useState<'all' | 'SAT' | 'IELTS'>('all');
+  const [testExamFilter, setTestExamFilter] = useState<'all' | 'SAT' | 'IELTS' | 'CEFR' | 'TOEFL'>('all');
 
   const [newPkgName, setNewPkgName] = useState('');
   const [newPkgCategory, setNewPkgCategory] = useState('SAT Math Extreme');
@@ -68,65 +67,28 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
   const [storageMode, setStorageMode] = useState<'kv' | 'disk' | null>(null);
 
-  const collectLocalUsers = () => {
-    try {
-      const uRaw = localStorage.getItem('yu_registered_users');
-      const parsedUsers = uRaw ? JSON.parse(uRaw) : [];
-      const activeAuthRaw = localStorage.getItem('yu_auth_user');
-      const activeAuth = activeAuthRaw ? JSON.parse(activeAuthRaw) : null;
-      const activePlanLocal = localStorage.getItem('yu_active_plan') || 'free';
-      const activeXpLocal = Number(localStorage.getItem('yu_user_xp'));
-      const usageLocal = getStoredUsage();
-      const byEmail = new Map<string, any>();
-      if (Array.isArray(parsedUsers)) {
-        parsedUsers.forEach((u) => {
-          if (u?.email) byEmail.set(u.email.toLowerCase(), u);
-        });
-      }
-      if (activeAuth?.email) {
-        const existing = byEmail.get(activeAuth.email.toLowerCase()) || {};
-        byEmail.set(activeAuth.email.toLowerCase(), {
-          ...existing,
-          ...activeAuth,
-          plan: activePlanLocal,
-          xp: !isNaN(activeXpLocal) ? activeXpLocal : activeAuth.xp ?? existing.xp ?? 250,
-          streak: getStoredStreak(),
-          testsUsedCount: usageLocal.usedTestIds.length,
-          shadowingUsedCount: usageLocal.usedShadowingIds.length,
-          aiSpeakingUsed: usageLocal.aiSpeakingUsed,
-          certDownloadsUsed: usageLocal.certDownloadsUsed,
-          dailyChallengesUsed: usageLocal.dailyChallengesUsed,
-          lastSeen: new Date().toISOString(),
-        });
-      }
-      return Array.from(byEmail.values());
-    } catch {
-      return [];
-    }
-  };
-
   const callAdminApi = async (
     payload: Record<string, any>,
     options: { silent?: boolean; codeOverride?: string } = {}
   ) => {
     const codeToUse =
-      (options.codeOverride ?? (typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null) ?? accessCode).trim();
+      (options.codeOverride ?? adminCode.current).trim();
     if (!codeToUse) return null;
 
-    const syncedLocal = collectLocalUsers();
-    setLocalUsers(syncedLocal);
     setIsChecking(true);
     setAuthError(null);
     try {
       const res = await fetch('/api/admin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...payload, code: codeToUse, syncUsers: syncedLocal }),
+        body: JSON.stringify({ ...payload, code: codeToUse }),
       });
       const data = await res.json();
       if (!res.ok || !data.authorized) {
-        setIsAuthorized(false);
-        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        if (res.status === 401 || res.status === 403) {
+          setIsAuthorized(false);
+          adminCode.current = '';
+        }
         if (!options.silent) {
           sound.playError();
           setAuthError(data.error || "Admin kodi noto'g'ri! Kirish rad etildi.");
@@ -139,7 +101,8 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
         setStorageMode(data.storageMode);
       }
       setBannerText(data.stats?.platformBanner || '');
-      sessionStorage.setItem(ADMIN_SESSION_KEY, codeToUse);
+      adminCode.current = codeToUse;
+      setAccessCode('');
 
       // Push Admin edits instantaneously to active client session if this user is logged in here
       if (payload.action === 'update_user' && payload.email && Array.isArray(data.stats?.recentUsers)) {
@@ -184,16 +147,8 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
   useEffect(() => {
     if (!isOpen) return;
 
-    const mergedLocal = collectLocalUsers();
-    setLocalUsers(mergedLocal);
-    try {
-      const tRaw = localStorage.getItem('yu_test_history');
-      if (tRaw) setLocalTests(JSON.parse(tRaw));
-      const sRaw = localStorage.getItem('yu_shadowing_history');
-      if (sRaw) setLocalShadowingCount(JSON.parse(sRaw).length || 0);
-    } catch {}
-
-    const savedCode = typeof window !== 'undefined' ? sessionStorage.getItem(ADMIN_SESSION_KEY) : null;
+    sessionStorage.removeItem('yu_admin_session_code');
+    const savedCode = adminCode.current;
     if (savedCode) {
       callAdminApi({ action: 'verify' }, { silent: true, codeOverride: savedCode });
     } else {
@@ -210,7 +165,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
   const handleLockAdmin = () => {
     sound.playClick();
-    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    adminCode.current = '';
     setIsAuthorized(false);
     setTelemetry(null);
     setAccessCode('');
@@ -233,53 +188,15 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
     } catch {}
   };
 
-  // Deduplicated real registered users list (Server + Local)
-  const mergedUsers: TelemetryUser[] = (() => {
-    const map = new Map<string, TelemetryUser>();
-    (telemetry?.recentUsers || []).forEach((u) => {
-      if (u?.email) map.set(u.email.toLowerCase(), u);
-    });
-    localUsers.forEach((u) => {
-      const key = u?.email?.toLowerCase();
-      if (key && !map.has(key)) {
-        map.set(key, {
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          role: u.role || 'student',
-          plan: u.plan || 'free',
-          targetExam: u.targetExam || 'BOTH',
-          xp: u.xp || 250,
-          joinedAt: u.joinedDate || 'Bugun',
-        });
-      }
-    });
-    return Array.from(map.values());
-  })();
+  const mergedUsers = telemetry?.recentUsers || [];
 
-  const mergedTests = (() => {
-    const serverTests = telemetry?.recentTests || [];
-    const localFormatted = localTests.map((t: any) => ({
-      id: t.id,
-      studentName: 'Joriy foydalanuvchi',
-      studentEmail: 'local-session',
-      title: t.title,
-      exam: t.exam || 'SAT',
-      scoreDisplay: t.scoreDisplay,
-      percentage: t.percentage || 0,
-      wrong: typeof t.total === 'number' && typeof t.correct === 'number' ? t.total - t.correct : 0,
-      bonus3000: typeof t.total === 'number' && typeof t.correct === 'number' ? t.total - t.correct <= 3 : false,
-      timestamp: t.timestamp || Date.now(),
-    }));
-    return [...localFormatted, ...serverTests].slice(0, 60);
-  })();
-
-  const totalStudentsCount = mergedUsers.filter((u) => u.role !== 'teacher').length;
-  const totalTeachersCount = mergedUsers.filter((u) => u.role === 'teacher').length;
+  const mergedTests = telemetry?.recentTests || [];
+  const totalTestsDone = telemetry?.testsCompleted ?? 0;
+  const satTestsDone = telemetry?.satTestsCompleted ?? 0;
+  const ieltsTestsDone = telemetry?.ieltsTestsCompleted ?? 0;
   const totalRegisteredCount = mergedUsers.length;
-  const totalTestsDone = (telemetry?.testsCompleted ?? 0) + localTests.length;
-  const satTestsDone = (telemetry?.satTestsCompleted ?? 0) + localTests.filter((t) => t.exam === 'SAT').length;
-  const ieltsTestsDone = (telemetry?.ieltsTestsCompleted ?? 0) + localTests.filter((t) => t.exam === 'IELTS').length;
+  const totalStudentsCount = mergedUsers.filter((user) => user.role === 'student').length;
+  const totalTeachersCount = mergedUsers.filter((user) => user.role === 'teacher').length;
   const customPackages = telemetry?.customPackages || [];
   const auditLogs = telemetry?.adminAuditLog || [];
 
@@ -501,6 +418,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
             {/* Content Area */}
             <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6">
+              {authError && <p role="alert" className="rounded-lg border border-rose-300 p-3 text-sm text-rose-700 dark:text-rose-300">{authError}</p>}
               {alertMsg && (
                 <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -531,13 +449,13 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                     <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25">
                       <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">≤3 Xato Mukofot</span>
                       <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">
-                        {(telemetry?.grandmasterBonuses ?? 0) + localTests.filter((t) => t.total - t.correct <= 3).length}
+                        {telemetry?.grandmasterBonuses ?? 0}
                       </span>
                     </div>
                     <div className="p-4 rounded-2xl bg-purple-500/10 border border-purple-500/25">
                       <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 block">Shadowing Mashq</span>
                       <span className="text-2xl font-black text-purple-600 dark:text-purple-400 font-mono">
-                        {((telemetry?.shadowingCompleted ?? 0) + localShadowingCount).toLocaleString()}
+                        {(telemetry?.shadowingCompleted ?? 0).toLocaleString()}
                       </span>
                     </div>
                   </div>
@@ -625,7 +543,13 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
               {/* TAB 2: USERS DIRECTORY + FULL ADMIN CONTROLS */}
               {activeTab === 'users' && (() => {
                 const q = searchQuery.trim().toLowerCase();
+                const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
                 const filteredUsers = mergedUsers.filter((u) => {
+                  const recentlySeen = Boolean(u.lastSeen && Date.parse(u.lastSeen) >= cutoff);
+                  if (activityFilter === 'recent' && !recentlySeen) return false;
+                  if (activityFilter === 'inactive' && recentlySeen) return false;
+                  if (activityFilter === 'blocked' && !u.isBlocked) return false;
+                  if (activityFilter === 'legacy' && u.accountId) return false;
                   const matchesRole =
                     roleFilter === 'all' ||
                     (roleFilter === 'teacher' ? u.role === 'teacher' : u.role !== 'teacher');
@@ -637,11 +561,13 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                     (u.id || '').toLowerCase().includes(q) ||
                     (u.targetExam || '').toLowerCase().includes(q)
                   );
-                });
+                }).sort((left, right) => (right.lastSeen ?? '').localeCompare(left.lastSeen ?? ''));
+                const pageCount = Math.max(1, Math.ceil(filteredUsers.length / 25));
+                const visiblePage = Math.min(userPage, pageCount);
 
                 const refreshUsers = () => {
                   sound.playClick();
-                  callAdminApi({ action: 'verify', query: searchQuery }, { silent: true });
+                  callAdminApi({ action: 'verify' });
                 };
 
                 return (
@@ -652,7 +578,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                         <input
                           type="text"
                           value={searchQuery}
-                          onChange={(e) => setSearchQuery(e.target.value)}
+                          onChange={(e) => { setSearchQuery(e.target.value); setUserPage(1); }}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                               e.preventDefault();
@@ -665,7 +591,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                         {searchQuery && (
                           <button
                             type="button"
-                            onClick={() => setSearchQuery('')}
+                            onClick={() => { setSearchQuery(''); setUserPage(1); }}
                             className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold p-1 cursor-pointer"
                           >
                             ✕
@@ -677,7 +603,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                           <button
                             key={rf}
                             type="button"
-                            onClick={() => { sound.playClick(); setRoleFilter(rf); }}
+                            onClick={() => { sound.playClick(); setRoleFilter(rf); setUserPage(1); }}
                             className={`px-3 py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
                               roleFilter === rf
                                 ? 'bg-cyan-500 text-slate-950 border-cyan-500'
@@ -772,6 +698,19 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       </form>
                     )}
 
+                    <label className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                      Akkaunt holati
+                      <select value={activityFilter} onChange={(event) => {
+                        setActivityFilter(event.target.value as typeof activityFilter);
+                        setUserPage(1);
+                      }} className="rounded-lg border border-slate-300 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
+                        <option value="all">Barcha akkauntlar</option>
+                        <option value="recent">So‘nggi 30 kunda kirgan</option>
+                        <option value="inactive">30 kundan beri kirmagan</option>
+                        <option value="blocked">Bloklangan</option>
+                        <option value="legacy">Eski yoki tasdiqlanmagan profil</option>
+                      </select>
+                    </label>
                     <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 px-1">
                       <span>
                         Topildi: <b className="text-cyan-600 dark:text-cyan-400">{filteredUsers.length}</b> / {mergedUsers.length} ta ro&apos;yxatdan o&apos;tgan foydalanuvchi
@@ -790,7 +729,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       </div>
                     ) : (
                       <div className="space-y-2.5">
-                        {filteredUsers.map((u) => (
+                        {filteredUsers.slice((visiblePage - 1) * 25, visiblePage * 25).map((u) => (
                           <div
                             key={u.id || u.email}
                             className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
@@ -808,6 +747,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                                   <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-black uppercase">
                                     {(u.plan || 'free').toUpperCase()}
                                   </span>
+                                  {u.accountId && <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">Tasdiqlangan</span>}
                                   {u.isBlocked && (
                                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300 font-bold">
                                       Blokda
@@ -832,7 +772,6 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                                     🤖 {u.aiSpeakingUsed ?? 0} AI
                                   </span>
                                   <span className="px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                                    🎓 {u.certDownloadsUsed ?? 0} cert
                                   </span>
                                 </div>
                               </div>
@@ -928,7 +867,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                                 <span>{u.isBlocked ? 'Blokda' : 'Faol'}</span>
                               </button>
 
-                              <button
+                              {!u.accountId && (<button
                                 type="button"
                                 onClick={() => {
                                   sound.playClick();
@@ -938,11 +877,18 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                                 title="Foydalanuvchini o'chirish"
                               >
                                 <Trash2 className="w-4 h-4" />
-                              </button>
+                              </button>)}
                             </div>
                           </div>
                         ))}
                       </div>
+                    )}
+                    {pageCount > 1 && (
+                      <nav aria-label="Foydalanuvchilar sahifalari" className="flex items-center justify-between gap-2 text-xs">
+                        <button type="button" disabled={visiblePage === 1} onClick={() => setUserPage(visiblePage - 1)} className="p-2 disabled:opacity-40">Oldingi</button>
+                        <span>{visiblePage} / {pageCount}</span>
+                        <button type="button" disabled={visiblePage === pageCount} onClick={() => setUserPage(visiblePage + 1)} className="p-2 disabled:opacity-40">Keyingi</button>
+                      </nav>
                     )}
                   </div>
                 );
@@ -974,7 +920,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                         />
                       </div>
                       <div className="flex gap-1.5">
-                        {(['all', 'SAT', 'IELTS'] as const).map((ex) => (
+                        {(['all', 'SAT', 'IELTS', 'CEFR', 'TOEFL'] as const).map((ex) => (
                           <button
                             key={ex}
                             type="button"
@@ -1049,6 +995,58 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                       </button>
                     </div>
                   </div>
+
+                  <section className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-3">
+                    <h3 className="text-sm font-bold">Promo-kodlar</h3>
+                    <form className="flex flex-wrap gap-2 text-xs" onSubmit={async (event) => {
+                      event.preventDefault();
+                      const form = event.currentTarget;
+                      const data = new FormData(form);
+                      const result = await callAdminApi({
+                        action: 'create_promo',
+                        promoCode: data.get('code'),
+                        rewardType: promoReward,
+                        bonusXp: Number(data.get('xp')),
+                        plan: data.get('plan'),
+                        maxUses: Number(data.get('limit')),
+                      });
+                      if (result?.actionMessage?.startsWith('Promo-kod yaratildi')) form.reset();
+                    }}>
+                      <label className="grid gap-1">Kod
+                        <input className="px-2 py-2 rounded-lg border bg-white dark:bg-slate-900 dark:border-slate-700" name="code" pattern="[A-Za-z0-9_\-]{3,64}" maxLength={64} required />
+                      </label>
+                      <label className="grid gap-1">Mukofot
+                        <select className="px-2 py-2 rounded-lg border bg-white dark:bg-slate-900 dark:border-slate-700" value={promoReward} onChange={(event) => setPromoReward(event.target.value === 'plan' ? 'plan' : 'xp')}>
+                          <option value="xp">XP</option><option value="plan">Tarif</option>
+                        </select>
+                      </label>
+                      {promoReward === 'xp' ? (
+                        <label className="grid gap-1">XP miqdori
+                          <input className="w-24 px-2 py-2 rounded-lg border bg-white dark:bg-slate-900 dark:border-slate-700" name="xp" type="number" min={100} max={100000} defaultValue={500} required />
+                        </label>
+                      ) : (
+                        <label className="grid gap-1">Tarif
+                          <select className="px-2 py-2 rounded-lg border bg-white dark:bg-slate-900 dark:border-slate-700" name="plan">
+                            <option value="plus">Plus</option><option value="pro">Pro</option><option value="premium">Premium</option>
+                          </select>
+                        </label>
+                      )}
+                      <label className="grid gap-1">Necha marta
+                        <input className="w-24 px-2 py-2 rounded-lg border bg-white dark:bg-slate-900 dark:border-slate-700" type="number" name="limit" min={1} max={10000} defaultValue={50} required />
+                      </label>
+                      <button type="submit" disabled={isChecking} className="self-end rounded-lg bg-cyan-500 px-3 py-2 font-bold text-slate-950 disabled:opacity-50">Yaratish</button>
+                    </form>
+                    <ul className="divide-y divide-slate-200 dark:divide-slate-700">
+                      {telemetry?.promoCodes.map((promo) => (
+                        <li key={promo.id} className="py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span><strong>{promo.code}</strong> · {promo.rewardType === 'xp' ? `+${promo.bonusXp} XP` : promo.plan?.toUpperCase()} · {promo.usedCount}/{promo.maxUses} ishlatilgan</span>
+                          <button type="button" disabled={isChecking} onClick={() => callAdminApi({ action: 'toggle_promo', id: promo.id })} className="rounded-lg border px-3 py-1.5 dark:border-slate-600 disabled:opacity-50">
+                            {promo.active ? 'To‘xtatish' : 'Yoqish'}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
 
                   <form
                     onSubmit={handleAddPackage}

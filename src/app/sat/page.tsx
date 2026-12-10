@@ -550,9 +550,9 @@ export default function SatPage() {
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 {tx(
-                  "Istalgan qiyin SAT Mock testda 3 ta yoki undan kam xato qilsangiz, yakunda avtomatik tarzda +350 XP va rasmiy Sertifikat olish huquqi ochiladi.",
-                  'Если вы допустите 3 или меньше ошибок в сложном тесте SAT Mock, в конце автоматически откроются бонус +350 XP и официальный сертификат.',
-                  'Finish any hard SAT Mock exam with 3 or fewer mistakes to automatically unlock +350 XP and your official Certificate of Achievement.'
+                  "Istalgan qiyin SAT Mock testda 3 ta yoki undan kam xato qilsangiz, yakunda avtomatik tarzda +350 XP beriladi.",
+                  'Если вы допустите 3 или меньше ошибок в сложном тесте SAT Mock, в конце автоматически откроются бонус +350 XP.',
+                  'Finish any hard SAT Mock exam with 3 or fewer mistakes to automatically unlock +350 XP.'
                 )}
               </p>
             </div>

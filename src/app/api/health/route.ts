@@ -14,7 +14,6 @@ export async function GET() {
       dictionary: '/api/dictionary',
       tests: '/api/tests',
       evaluate: '/api/tests/evaluate',
-      verifyCertificate: '/api/verify-certificate',
       analytics: '/api/analytics',
       aiTutor: '/api/ai-tutor',
     },

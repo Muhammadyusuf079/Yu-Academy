@@ -1,5 +1,7 @@
 'use client';
 
+import { getStoredUser } from '@/lib/auth-store';
+import { savePracticeResult } from '@/lib/practice-history';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Volume2,
@@ -108,6 +110,19 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
   } = useShadowingRecorder({
     targetText: activePhrase.text,
     accent: selectedAccent,
+    onAttemptCompleted: (score) => {
+      savePracticeResult('shadowing', {
+        id: crypto.randomUUID(), phraseText: activePhrase.text, score,
+        category: activePhrase.categoryLabel, level: activePhrase.level,
+        date: new Date().toLocaleDateString('uz-UZ'),
+      });
+      if (getStoredUser()?.verified) {
+        void fetch('/api/analytics', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'shadowing_done' }),
+        }).catch(() => {});
+      }
+    },
     onHighAccuracyWin: () => {
       sound.playSuccess();
       addXP(15, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
@@ -271,7 +286,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         </div>
 
         {/* Category Pills Navigation (Horizontal Scrollable) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none pt-1">
+        <div className="flex items-center gap-2 overflow-x-auto px-1.5 py-2 scrollbar-none">
           {SHADOWING_CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id;
             const catLabel =
@@ -302,7 +317,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 }}
                 className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 scale-105'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 ring-2 ring-indigo-500/30'
                     : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600'
                 }`}
               >

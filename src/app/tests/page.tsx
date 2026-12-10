@@ -34,7 +34,6 @@ import Footer from '@/components/Footer';
 import DesmosModal from '@/components/DesmosModal';
 import FormulaSheetModal from '@/components/FormulaSheetModal';
 import DictionaryModal from '@/components/DictionaryModal';
-import CertificateModal from '@/components/CertificateModal';
 import {
   getAll6200MockTestPackages,
   getPlanBalancedTestCatalog,
@@ -46,6 +45,8 @@ import { Question } from '@/types';
 import { sound } from '@/lib/sound';
 import { speakTextWithGender, stopSpeech } from '@/lib/speech';
 import { useGamification } from '@/lib/xp-store';
+import { savePracticeResult } from '@/lib/practice-history';
+import { isCorrectQuestionAnswer } from '@/lib/question-utils';
 import { useAuth } from '@/lib/auth-store';
 import { useLanguage } from '@/lib/i18n';
 
@@ -83,7 +84,6 @@ function TestsPageContent() {
   const [desmosOpen, setDesmosOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [dictOpen, setDictOpen] = useState(false);
-  const [certModalOpen, setCertModalOpen] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(false);
   const [earned3000Bonus, setEarned3000Bonus] = useState(false);
   const [testQuotaError, setTestQuotaError] = useState<string | null>(null);
@@ -224,7 +224,7 @@ function TestsPageContent() {
     if (qualifies3000) {
       addXP(350, `🏆 GRANDMASTER BONUS (≤ 3 xato): +350 XP!`);
     } else {
-      addXP(80, "Rasmiy 2026 Mock Test yakunlandi!");
+      addXP(80, "Test mashqi yakunlandi!");
     }
 
     try {
@@ -232,7 +232,7 @@ function TestsPageContent() {
     } catch {}
 
     // Report test completion to server telemetry for Admin analytics
-    fetch('/api/analytics', {
+    if (user?.verified) void fetch('/api/analytics', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -241,8 +241,6 @@ function TestsPageContent() {
         exam: currentPkg.exam,
         category: currentPkg.category,
         title: currentPkg.title,
-        studentName: user?.name || 'Mehmon O‘quvchi',
-        studentEmail: user?.email || 'guest@yuacademy.uz',
         scoreDisplay: scoreData.scoreDisplayLabel,
         percentage: scoreData.percentage,
         wrong: scoreData.wrong,
@@ -259,7 +257,6 @@ function TestsPageContent() {
           title: currentPkg.title,
           exam: currentPkg.exam,
           scoreDisplay: scoreData.scoreDisplayLabel,
-          scaledScore: scoreData.scaledScore,
           percentage: scoreData.percentage,
           correct: scoreData.correct,
           total: scoreData.total,
@@ -268,10 +265,7 @@ function TestsPageContent() {
           date: new Date().toLocaleDateString('uz-UZ'),
           timestamp: Date.now(),
         };
-        const prev = JSON.parse(localStorage.getItem('yu_test_history') || '[]');
-        prev.unshift(historyItem);
-        localStorage.setItem('yu_test_history', JSON.stringify(prev.slice(0, 50)));
-        window.dispatchEvent(new CustomEvent('yu_test_history_updated', { detail: prev }));
+        savePracticeResult('test', historyItem);
       } catch {}
     }
   };
@@ -362,62 +356,17 @@ function TestsPageContent() {
 
   // Score Calculation
   const scoreData = useMemo(() => {
-    let correct = 0;
-    questions.forEach((q, idx) => {
-      const userAns = userAnswers[idx];
-      if (q.options && q.options.length > 0 && typeof q.correctIndex === 'number') {
-        if (userAns === q.correctIndex) correct++;
-      } else if (q.correctAnswer) {
-        if (String(userAns).trim().toLowerCase() === String(q.correctAnswer).trim().toLowerCase()) {
-          correct++;
-        }
-      }
-    });
-
+    const correct = questions.filter((question, index) => isCorrectQuestionAnswer(question, userAnswers[index])).length;
     const total = questions.length;
-    const percentage = Math.round((correct / total) * 100);
-
-    const scaledScore =
-      currentPkg.exam === 'SAT'
-        ? Math.round(200 + (correct / total) * 600)
-        : currentPkg.exam === 'CEFR'
-        ? Math.round((correct / total) * 75)
-        : currentPkg.exam === 'TOEFL'
-        ? Math.round((correct / total) * 120)
-        : Math.min(9.0, Math.round((4.0 + (correct / total) * 5.0) * 2) / 2);
-
-    const percentileRank =
-      percentage >= 95
-        ? '99th Percentile (Top 1%)'
-        : percentage >= 85
-        ? '94th Percentile (Top 6%)'
-        : percentage >= 75
-        ? '86th Percentile (Top 14%)'
-        : percentage >= 60
-        ? '72nd Percentile (Top 28%)'
-        : '50th Percentile';
-
-    const cefrGrade =
-      percentage >= 85 ? 'C2' : percentage >= 70 ? 'C1' : percentage >= 55 ? 'B2' : 'B1';
-
-    const scoreDisplayLabel =
-      currentPkg.exam === 'SAT'
-        ? `${scaledScore} / 800`
-        : currentPkg.exam === 'CEFR'
-        ? `${cefrGrade} • ${scaledScore} / 75`
-        : currentPkg.exam === 'TOEFL'
-        ? `${scaledScore} / 120`
-        : `Band ${scaledScore.toFixed(1)} / 9.0`;
+    const percentage = total ? Math.round((correct / total) * 100) : 0;
 
     return {
       correct,
       total,
       wrong: total - correct,
       percentage,
-      scaledScore,
-      percentileRank,
       examTitleLabel: currentPkg.title,
-      scoreDisplayLabel,
+      scoreDisplayLabel: `${correct} / ${total}`,
     };
   }, [questions, userAnswers, currentPkg]);
 
@@ -426,10 +375,7 @@ function TestsPageContent() {
     return questions
       .map((q, idx) => {
         const uAns = userAnswers[idx];
-        const isCorrect =
-          typeof q.correctIndex === 'number'
-            ? uAns === q.correctIndex
-            : String(uAns).trim().toLowerCase() === String(q.correctAnswer).trim().toLowerCase();
+        const isCorrect = isCorrectQuestionAnswer(q, uAns);
         const isFlag = !!flagged[idx];
         return { q, idx, uAns, isCorrect, isFlag };
       })
@@ -446,14 +392,6 @@ function TestsPageContent() {
       <DesmosModal isOpen={desmosOpen} onClose={() => setDesmosOpen(false)} />
       <FormulaSheetModal isOpen={formulaOpen} onClose={() => setFormulaOpen(false)} />
       <DictionaryModal isOpen={dictOpen} onClose={() => setDictOpen(false)} />
-      <CertificateModal
-        isOpen={certModalOpen}
-        onClose={() => setCertModalOpen(false)}
-        examTitle={scoreData.examTitleLabel}
-        scoreDisplay={scoreData.scoreDisplayLabel}
-        percentile={scoreData.percentileRank}
-        initialCandidateName={user?.name}
-      />
 
       {/* Bluebook Simulator Header with Clear Exit Button */}
       <div className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-2.5 transition-colors">
@@ -848,14 +786,14 @@ function TestsPageContent() {
             {/* Top Score Summary Banner */}
             <div className="p-8 sm:p-10 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center mb-10 shadow-2xl relative overflow-hidden">
               <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 mb-4">
-                <CheckCircle2 className="w-4 h-4" /> {tx('2026 Rasmiy Imtihon Muvaffaqiyatli Yakunlandi', 'Официальный экзамен успешно завершён', 'Official Exam Completed Successfully')}
+                <CheckCircle2 className="w-4 h-4" /> {tx('Mashq yakunlandi', 'Тренировка завершена', 'Practice completed')}
               </span>
 
               <h2 className="text-4xl sm:text-6xl font-black text-slate-900 dark:text-white mb-2 font-mono">
                 {scoreData.scoreDisplayLabel}
               </h2>
               <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">
-                {scoreData.examTitleLabel} • {scoreData.percentileRank}
+                {scoreData.examTitleLabel}
               </p>
 
               {/* +350 XP Grandmaster Bonus Banner */}
@@ -899,18 +837,8 @@ function TestsPageContent() {
                 </div>
               </div>
 
-              {/* Action Buttons: Certificate, Retake, Exit to Home */}
+              {/* Action Buttons: Retake and Exit */}
               <div className="flex flex-wrap items-center justify-center gap-3">
-                <button
-                  onClick={() => {
-                    sound.playClick();
-                    setCertModalOpen(true);
-                  }}
-                  className="px-6 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-amber-500 to-yellow-400 hover:brightness-110 text-slate-950 shadow-xl shadow-amber-500/25 flex items-center gap-2 transition-all hover:scale-105 active:scale-95"
-                >
-                  <Award className="w-5 h-5" />
-                  <span>{tx('Rasmiy Sertifikatni Olish (PDF)', 'Получить официальный сертификат (PDF)', 'Get Official Certificate (PDF)')}</span>
-                </button>
 
                 <button
                   onClick={() => handleSwitchPackage(selectedPackageId)}
@@ -972,7 +900,7 @@ function TestsPageContent() {
             {/* Questions Review Detailed List (Every question + options + user answer + solution) */}
             <div className="space-y-5">
               {reviewQuestions.map(({ q, idx, uAns, isCorrect }) => {
-                const hasOptions = Array.isArray(q.options) && q.options.length > 0;
+                const hasOptions = !q.isGridIn && Array.isArray(q.options) && q.options.length > 0;
                 const correctLetter =
                   hasOptions && typeof q.correctIndex === 'number'
                     ? String.fromCharCode(65 + q.correctIndex)

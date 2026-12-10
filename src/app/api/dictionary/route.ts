@@ -4,6 +4,12 @@ import { DictionaryEntry } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
+function readPositiveInteger(value: string | null, fallback: number): number {
+  if (!value || !/^\d+$/.test(value)) return fallback;
+  const parsed = Number(value);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : fallback;
+}
+
 export async function GET(request: NextRequest) {
   try {
     const ALL_WORDS = getAll50000DictionaryWords();
@@ -43,22 +49,6 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // 2. Return random word of the day / quiz word
-    if (random) {
-      let pool = ALL_WORDS;
-      if (level !== 'ALL' && level !== 'all') {
-        pool = pool.filter((w) => w.level === level);
-      }
-      if (category !== 'all') {
-        pool = pool.filter((w) => w.category === category);
-      }
-      const randomWord = pool[Math.floor(Math.random() * pool.length)] || ALL_WORDS[0];
-      return NextResponse.json({
-        success: true,
-        word: randomWord,
-      });
-    }
-
     // 3. Filter words by query, level, band, category and topic
     let results: DictionaryEntry[] = ALL_WORDS;
 
@@ -90,9 +80,17 @@ export async function GET(request: NextRequest) {
       results = results.filter((item) => item.topic === topic);
     }
 
+    if (random) {
+      if (results.length === 0) {
+        return NextResponse.json({ success: false, error: 'No matching word' }, { status: 404 });
+      }
+      const word = results[Math.floor(Math.random() * results.length)];
+      return NextResponse.json({ success: true, word });
+    }
+
     // Pagination
-    const page = Math.max(1, parseInt(searchParams.get('page') || '1'));
-    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get('limit') || '40')));
+    const page = readPositiveInteger(searchParams.get('page'), 1);
+    const limit = Math.min(100, readPositiveInteger(searchParams.get('limit'), 40));
     const totalResults = results.length;
     const totalPages = Math.ceil(totalResults / limit);
     const paginatedWords = results.slice((page - 1) * limit, page * limit);

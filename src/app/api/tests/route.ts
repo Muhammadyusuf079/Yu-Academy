@@ -11,6 +11,9 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const exam = (searchParams.get('exam') || 'SAT').toUpperCase();
+    if (!['SAT', 'IELTS', 'CEFR', 'TOEFL'].includes(exam)) {
+      return NextResponse.json({ success: false, error: 'Invalid exam' }, { status: 400 });
+    }
     const mode = searchParams.get('mode') || (exam === 'SAT' ? 'SAT_MOCK_1' : `${exam}_MOCK_1`);
     const questionId = searchParams.get('id');
     const pkgId = searchParams.get('pkg');
@@ -97,7 +100,8 @@ export async function GET(request: NextRequest) {
     }
 
     const targetSize = exam === 'CEFR' ? 35 : exam === 'TOEFL' ? 30 : 54;
-    if (pool.length < targetSize) {
+    const isSectionMode = ['SAT_MATH', 'SAT_RW', 'IELTS_READING', 'IELTS_LISTENING', 'IELTS_WRITING'].includes(mode);
+    if (!isSectionMode && pool.length < targetSize) {
       const backup =
         exam === 'SAT'
           ? ALL_SAT_QUESTIONS

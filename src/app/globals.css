@@ -4020,6 +4020,15 @@ body.dark-theme .offline-canvas-area {
   padding: 10px 20px;
 }
 
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
 .workflow-step-item {
   display: flex;
   flex-direction: column;
@@ -9018,253 +9027,6 @@ body.dark-theme .skill-track {
   transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ================= 2026 OFFICIAL CERTIFICATE MODAL STYLES ================= */
-.certificate-modal-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(15, 23, 42, 0.88);
-  backdrop-filter: blur(8px);
-  z-index: 100000;
-  opacity: 1;
-  visibility: visible;
-}
-
-.certificate-dialog {
-  max-height: 92vh;
-  overflow-y: auto;
-  position: relative;
-}
-
-.certificate-paper {
-  position: relative;
-  overflow: hidden;
-}
-
-.cert-watermark {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 320px;
-  height: 320px;
-  opacity: 0.05;
-  pointer-events: none;
-  background: url("/icons/yu-reader.svg") no-repeat center / contain;
-}
-
-.cert-corner-decor {
-  position: absolute;
-  width: 32px;
-  height: 32px;
-  border: 2px solid #D97706;
-}
-.cert-tl { top: 8px; left: 8px; border-right: none; border-bottom: none; }
-.cert-tr { top: 8px; right: 8px; border-left: none; border-bottom: none; }
-.cert-bl { bottom: 8px; left: 8px; border-right: none; border-top: none; }
-.cert-br { bottom: 8px; right: 8px; border-left: none; border-top: none; }
-
-.cert-emblem-badge {
-  width: 64px;
-  height: 64px;
-  margin: 0 auto 12px auto;
-  border-radius: 16px;
-  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);
-}
-
-.cert-inst-title {
-  font-family: 'Times New Roman', serif;
-  font-size: 24px;
-  letter-spacing: 0.15em;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: #0F172A;
-  margin-bottom: 2px;
-}
-
-.cert-sub-inst {
-  font-family: system-ui, sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.25em;
-  color: #B45309;
-  font-weight: 700;
-  text-transform: uppercase;
-  margin-bottom: 22px;
-}
-
-.cert-main-award {
-  font-size: 28px;
-  font-weight: 800;
-  color: #1E1B4B;
-  letter-spacing: 0.02em;
-  margin-bottom: 12px;
-  text-transform: uppercase;
-  border-bottom: 2px solid #F59E0B;
-  display: inline-block;
-  padding-bottom: 4px;
-}
-
-.cert-presentation-text {
-  font-size: 14px;
-  font-style: italic;
-  color: #475569;
-  margin-bottom: 10px;
-}
-
-.cert-student-name-box {
-  font-size: 32px;
-  font-weight: 800;
-  color: #0F172A;
-  border-bottom: 2px solid #CBD5E1;
-  display: inline-block;
-  min-width: 280px;
-  padding: 4px 20px;
-  margin-bottom: 16px;
-  cursor: pointer;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.cert-student-name-box:hover, .cert-student-name-box:focus {
-  border-color: #4F46E5;
-}
-
-.cert-reason-text {
-  font-size: 14px;
-  color: #334155;
-  line-height: 1.6;
-  max-width: 650px;
-  margin: 0 auto 24px auto;
-}
-
-.cert-score-display-box {
-  background: linear-gradient(135deg, #FEF3C7, #FFFBEB);
-  border: 1px solid #FCD34D;
-  border-radius: 12px;
-  padding: 10px 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
-.cert-score-number {
-  font-family: var(--font-mono);
-  font-size: 28px;
-  font-weight: 900;
-  color: #B45309;
-}
-
-.cert-score-rank {
-  font-family: system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 800;
-  color: #047857;
-}
-
-.cert-bottom-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  align-items: flex-end;
-  gap: 16px;
-  margin-top: 14px;
-  padding-top: 14px;
-}
-
-.cert-sign-col {
-  text-align: center;
-}
-
-.cert-sign-line {
-  border-top: 1px solid #94A3B8;
-  padding-top: 6px;
-  font-family: system-ui, sans-serif;
-}
-
-.cert-sign-name {
-  font-size: 13px;
-  font-weight: 800;
-  color: #0F172A;
-}
-
-.cert-sign-title {
-  font-size: 11.5px;
-  color: #475569;
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: 0.02em;
-}
-
-.cert-qr-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-}
-
-.cert-verification-id {
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  color: #64748B;
-}
-
-.cert-actions-bar {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 18px;
-  flex-wrap: wrap;
-}
-
-@media print {
-  @page {
-    size: landscape;
-    margin: 8mm;
-  }
-  html, body {
-    height: auto !important;
-    overflow: hidden !important;
-    background: #FFFFFF !important;
-  }
-  body * {
-    visibility: hidden;
-  }
-  .certificate-modal-overlay, .certificate-modal-overlay * {
-    visibility: visible;
-  }
-  .certificate-modal-overlay {
-    position: fixed !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: auto !important;
-    background: #FFFFFF !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    backdrop-filter: none !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-  .certificate-dialog {
-    box-shadow: none !important;
-    border: none !important;
-    background: transparent !important;
-    max-width: 100% !important;
-    width: 100% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  .cert-actions-bar, .modal-close-btn {
-    display: none !important;
-  }
-  .certificate-paper {
-    border-width: 6px;
-    padding: 24px !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-}
-
 /* ================= 2026 PLATFORM AVZALLIKLARI BENTO GRID ================= */
 .platform-advantages-section {
   padding: 48px 0;
@@ -11108,7 +10870,16 @@ button:active {
   .workflow-connector-line {
     display: none !important;
   }
-  .workflow-step-item {
+  .scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.workflow-step-item {
     flex-direction: row !important;
     text-align: left !important;
     gap: 10px !important;
@@ -12896,7 +12667,16 @@ button:active {
   .workflow-connector-line {
     display: none !important;
   }
-  .workflow-step-item {
+  .scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.workflow-step-item {
     flex-direction: row !important;
     text-align: left !important;
     gap: 10px !important;

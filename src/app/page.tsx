@@ -42,7 +42,6 @@ import IeltsHubSection from '@/components/IeltsHubSection';
 import AiSpeakingPartnerModal from '@/components/AiSpeakingPartnerModal';
 import IeltsGameModal from '@/components/IeltsGameModal';
 import IeltsGamesHub from '@/components/IeltsGamesHub';
-import CertificateModal from '@/components/CertificateModal';
 import AdminModal from '@/components/AdminModal';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
@@ -54,7 +53,6 @@ export default function HomePage() {
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [speakingAiOpen, setSpeakingAiOpen] = useState(false);
   const [ieltsGamesOpen, setIeltsGamesOpen] = useState(false);
-  const [certModalOpen, setCertModalOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const { t, tx } = useLanguage();
@@ -129,9 +127,9 @@ export default function HomePage() {
         'What features are available for teachers and students?'
       ),
       a: tx(
-        "O'quvchilar 6,200+ alohida test topshirib sertifikat va grant strategiyasini olishlari, ustozlar esa o'z hisoblariga kirib, 'Ustoz Test Studiyasi' orqali yangi SAT, IELTS, CEFR va TOEFL testlarini qo'shishlari mumkin.",
-        'Ученики могут решать 6,200+ отдельных тестов, получать сертификаты и расчёт грантов, а преподаватели — добавлять собственные тесты через «Студию тестов учителя».',
-        'Students can solve 6,200+ separated mock tests, earn verified certificates, and plan scholarships, while instructors can author custom SAT & IELTS exams via Teacher Studio.'
+        "O'quvchilar 6,200+ alohida test topshirib mashq qilishlari va grant rejasini tuzishlari, ustozlar esa o'z hisoblariga kirib, 'Ustoz Test Studiyasi' orqali yangi SAT, IELTS, CEFR va TOEFL testlarini qo'shishlari mumkin.",
+        'Ученики могут решать 6,200+ отдельных тестов, планировать получение грантов, а преподаватели — добавлять собственные тесты через «Студию тестов учителя».',
+        'Students can solve 6,200+ separated mock tests, and plan scholarships, while instructors can author custom SAT & IELTS exams via Teacher Studio.'
       ),
     },
     {
@@ -144,18 +142,6 @@ export default function HomePage() {
         "Ha! Platformamizda 100% sayt ichida ishlaydigan HTML5 Canvas grafik dvigateli o'rnatilgan bo'lib, u parabolalar, chiziqli tizimlar va ildizlarni hatto oflayn yoki cheklovli internetda ham uzluksiz chizib beradi.",
         'Да! В платформу встроен локальный графический движок на HTML5 Canvas, который строит параболы, системы уравнений и корни даже при слабом или отсутствующем интернете.',
         'Yes! Our local HTML5 Canvas graphing engine plots parabolas, linear systems, and roots smoothly inside the site even on unstable connections.'
-      ),
-    },
-    {
-      q: tx(
-        "Sertifikatdagi imzolar va rasmiy verifikatsiya qanday ishlaydi?",
-        'Как работают подписи и официальная проверка сертификата?',
-        'How do certificate signatures and verification work?'
-      ),
-      a: tx(
-        "Har bir test yakunida unikal seriya raqamli rasmiy 'Certificate of Achievement' beriladi. Diplom klassik fil suyagi yoki Royal Qora Oltin ko'rinishida PNG va PDF tarzida saqlanadi hamda reestrdan tekshiriladi.",
-        'После каждого теста выдаётся официальный сертификат с уникальным серийным номером. Диплом можно скачать в PNG или сохранить в PDF и проверить в официальном реестре.',
-        'Every completed exam awards an official Certificate of Achievement with a unique serial ID that can be downloaded as PNG, saved as PDF, and verified in our registry.'
       ),
     },
   ];
@@ -171,13 +157,6 @@ export default function HomePage() {
       <AiSpeakingPartnerModal isOpen={speakingAiOpen} onClose={() => setSpeakingAiOpen(false)} />
       <IeltsGameModal isOpen={ieltsGamesOpen} onClose={() => setIeltsGamesOpen(false)} />
       <AdminModal isOpen={adminModalOpen} onClose={() => setAdminModalOpen(false)} />
-      <CertificateModal
-        isOpen={certModalOpen}
-        onClose={() => setCertModalOpen(false)}
-        examTitle="Digital SAT & Cambridge IELTS Assessment"
-        scoreDisplay="1520 / 8.5"
-        percentile="99th Percentile (Top 1%)"
-      />
 
       {/* Navbar */}
       <Navbar
@@ -516,9 +495,9 @@ export default function HomePage() {
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-400">
               {tx(
-                "AI Speaking tahlilchi, Retina Desmos grafik laboratoriya va rasmiy QR-sertifikatlar hammasi bir joyda ishlaydi.",
-                'ИИ-экзаменатор Speaking, графический калькулятор Desmos и официальные QR-сертификаты доступны в один клик.',
-                'Launch our AI Speaking coach, Retina Desmos graphing studio, 50,000+ audio dictionary, and QR certificates in one click.'
+                "AI Speaking tahlilchi, Retina Desmos grafik laboratoriya va ovozli lug‘at hammasi bir joyda ishlaydi.",
+                'ИИ-экзаменатор Speaking, графический калькулятор Desmos и озвученный словарь доступны в один клик.',
+                'Launch our AI Speaking coach, Retina Desmos graphing studio, 50,000+ audio dictionary in one click.'
               )}
             </p>
           </div>
@@ -636,7 +615,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Card 3: Dictionary, Certificates & Instructor Studio */}
+            {/* Card 3: Dictionary & Instructor Studio */}
             <div className="rounded-3xl p-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between">
               <div>
                 <div className="flex items-center gap-3 mb-4">
@@ -645,28 +624,24 @@ export default function HomePage() {
                   </div>
                   <div>
                     <h4 className="font-extrabold text-slate-900 dark:text-white text-base">
-                      {tx("Sertifikatlar & 50,000+ Lug'at", 'Сертификаты и Словарь 50,000+', 'Certificates & 50,000+ Dictionary')}
+                      {tx("Imtihon lug‘ati", 'Словарь для экзаменов', 'Exam Vocabulary')}
                     </h4>
                     <span className="text-xs text-amber-600 dark:text-amber-400 font-bold">
-                      {tx('PNG/PDF Diplom & Ustoz Studiyasi', 'PNG/PDF диплом и Студия учителя', 'PNG/PDF Diploma & Instructor Studio')}
+                      {tx('Ustoz studiyasi', 'Студия учителя', 'Instructor Studio')}
                     </span>
                   </div>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-4">
                   {tx(
-                    "SAT, IELTS, CEFR va TOEFL bo'yicha alohida lug'atlardan o'rganing, yuqori natijalaringiz uchun QR-verifikatsiyali sertifikat yuklab oling.",
-                    'Изучайте раздельные словари для SAT, IELTS, CEFR и TOEFL, и скачивайте официальный сертификат с QR-верификацией.',
-                    'Study separated vocab banks for SAT, IELTS, CEFR & TOEFL and export QR-verified diplomas in PNG or PDF.'
+                    "SAT, IELTS, CEFR va TOEFL bo'yicha alohida lug'atlardan o'rganing.",
+                    'Изучайте раздельные словари для SAT, IELTS, CEFR и TOEFL.',
+                    'Study separated vocab banks for SAT, IELTS, CEFR & TOEFL.'
                   )}
                 </p>
                 <ul className="space-y-2 mb-5 text-xs text-slate-700 dark:text-slate-300">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                     <span>{tx("50,500+ akademik so'z (Ovozli talaffuz bilan)", '50,500+ слов с мгновенным аудио', '50,500+ vocab words with instant audio')}</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{tx('Klassik & Qirollik Ko‘k PDF diplom shablonlari', 'Дипломы Classic Ivory & Royal Dark', 'Classic Ivory & Royal Dark PDF diplomas')}</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -686,19 +661,9 @@ export default function HomePage() {
                   type="button"
                   onClick={() => {
                     sound.playClick();
-                    setCertModalOpen(true);
-                  }}
-                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
-                >
-                  🎓
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playClick();
                     setAdminModalOpen(true);
                   }}
-                  title={tx('Ustoz Studiyasi', 'Студия учителя', 'Instructor Studio')}
+                  title={tx('Admin paneli', 'Панель администратора', 'Admin panel')}
                   className="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
                 >
                   ⚙️
@@ -881,32 +846,6 @@ export default function HomePage() {
                 </span>
               </Link>
 
-              {/* Feature 6: Certificate */}
-              <div
-                onClick={() => {
-                  sound.playClick();
-                  setCertModalOpen(true);
-                }}
-                className="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 hover:border-rose-500 shadow-md shadow-slate-200/40 dark:shadow-none transition-all duration-300 group hover:-translate-y-1.5 hover:shadow-xl cursor-pointer block"
-              >
-                <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                  <ShieldCheck className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mb-2 group-hover:text-rose-500 dark:group-hover:text-rose-300 transition-colors flex items-center justify-between">
-                  <span>{tx('Rasmiy Verifikatsiyali Sertifikat', 'Официальный проверяемый сертификат', 'Verified Official Certificate')}</span>
-                  <ArrowRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity text-rose-500" />
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                  {tx(
-                    'Fil suyagi fonida katta va tiniq imzo bilan professional diplom oling, QR-kod orqali platforma reestridan tekshiring.',
-                    'Получите профессиональный диплом в классическом стиле с проверкой в официальном реестре.',
-                    'Earn a crisp ivory or royal-gold credential downloadable as PNG/PDF and verifiable in our registry.'
-                  )}
-                </p>
-                <span className="text-xs font-bold text-rose-600 dark:text-rose-400 inline-flex items-center gap-1">
-                  {tx("Diplomni ko'rish →", 'Открыть диплом →', 'Preview Diploma →')}
-                </span>
-              </div>
 
             </div>
           </div>

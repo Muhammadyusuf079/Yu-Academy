@@ -8,9 +8,6 @@ import {
   Sparkles,
   GraduationCap,
   School,
-  Mail,
-  Lock,
-  User,
   ArrowRight,
   ShieldCheck,
   LogIn,
@@ -28,6 +25,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useAuth, UserProfile } from '@/lib/auth-store';
+import { readPracticeHistory } from '@/lib/practice-history';
 import { useGamification } from '@/lib/xp-store';
 import { sound } from '@/lib/sound';
 import confetti from 'canvas-confetti';
@@ -36,9 +34,8 @@ interface CompletedTestRecord {
   id: string;
   testId: string;
   title: string;
-  exam: 'SAT' | 'IELTS';
+  exam: 'SAT' | 'IELTS' | 'CEFR' | 'TOEFL';
   scoreDisplay: string;
-  scaledScore: number;
   percentage: number;
   correct: number;
   total: number;
@@ -65,22 +62,12 @@ export default function AuthModal({
   isOpen,
   onClose,
   defaultTab = 'login',
-  defaultRole = 'student',
 }: AuthModalProps) {
-  const { user, login, logout } = useAuth();
+  const { user, login, logout, canSignIn, isLoaded, signInError } = useAuth();
   const { xp, streak } = useGamification();
 
   const [tab, setTab] = useState<'login' | 'register' | 'analytics'>(user ? 'analytics' : defaultTab);
   const [analyticsSubTab, setAnalyticsSubTab] = useState<'tests' | 'shadowing'>('tests');
-  const [role, setRole] = useState<'student' | 'teacher'>(defaultRole);
-
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [subject, setSubject] = useState('SAT Math & IELTS');
-  const [targetExam, setTargetExam] = useState<'SAT' | 'IELTS' | 'BOTH'>('BOTH');
-  const [error, setError] = useState<string | null>(null);
-
   const [testHistory, setTestHistory] = useState<CompletedTestRecord[]>([]);
   const [shadowingHistory, setShadowingHistory] = useState<ShadowingRecord[]>([]);
 
@@ -111,77 +98,9 @@ export default function AuthModal({
     if (typeof window === 'undefined') return;
 
     const loadRecords = () => {
-      try {
-        const rawTests = localStorage.getItem('yu_test_history');
-        if (rawTests) {
-          const parsed = JSON.parse(rawTests);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setTestHistory(parsed);
-          } else {
-            setTestHistory([]);
-          }
-        } else {
-          // Initialize demo tests if user has no test history yet
-          const defaultTests: CompletedTestRecord[] = [
-            {
-              id: 'test-seed-1',
-              testId: 'sat-m-1',
-              title: 'Digital SAT Math Full Mock #1',
-              exam: 'SAT',
-              scoreDisplay: '780 / 800',
-              scaledScore: 780,
-              percentage: 92,
-              correct: 41,
-              total: 44,
-              date: '2026-yil 26-noyabr',
-            },
-            {
-              id: 'test-seed-2',
-              testId: 'ielts-r-1',
-              title: 'Cambridge IELTS 19 Academic Reading',
-              exam: 'IELTS',
-              scoreDisplay: 'Band 8.5',
-              scaledScore: 8.5,
-              percentage: 89,
-              correct: 36,
-              total: 40,
-              date: '2026-yil 25-noyabr',
-            },
-          ];
-          setTestHistory(defaultTests);
-        }
+      setTestHistory(readPracticeHistory<CompletedTestRecord>('test'));
+      setShadowingHistory(readPracticeHistory<ShadowingRecord>('shadowing'));
 
-        const rawShadowing = localStorage.getItem('yu_shadowing_history');
-        if (rawShadowing) {
-          const parsed = JSON.parse(rawShadowing);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setShadowingHistory(parsed);
-          } else {
-            setShadowingHistory([]);
-          }
-        } else {
-          // Initialize demo shadowing history if empty
-          const defaultShadowing: ShadowingRecord[] = [
-            {
-              id: 'sh-seed-1',
-              phraseText: 'Artificial intelligence is revolutionizing education by creating personalized learning paths.',
-              score: 94,
-              category: 'Texnologiya & AI',
-              level: 'Band 8.5',
-              date: '2026-yil 26-noyabr',
-            },
-            {
-              id: 'sh-seed-2',
-              phraseText: 'Sustainable urban planning mitigates environmental degradation in major metropolitan hubs.',
-              score: 88,
-              category: 'Ekologiya & Iqlim',
-              level: 'Band 8.0',
-              date: '2026-yil 25-noyabr',
-            },
-          ];
-          setShadowingHistory(defaultShadowing);
-        }
-      } catch {}
     };
 
     loadRecords();
@@ -199,7 +118,7 @@ export default function AuthModal({
       window.removeEventListener('yu_test_history_updated', handleTestSync);
       window.removeEventListener('yu_shadowing_updated', handleShadowingSync);
     };
-  }, [isOpen]);
+  }, [isOpen, user?.id]);
 
   if (!isOpen) return null;
 
@@ -209,61 +128,16 @@ export default function AuthModal({
     ? Math.round(testHistory.reduce((acc, t) => acc + (t.percentage || 0), 0) / totalTests)
     : 0;
 
-  const satTests = testHistory.filter(t => t.exam === 'SAT');
-  const satForecast = satTests.length > 0
-    ? Math.round(satTests.reduce((acc, t) => acc + (t.scaledScore || 700), 0) / satTests.length)
-    : 1480;
-
-  const ieltsTests = testHistory.filter(t => t.exam === 'IELTS');
-  const ieltsForecast = ieltsTests.length > 0
-    ? (Math.round((ieltsTests.reduce((acc, t) => acc + (t.scaledScore || 7.5), 0) / ieltsTests.length) * 2) / 2).toFixed(1)
-    : '8.0';
+  const satTests = testHistory.filter((test) => test.exam === 'SAT');
+  const ieltsTests = testHistory.filter((test) => test.exam === 'IELTS');
+  const accuracy = (records: CompletedTestRecord[]) => records.length
+    ? `${Math.round(records.reduce((sum, test) => sum + (test.percentage || 0), 0) / records.length)}%`
+    : '—';
 
   const totalShadowing = shadowingHistory.length;
   const avgShadowingScore = totalShadowing > 0
     ? Math.round(shadowingHistory.reduce((acc, s) => acc + (s.score || 0), 0) / totalShadowing)
     : 0;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
-    if (tab === 'register' && !name.trim()) {
-      setError('Iltimos, ismingizni kiriting!');
-      sound.playError();
-      return;
-    }
-
-    if (!email.trim() || !email.includes('@')) {
-      setError('Iltimos, haqiqiy elektron pochta manzilini kiriting!');
-      sound.playError();
-      return;
-    }
-
-    if (password.length < 4) {
-      setError('Parol kamida 4 ta belgidan iborat bo\'lishi kerak!');
-      sound.playError();
-      return;
-    }
-
-    const newUser: UserProfile = {
-      id: 'yu-usr-' + Date.now(),
-      name: tab === 'register' ? name.trim() : email.split('@')[0],
-      email: email.trim(),
-      role: role,
-      subject: role === 'teacher' ? subject : undefined,
-      targetExam: targetExam,
-      targetScore: role === 'student' ? '1520+ SAT / Band 8.5' : undefined,
-      xp: xp || 1450,
-      joinedDate: new Date().toLocaleDateString('uz-UZ'),
-    };
-
-    login(newUser);
-    try {
-      confetti({ particleCount: 85, spread: 75, origin: { y: 0.6 } });
-    } catch {}
-    setTab('analytics');
-  };
 
   const handleDemoLogin = (selectedRole: 'student' | 'teacher') => {
     sound.playClick();
@@ -350,7 +224,7 @@ export default function AuthModal({
             <>
               <button
                 type="button"
-                onClick={() => { sound.playClick(); setTab('login'); setError(null); }}
+                onClick={() => { sound.playClick(); setTab('login'); }}
                 className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 transition-all ${
                   tab === 'login'
                     ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400'
@@ -362,7 +236,7 @@ export default function AuthModal({
               </button>
               <button
                 type="button"
-                onClick={() => { sound.playClick(); setTab('register'); setError(null); }}
+                onClick={() => { sound.playClick(); setTab('register'); }}
                 className={`pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-1.5 transition-all ${
                   tab === 'register'
                     ? 'border-cyan-500 text-cyan-600 dark:text-cyan-400'
@@ -448,22 +322,22 @@ export default function AuthModal({
                 </div>
 
                 <div className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center shadow-sm hover:border-amber-500/50 transition-all">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">SAT Prognoz</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">SAT aniqligi</span>
                   <span className="text-2xl sm:text-3xl font-black text-amber-600 dark:text-amber-400 font-mono">
-                    {satForecast}
+                    {accuracy(satTests)}
                   </span>
                   <span className="text-[10px] text-slate-500 block mt-0.5">
-                    {satTests.length > 0 ? `${satTests.length} ta test asosida` : "Diagnostic hisob"}
+                    {satTests.length > 0 ? `${satTests.length} ta test asosida` : "Mashq bajarilmagan"}
                   </span>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-center shadow-sm hover:border-purple-500/50 transition-all">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">IELTS &amp; Shadowing</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">IELTS aniqligi</span>
                   <span className="text-2xl sm:text-3xl font-black text-purple-600 dark:text-purple-400 font-mono">
-                    Band {ieltsForecast}
+                    {accuracy(ieltsTests)}
                   </span>
                   <span className="text-[10px] text-slate-500 block mt-0.5">
-                    {totalShadowing > 0 ? `Shadowing: ${avgShadowingScore}% aniqlik` : "Cambridge Standarti"}
+                    {totalShadowing > 0 ? `Shadowing: ${avgShadowingScore}% aniqlik` : "Talaffuz mashqi bajarilmagan"}
                   </span>
                 </div>
               </div>
@@ -612,7 +486,7 @@ export default function AuthModal({
                                 {sh.category || 'IELTS Speaking'}
                               </span>
                               <span className="text-[10px] font-bold text-amber-500 font-mono">
-                                {sh.level || 'Band 8.0+'}
+                                {sh.level || 'Mashq'}
                               </span>
                             </div>
                             <p className="text-xs text-slate-700 dark:text-slate-200 font-medium italic line-clamp-2">
@@ -658,30 +532,10 @@ export default function AuthModal({
                   <div>
                     <div className="flex justify-between font-semibold mb-1">
                       <span className="text-slate-700 dark:text-slate-300">Digital SAT Math: Algebra &amp; Chiziqli Tizimlar</span>
-                      <span className="font-mono text-cyan-600 dark:text-cyan-400">{Math.max(88, avgAccuracy)}%</span>
+                      <span className="font-mono text-cyan-600 dark:text-cyan-400">{avgAccuracy}%</span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                      <div className="h-full bg-cyan-500 rounded-full transition-all duration-500" style={{ width: `${Math.max(88, avgAccuracy)}%` }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between font-semibold mb-1">
-                      <span className="text-slate-700 dark:text-slate-300">Digital SAT Math: Geometriya &amp; Funksiyalar</span>
-                      <span className="font-mono text-emerald-600 dark:text-emerald-400">{Math.max(82, avgAccuracy - 4)}%</span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                      <div className="h-full bg-emerald-500 rounded-full transition-all duration-500" style={{ width: `${Math.max(82, avgAccuracy - 4)}%` }} />
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="flex justify-between font-semibold mb-1">
-                      <span className="text-slate-700 dark:text-slate-300">SAT Reading &amp; Writing: Vocabulary &amp; Craft</span>
-                      <span className="font-mono text-amber-600 dark:text-amber-400">{Math.max(85, avgAccuracy - 2)}%</span>
-                    </div>
-                    <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                      <div className="h-full bg-amber-500 rounded-full transition-all duration-500" style={{ width: `${Math.max(85, avgAccuracy - 2)}%` }} />
+                      <div className="h-full bg-cyan-500 rounded-full transition-all duration-500" style={{ width: `${avgAccuracy}%` }} />
                     </div>
                   </div>
 
@@ -689,11 +543,11 @@ export default function AuthModal({
                     <div className="flex justify-between font-semibold mb-1">
                       <span className="text-slate-700 dark:text-slate-300">IELTS Speaking AI &amp; Shadowing Ravonligi</span>
                       <span className="font-mono text-purple-600 dark:text-purple-400">
-                        {totalShadowing > 0 ? `${avgShadowingScore}% aniqlik` : 'Band 8.0'}
+                        {totalShadowing > 0 ? `${avgShadowingScore}% aniqlik` : '—'}
                       </span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                      <div className="h-full bg-purple-500 rounded-full transition-all duration-500" style={{ width: `${totalShadowing > 0 ? avgShadowingScore : 88}%` }} />
+                      <div className="h-full bg-purple-500 rounded-full transition-all duration-500" style={{ width: `${avgShadowingScore}%` }} />
                     </div>
                   </div>
                 </div>
@@ -703,120 +557,17 @@ export default function AuthModal({
           ) : (
             /* LOGIN & REGISTRATION FORMS */
             <div className="space-y-5 animate-in fade-in">
-              {/* Role Selection */}
-              <div>
-                <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 block">
-                  Platformadagi Rolingizni Tanlang:
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => { sound.playClick(); setRole('student'); }}
-                    className={`p-4 rounded-2xl border text-left transition-all flex flex-col gap-1.5 cursor-pointer ${
-                      role === 'student'
-                        ? 'bg-cyan-50 dark:bg-cyan-950/40 border-cyan-500 text-cyan-950 dark:text-cyan-200 shadow-md shadow-cyan-500/10'
-                        : 'bg-white dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="w-5 h-5 text-cyan-500" />
-                      <span className="font-bold text-sm">🎓 O&apos;quvchi (Student)</span>
-                    </div>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
-                      6,200+ test topshirish, real-vaqtda AI Speaking va AQSH grantlarini yutish
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => { sound.playClick(); setRole('teacher'); }}
-                    className={`p-4 rounded-2xl border text-left transition-all flex flex-col gap-1.5 cursor-pointer ${
-                      role === 'teacher'
-                        ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 text-amber-950 dark:text-amber-200 shadow-md shadow-amber-500/10'
-                        : 'bg-white dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <School className="w-5 h-5 text-amber-500" />
-                      <span className="font-bold text-sm">👨‍🏫 Ustoz (Teacher)</span>
-                    </div>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 leading-snug">
-                      O&apos;z mualliflik testlarini qo&apos;shish, o&apos;quvchilar natijalarini boshqarish
-                    </span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Error banner */}
-              {error && (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold">
-                  {error}
-                </div>
+              {signInError && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{signInError}</p>}
+              {canSignIn && !signInError ? (
+                <a href="/sign-in" className="w-full py-3.5 rounded-xl font-bold text-sm bg-cyan-400 text-slate-950 hover:bg-cyan-300 flex items-center justify-center gap-2">
+                  <LogIn className="w-4 h-4" />
+                  Email yoki Google orqali davom etish
+                </a>
+              ) : (
+                !signInError && <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
+                  {isLoaded ? 'Email va Google orqali kirish hozircha sozlanmagan. Demo profilni sinab ko‘ring.' : 'Kirish imkoniyatlari yuklanmoqda…'}
+                </p>
               )}
-
-              {/* Form */}
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {tab === 'register' && (
-                  <div>
-                    <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                      Ism va Familiyangiz (*):
-                    </label>
-                    <div className="relative">
-                      <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                      <input
-                        type="text"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        placeholder="Masalan: Jasur Rahimov"
-                        className="w-full pl-10 pr-3 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500"
-                        required
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                    Elektron pochta (*):
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="email@example.com"
-                      className="w-full pl-10 pr-3 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">
-                    Parol (*):
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full pl-10 pr-3 py-2.5 rounded-xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:border-cyan-500"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-3.5 rounded-2xl font-bold text-sm bg-gradient-to-r from-cyan-400 via-sky-300 to-cyan-300 text-slate-950 hover:brightness-110 shadow-lg shadow-cyan-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <span>{tab === 'login' ? 'Tizimga Kirish' : "Ro'yxatdan O'tish va Shaxsiy Kabinetga Kirish"}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
 
               {/* 1-Click Demo Accounts */}
               <div className="pt-4 border-t border-slate-200 dark:border-slate-800">

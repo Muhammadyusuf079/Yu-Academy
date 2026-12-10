@@ -1,5 +1,7 @@
 'use client';
 
+import { getStoredUser } from '@/lib/auth-store';
+import { savePracticeResult } from '@/lib/practice-history';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Volume2,
@@ -113,6 +115,19 @@ export default function ShadowingModal({
   } = useShadowingRecorder({
     targetText: activePhrase.text,
     accent: selectedAccent,
+    onAttemptCompleted: (score) => {
+      savePracticeResult('shadowing', {
+        id: crypto.randomUUID(), phraseText: activePhrase.text, score,
+        category: activePhrase.categoryLabel, level: activePhrase.level,
+        date: new Date().toLocaleDateString('uz-UZ'),
+      });
+      if (getStoredUser()?.verified) {
+        void fetch('/api/analytics', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'shadowing_done' }),
+        }).catch(() => {});
+      }
+    },
     onHighAccuracyWin: () => {
       sound.playSuccess();
       addXP(15, "Shadowing talaffuz mashqi muvaffaqiyatli bajarildi!");
@@ -349,9 +364,9 @@ export default function ShadowingModal({
                   setSelectedCategory(cat.id);
                   resetPhraseStates();
                 }}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 scale-105'
+                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 ring-2 ring-indigo-500/30'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
                 }`}
               >

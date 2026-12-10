@@ -1,17 +1,8 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import { sound } from '@/lib/sound';
-import {
-  getStoredXP,
-  getStoredStreak,
-  getStoredPlan,
-  getStoredUsage,
-  getStoredOverrideVersion,
-  applyServerUserOverride,
-  switchActiveAccountStorage,
-  resetActiveAccountToGuest,
-} from '@/lib/xp-store';
+import { applyServerUserOverride, resetActiveAccountToGuest, switchActiveAccountStorage } from '@/lib/xp-store';
 
 export interface UserProfile {
   id: string;
@@ -25,126 +16,124 @@ export interface UserProfile {
   xp: number;
   avatar?: string;
   joinedDate: string;
+  verified?: boolean;
 }
 
 const STORAGE_KEY_AUTH = 'yu_auth_user';
+let verifiedUser: UserProfile | null = null;
+let loaded = false;
+let signInConfigured = false;
+let accountError = '';
+let accountRequest: Promise<void> | null = null;
 
-function syncUserToTelemetry(profile: UserProfile) {
+function readProfile(): UserProfile | null {
   try {
-    const plan = getStoredPlan();
-    const u = getStoredUsage();
-    fetch('/api/analytics', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'new_student',
-        id: profile.id,
-        name: profile.name,
-        email: profile.email,
-        role: profile.role,
-        plan,
-        targetExam: profile.targetExam,
-        xp: getStoredXP(),
-        streak: getStoredStreak(),
-        testsUsedCount: u.usedTestIds.length,
-        shadowingUsedCount: u.usedShadowingIds.length,
-        aiSpeakingUsed: u.aiSpeakingUsed,
-        certDownloadsUsed: u.certDownloadsUsed,
-        dailyChallengesUsed: u.dailyChallengesUsed,
-        clientOverrideVersion: getStoredOverrideVersion(profile.email),
-      }),
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.serverOverride) {
-          applyServerUserOverride({ ...data.serverOverride, email: profile.email, forceApply: true });
-        }
-      })
-      .catch(() => {});
-  } catch {}
+    const raw = localStorage.getItem(STORAGE_KEY_AUTH);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
 }
 
 export function getStoredUser(): UserProfile | null {
   if (typeof window === 'undefined') return null;
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_AUTH);
-    if (raw) return JSON.parse(raw);
-  } catch {}
-  return null;
+  const saved = readProfile();
+  if (verifiedUser) return saved?.id === verifiedUser.id ? { ...verifiedUser, role: saved.role } : verifiedUser;
+  return (saved?.id?.startsWith('yu-demo-') ? saved : null);
+}
+
+function notifyAuth() {
+  window.dispatchEvent(new CustomEvent('yu_auth_updated', { detail: getStoredUser() }));
+}
+
+function setProfile(profile: UserProfile) {
+  const previous = readProfile();
+  switchActiveAccountStorage(profile.email, previous?.email, profile.xp);
+  localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(profile));
+}
+
+function clearProfile() {
+  const previous = readProfile();
+  localStorage.removeItem(STORAGE_KEY_AUTH);
+  if (previous) resetActiveAccountToGuest(previous.email);
+}
+
+function loadAccount() {
+  if (accountRequest) return accountRequest;
+  accountRequest = (async () => {
+    try {
+      const res = await fetch('/api/account', { method: 'POST', cache: 'no-store' });
+      if (!res.ok) {
+        accountError = 'Akkaunt yuklanmadi. Sahifani qayta ochib ko‘ring.';
+        return;
+      }
+      const data = await res.json();
+      signInConfigured = Boolean(data.configured);
+      accountError = data.blocked ? 'Bu akkaunt bloklangan. Admin bilan bog‘laning.' : '';
+      if (data.user?.verified === true) {
+        verifiedUser = data.user;
+        setProfile(data.user);
+        applyServerUserOverride({
+          ...data.user,
+          plan: data.plan,
+          adminOverrideVersion: data.adminOverrideVersion,
+          forceApply: true,
+        });
+      } else if (readProfile() && !getStoredUser()) {
+        clearProfile();
+      }
+    } catch {
+      accountError = 'Kirish xizmatiga ulanib bo‘lmadi.';
+      // Local demo profiles remain usable when the account service cannot be reached.
+    } finally {
+      loaded = true;
+      notifyAuth();
+    }
+  })();
+  return accountRequest;
 }
 
 export function useAuth() {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [canSignIn, setCanSignIn] = useState(false);
+  const [signInError, setSignInError] = useState('');
 
   useEffect(() => {
-    const stored = getStoredUser();
-    setUser(stored);
-    setIsLoaded(true);
-    if (stored?.email) {
-      syncUserToTelemetry(stored);
-    }
-
-    const handleAuthSync = (e: any) => {
-      setUser(e.detail || null);
+    const sync = () => {
+      setUser(getStoredUser());
+      setIsLoaded(loaded);
+      setCanSignIn(signInConfigured);
+      setSignInError(accountError);
     };
-
-    window.addEventListener('yu_auth_updated', handleAuthSync);
-    return () => window.removeEventListener('yu_auth_updated', handleAuthSync);
+    window.addEventListener('yu_auth_updated', sync);
+    sync();
+    void loadAccount();
+    return () => window.removeEventListener('yu_auth_updated', sync);
   }, []);
 
-  const login = useCallback((profile: UserProfile) => {
-    try {
-      const prevRaw = localStorage.getItem(STORAGE_KEY_AUTH);
-      const prevUser = prevRaw ? JSON.parse(prevRaw) : null;
-      switchActiveAccountStorage(profile.email, prevUser?.email || null, profile.xp || 250);
-
-      localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(profile));
-      const existingRaw = localStorage.getItem('yu_registered_users');
-      const existing: UserProfile[] = existingRaw ? JSON.parse(existingRaw) : [];
-      const idx = existing.findIndex((u) => u.email?.toLowerCase() === profile.email?.toLowerCase());
-      if (idx === -1) {
-        existing.unshift(profile);
-      } else {
-        existing[idx] = { ...existing[idx], ...profile };
-      }
-      localStorage.setItem('yu_registered_users', JSON.stringify(existing.slice(0, 200)));
-    } catch {}
-    syncUserToTelemetry(profile);
-    setUser(profile);
+  const login = (profile: UserProfile) => {
+    if (verifiedUser || !profile.id.startsWith('yu-demo-')) return;
+    setProfile(profile);
+    notifyAuth();
     sound.playSuccess();
-    try {
-      window.dispatchEvent(new CustomEvent('yu_auth_updated', { detail: profile }));
-    } catch {}
-  }, []);
-
-  const logout = useCallback(() => {
-    try {
-      const prevRaw = localStorage.getItem(STORAGE_KEY_AUTH);
-      const prevUser = prevRaw ? JSON.parse(prevRaw) : null;
-      localStorage.removeItem(STORAGE_KEY_AUTH);
-      resetActiveAccountToGuest(prevUser?.email || null);
-    } catch {}
-    setUser(null);
-    sound.playClick();
-    try {
-      window.dispatchEvent(new CustomEvent('yu_auth_updated', { detail: null }));
-    } catch {}
-  }, []);
-
-  const switchRole = useCallback((role: 'student' | 'teacher') => {
-    if (!user) return;
-    const updated: UserProfile = { ...user, role };
-    login(updated);
-  }, [user, login]);
-
-  return {
-    user,
-    isLoaded,
-    isStudent: user?.role === 'student',
-    isTeacher: user?.role === 'teacher',
-    login,
-    logout,
-    switchRole,
   };
+
+  const logout = async () => {
+    if (verifiedUser) {
+      try {
+        const res = await fetch('/api/account', { method: 'DELETE' });
+        if (!res.ok) throw new Error('Sign out failed');
+      } catch {
+        sound.playError();
+        return;
+      }
+    }
+    verifiedUser = null;
+    clearProfile();
+    notifyAuth();
+    sound.playClick();
+  };
+
+  return { user, isLoaded, canSignIn, signInError, isStudent: user?.role === 'student', isTeacher: user?.role === 'teacher', login, logout };
 }

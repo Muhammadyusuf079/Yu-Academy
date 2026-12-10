@@ -2,6 +2,14 @@
 
 const MAX_SERVER_TTS_CACHE = 4000;
 const serverAudioCache = new Map<string, { buf: Buffer; voice: string }>();
+function cacheAudio(key: string, entry: { buf: Buffer; voice: string }) {
+  if (serverAudioCache.size >= MAX_SERVER_TTS_CACHE) {
+    const oldest = serverAudioCache.keys().next().value;
+    if (oldest !== undefined) serverAudioCache.delete(oldest);
+  }
+  serverAudioCache.set(key, entry);
+}
+
 const serverInFlight = new Map<string, Promise<{ buf: Buffer; voice: string }>>();
 
 export type TtsGender = 'female' | 'male';
@@ -31,39 +39,42 @@ function normalizeAccent(accent?: string): TtsAccent {
 async function generateEdgeTts(text: string, voice: string, timeoutMs = 8000): Promise<Buffer> {
   const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
   const tts = new MsEdgeTTS();
-  await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-
-  return new Promise<Buffer>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      try { tts.close(); } catch {}
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
       reject(new Error(`Edge TTS timeout (${voice})`));
     }, timeoutMs);
+  });
+  const synthesis = async () => {
+    await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+    if (timedOut) {
+      tts.close();
+      throw new Error(`Edge TTS timeout (${voice})`);
+    }
 
     const { audioStream } = tts.toStream(text);
     const chunks: Buffer[] = [];
-    audioStream.on('data', (c: Buffer) => chunks.push(c));
-    audioStream.on('end', () => {
-      clearTimeout(timer);
-      try { tts.close(); } catch {}
-      const buf = Buffer.concat(chunks);
-      if (buf.length < 128) {
-        reject(new Error(`Empty Edge TTS buffer (${voice})`));
-        return;
-      }
-      resolve(buf);
-    });
-    audioStream.on('error', (err: any) => {
-      clearTimeout(timer);
-      try { tts.close(); } catch {}
-      reject(err);
-    });
-  });
+    for await (const chunk of audioStream) chunks.push(Buffer.from(chunk));
+    const buf = Buffer.concat(chunks);
+    if (buf.length < 128) throw new Error(`Empty Edge TTS buffer (${voice})`);
+    return buf;
+  };
+
+  try {
+    return await Promise.race([synthesis(), timeout]);
+  } finally {
+    clearTimeout(timer);
+    try { tts.close(); } catch {}
+  }
 }
 
 async function fetchGoogleFemaleTts(text: string, lang: string): Promise<Buffer> {
   const encoded = encodeURIComponent(text.slice(0, 500).trim());
   const googleTtsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=${lang}&client=tw-ob&q=${encoded}`;
   const res = await fetch(googleTtsUrl, {
+    signal: AbortSignal.timeout(6000),
     headers: {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
     },
@@ -95,7 +106,11 @@ export async function synthesizeSpeechAudio(
   const cacheKey = `${accent}|${gender}|${cleanText}`;
 
   const cached = serverAudioCache.get(cacheKey);
-  if (cached) return cached;
+  if (cached) {
+    serverAudioCache.delete(cacheKey);
+    serverAudioCache.set(cacheKey, cached);
+    return cached;
+  }
 
   const existing = serverInFlight.get(cacheKey);
   if (existing) return existing;
@@ -109,12 +124,8 @@ export async function synthesizeSpeechAudio(
       try {
         const timeout = i === 0 ? 8000 : 4500;
         const buf = await generateEdgeTts(cleanText, voice, timeout);
-        if (serverAudioCache.size >= MAX_SERVER_TTS_CACHE) {
-          const oldest = serverAudioCache.keys().next().value;
-          if (oldest) serverAudioCache.delete(oldest);
-        }
         const entry = { buf, voice };
-        serverAudioCache.set(cacheKey, entry);
+        cacheAudio(cacheKey, entry);
         return entry;
       } catch (edgeErr) {
         console.warn(`Edge TTS failed for ${voice}:`, edgeErr);
@@ -126,7 +137,7 @@ export async function synthesizeSpeechAudio(
       const langCode = accent === 'en-AU' ? 'en-AU' : accent === 'en-GB' ? 'en-GB' : 'en';
       const buf = await fetchGoogleFemaleTts(cleanText, langCode);
       const entry = { buf, voice: 'google-female' };
-      serverAudioCache.set(cacheKey, entry);
+      cacheAudio(cacheKey, entry);
       return entry;
     }
 

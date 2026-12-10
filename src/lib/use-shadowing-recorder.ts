@@ -12,6 +12,7 @@ import {
 interface UseShadowingRecorderOptions {
   targetText: string;
   accent: 'en-US' | 'en-GB' | 'en-AU';
+  onAttemptCompleted?: (score: number) => void;
   onHighAccuracyWin?: (score: number) => void;
 }
 
@@ -110,6 +111,7 @@ async function analyzeBlobAcoustics(
 export function useShadowingRecorder({
   targetText,
   accent,
+  onAttemptCompleted,
   onHighAccuracyWin,
 }: UseShadowingRecorderOptions) {
   const [isRecording, setIsRecording] = useState(false);
@@ -421,6 +423,7 @@ export function useShadowingRecorder({
       const result = evaluateShadowingAttempt(targetTextRef.current, spoken, acoustic);
       setSpeechAnalysis(result);
 
+      if (!result.silenceDetected) onAttemptCompleted?.(result.similarityScore);
       if (result.silenceDetected) {
         sound.playError();
       } else if (result.similarityScore >= 78 && onHighAccuracyWin) {

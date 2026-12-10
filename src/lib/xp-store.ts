@@ -18,7 +18,6 @@ export interface PlanQuota {
   maxFormulaSections: number;
   maxAiSpeaking: number;
   maxGames: number;
-  maxCertificates: number;
   allowRoyalCert: boolean;
   maxDailyChallenges: number;
   maxGrantUnis: number;
@@ -38,7 +37,6 @@ export const PLAN_QUOTAS: Record<PlanId, PlanQuota> = {
     maxFormulaSections: 1,
     maxAiSpeaking: 200,
     maxGames: 4,
-    maxCertificates: 1,
     allowRoyalCert: false,
     maxDailyChallenges: 3,
     maxGrantUnis: 3,
@@ -56,7 +54,6 @@ export const PLAN_QUOTAS: Record<PlanId, PlanQuota> = {
     maxFormulaSections: 2,
     maxAiSpeaking: 400,
     maxGames: 8,
-    maxCertificates: 3,
     allowRoyalCert: false,
     maxDailyChallenges: 10,
     maxGrantUnis: 6,
@@ -74,7 +71,6 @@ export const PLAN_QUOTAS: Record<PlanId, PlanQuota> = {
     maxFormulaSections: 4,
     maxAiSpeaking: 700,
     maxGames: 14,
-    maxCertificates: 10,
     allowRoyalCert: true,
     maxDailyChallenges: 25,
     maxGrantUnis: 8,
@@ -92,7 +88,6 @@ export const PLAN_QUOTAS: Record<PlanId, PlanQuota> = {
     maxFormulaSections: Infinity,
     maxAiSpeaking: Infinity,
     maxGames: Infinity,
-    maxCertificates: Infinity,
     allowRoyalCert: true,
     maxDailyChallenges: Infinity,
     maxGrantUnis: Infinity,
@@ -104,7 +99,6 @@ export interface UsageStats {
   usedTestIds: string[];
   usedShadowingIds: number[];
   aiSpeakingUsed: number;
-  certDownloadsUsed: number;
   dailyChallengesUsed: number;
 }
 
@@ -128,6 +122,29 @@ const STORAGE_KEY_QUOTAS = 'yu_usage_quotas_v1';
 const STORAGE_KEY_ADMIN_OVERRIDE_MAP = 'yu_admin_override_map_v1';
 const STORAGE_KEY_ACCOUNT_CACHE = 'yu_account_state_cache_v1';
 const STORAGE_KEY_BLOCKED = 'yu_account_blocked';
+
+const LOCAL_PROGRESS_KEYS = [STORAGE_KEY_STREAK, STORAGE_KEY_STREAK_DATE, STORAGE_KEY_COMPLETED, STORAGE_KEY_QUOTAS];
+const GUEST_PROGRESS_KEY = 'yu_guest_progress';
+
+function restoreLocalProgress(progress?: Record<string, string | null>) {
+  for (const key of LOCAL_PROGRESS_KEYS) {
+    const value = progress?.[key];
+    if (typeof value === 'string') localStorage.setItem(key, value);
+    else localStorage.removeItem(key);
+  }
+}
+
+function readLocalProgress() {
+  return Object.fromEntries(LOCAL_PROGRESS_KEYS.map((key) => [key, localStorage.getItem(key)]));
+}
+
+function getCompletedTasks() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY_COMPLETED) || '{}');
+  } catch {
+    return {};
+  }
+}
 
 const DEFAULT_XP = 250;
 
@@ -184,6 +201,7 @@ function saveAccountSnapshot(email?: string | null): void {
       xp: getStoredXP(),
       plan: getStoredPlan(),
       isBlocked: getStoredBlockedState(),
+      progress: readLocalProgress(),
     };
     localStorage.setItem(STORAGE_KEY_ACCOUNT_CACHE, JSON.stringify(cache));
   } catch {}
@@ -207,6 +225,8 @@ export function switchActiveAccountStorage(
       const raw = localStorage.getItem(STORAGE_KEY_ACCOUNT_CACHE);
       const cache = raw ? JSON.parse(raw) : {};
       const cached = cache?.[nextKey];
+      if (!prevKey) localStorage.setItem(GUEST_PROGRESS_KEY, JSON.stringify(readLocalProgress()));
+      restoreLocalProgress(cached?.progress);
 
       const nextXP =
         typeof cached?.xp === 'number' && !isNaN(cached.xp)
@@ -226,7 +246,8 @@ export function switchActiveAccountStorage(
         new CustomEvent('yu_gamification_updated', {
           detail: {
             xp: nextXP,
-            streak: getStoredStreak(),
+            streak: syncAndGetDailyStreak(),
+            completed: getCompletedTasks(),
             plan: nextPlan,
             isBlocked: nextBlocked,
             usage: getStoredUsage(),
@@ -241,6 +262,7 @@ export function resetActiveAccountToGuest(prevEmail?: string | null): void {
   if (typeof window === 'undefined') return;
   try {
     if (prevEmail) saveAccountSnapshot(prevEmail);
+    restoreLocalProgress(JSON.parse(localStorage.getItem(GUEST_PROGRESS_KEY) || '{}'));
     localStorage.setItem(STORAGE_KEY_XP, DEFAULT_XP.toString());
     localStorage.setItem(STORAGE_KEY_PLAN, 'free');
     localStorage.setItem(STORAGE_KEY_BLOCKED, '0');
@@ -248,7 +270,8 @@ export function resetActiveAccountToGuest(prevEmail?: string | null): void {
       new CustomEvent('yu_gamification_updated', {
         detail: {
           xp: DEFAULT_XP,
-          streak: getStoredStreak(),
+          streak: syncAndGetDailyStreak(),
+          completed: getCompletedTasks(),
           plan: 'free',
           isBlocked: false,
           usage: getStoredUsage(),
@@ -305,7 +328,7 @@ export function applyServerUserOverride(override: {
     try {
       const cacheRaw = localStorage.getItem(STORAGE_KEY_ACCOUNT_CACHE);
       const cache = cacheRaw ? JSON.parse(cacheRaw) : {};
-      cache[targetEmail] = { xp: nextXP, plan: nextPlan, isBlocked: nextBlocked };
+      cache[targetEmail] = { ...cache[targetEmail], xp: nextXP, plan: nextPlan, isBlocked: nextBlocked };
       localStorage.setItem(STORAGE_KEY_ACCOUNT_CACHE, JSON.stringify(cache));
 
       const regRaw = localStorage.getItem('yu_registered_users');
@@ -365,7 +388,7 @@ export function syncCurrentAccountToServer(): void {
       const authRaw = localStorage.getItem('yu_auth_user');
       if (!authRaw) return;
       const authUser = JSON.parse(authRaw);
-      if (!authUser?.email) return;
+      if (!authUser?.email || authUser.verified !== true) return;
 
       const u = getStoredUsage();
       const res = await fetch('/api/analytics', {
@@ -384,7 +407,6 @@ export function syncCurrentAccountToServer(): void {
           testsUsedCount: u.usedTestIds.length,
           shadowingUsedCount: u.usedShadowingIds.length,
           aiSpeakingUsed: u.aiSpeakingUsed,
-          certDownloadsUsed: u.certDownloadsUsed,
           dailyChallengesUsed: u.dailyChallengesUsed,
           clientOverrideVersion: getStoredOverrideVersion(authUser.email),
         }),
@@ -408,10 +430,10 @@ export async function pullAdminUpdatesForActiveUser(force = false): Promise<void
     const authRaw = localStorage.getItem('yu_auth_user');
     if (!authRaw) return;
     const authUser = JSON.parse(authRaw);
-    if (!authUser?.email) return;
+    if (!authUser?.email || authUser.verified !== true) return;
 
     const emailKey = String(authUser.email).trim().toLowerCase();
-    const res = await fetch(`/api/user-state?email=${encodeURIComponent(emailKey)}`, {
+    const res = await fetch('/api/user-state', {
       cache: 'no-store',
     });
     if (!res.ok) return;
@@ -535,7 +557,6 @@ export function getStoredUsage(): UsageStats {
       usedTestIds: [],
       usedShadowingIds: [],
       aiSpeakingUsed: 0,
-      certDownloadsUsed: 0,
       dailyChallengesUsed: 0,
     };
   }
@@ -547,7 +568,6 @@ export function getStoredUsage(): UsageStats {
         usedTestIds: Array.isArray(parsed.usedTestIds) ? parsed.usedTestIds : [],
         usedShadowingIds: Array.isArray(parsed.usedShadowingIds) ? parsed.usedShadowingIds : [],
         aiSpeakingUsed: Number(parsed.aiSpeakingUsed) || 0,
-        certDownloadsUsed: Number(parsed.certDownloadsUsed) || 0,
         dailyChallengesUsed: Number(parsed.dailyChallengesUsed) || 0,
       };
     }
@@ -556,7 +576,6 @@ export function getStoredUsage(): UsageStats {
     usedTestIds: [],
     usedShadowingIds: [],
     aiSpeakingUsed: 0,
-    certDownloadsUsed: 0,
     dailyChallengesUsed: 0,
   };
 }
@@ -621,7 +640,6 @@ export function useGamification() {
     usedTestIds: [],
     usedShadowingIds: [],
     aiSpeakingUsed: 0,
-    certDownloadsUsed: 0,
     dailyChallengesUsed: 0,
   });
   const [notification, setNotification] = useState<string | null>(null);
@@ -848,7 +866,7 @@ export function useGamification() {
   );
 
   const incrementCounterQuota = useCallback(
-    (field: 'aiSpeakingUsed' | 'certDownloadsUsed' | 'dailyChallengesUsed', limitKey: 'maxAiSpeaking' | 'maxCertificates' | 'maxDailyChallenges'): boolean => {
+    (field: 'aiSpeakingUsed' | 'dailyChallengesUsed', limitKey: 'maxAiSpeaking' | 'maxDailyChallenges'): boolean => {
       const plan = getStoredPlan();
       const q = PLAN_QUOTAS[plan];
       const currentUsage = getStoredUsage();
@@ -864,10 +882,6 @@ export function useGamification() {
 
   const recordAiSpeakingUsage = useCallback(
     () => incrementCounterQuota('aiSpeakingUsed', 'maxAiSpeaking'),
-    [incrementCounterQuota]
-  );
-  const recordCertDownload = useCallback(
-    () => incrementCounterQuota('certDownloadsUsed', 'maxCertificates'),
     [incrementCounterQuota]
   );
   const recordDailyChallengeUsage = useCallback(
@@ -886,7 +900,6 @@ export function useGamification() {
     testsUsedCount: usage.usedTestIds.length,
     shadowingUsedCount: usage.usedShadowingIds.length,
     aiSpeakingUsed: usage.aiSpeakingUsed,
-    certDownloadsUsed: usage.certDownloadsUsed,
     dailyChallengesUsed: usage.dailyChallengesUsed,
     completedToday,
     notification,
@@ -899,7 +912,6 @@ export function useGamification() {
     canUseShadowing,
     recordShadowingUsage,
     recordAiSpeakingUsage,
-    recordCertDownload,
     recordDailyChallengeUsage,
   };
 }

@@ -48,3 +48,18 @@ export function shuffleQuestionChoices(q: Question): Question {
 export function shuffleQuestionListChoices(questions: Question[]): Question[] {
   return questions.map(shuffleQuestionChoices);
 }
+
+export function isCorrectQuestionAnswer(question: Question, answer: unknown): boolean {
+  if (typeof answer !== 'string' && typeof answer !== 'number') return false;
+  const text = String(answer).trim();
+  if (!text) return false;
+
+  if (question.isGridIn || !question.options?.length) {
+    return question.correctAnswer != null &&
+      text.toLowerCase() === String(question.correctAnswer).trim().toLowerCase();
+  }
+
+  if (!/^\d+$/.test(text)) return false;
+  const selected = Number(text);
+  return selected < question.options.length && selected === question.correctIndex;
+}

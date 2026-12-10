@@ -1,40 +1,51 @@
+import { isCorrectQuestionAnswer } from '@/lib/question-utils';
 import { NextRequest, NextResponse } from 'next/server';
+import { getAll6200MockTestPackages, getQuestionsForPackage } from '@/data/mock-test-catalog';
 import { ALL_SAT_QUESTIONS } from '@/data/sat-questions';
+import { CEFR_MULTILEVEL_POOL, TOEFL_IBT_POOL } from '@/data/cefr-toefl-pools';
 import { ALL_IELTS_QUESTIONS } from '@/data/ielts-questions';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { examType, examMode, candidateName, answers } = body;
+    const body = await request.json().catch(() => null);
+    const { examType, examMode, candidateName, answers, packageId } = body ?? {};
+    const pools = {
+      SAT: ALL_SAT_QUESTIONS,
+      IELTS: ALL_IELTS_QUESTIONS,
+      CEFR: CEFR_MULTILEVEL_POOL,
+      TOEFL: TOEFL_IBT_POOL,
+    };
+    if (typeof examType !== 'string' || !Object.prototype.hasOwnProperty.call(pools, examType) ||
+        !answers || typeof answers !== 'object' || Array.isArray(answers)) {
+      return NextResponse.json({ success: false, error: 'Invalid exam or answers' }, { status: 400 });
+    }
 
-    const allQuestions = examType === 'SAT' ? ALL_SAT_QUESTIONS : ALL_IELTS_QUESTIONS;
-    const questionsMap = new Map(allQuestions.map((q) => [q.id, q]));
+    const allQuestions = pools[examType as keyof typeof pools];
+    const selectedPackage = typeof packageId === 'string'
+      ? getAll6200MockTestPackages().find((item) => item.id === packageId && item.exam === examType)
+      : undefined;
+    if (packageId !== undefined && !selectedPackage) {
+      return NextResponse.json({ success: false, error: 'Test package not found' }, { status: 404 });
+    }
 
+    const questions = selectedPackage
+      ? getQuestionsForPackage(selectedPackage)
+      : allQuestions.filter((question) => Object.prototype.hasOwnProperty.call(answers, question.id));
     let correctCount = 0;
-    const questionResults: any[] = [];
-    const skillsMap: Record<string, { total: number; correct: number }> = {};
+    const questionResults: object[] = [];
+    const skillsMap: Record<string, { total: number; correct: number }> = Object.create(null);
 
-    Object.entries(answers || {}).forEach(([qId, userAnswer]: [string, any]) => {
-      const q = questionsMap.get(qId);
-      if (!q) return;
-
+    for (const q of questions) {
+      const userAnswer: unknown = Object.prototype.hasOwnProperty.call(answers, q.id) ? answers[q.id] : null;
       const sec = q.section || (examType === 'SAT' ? 'Quantitative Reasoning' : 'Reading Core');
       if (!skillsMap[sec]) {
         skillsMap[sec] = { total: 0, correct: 0 };
       }
       skillsMap[sec].total++;
 
-      let isCorrect = false;
-      if (q.isGridIn) {
-        const u = String(userAnswer).trim().toLowerCase();
-        const c = String(q.correctAnswer).trim().toLowerCase();
-        isCorrect = u === c;
-      } else {
-        isCorrect = Number(userAnswer) === Number(q.correctIndex);
-      }
-
+      const isCorrect = isCorrectQuestionAnswer(q, userAnswer);
       if (isCorrect) {
         correctCount++;
         skillsMap[sec].correct++;
@@ -49,39 +60,14 @@ export async function POST(request: NextRequest) {
         correctAnswer: q.correctAnswer,
         explanation: q.explanation,
       });
-    });
-
-    const totalCount = questionResults.length || 54;
-    const percent = Math.round((correctCount / totalCount) * 100);
-
-    // Official 2026 Score Calculations
-    let scoreDisplay = '';
-    let percentile = 'Top 10%';
-
-    if (examType === 'SAT') {
-      const scaledScore = 800 + Math.round((percent / 100) * 800);
-      scoreDisplay = `${scaledScore} / 1600`;
-      percentile = scaledScore >= 1500 ? 'Top 1% (99th Percentile)' : scaledScore >= 1400 ? 'Top 5% (95th Percentile)' : 'Top 20%';
-    } else {
-      // IELTS Band calculation
-      let band = 4.5;
-      if (percent >= 92) band = 9.0;
-      else if (percent >= 85) band = 8.5;
-      else if (percent >= 78) band = 8.0;
-      else if (percent >= 70) band = 7.5;
-      else if (percent >= 62) band = 7.0;
-      else if (percent >= 55) band = 6.5;
-      else if (percent >= 45) band = 6.0;
-      else band = 5.5;
-
-      scoreDisplay = `Overall Band ${band.toFixed(1)}`;
-      percentile = band >= 8.5 ? 'Expert User (Top 1%)' : band >= 7.5 ? 'Very Good User (Top 10%)' : 'Competent User';
     }
 
-    // Generate cryptographic verification certificate ID
-    const randomSeed = Math.floor(100000 + Math.random() * 900000);
-    const certificateId = `YU-2026-CERT-${randomSeed}`;
-    const verificationHash = Buffer.from(`${certificateId}:${candidateName || 'Oquvchi'}:${scoreDisplay}:${Date.now()}`).toString('base64');
+    const totalCount = questionResults.length;
+    if (totalCount === 0) {
+      return NextResponse.json({ success: false, error: 'No recognized answers' }, { status: 400 });
+    }
+    const percent = Math.round((correctCount / totalCount) * 100);
+    const scoreDisplay = `${correctCount} / ${totalCount}`;
 
     const skillMatrix = Object.entries(skillsMap).map(([name, data]) => {
       const pct = Math.round((data.correct / Math.max(1, data.total)) * 100);
@@ -103,9 +89,6 @@ export async function POST(request: NextRequest) {
       totalCount,
       accuracyPercent: percent,
       scoreDisplay,
-      percentile,
-      certificateId,
-      verificationHash,
       evaluatedAt: new Date().toISOString(),
       skillMatrix,
       questionResults,

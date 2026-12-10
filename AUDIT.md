@@ -1,0 +1,64 @@
+# Yu Academy audit daftari
+
+## Ishlash usuli
+
+- Javoblarni sodda o‘zbek tilida, 10 yoshli bola ham tushunadigan qilib yozing.
+- Qabul qilingan tanlovlar, bajarilgan ishlar va tekshiruvlarni shu daftarga yozing.
+
+## 2026-12-10 — bajarilgan ishlar
+
+- Admin uchun kodga yozib qo‘yilgan standart parol olib tashlandi. Admin paneli uchun serverda `ADMIN_ACCESS_CODE` sozlanishi kerak.
+- Sertifikat tekshiruvi raqam shakliga qarab «tasdiqlandi» degan javob berardi. Bu to‘xtatildi. Yuklanadigan hujjat endi mashq natijasi sifatida ko‘rsatiladi. Uydirma tasdiq raqami va imzolar olib tashlandi.
+- Test javoblarini tekshirishda bo‘sh javob to‘g‘ri deb sanalmaydi. Paket tanlansa, tashlab ketilgan savollar ham umumiy songa kiradi. Natija to‘g‘ri javoblar sonida ko‘rsatiladi.
+- Insho bo‘limi so‘zlarni sanaydi. Faqat so‘z soniga qarab IELTS bahosi to‘qib chiqarilmaydi.
+- Lug‘atga yaroqsiz sahifa raqami yuborilsa, odatiy sahifa qaytadi. Tasodifiy so‘z tanlangan filtrlarga mos keladi.
+- Ikki saqlash so‘rovi to‘qnashsa, KV ikkinchi o‘zgarish haqida xabar beradi. KV ishlamay qolsa, server saqlangan deb javob bermaydi.
+- Ovoz yaratishga kutish chegarasi qo‘yildi. Vaqtincha saqlangan audio soni belgilangan chegaradan oshmaydi.
+
+## Tekshirilgan ishlar
+
+- `npm run build` va `git diff --check` muvaffaqiyatli yakunlandi.
+- Yig‘ilgan API kodida 13 ta tekshiruv, jumladan bir vaqtning o‘zida ikkita saqlash so‘rovi sinovdan o‘tdi. KV sinovi taqlid qilingan xizmat bilan bajarildi.
+- Mahalliy server port ocholmadi. Brauzerda bosib ko‘rish, haqiqiy KV va tashqi ovoz xizmatini tekshirish qoldi.
+- `npm audit` paketlar reyestriga ulana olmadi. Kutubxonalar xavfsizligi bo‘yicha natija olinmadi.
+- Ish boshida loyihada avvaldan o‘zgartirilgan fayllar bor edi. Ushbu auditdagi ishlar mahalliy fayllarda saqlandi. GitHub va jonli saytga chiqarilmadi.
+
+## Javob kutilayotgan tanlovlar
+
+1. Kirish usuli — email orqali tasdiqlash havolasi, Google yoki demo profil. Hozirgi profil brauzerda saqlanadi va email egasini server tekshirmaydi. Akkaunt ma’lumotlari, tariflar va promo-kodlar uchun haqiqiy kirish tanlovi zarur.
+2. Sertifikat — YU Academy bergan sertifikatlar reyestridan tekshirish yoki faqat mashq natijasini yuklash.
+
+## Qolgan topilmalar
+
+- Tariflar va ayrim foydalanish limitlari brauzerga bog‘liq. Haqiqiy akkauntlar tanlansa, server ularni ham nazorat qilishi kerak.
+- Lug‘atdagi ko‘p yozuvlar tayyor qismlarni qo‘shib yasalgan. Test paketlari ham bir xil savol banklaridan qayta tuziladi. Sonlar haqiqiy mustaqil lug‘at yozuvlari yoki mustaqil imtihonlar soni sifatida ishlatilmasin. Kontentni tekshirish va ishonchli manba bilan yangilash kerak.
+- Mashq savollari javoblari bilan birga brauzerga uzatiladi. Haqiqiy nazorat imtihoni kerak bo‘lsa, javob kaliti va baholash serverda qolishi kerak.
+
+## Keyingi qarorlar
+
+- Emailga tasdiqlash havolasi, Google orqali kirish va demo profil kerak.
+- Sertifikat bo‘limi olib tashlanadi.
+- Admin barcha akkauntlarni, jumladan saytga uzoq vaqt kirmaganlarni ham ko‘rishi kerak. Admin paneliga qo‘shimcha boshqaruvlar qo‘shiladi.
+
+## Keyingi o‘zgarishlar
+
+- Soxta email-parol shakli olib tashlandi. Email va Google uchun Clerk kirish sahifasi ulandi. Demo o‘quvchi va demo ustoz alohida saqlandi.
+- Admin profillarni serverdan va sozlangan Clerk loyihasidan sahifalab oladi. Faol, 30 kundan beri kirmagan, bloklangan va eski profillar uchun filtr qo‘shildi. Admin ro‘yxatida 25 tadan profil ko‘rinadi.
+- Clerk yoqilganda admin paneliga faqat ro‘yxatdagi tasdiqlangan email va maxfiy kod bilan kiriladi. Admin kodi brauzer xotirasidagi doimiy ro‘yxatga yozilmaydi.
+- Admin promo-kod yaratishi va to‘xtatishi mumkin. Tasdiqlangan akkaunt koddan o‘z profilida bir marta foydalanadi. Admin bloklagan akkaunt serverdagi profil amallaridan foydalana olmaydi.
+- Sertifikat oynasi, yuklash tugmalari, tekshiruv manzili va sertifikat haqidagi xizmat va’dalari olib tashlandi.
+- Test va talaffuz mashqlari tarixi shu qurilmada har bir profil uchun alohida yuritiladi. Testlar to‘g‘ri javoblar sonini ko‘rsatadi. Profilga namunaviy natijalar va to‘qima ballar qo‘shilmaydi.
+- To‘lov xizmati ulanmagan tugmalar olib tashlandi. Demo tariflari uchun pul olinmasligi yozildi. Haqiqiy akkaunt tarifini admin yoki promo-kod orqali faollashtirish mumkin.
+
+## Jonli kirishni sozlash
+
+- Shu saytga tegishli Clerk loyihasida email orqali **Email verification link** usuli va **Google** yoqiladi. Saytning jonli domeni Clerk sozlamalarida tasdiqlanadi. Kirish Clerk Account Portal orqali ochiladi, shuning uchun `NEXT_PUBLIC_CLERK_SIGN_IN_URL` qiymatini saytning `/sign-in` yo‘liga bog‘lamang.
+- Vercel loyihasiga `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `ADMIN_ACCESS_CODE` va `ADMIN_EMAILS` kiritiladi. `ADMIN_EMAILS` ichida tasdiqlangan email manzillari vergul bilan ajratiladi. Maxfiy kalitlar Git yoki chatga yozilmaydi.
+- Server ma’lumotlari uchun `KV_REST_API_URL` va `KV_REST_API_TOKEN` yoki ularning `UPSTASH_REDIS_REST_*` juftligi kerak. Jonli serverda vaqtincha disk turli so‘rovlarda bir xil ma’lumotni kafolatlamaydi.
+- Eski profil yozuvlari admin ro‘yxatida saqlanadi. Faqat eski brauzerda qolgan, serverga hech qachon yetib kelmagan profil ma’lumotlarini markaziy ro‘yxatga avtomatik ko‘chirishning yo‘li yo‘q.
+
+## Keyingi tekshiruvlar
+
+- Brauzerda demo akkaunt, admin ro‘yxati, faol bo‘lmagan akkaunt filtri va promo-kod yaratish sinovdan o‘tdi. Bosh sahifa, testlar, SAT, IELTS, lug‘at va savollar 390 piksel kenglikda tekshirildi.
+- `npm audit` natijasida ma’lum zaiflik topilmadi.
+- Jonli Clerk loyihasi, email yetkazilishi, Google kirishi va haqiqiy KV shu mahalliy testda ishlatilmadi. Vercel loyihasi sozlamalarini ko‘rishga ulangan hisobda ruxsat yetmadi.

@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, audio: {} });
     }
 
-    const audioMap: Record<string, string> = {};
+    const audioMap: Record<string, string> = Object.create(null);
     let resolvedVoice = '';
 
     // Concurrent worker pool (6 workers) to synthesize all words/phrases fast in one HTTP call

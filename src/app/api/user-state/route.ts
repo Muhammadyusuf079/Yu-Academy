@@ -1,33 +1,16 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
+import { getAccountSession } from '@/lib/account-server';
 import { getTelemetryStateAsync } from '@/lib/platform-telemetry';
 
 export const dynamic = 'force-dynamic';
 
-/**
- * Returns ONLY the requested user's own account fields (xp, plan, role, isBlocked, adminOverrideVersion)
- * so any Admin changes made in the Admin Panel automatically sync back to that user's live session.
- */
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
-    const email = (request.nextUrl.searchParams.get('email') || '').trim().toLowerCase();
+    const session = await getAccountSession();
     const stats = await getTelemetryStateAsync();
-
-    if (!email) {
-      return NextResponse.json({
-        success: true,
-        found: false,
-        platformBanner: stats.platformBanner || '',
-      });
-    }
-
-    const user = stats.recentUsers.find((u) => u.email.toLowerCase() === email);
-    if (!user) {
-      return NextResponse.json({
-        success: true,
-        found: false,
-        platformBanner: stats.platformBanner || '',
-      });
-    }
+    const user = session && stats.recentUsers.find((entry) => entry.accountId === session.userId);
+    const platformBanner = stats.platformBanner || '';
+    if (!user) return NextResponse.json({ success: true, found: false, platformBanner });
 
     return NextResponse.json({
       success: true,
@@ -41,10 +24,10 @@ export async function GET(request: NextRequest) {
         isBlocked: Boolean(user.isBlocked),
         adminOverrideVersion: user.adminOverrideVersion || 0,
       },
-      platformBanner: stats.platformBanner || '',
+      platformBanner,
     });
-  } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Server error';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+  } catch (error) {
+    console.error('Account data unavailable:', error);
+    return NextResponse.json({ success: false, error: 'Akkaunt ma’lumotlari yuklanmadi.' }, { status: 503 });
   }
 }

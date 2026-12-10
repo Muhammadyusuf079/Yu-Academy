@@ -18,7 +18,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { sound } from '@/lib/sound';
-import { useGamification } from '@/lib/xp-store';
+import { applyServerUserOverride, useGamification } from '@/lib/xp-store';
 import { useAuth } from '@/lib/auth-store';
 import { useLanguage } from '@/lib/i18n';
 import AuthModal from '@/components/AuthModal';
@@ -34,6 +34,35 @@ export default function PricingSection() {
   const [checkoutModalPlan, setCheckoutModalPlan] = useState<any | null>(null);
   const [activatedSuccessPlan, setActivatedSuccessPlan] = useState<string | null>(null);
 
+  const [promoCode, setPromoCode] = useState('');
+  const [promoStatus, setPromoStatus] = useState('');
+  const [redeeming, setRedeeming] = useState(false);
+
+  async function redeemPromo(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setRedeeming(true);
+    setPromoStatus('');
+    try {
+      const response = await fetch('/api/promo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: promoCode }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        setPromoStatus(result.error || 'Promo-kodni ishlatib bo‘lmadi.');
+        return;
+      }
+      applyServerUserOverride({ ...result.user, forceApply: true });
+      setPromoCode('');
+      setPromoStatus(result.rewardDescription);
+    } catch {
+      setPromoStatus('Serverga ulanib bo‘lmadi. Qayta urinib ko‘ring.');
+    } finally {
+      setRedeeming(false);
+    }
+  }
+
   const { xp, activePlan, claimPlanWithXP, activatePlanDirectly } = useGamification();
 
   const handleSelectPlan = (plan: any) => {
@@ -41,6 +70,12 @@ export default function PricingSection() {
     if (!user) {
       setAuthReason(`"${plan.name}" tarifini tanlash va faollashtirish uchun avval tizimda ro'yxatdan o'ting yoki profilingizga kiring.`);
       setAuthModalOpen(true);
+      return;
+    }
+
+    if (user.verified) {
+      setPromoStatus('Tarifni promo-kod yoki admin orqali faollashtirishingiz mumkin.');
+      document.getElementById('pricing-promo')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
 
@@ -114,7 +149,6 @@ export default function PricingSection() {
         { text: tx('500+ dan ortiq testlar (Plus: 1,500 • Pro: 4,000 • Premium: Cheksiz)', 'Более 500 тестов (Plus: 1,500 • Pro: 4,000 • Premium: Безлимит)', 'More than 500 tests (Plus: 1.5k • Pro: 4k • Premium: Full)'), ok: false },
         { text: tx('200+ dan ortiq Shadowing va AI Voice Speaking', 'Более 200 Shadowing и AI Voice Speaking', 'More than 200 Shadowing & AI Voice Speaking'), ok: false },
         { text: tx("20,000–50,000+ to'liq lug'at bazasi", 'Расширенный словарь 20,000–50,000+ слов', 'Expanded 20,000–50,000+ dictionary access'), ok: false },
-        { text: tx('Rasmiy QR-kodli PDF diplom va VIP mentorlik', 'Официальный PDF-диплом и VIP-менторство', 'Verified PDF Certificate & VIP mentoring'), ok: false },
       ],
     },
     {
@@ -142,7 +176,7 @@ export default function PricingSection() {
         { text: tx('Desmos k-Slayder va Formulalar varaqasi', 'Desmos k-слайдер и лист формул SAT', 'Desmos k-slider & SAT formula sheet'), ok: true },
         { text: tx('4,000 test & 40,000 lug‘at (Pro tarifida)', '4,000 тестов и 40,000 слов (в тарифе Pro)', '4,000 tests & 40,000 words (Pro tier)'), ok: false },
         { text: tx('700 ta AI Voice Speaking & Shadowing (Pro tarifida)', '700 AI Speaking & Shadowing (в тарифе Pro)', '700 AI Voice Speaking & Shadowing (Pro tier)'), ok: false },
-        { text: tx('Cheksiz 6,200+ test, 50,000+ lug‘at va VIP sertifikat (Premium)', 'Безлимит 6,200+ тестов и 50,000+ слов (Premium)', 'Unlimited 6,200+ tests & 50,000+ words (Premium)'), ok: false },
+        { text: tx('Cheksiz 6,200+ test, 50,000+ lug‘at (Premium)', 'Безлимит 6,200+ тестов и 50,000+ слов (Premium)', 'Unlimited 6,200+ tests & 50,000+ words (Premium)'), ok: false },
       ],
     },
     {
@@ -168,7 +202,6 @@ export default function PricingSection() {
         { text: tx("40,000 tagacha alohida sertifikat lug'ati & Flashcards", 'До 40,000 слов словаря по сертификатам', 'Up to 40,000 dictionary words across certificates'), ok: true },
         { text: tx('700 tagacha AI Voice Speaking gap & Band 9 tahlil', 'До 700 фраз AI Voice Speaking (анализ на Band 9)', 'Up to 700 AI Voice Speaking prompts (Band 9 audit)'), ok: true },
         { text: tx("14 ta IELTS C1–C2 Akademik Lab modullari", '14 академических модулей IELTS C1–C2', '14 IELTS C1–C2 Academic Skill Labs'), ok: true },
-        { text: tx('Rasmiy seriya raqamli PNG/PDF sertifikat', 'Официальный сертификат с серийным номером', 'Verified PNG/PDF Certificate with Registry ID'), ok: true },
         { text: tx('Cheksiz 6,200+ testlar va 1,060+ Shadowing (Premium)', 'Безлимит: 6,200+ тестов и 1,060+ Shadowing (Premium)', 'Unlimited 6,200+ tests & 1,060+ Shadowing (Premium)'), ok: false },
         { text: tx("50,000+ to'liq lug'at & Ivy League VIP mentorlik (Premium)", 'Полный словарь 50,000+ и VIP-менторство (Premium)', 'Full 50,000+ dictionary & VIP mentoring (Premium)'), ok: false },
       ],
@@ -196,7 +229,6 @@ export default function PricingSection() {
         { text: tx("TO'LIQ 50,500+ so'zlik Lug'at & Flashcard ekotizimi", 'ПОЛНЫЙ словарь 50,500+ слов по всем сертификатам', 'FULL 50,500+ Dictionary across every certificate'), ok: true },
         { text: tx("Saytdagi BARCHA 20 ta Akademik Lab & Writing tahlili", 'ВСЕ 20 Академ-модулей и полный Writing аудит', 'ALL 20 Academic Labs & Writing audit'), ok: true },
         { text: tx("Ivy League, MIT & KAIST to'liq grant qo'llanmasi & Mentor", 'Полное руководство по грантам Ivy League, MIT и KAIST', 'Ivy League, MIT & KAIST scholarship playbook'), ok: true },
-        { text: tx('Oltin muhrli Fil suyagi & Royal VIP diplom', 'VIP диплом с золотой печатью', 'Gold-seal Classic Ivory & Royal VIP Certificate'), ok: true },
         { text: tx('Haftalik shaxsiy VIP mentor natija auditi', 'Еженедельный аудит прогресса от VIP-ментора', 'Weekly VIP mentor score progress audit'), ok: true },
         { text: tx('Ustuvor tezkor server va 24/7 VIP texnik yordam', 'Приоритетный сервер и VIP-поддержка 24/7', 'Priority servers & 24/7 VIP concierge support'), ok: true },
       ],
@@ -246,7 +278,6 @@ export default function PricingSection() {
       xpPrice: null,
       features: [
         { text: tx("Cheksiz guruhlar va 250+ faol o'quvchilar kabineti", 'Безлимитные группы и до 250+ активных учеников', 'Unlimited cohorts & 250+ student seats'), ok: true },
-        { text: tx("O'quv markazning o'z logotipi va White-Label sertifikatlari", 'Логотип центра и White-Label сертификаты', 'Custom center logo & white-label certificates'), ok: true },
         { text: tx('Butun sinf uchun jonli IELTS & SAT musobaqalari (Live)', 'Живые турниры IELTS и SAT для всего класса', 'Live classroom IELTS & SAT tournaments'), ok: true },
         { text: tx('Oylik avtomatik Diagnostic Mock imtihon va reyting jadvali', 'Ежемесячные диагностические Mock-тесты и рейтинг', 'Monthly diagnostic mocks & cohort leaderboard'), ok: true },
         { text: tx('24/7 Priority texnik va metodik kurator yordami', 'Приоритетная поддержка 24/7 и куратор', '24/7 priority technical & curriculum support'), ok: true },
@@ -442,7 +473,7 @@ export default function PricingSection() {
                   </button>
 
                   {/* XP Claim Button */}
-                  {plan.xpPrice !== null && (
+                  {plan.xpPrice !== null && !user?.verified && (
                     <button
                       onClick={() => handleClaimXP(plan.id, plan.xpPrice!, plan.name)}
                       className="w-full py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-50 dark:bg-slate-900 border border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 flex items-center justify-center gap-1.5 transition-all cursor-pointer"
@@ -461,6 +492,17 @@ export default function PricingSection() {
 
       </div>
 
+      {user?.verified && (
+        <form id="pricing-promo" onSubmit={redeemPromo} className="mx-auto max-w-lg rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <label htmlFor="promo-code" className="block text-sm font-bold mb-2">Promo-kod</label>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <input id="promo-code" required maxLength={64} value={promoCode} onChange={(event) => setPromoCode(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-transparent px-3 py-2 dark:border-slate-700" />
+            <button type="submit" disabled={redeeming} className="rounded-lg bg-cyan-400 px-4 py-2 font-bold text-slate-950 disabled:opacity-50">{redeeming ? 'Tekshirilmoqda…' : 'Ishlatish'}</button>
+          </div>
+          {promoStatus && <p role="status" className="mt-2 text-sm">{promoStatus}</p>}
+        </form>
+      )}
+
       {/* Checkout & Plan Activation Modal */}
       {checkoutModalPlan && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -472,7 +514,7 @@ export default function PricingSection() {
                 </div>
                 <div>
                   <h3 className="text-lg font-black">{checkoutModalPlan.name} — {tx('Tarifni Faollashtirish', 'Активация тарифа', 'Activate Plan')}</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{tx("YU Academy 2026 Xavfsiz To'lov & Ekotizim", 'Безопасная оплата YU Academy 2026', 'YU Academy 2026 Secure Checkout')}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{tx("YU Academy sinov tarifi", 'Пробный тариф YU Academy', 'YU Academy Demo Plan')}</p>
                 </div>
               </div>
               <button
@@ -502,7 +544,7 @@ export default function PricingSection() {
             {/* Activation Options */}
             <div className="space-y-3">
               <span className="text-xs font-bold text-slate-500 dark:text-slate-400 block uppercase tracking-wider">
-                {tx("Qulay to'lov yoki sinov usulini tanlang:", 'Выберите удобный способ активации:', 'Choose payment or instant trial activation:')}
+                {tx("Sinov rejimi", 'Выберите удобный способ активации:', 'Demo mode')}
               </span>
 
               {/* Instant 1-Click Demo Activation */}
@@ -517,27 +559,9 @@ export default function PricingSection() {
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              {/* Online Payment Providers */}
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  onClick={() => handleConfirmActivation(checkoutModalPlan.id, checkoutModalPlan.name)}
-                  className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-cyan-500 dark:hover:border-cyan-500 text-left transition-all flex items-center gap-2.5 cursor-pointer bg-white dark:bg-slate-800"
-                >
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-                  <span className="text-xs font-bold">Payme / Click</span>
-                </button>
-                <button
-                  onClick={() => handleConfirmActivation(checkoutModalPlan.id, checkoutModalPlan.name)}
-                  className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-cyan-500 dark:hover:border-cyan-500 text-left transition-all flex items-center gap-2.5 cursor-pointer bg-white dark:bg-slate-800"
-                >
-                  <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0" />
-                  <span className="text-xs font-bold">Uzcard / Humo / Visa</span>
-                </button>
-              </div>
             </div>
-
-            <p className="text-[11px] text-center text-slate-500 dark:text-slate-400">
-              🔒 256-bit SSL xavfsizlik protokoli bilan himoyalangan. Barcha huquqlar kafolatlangan.
+            <p className="text-xs text-center text-slate-500 dark:text-slate-400">
+              {tx('Bu sinov rejimi. Pul olinmaydi.', 'Это пробный режим. Оплата не взимается.', 'This is demo mode. No payment is collected.')}
             </p>
           </div>
         </div>
