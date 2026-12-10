@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
   X,
   UserCheck,
@@ -29,6 +30,11 @@ import { readPracticeHistory } from '@/lib/practice-history';
 import { useGamification } from '@/lib/xp-store';
 import { sound } from '@/lib/sound';
 import confetti from 'canvas-confetti';
+
+const AccountForm = dynamic(() => import('./AccountForm'), {
+  ssr: false,
+  loading: () => <p role="status" className="text-sm">Akkaunt oynasi yuklanmoqda…</p>,
+});
 
 interface CompletedTestRecord {
   id: string;
@@ -61,7 +67,7 @@ interface AuthModalProps {
 export default function AuthModal({
   isOpen,
   onClose,
-  defaultTab = 'login',
+  defaultTab = 'register',
 }: AuthModalProps) {
   const { user, login, logout, canSignIn, isLoaded, signInError } = useAuth();
   const { xp, streak } = useGamification();
@@ -77,7 +83,7 @@ export default function AuthModal({
       if (user) {
         setTab('analytics');
       } else {
-        setTab(defaultTab || 'login');
+        setTab(defaultTab === 'analytics' ? 'register' : defaultTab);
       }
     }
   }, [isOpen, user, defaultTab]);
@@ -559,22 +565,18 @@ export default function AuthModal({
             <div className="space-y-5 animate-in fade-in">
               {signInError && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{signInError}</p>}
               {canSignIn && !signInError ? (
-                <a href="/sign-in" className="w-full py-3.5 rounded-xl font-bold text-sm bg-cyan-400 text-slate-950 hover:bg-cyan-300 flex items-center justify-center gap-2">
-                  <LogIn className="w-4 h-4" />
-                  Email yoki Google orqali davom etish
-                </a>
+                <AccountForm key={tab} mode={tab === 'login' ? 'login' : 'register'} />
               ) : (
                 !signInError && <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
-                  {isLoaded ? 'Email va Google orqali kirish hozircha sozlanmagan. Demo profilni sinab ko‘ring.' : 'Kirish imkoniyatlari yuklanmoqda…'}
+                  {isLoaded ? 'Email orqali akkaunt ochish hozircha mavjud emas.' : 'Kirish imkoniyatlari yuklanmoqda…'}
                 </p>
               )}
 
-              {/* 1-Click Demo Accounts */}
-              <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
-                <span className="text-xs text-slate-400 block text-center mb-3">
-                  Tezkor 1-soniyalik sinov hisoblari orqali kirish:
-                </span>
-                <div className="grid grid-cols-2 gap-3">
+              <details className="pt-4 border-t border-slate-200 dark:border-slate-800">
+                <summary className="cursor-pointer text-sm text-slate-600 dark:text-slate-300">
+                  Akkauntsiz demo mashqlarni sinash
+                </summary>
+                <div className="mt-3 grid grid-cols-2 gap-3">
                   <button
                     type="button"
                     onClick={() => handleDemoLogin('teacher')}
@@ -592,7 +594,7 @@ export default function AuthModal({
                     <span>O&apos;quvchi Demo</span>
                   </button>
                 </div>
-              </div>
+              </details>
             </div>
           )}
         </div>

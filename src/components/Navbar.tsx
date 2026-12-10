@@ -77,7 +77,7 @@ export default function Navbar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [streakModalOpen, setStreakModalOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authDefaultTab, setAuthDefaultTab] = useState<'login' | 'register' | 'analytics'>('login');
+  const [authDefaultTab, setAuthDefaultTab] = useState<'register' | 'analytics'>('register');
   const [teacherStudioOpen, setTeacherStudioOpen] = useState(false);
   const [speakingAiOpen, setSpeakingAiOpen] = useState(false);
   const [ieltsGamesOpen, setIeltsGamesOpen] = useState(false);
@@ -241,7 +241,7 @@ export default function Navbar({
     setMobileMenuOpen(false);
   };
 
-  const handleOpenAuth = (tab: 'login' | 'register' | 'analytics') => {
+  const handleOpenAuth = (tab: 'register' | 'analytics') => {
     sound.playClick();
     setAuthDefaultTab(tab);
     setAuthModalOpen(true);
@@ -677,21 +677,13 @@ export default function Navbar({
                 )}
               </div>
             ) : (
-              /* Auth Buttons (Ro'yxatdan o'tish + Kirish) */
+              /* Account entry point */
               <div className="hidden sm:flex items-center gap-1.5 shrink-0 pr-1.5">
                 <button
                   onClick={() => handleOpenAuth('register')}
                   className="capsule-btn-outline px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm transition-all cursor-pointer whitespace-nowrap"
                 >
                   {t('btn_register', "Ro'yxatdan o'tish")}
-                </button>
-
-                <button
-                  onClick={() => handleOpenAuth('login')}
-                  className="capsule-btn-solid px-3 sm:px-3.5 py-1.5 rounded-full bg-gradient-to-r from-slate-950 via-slate-900 to-blue-950 text-white border border-sky-400/40 text-xs font-bold shadow-md hover:brightness-110 hover:shadow-sky-500/20 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
-                >
-                  <User className="w-3.5 h-3.5 text-sky-400" />
-                  <span>{t('btn_login', 'Kirish')}</span>
                 </button>
               </div>
             )}
@@ -775,19 +767,12 @@ export default function Navbar({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-2">
+              <div>
                 <button
                   onClick={() => handleOpenAuth('register')}
                   className="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 cursor-pointer"
                 >
                   {t('btn_register', "Ro'yxatdan o'tish")}
-                </button>
-                <button
-                  onClick={() => handleOpenAuth('login')}
-                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-gradient-to-r from-cyan-400 to-blue-600 text-slate-950 flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
-                >
-                  <User className="w-3.5 h-3.5" />
-                  <span>{t('btn_login', 'Kirish')}</span>
                 </button>
               </div>
             )}

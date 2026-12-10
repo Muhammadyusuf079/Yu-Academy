@@ -62,3 +62,11 @@
 - Brauzerda demo akkaunt, admin ro‘yxati, faol bo‘lmagan akkaunt filtri va promo-kod yaratish sinovdan o‘tdi. Bosh sahifa, testlar, SAT, IELTS, lug‘at va savollar 390 piksel kenglikda tekshirildi.
 - `npm audit` natijasida ma’lum zaiflik topilmadi.
 - Jonli Clerk loyihasi, email yetkazilishi, Google kirishi va haqiqiy KV shu mahalliy testda ishlatilmadi. Vercel loyihasi sozlamalarini ko‘rishga ulangan hisobda ruxsat yetmadi.
+
+## Ro‘yxatdan o‘tish va kirish oynasi
+
+- Menyuda bitta «Ro‘yxatdan o‘tish» tugmasi qoldi. Ochilgan oynada ro‘yxatdan o‘tish va kirish alohida bo‘limlarda ko‘rinadi.
+- Kirish va ro‘yxatdan o‘tish maydonlarini Clerk ko‘rsatadi. Foydalanuvchi Yu Academy uchun alohida parol yaratadi. Admin sahifasiga akkaunt ma’lumotlari uzatiladi, parol uzatilmaydi.
+- Demo mashqlar haqiqiy ro‘yxatdan o‘tishdan alohida joylashtirildi.
+- Telefon va kompyuter brauzerlarida bitta tugma, ichki Kirish bo‘limi va demo rejimi tekshirildi.
+- Jonli kirish uchun Clerk Marketplace integratsiyasining bepul rejasi tanlandi. Vercel integratsiya shartlarini loyiha egasi tasdiqlashini so‘radi. Tasdiqdan keyin Clerk’da email, parol va domen sozlamalari tekshirilishi kerak.
