@@ -1,8 +1,7 @@
 import { isSameOrigin } from '@/lib/request-origin';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { getAccountSession, isAccountSignInConfigured, listVerifiedAccounts, mergeVerifiedAccount } from '@/lib/account-server';
-import { clerkClient } from '@clerk/nextjs/server';
+import { listVerifiedAccounts, mergeVerifiedAccount } from '@/lib/account-server';
 import {
   TelemetryConflictError, getTelemetryStateAsync,
   saveTelemetryStateAsync,
@@ -43,22 +42,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'So‘rov rad etildi.' }, { status: 403 });
     }
 
-    if (isAccountSignInConfigured()) {
-      const allowedEmails = (process.env.ADMIN_EMAILS || '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean);
-      const session = await getAccountSession();
-      if (!session || !allowedEmails.length) {
-        return NextResponse.json({ success: false, error: 'Ruxsat berilgan admin akkaunti bilan kiring.' }, { status: 403 });
-      }
-      const client = await clerkClient();
-      const identity = await client.users.getUser(session.userId);
-      const email = identity.primaryEmailAddress;
-      if (email?.verification?.status !== 'verified' || !allowedEmails.includes(email.emailAddress.toLowerCase())) {
-        return NextResponse.json({ success: false, error: 'Bu akkauntda admin ruxsati yo‘q.' }, { status: 403 });
-      }
-    }
-
     const action = String(body?.action || 'verify');
-    const identities = action === 'verify' ? await listVerifiedAccounts() : [];
+    let directoryWarning: string | null = null;
+    const identities = action === 'verify'
+      ? await listVerifiedAccounts().catch((error) => {
+          console.error('Account directory failed:', error);
+          directoryWarning = 'Akkauntlar ro‘yxati vaqtincha yangilanmadi. Qayta urinib ko‘ring.';
+          return [];
+        })
+      : [];
     const stats = await getTelemetryStateAsync();
     let mutated = false;
     if (identities.length) {
@@ -321,6 +313,7 @@ export async function POST(request: NextRequest) {
       authorized: true,
       storageMode: isKvConfigured() ? 'kv' : 'disk',
       actionMessage,
+      directoryWarning,
       matchedUsers,
       stats: {
         ...stats,

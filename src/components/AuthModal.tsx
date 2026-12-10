@@ -568,7 +568,7 @@ export default function AuthModal({
                 <AccountForm key={tab} mode={tab === 'login' ? 'login' : 'register'} />
               ) : (
                 !signInError && <p role="status" className="text-sm text-slate-600 dark:text-slate-300">
-                  {isLoaded ? 'Email orqali akkaunt ochish hozircha mavjud emas.' : 'Kirish imkoniyatlari yuklanmoqda…'}
+                  {isLoaded ? 'Email orqali ro‘yxatdan o‘tish hali yoqilmagan. Hozircha demo mashqlarni sinashingiz mumkin.' : 'Kirish imkoniyatlari yuklanmoqda…'}
                 </p>
               )}
 

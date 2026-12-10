@@ -97,6 +97,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
       }
       setIsAuthorized(true);
       setTelemetry(data.stats);
+      if (data.directoryWarning) setAuthError(data.directoryWarning);
       if (data.storageMode === 'kv' || data.storageMode === 'disk') {
         setStorageMode(data.storageMode);
       }

@@ -44,7 +44,7 @@
 
 - Soxta email-parol shakli olib tashlandi. Email va Google uchun Clerk kirish sahifasi ulandi. Demo o‘quvchi va demo ustoz alohida saqlandi.
 - Admin profillarni serverdan va sozlangan Clerk loyihasidan sahifalab oladi. Faol, 30 kundan beri kirmagan, bloklangan va eski profillar uchun filtr qo‘shildi. Admin ro‘yxatida 25 tadan profil ko‘rinadi.
-- Clerk yoqilganda admin paneliga faqat ro‘yxatdagi tasdiqlangan email va maxfiy kod bilan kiriladi. Admin kodi brauzer xotirasidagi doimiy ro‘yxatga yozilmaydi.
+- Dastlab admin panelida tasdiqlangan email ham so‘ralishi rejalashtirilgan edi. Hozir admin paneli serverdagi kod bilan ochiladi. Admin kodi brauzer xotirasidagi doimiy ro‘yxatga yozilmaydi.
 - Admin promo-kod yaratishi va to‘xtatishi mumkin. Tasdiqlangan akkaunt koddan o‘z profilida bir marta foydalanadi. Admin bloklagan akkaunt serverdagi profil amallaridan foydalana olmaydi.
 - Sertifikat oynasi, yuklash tugmalari, tekshiruv manzili va sertifikat haqidagi xizmat va’dalari olib tashlandi.
 - Test va talaffuz mashqlari tarixi shu qurilmada har bir profil uchun alohida yuritiladi. Testlar to‘g‘ri javoblar sonini ko‘rsatadi. Profilga namunaviy natijalar va to‘qima ballar qo‘shilmaydi.
@@ -53,7 +53,7 @@
 ## Jonli kirishni sozlash
 
 - Shu saytga tegishli Clerk loyihasida email orqali **Email verification link** usuli va **Google** yoqiladi. Saytning jonli domeni Clerk sozlamalarida tasdiqlanadi. Kirish Clerk Account Portal orqali ochiladi, shuning uchun `NEXT_PUBLIC_CLERK_SIGN_IN_URL` qiymatini saytning `/sign-in` yo‘liga bog‘lamang.
-- Vercel loyihasiga `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `ADMIN_ACCESS_CODE` va `ADMIN_EMAILS` kiritiladi. `ADMIN_EMAILS` ichida tasdiqlangan email manzillari vergul bilan ajratiladi. Maxfiy kalitlar Git yoki chatga yozilmaydi.
+- Vercel loyihasiga `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY`, `ADMIN_ACCESS_CODE` kiritiladi. Maxfiy kalitlar Git yoki chatga yozilmaydi.
 - Server ma’lumotlari uchun `KV_REST_API_URL` va `KV_REST_API_TOKEN` yoki ularning `UPSTASH_REDIS_REST_*` juftligi kerak. Jonli serverda vaqtincha disk turli so‘rovlarda bir xil ma’lumotni kafolatlamaydi.
 - Eski profil yozuvlari admin ro‘yxatida saqlanadi. Faqat eski brauzerda qolgan, serverga hech qachon yetib kelmagan profil ma’lumotlarini markaziy ro‘yxatga avtomatik ko‘chirishning yo‘li yo‘q.
 
@@ -70,3 +70,9 @@
 - Demo mashqlar haqiqiy ro‘yxatdan o‘tishdan alohida joylashtirildi.
 - Telefon va kompyuter brauzerlarida bitta tugma, ichki Kirish bo‘limi va demo rejimi tekshirildi.
 - Jonli kirish uchun Clerk Marketplace integratsiyasining bepul rejasi tanlandi. Vercel integratsiya shartlarini loyiha egasi tasdiqlashini so‘radi. Tasdiqdan keyin Clerk’da email, parol va domen sozlamalari tekshirilishi kerak.
+
+
+## Admin paneliga kod orqali kirish
+
+- Loyiha egasining tanlovi bo‘yicha admin paneli alohida email yoki foydalanuvchi akkauntini talab qilmaydi. Admin kodi Vercel server sozlamasida saqlanadi.
+- Avvalgi Clerk urinishida shartlarni tasdiqlash vaqti tugagan. Jonli email ro‘yxati uchun bepul Clerk ulanishini qayta boshladik.
