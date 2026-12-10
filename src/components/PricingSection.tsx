@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Check, ArrowRight } from 'lucide-react';
+import { Check, ArrowRight, Zap } from 'lucide-react';
 import { sound } from '@/lib/sound';
-import { applyServerUserOverride, useGamification } from '@/lib/xp-store';
+import { applyServerUserOverride, claimPlanWithXP, useGamification } from '@/lib/xp-store';
 import { useAuth } from '@/lib/auth-store';
 import { useLanguage } from '@/lib/i18n';
 import AuthModal from '@/components/AuthModal';
+import { isXpPlan, PLAN_XP_COST, type XpPlan } from '@/lib/plan-xp';
 
 export default function PricingSection() {
   const { lang, tx } = useLanguage();
@@ -17,6 +18,10 @@ export default function PricingSection() {
   const [promoCode, setPromoCode] = useState('');
   const [promoStatus, setPromoStatus] = useState('');
   const [redeeming, setRedeeming] = useState(false);
+  const [claiming, setClaiming] = useState<XpPlan | null>(null);
+  const [xpStatus, setXpStatus] = useState<{ plan: XpPlan; message: string; ok: boolean } | null>(null);
+  const formatXP = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, lang === 'en' ? ',' : '\u00a0');
+
 
   async function redeemPromo(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,7 +38,7 @@ export default function PricingSection() {
         setPromoStatus(result.error || 'Promo-kodni ishlatib bo‘lmadi.');
         return;
       }
-      applyServerUserOverride({ ...result.user, forceApply: true });
+      applyServerUserOverride(result.user);
       setPromoCode('');
       setPromoStatus(result.rewardDescription);
     } catch {
@@ -43,7 +48,28 @@ export default function PricingSection() {
     }
   }
 
-  const { activePlan } = useGamification();
+  const { activePlan, xp } = useGamification();
+
+  async function claimWithXp(plan: XpPlan) {
+    if (!user?.verified) {
+      setAuthModalOpen(true);
+      return;
+    }
+    setClaiming(plan);
+    setXpStatus(null);
+    const result = await claimPlanWithXP(plan);
+    setClaiming(null);
+    if (!result.ok) {
+      if (result.status === 401) setAuthModalOpen(true);
+      const needed = result.cost != null && result.balance != null ? result.cost - result.balance : null;
+      const message = needed !== null
+        ? tx(`Yana ${formatXP(needed)} XP kerak.`, `Нужно ещё ${formatXP(needed)} XP.`, `You need ${formatXP(needed)} more XP.`)
+        : result.error || tx('Tarifni faollashtirib bo‘lmadi.', 'Не удалось активировать тариф.', 'Could not activate plan.');
+      setXpStatus({ plan, message, ok: false });
+      return;
+    }
+    setXpStatus({ plan, message: tx('Tarif faollashtirildi.', 'Тариф активирован.', 'Plan activated.'), ok: true });
+  }
 
   function handleSelectPlan(isFree: boolean) {
     sound.playClick();
@@ -157,14 +183,14 @@ export default function PricingSection() {
   ];
 
   return (
-    <section id="yu-pricing-section" className="w-full border-y border-slate-200 bg-slate-50 py-14 text-slate-950 dark:border-slate-800 dark:bg-slate-950 dark:text-white sm:py-20">
+    <section id="yu-pricing-section" className="w-full border-y border-slate-200 bg-gradient-to-b from-sky-50/80 to-slate-50 py-14 text-slate-950 dark:border-slate-800 dark:from-slate-950 dark:to-slate-950 dark:text-white sm:py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-8 max-w-2xl">
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
             {tx('Yu Academy tariflari', 'Тарифы Yu Academy', 'Yu Academy plans')}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            {tx('Imkoniyatlarni solishtiring. Pulli tarifni promo-kod yoki admin orqali faollashtiring.', 'Сравните возможности. Платный тариф можно активировать промокодом или через администратора.', 'Compare features. Activate paid plans with a promo code or through an administrator.')}
+            {tx('Imkoniyatlarni solishtiring. Pulli tarifni XP, promo-kod yoki admin orqali faollashtiring.', 'Сравните возможности. Активируйте платный тариф через XP, промокод или администратора.', 'Compare features. Activate paid plans with XP, a promo code or through an administrator.')}
           </p>
         </div>
 
@@ -187,16 +213,26 @@ export default function PricingSection() {
           </div>
         </div>
 
-        <div className={`grid grid-cols-1 gap-4 md:grid-cols-2 ${role === 'student' ? 'xl:grid-cols-4' : 'max-w-3xl'}`}>
-          {(role === 'student' ? studentPlans : teacherPlans).map((plan) => {
+        {user?.verified && (
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm font-semibold text-amber-950 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200">
+            <Zap aria-hidden="true" className="h-4 w-4" />
+            {tx('XP hisobingiz', 'Ваш баланс', 'Your balance')}
+            <span className="tabular-nums">{formatXP(xp)} XP</span>
+          </p>
+        )}
+
+        <div key={role} className={`grid grid-cols-1 gap-4 md:grid-cols-2 ${role === 'student' ? 'xl:grid-cols-4' : 'max-w-3xl'}`}>
+          {(role === 'student' ? studentPlans : teacherPlans).map((plan, index) => {
             const isCurrent = Boolean(user?.verified && activePlan === plan.id);
             const isFree = plan.id === 'free';
+            const xpPlan = isXpPlan(plan.id) ? plan.id : null;
 
             return (
               <article
                 key={plan.id}
-                className={`row-span-4 grid min-w-0 grid-rows-subgrid gap-0 rounded-2xl border px-5 py-5 sm:px-6 ${plan.featured
-                  ? 'border-sky-500 bg-sky-50/60 shadow-sm dark:border-sky-500/70 dark:bg-sky-950/30'
+                style={{ animationDelay: `${index * 45}ms` }}
+                className={`yu-plan-card row-span-4 grid min-w-0 grid-rows-subgrid gap-0 rounded-2xl border px-5 py-5 sm:px-6 ${plan.featured
+                  ? 'border-sky-400 bg-gradient-to-b from-sky-100/70 to-white shadow-sm dark:border-sky-500/70 dark:from-sky-950/70 dark:to-slate-900'
                   : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`}
               >
                 <div className="pb-5">
@@ -208,7 +244,7 @@ export default function PricingSection() {
                 </div>
 
                 <div className="border-b border-slate-200 pb-5 dark:border-slate-700">
-                  <p className="flex items-baseline gap-1">
+                  <p key={plan.priceUSD} className="pricing-price flex items-baseline gap-1">
                     <span className="text-4xl font-bold tracking-tight tabular-nums">${plan.priceUSD}</span>
                     {!isFree && <span className="text-sm text-slate-600 dark:text-slate-400">{plan.periodLabel}</span>}
                   </p>
@@ -224,19 +260,39 @@ export default function PricingSection() {
                   ))}
                 </ul>
 
-                {isCurrent ? (
-                  <div className="rounded-xl bg-emerald-50 px-4 py-3 text-center text-sm font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
-                    {tx('Faol tarif', 'Активный тариф', 'Active plan')}
-                  </div>
-                ) : (
-                  <button type="button" onClick={() => handleSelectPlan(isFree)} aria-label={`${plan.name} · ${tx('Tanlash', 'Выбрать', 'Select')}`}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition-colors ${plan.featured
-                      ? 'border-slate-950 bg-slate-950 text-white hover:bg-slate-800 dark:border-sky-300 dark:bg-sky-300 dark:text-slate-950 dark:hover:bg-sky-200'
-                      : 'border-slate-300 bg-white hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'}`}>
-                    {isFree ? tx('Bepul boshlash', 'Начать бесплатно', 'Start free') : tx('Tarifni tanlash', 'Выбрать тариф', 'Select plan')}
-                    <ArrowRight aria-hidden="true" className="h-4 w-4" />
-                  </button>
-                )}
+                <div className="flex flex-col gap-2.5">
+                  {isCurrent ? (
+                    <div className="rounded-xl bg-emerald-50 px-4 py-3 text-center text-sm font-semibold text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300">
+                      {tx('Faol tarif', 'Активный тариф', 'Active plan')}
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => handleSelectPlan(isFree)} aria-label={`${plan.name} · ${tx('Tanlash', 'Выбрать', 'Select')}`}
+                      className={`pricing-action group flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition-colors ${plan.featured
+                        ? 'border-slate-950 bg-slate-950 text-white hover:bg-slate-800 dark:border-sky-300 dark:bg-sky-300 dark:text-slate-950 dark:hover:bg-sky-200'
+                        : 'border-slate-300 bg-white hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'}`}>
+                      {isFree ? tx('Bepul boshlash', 'Начать бесплатно', 'Start free') : tx('Tarifni tanlash', 'Выбрать тариф', 'Select plan')}
+                      <ArrowRight aria-hidden="true" className="h-4 w-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+                    </button>
+                  )}
+                  {xpPlan && !isCurrent && (
+                    <button
+                      type="button"
+                      onClick={() => void claimWithXp(xpPlan)}
+                      disabled={claiming !== null}
+                      className="pricing-action flex w-full items-center justify-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-60 dark:border-amber-500/25 dark:bg-amber-500/10 dark:text-amber-200 dark:hover:bg-amber-500/20"
+                    >
+                      <Zap aria-hidden="true" className="h-4 w-4 shrink-0" />
+                      {claiming === xpPlan
+                        ? tx('Tekshirilmoqda…', 'Проверяем…', 'Checking…')
+                        : `${formatXP(PLAN_XP_COST[xpPlan])} XP · ${tx('Faollashtirish', 'Активировать', 'Activate')}`}
+                    </button>
+                  )}
+                  {xpStatus?.plan === plan.id && (
+                    <p role="status" className={`text-xs font-medium ${xpStatus.ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
+                      {xpStatus.message}
+                    </p>
+                  )}
+                </div>
               </article>
             );
           })}

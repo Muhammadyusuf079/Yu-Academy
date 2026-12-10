@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
       if (!user || user.isBlocked) return NextResponse.json({ success: false }, { status: 403 });
 
       const serverVersion = user.adminOverrideVersion || 0;
-      const serverOverride = serverVersion > count(body.clientOverrideVersion, Number.MAX_SAFE_INTEGER)
+      const serverOverride = serverVersion !== count(body.clientOverrideVersion, Number.MAX_SAFE_INTEGER)
         ? { xp: user.xp, role: user.role, plan: user.plan || 'free', isBlocked: Boolean(user.isBlocked), adminOverrideVersion: serverVersion }
         : null;
       if (body.action === 'sync_user_state' && !serverOverride) {

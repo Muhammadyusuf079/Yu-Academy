@@ -82,3 +82,10 @@
 - Tarif kartalarida narx, imkoniyatlar va tugmalar bir xil qatorga joylashtirildi. Chizib tashlangan matnlar, takroriy belgilar va ishlamaydigan demo to‘lov oynasi olib tashlandi. Oylik va yillik narxlar hamda o‘quvchi va ustoz tariflari alohida ko‘rinadi.
 - Akkauntsiz demo profillar olib tashlandi. `REQUIRE_ACCOUNT=true` yoqilganda server tasdiqlangan sessiyasiz mashq sahifalari, mashq API manzillari va ovoz fayllariga kirishni yopadi. Bosh sahifada akkaunt ochish va tariflar ko‘rinadi. Admin paneli o‘z kodi bilan ochiladi.
 - Jonli cheklov yangi o‘quvchilar haqiqiy hisob ocha olishi tekshirilganidan keyin yoqiladi. Mahalliy tekshiruvda cheklov `REQUIRE_ACCOUNT=true` orqali yoqildi.
+
+## Tariflar animatsiyasi va XP
+
+- Plus 15 000 XP, Pro 35 000 XP, Premium 45 000 XP bilan faollashadi. Tarif kartalari, streak oynasi va IELTS o‘yinlari bitta server tekshiruvidan foydalanadi.
+- Server yetarli balansni tekshiradi va XP yechimi bilan tarif o‘zgarishini birga saqlaydi. Bir xil yoki undan past tarif uchun qayta XP olinmaydi.
+- Tarif almashganda narx qisqa animatsiya bilan yangilanadi. Kartalar va tugmalar bosish yoki fokusga javob beradi. Qurilmada animatsiyani kamaytirish yoqilsa, bu sozlama ishlaydi.
+- Brauzer va server XP sonlarini bir xil shaklda yozadi. Jonli XP faollashtirish uchun Clerk va doimiy KV kerak. O‘quv mashqlaridan XP yig‘ish hali brauzer ma’lumotiga tayanadi.

@@ -19,7 +19,7 @@ import {
 import confetti from 'canvas-confetti';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
-import { useGamification } from '@/lib/xp-store';
+import { claimPlanWithXP, useGamification } from '@/lib/xp-store';
 import {
   IELTS_GAMES_CATALOG,
   IeltsGameMeta,
@@ -42,7 +42,7 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
   const { tx } = useLanguage();
   const router = useRouter();
   const pathname = usePathname();
-  const { xp, activePlan, quota, addXP, claimPlanWithXP } = useGamification();
+  const { xp, activePlan, quota, addXP } = useGamification();
   const [activeGameId, setActiveGameId] = useState<string>(initialGameId || 'hub');
   const [hasStarted, setHasStarted] = useState<boolean>(false);
   const [showRulesHint, setShowRulesHint] = useState<boolean>(false);
@@ -92,16 +92,10 @@ export default function IeltsGameModal({ isOpen, onClose, initialGameId }: Ielts
     }
   };
 
-  const handleUnlockWithXP = () => {
+  const handleUnlockWithXP = async () => {
     sound.playClick();
-    const ok = claimPlanWithXP('pro', 35000);
-    if (!ok) {
-      setXpError(
-        `Yetarli XP mavjud emas. PRO tarifini ochish uchun 35,000 XP kerak (Sizda: ${xp.toLocaleString()} XP). Testlarni ≤ 3 xato bilan ishlab +350 XP yuting yoki pastdagi tugma orqali Pro Master sotib oling!`
-      );
-    } else {
-      setXpError(null);
-    }
+    const result = await claimPlanWithXP('pro');
+    setXpError(result.ok ? null : result.error || 'Tarifni faollashtirib bo‘lmadi.');
   };
 
   return (

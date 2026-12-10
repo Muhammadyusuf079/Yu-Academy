@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import confetti from 'canvas-confetti';
 import { sound } from '@/lib/sound';
+import type { XpPlan } from '@/lib/plan-xp';
 
 export type PlanId = 'free' | 'plus' | 'pro' | 'premium';
 
@@ -380,6 +381,30 @@ export function applyServerUserOverride(override: {
   } catch {}
 }
 
+type PlanClaimResult =
+  | { ok: true }
+  | { ok: false; status: number; error: string; cost?: number; balance?: number };
+
+export async function claimPlanWithXP(plan: XpPlan): Promise<PlanClaimResult> {
+  try {
+    const response = await fetch('/api/plans/claim', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      return { ok: false, status: response.status, error: data.error, cost: data.cost, balance: data.balance };
+    }
+
+    applyServerUserOverride(data.user);
+    sound.playSuccess();
+    return { ok: true };
+  } catch {
+    return { ok: false, status: 0, error: 'Serverga ulanib bo‘lmadi.' };
+  }
+}
+
 export function syncCurrentAccountToServer(): void {
   if (typeof window === 'undefined') return;
   if (syncPushTimer) clearTimeout(syncPushTimer);
@@ -414,7 +439,7 @@ export function syncCurrentAccountToServer(): void {
       if (res.ok) {
         const data = await res.json();
         if (data?.serverOverride) {
-          applyServerUserOverride({ ...data.serverOverride, email: authUser.email, forceApply: true });
+          applyServerUserOverride({ ...data.serverOverride, email: authUser.email });
         }
       }
     } catch {}
@@ -735,49 +760,6 @@ export function useGamification() {
     [streak, activePlan, completedToday]
   );
 
-  const claimPlanWithXP = useCallback(
-    (planId: 'plus' | 'pro' | 'premium', xpCost: number): boolean => {
-      const current = getStoredXP();
-      if (current < xpCost) {
-        sound.playError();
-        return false;
-      }
-      const updated = current - xpCost;
-      try {
-        localStorage.setItem(STORAGE_KEY_XP, updated.toString());
-        localStorage.setItem(STORAGE_KEY_PLAN, planId);
-      } catch {}
-
-      setXp(updated);
-      setActivePlan(planId);
-      sound.playSuccess();
-      try {
-        confetti({ particleCount: 120, spread: 80, origin: { y: 0.5 } });
-      } catch {}
-
-      triggerUpdate(updated, streak, planId, completedToday);
-      syncCurrentAccountToServer();
-      return true;
-    },
-    [streak, completedToday]
-  );
-
-  const activatePlanDirectly = useCallback(
-    (planId: PlanId) => {
-      try {
-        localStorage.setItem(STORAGE_KEY_PLAN, planId);
-      } catch {}
-      setActivePlan(planId);
-      sound.playSuccess();
-      try {
-        confetti({ particleCount: 120, spread: 80, origin: { y: 0.5 } });
-      } catch {}
-      triggerUpdate(getStoredXP(), streak, planId, completedToday);
-      syncCurrentAccountToServer();
-    },
-    [streak, completedToday]
-  );
-
   const completeDailyTask = useCallback(
     (tier: 'light' | 'medium' | 'hard') => {
       if (completedToday[tier]) return;
@@ -904,8 +886,6 @@ export function useGamification() {
     completedToday,
     notification,
     addXP,
-    claimPlanWithXP,
-    activatePlanDirectly,
     completeDailyTask,
     canTakeTest,
     recordTestUsage,

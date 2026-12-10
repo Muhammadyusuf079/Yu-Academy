@@ -11,7 +11,7 @@ import {
   Target,
   Trophy,
 } from 'lucide-react';
-import { useGamification } from '@/lib/xp-store';
+import { claimPlanWithXP, useGamification } from '@/lib/xp-store';
 import { useLanguage } from '@/lib/i18n';
 import { sound } from '@/lib/sound';
 
@@ -32,30 +32,17 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
     shadowingUsedCount,
     completedToday,
     completeDailyTask,
-    claimPlanWithXP,
   } = useGamification();
 
   if (!isOpen) return null;
 
-  const handleClaim = (planId: 'plus' | 'pro' | 'premium', cost: number) => {
+  const handleClaim = async (planId: 'plus' | 'pro' | 'premium') => {
     sound.playClick();
-    const success = claimPlanWithXP(planId, cost);
-    if (!success) {
-      alert(
-        tx(
-          `Kechirasiz, sizda ushbu tarif uchun yetarli XP mavjud emas. Kerakli: ${cost.toLocaleString()} XP, sizda: ${xp.toLocaleString()} XP. Kunlik vazifalarni bajarib XP to'plang!`,
-          `Недостаточно XP для активации тарифа. Нужно: ${cost.toLocaleString()} XP, у вас: ${xp.toLocaleString()} XP.`,
-          `Insufficient XP to activate this tier. Required: ${cost.toLocaleString()} XP, available: ${xp.toLocaleString()} XP.`
-        )
-      );
+    const result = await claimPlanWithXP(planId);
+    if (!result.ok) {
+      alert(result.error || tx('Tarifni faollashtirib bo‘lmadi.', 'Не удалось активировать тариф.', 'Could not activate plan.'));
     } else {
-      alert(
-        tx(
-          `Tabriklaymiz! Siz ${planId.toUpperCase()} tarifini muvaffaqiyatli ${cost.toLocaleString()} XP ga faollashtirdingiz! 🎉`,
-          `Поздравляем! Вы активировали тариф ${planId.toUpperCase()} за ${cost.toLocaleString()} XP! 🎉`,
-          `Congratulations! You activated the ${planId.toUpperCase()} plan for ${cost.toLocaleString()} XP! 🎉`
-        )
-      );
+      alert(tx('Tarif faollashtirildi.', 'Тариф активирован.', 'Plan activated.'));
     }
   };
 
@@ -270,7 +257,7 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
                 </p>
               </div>
               <button
-                onClick={() => handleClaim('plus', 15000)}
+                onClick={() => void handleClaim('plus')}
                 disabled={xp < 15000 || activePlan === 'plus'}
                 className="w-full py-2 rounded-lg text-xs font-bold bg-[#6F90A2] text-slate-950 hover:bg-[#8FB0C3] disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
@@ -291,7 +278,7 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
                 </p>
               </div>
               <button
-                onClick={() => handleClaim('pro', 35000)}
+                onClick={() => void handleClaim('pro')}
                 disabled={xp < 35000 || activePlan === 'pro'}
                 className="w-full py-2 rounded-lg text-xs font-bold bg-sky-400 text-slate-950 hover:bg-sky-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
@@ -309,7 +296,7 @@ export default function StreakModal({ isOpen, onClose, onOpenPricing }: StreakMo
                 </p>
               </div>
               <button
-                onClick={() => handleClaim('premium', 45000)}
+                onClick={() => void handleClaim('premium')}
                 disabled={xp < 45000 || activePlan === 'premium'}
                 className="w-full py-2 rounded-lg text-xs font-bold bg-amber-400 text-slate-950 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
               >
