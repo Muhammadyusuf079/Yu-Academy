@@ -66,6 +66,11 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
+                <Link href="/guides" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+                  {tx('Tayyorgarlik qo‘llanmalari', 'Руководства по подготовке', 'Preparation guides')}
+                </Link>
+              </li>
+              <li>
                 <Link href="/sat" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
                   {tx('Digital SAT Mock Testlar', 'Тесты Digital SAT Mock', 'Digital SAT Mock Tests')}
                 </Link>

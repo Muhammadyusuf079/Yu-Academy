@@ -95,3 +95,9 @@
 - Admin ochilganda standart filtr barcha saqlangan profillarni ko‘rsatadi. Oxirgi 30 kunda kirganlar, uzoq vaqt kirmaganlar va kirish sanasi noma’lumlar alohida filtrlanadi.
 - Admin qo‘lda qo‘shgan profilga u saytga kirgandek sana yozilmaydi. Clerk’dan haqiqiy ro‘yxat faol yoki faol emasligidan qat’i nazar olinadi.
 - Jonli saytda Clerk hali ulanmagan. Hozir faqat serverda allaqachon saqlangan profillar ko‘rinadi. Oldin faqat foydalanuvchining brauzerida saqlangan profillarning to‘liq ro‘yxati serverda mavjud emas.
+
+## Qidiruv va AI natijalari uchun sahifalar
+
+- Har bir imtihon bo‘limi uchun alohida sarlavha, tavsif va canonical manzil qo‘shildi. Sitemapga lug‘at va ochiq qo‘llanmalar kiritildi. Faqat akkaunt bilan ochiladigan sahifalar cheklov yoqilganda sitemapga kirmaydi.
+- O‘zbek tilidagi to‘rtta qo‘llanma qidiruv tizimlari o‘qiy oladigan HTML sahifalarda berildi. Tasdiqlanmagan ofis koordinatalari va hamkorlik da’volari metadata va schema’dan chiqarildi.
+- Google Search Console URL-prefix tekshiruvi uchun `GOOGLE_SITE_VERIFICATION` sozlamasi qo‘shildi. Domain property ishlatilsa, Google bergan TXT yozuvini domen DNS sozlamasiga kiritish kerak. Tasdiqlangan property ichida `https://yuacademy.uz/sitemap.xml` yuboriladi.

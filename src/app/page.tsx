@@ -86,14 +86,14 @@ export default function HomePage() {
   const faqs = [
     {
       q: tx(
-        "YU Academy platformasi College Board 2026 Bluebook imtihoniga qanchalik mos keladi?",
-        'Насколько платформа YU Academy соответствует экзамену College Board Bluebook 2026?',
-        'How closely does YU Academy match the official College Board 2026 Bluebook exam?'
+        'Digital SAT uchun qanday mashqlar bor?',
+        'Какие упражнения есть для Digital SAT?',
+        'What Digital SAT practice is available?'
       ),
       a: tx(
-        "Platformamiz 100% rasmiy 2026-yilgi Digital SAT Bluebook standartlariga moslashtirilgan: Math (44 ta savol = Module 1: 22 + Module 2 Adaptive: 22) va Reading/Writing (54 ta savol = Module 1: 27 + Module 2: 27). Shuningdek, College Board ruxsat bergan to'liq Desmos grafik kalkulyatori va formulalar varaqasi o'rnatilgan.",
-        'Платформа на 100% соответствует официальному формату Digital SAT Bluebook 2026: Math (44 вопроса = Module 1: 22 + Adaptive Module 2: 22) и Reading/Writing (54 вопроса = Module 1: 27 + Module 2: 27). Встроены полноценный графический калькулятор Desmos и лист формул College Board.',
-        'The platform follows official 2026 Digital SAT Bluebook specifications: Math (44 questions across Module 1 & Adaptive Module 2) and Reading & Writing (54 questions), complete with integrated Desmos graphing calculator and formula reference sheet.'
+        'SAT Math va Reading and Writing bo‘yicha mashq testlari bor. Matematikada grafik kalkulyator va formulalar varaqasidan foydalanishingiz mumkin.',
+        'Есть тренировочные тесты по математике, чтению и письму. Для математики доступны графический калькулятор и лист формул.',
+        'Practise SAT Math and Reading and Writing with mock tests. The math workspace includes a graphing calculator and a formula sheet.'
       ),
     },
     {
@@ -730,9 +730,9 @@ export default function HomePage() {
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
                   {tx(
-                    'Module 1 va Adaptive Hard Module 2 formatida rasmiy College Board savollari, Grid-In javob kiritish va 200–800 ball shkalasi.',
-                    'Официальные вопросы College Board в формате Module 1 и Adaptive Hard Module 2, ввод Grid-In и шкала 200–800.',
-                    'Official College Board Module 1 & Adaptive Hard Module 2 math exams with Grid-In entry and 200–800 scoring.'
+                    'Module 1 va Adaptive Hard Module 2 formatida SAT matematika mashqlari, Grid-In javob kiritish va 200–800 ball shkalasi.',
+                    'Тренировочные вопросы по математике SAT в формате Module 1 и Adaptive Hard Module 2, ввод Grid-In и шкала 200–800.',
+                    'SAT Math practice for Module 1 and harder Module 2 questions with Grid-In entry and 200–800 scoring.'
                   )}
                 </p>
                 <span className="text-xs font-bold text-cyan-600 dark:text-cyan-400 inline-flex items-center gap-1">

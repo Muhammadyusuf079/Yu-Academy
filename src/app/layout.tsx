@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import SeoSchema from '@/components/SeoSchema';
+import { homeDescription, homeTitle, pageMetadata, siteName, siteUrl } from '@/lib/seo';
 import RouteAudioCleanup from '@/components/RouteAudioCleanup';
 import { ThemeProvider } from '@/lib/theme-provider';
 import { LanguageProvider } from '@/lib/i18n';
@@ -13,63 +14,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://yuacademy.uz'),
-  title: {
-    default: 'YU Academy - 2026 Digital SAT & IELTS Premium EdTech Platform',
-    template: '%s | YU Academy',
-  },
-  description:
-    '1500+ SAT va 8.5 IELTS natijasiga erishish uchun ultra-zamonaviy ta\'lim platformasi. Rasmiy 2026 Bluebook imtihon simulyatori, o\'rnatilgan Desmos kalkulyatori va qadamma-qadam yechimlar.',
-  keywords: [
-    'Digital SAT 2026',
-    'SAT Bluebook test',
-    'SAT Math Desmos',
-    'IELTS Speaking 8.5',
-    'IELTS 2026 actual exam',
-    'YU Academy',
-    'SAT tayyorgarlik Toshkent',
-    'AQSH grantlari',
-    'College Board Bluebook',
-    'Tashkent SAT',
-    'Uzbekistan EdTech',
-  ],
-  authors: [
-    { name: 'Ilkhomjonov Umarbek' },
-    { name: 'Xurramov MuhammadYusuf' },
-  ],
-  creator: 'Ilkhomjonov Umarbek va Xurramov MuhammadYusuf',
-  publisher: 'YU Academy',
-  alternates: {
-    canonical: 'https://yuacademy.uz',
-    languages: {
-      'uz-UZ': 'https://yuacademy.uz',
-      'en-US': 'https://yuacademy.uz',
-      'ru-RU': 'https://yuacademy.uz',
-    },
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'uz_UZ',
-    url: 'https://yuacademy.uz',
-    siteName: 'YU Academy',
-    title: 'YU Academy - 2026 Digital SAT & IELTS Premium EdTech Platform',
-    description:
-      '1500+ SAT va 8.5 IELTS natijasiga erishish uchun rasmiy College Board va British Council imtihon simulyatori.',
-    images: [
-      {
-        url: '/icons/yu-reader-512.png?v=7',
-        width: 512,
-        height: 512,
-        alt: 'YU Academy Logo',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'YU Academy - Digital SAT & IELTS Platform',
-    description: '1500+ SAT va 8.5 IELTS rasmiy simulyatori va savollar banki.',
-    images: ['/icons/yu-reader-512.png?v=7'],
-  },
+  ...pageMetadata('/', homeTitle, homeDescription),
+  metadataBase: new URL(siteUrl),
+  title: { default: `${homeTitle} | ${siteName}`, template: `%s | ${siteName}` },
+  publisher: siteName,
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   icons: {
     icon: [
       { url: '/icons/yu-reader.svg?v=7', type: 'image/svg+xml' },
@@ -95,10 +46,6 @@ export const metadata: Metadata = {
     },
   },
   other: {
-    'geo.region': 'UZ-TK',
-    'geo.placename': 'Tashkent, Uzbekistan',
-    'geo.position': '41.2995;69.2401',
-    'ICBM': '41.2995, 69.2401',
     'application-name': 'YU Academy',
     'apple-mobile-web-app-title': 'YU Academy',
     'format-detection': 'telephone=no',

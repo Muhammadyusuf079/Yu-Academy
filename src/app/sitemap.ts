@@ -1,39 +1,12 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
+import { siteUrl, practicePages } from '@/lib/seo';
+import { guides } from '@/lib/guides';
+
+export const dynamic = 'force-dynamic';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://yuacademy.uz';
-  const currentDate = new Date().toISOString();
+  const publicPages = ['/', '/guides', ...guides.map((guide) => `/guides/${guide.slug}`)];
+  if (process.env.REQUIRE_ACCOUNT !== 'true') publicPages.push(...practicePages.map((page) => page.path));
 
-  return [
-    {
-      url: baseUrl,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/sat`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/ielts`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/tests`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 0.95,
-    },
-    {
-      url: `${baseUrl}/questions`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-  ];
+  return publicPages.map((path) => ({ url: new URL(path, siteUrl).href }));
 }

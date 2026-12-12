@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useLanguage } from '@/lib/i18n';
 import { YuBookEmblem } from '@/components/YuLogo';
 import AuthModal from '@/components/AuthModal';
@@ -37,7 +38,8 @@ export default function WelcomePage() {
         </section>
         <PricingSection />
       </main>
-      <footer className="mx-auto flex max-w-7xl justify-end px-5 py-6 sm:px-8">
+      <footer className="mx-auto flex max-w-7xl justify-between gap-3 px-5 py-6 sm:px-8">
+        <Link href="/guides" className="text-sm underline">{tx("Tayyorgarlik qo‘llanmalari", "Руководства по подготовке", "Preparation guides")}</Link>
         <button type="button" onClick={() => setAdminOpen(true)} className="text-sm text-slate-600 hover:underline dark:text-slate-400">
           {tx('Admin paneli', 'Админ-панель', 'Admin panel')}
         </button>
