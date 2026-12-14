@@ -28,7 +28,6 @@ import {
   BookA,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
-import { YuBookEmblem } from '@/components/YuLogo';
 import Footer from '@/components/Footer';
 import DailyChallenge from '@/components/DailyChallenge';
 import GrantCalculator from '@/components/GrantCalculator';
@@ -53,7 +52,7 @@ export default function HomePage() {
   const [speakingAiOpen, setSpeakingAiOpen] = useState(false);
   const [ieltsGamesOpen, setIeltsGamesOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const { t, tx } = useLanguage();
+  const { tx } = useLanguage();
 
   // Scroll Reveal Observer Effect (Staggered Entrance Animation)
   useEffect(() => {
@@ -168,98 +167,38 @@ export default function HomePage() {
 
       <main className="flex-1 flex flex-col items-center w-full px-3 sm:px-6">
         
-        {/* ================= 1. YU ACADEMY VIBRANT HERO BANNER (MATCHING USER SCREENSHOT) ================= */}
-        <div className="w-full max-w-7xl mx-auto pt-4 sm:pt-6">
-          <section className="topqir-hero-banner scroll-reveal stagger-1">
-
-            {/* Ambient Glowing 3D Crystal Orbs */}
-            <div className="hero-ambient-orb-1" />
-            <div className="hero-ambient-orb-2" />
-            <div className="hero-ambient-orb-3" />
-
-            {/* Top Pill Badge with Official YU Academy Crest */}
-            <div className="topqir-hero-badge">
-              <span className="w-6 h-6 rounded-lg overflow-hidden bg-white inline-flex items-center justify-center shadow-sm">
-                <YuBookEmblem className="w-full h-full" />
-              </span>
-              <span>{t('hero_badge', 'YU ACADEMY — 2026 DIGITAL SAT & IELTS #1 EKOTIZIMI')}</span>
-            </div>
-
-            {/* Bold Headline with translucent frosted pill word */}
-            <h1 className="topqir-hero-title">
-              {t('hero_title_prefix', '1550+ SAT va 8.5+ IELTS Natijasi —')}{' '}
-              <span className="frosted-pill-word">{t('hero_title_highlight', 'Ilmiy va Adaptiv')}</span>{' '}
-              {t('hero_title_suffix', 'Yondashuv')}
+        <section className="mt-6 grid w-full max-w-7xl overflow-hidden rounded-[1.75rem] border border-teal-200/80 bg-gradient-to-br from-white via-teal-50 to-sky-50 text-slate-950 shadow-sm dark:border-teal-900 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950 dark:text-white lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="self-center px-5 py-7 sm:p-10 lg:p-12">
+            <h1 className="max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl xl:text-6xl">
+              {tx('Imtihonga har kuni bir qadam yaqin', 'На шаг ближе к экзамену каждый день', 'One step closer to exam day')}
             </h1>
-
-            {/* Elegant Subtitle */}
-            <p className="topqir-hero-subtitle">
-              {t(
-                'hero_subtitle',
-                "Rasmiy College Board Bluebook va Cambridge standartlari, o'rnatilgan Desmos grafik kalkulyatori, 6,200+ alohida testlar bazasi, 1,060+ Shadowing studiyasi va 50,500+ so'zlik lug'at."
-              )}
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
+              {tx('SAT, IELTS, CEFR va TOEFL uchun sinov testlari, talaffuz mashqlari va o‘zbekcha tayyorgarlik qo‘llanmalari.', 'Пробные тесты SAT, IELTS, CEFR и TOEFL, тренировки произношения и руководства на узбекском.', 'Practice tests for SAT, IELTS, CEFR and TOEFL, pronunciation drills and study guides in Uzbek.')}
             </p>
-
-            {/* Call-to-action & Live Student Counter row (SAT & IELTS Separated) */}
-            <div className="topqir-cta-social-row">
-              <Link
-                href="/sat"
-                onClick={() => sound.playClick()}
-                className="btn-topqir-white-pill"
-              >
-                <span>{t('hero_mock_btn', '🎯 SAT Mock Testlar →')}</span>
-              </Link>
-
-              <Link
-                href="/ielts"
-                onClick={() => sound.playClick()}
-                className="px-6 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/30 transition-all hover:-translate-y-0.5 inline-flex items-center gap-2"
-              >
-                <span>{t('hero_ielts_btn', '🎓 IELTS Tayyorgarlik →')}</span>
-              </Link>
-
-              {/* Prominent Unmissable Shadowing Studio Hero CTA Button */}
-              <button
-                type="button"
-                className="btn-topqir-shadowing-hero"
-                onClick={() => {
-                  sound.playClick();
-                  setShadowingModalOpen(true);
-                }}
-                title="IELTS Speaking & Nutq Ovozli Trenajyorini Ochish (Alohida Oyna)"
-              >
-                <span>{t('hero_shadowing_btn', '🎙️ Shadowing Studio (1,060+ Rasmiy Gap)')}</span>
-                <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
-              </button>
-
-              <Link
-                href="/dictionary"
-                onClick={() => sound.playClick()}
-                className="px-6 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm shadow-xl shadow-indigo-600/30 transition-all hover:-translate-y-0.5 inline-flex items-center gap-2"
-                title={tx("50,000+ Rasmiy Lug'at sahifasini ochish", 'Открыть страницу словаря 50,000+', 'Open 50,000+ Dictionary page')}
-              >
-                <span>📖 {tx("Lug'at (50,000+)", 'Словарь (50,000+)', 'Dictionary (50,000+)')}</span>
+            <div className="mt-5 flex flex-wrap gap-2.5">
+              <Link href="/guides" className="rounded-xl border border-teal-200 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-teal-50 dark:border-teal-900 dark:bg-slate-900 dark:hover:bg-slate-800">
+                {tx('Qo‘llanmalar', 'Руководства', 'Study guides')}
               </Link>
             </div>
-
-            {/* Embedded Bottom 3-Column Stats Row */}
-            <div className="topqir-hero-stats-row">
-              <div className="hero-stat-col">
-                <strong>50,500+</strong>
-                <span>{t('stat_tests', "Alohida sertifikat lug'ati & modullar")}</span>
-              </div>
-              <div className="hero-stat-col">
-                <strong>6,200+</strong>
-                <span>{t('stat_bank', 'Alohida Testlar Bazasi (SAT, IELTS, CEFR, TOEFL)')}</span>
-              </div>
-              <div className="hero-stat-col">
-                <strong>+350 XP</strong>
-                <span>{tx('≤ 3 ta xato bilan test tugatsangiz', 'За ≤ 3 ошибки в тесте', 'For finishing a test with ≤ 3 errors')}</span>
-              </div>
-            </div>
-
-          </section>
-        </div>
+          </div>
+          <div className="relative mx-4 mb-4 aspect-[16/9] min-h-44 overflow-hidden rounded-[1.25rem] bg-teal-100 dark:bg-teal-900 sm:mx-7 lg:my-5 lg:ml-0 lg:mr-5 lg:aspect-auto">
+            <Image src="/assets/images/study-hero.webp" alt="" fill preload sizes="(max-width: 1023px) 90vw, 570px" className="object-cover object-center" />
+          </div>
+          <div className="grid grid-cols-2 gap-2.5 border-t border-teal-200/70 bg-white/65 p-4 dark:border-teal-900 dark:bg-slate-950/20 sm:grid-cols-4 sm:px-7 lg:col-span-2">
+            <Link href="/sat" className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
+              Digital SAT <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+            </Link>
+            <Link href="/ielts" className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
+              IELTS Hub <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+            </Link>
+            <button type="button" onClick={() => setShadowingModalOpen(true)} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 text-left font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
+              Shadowing <Headphones aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+            </button>
+            <Link href="/dictionary" className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
+              {tx('Lug‘at', 'Словарь', 'Dictionary')} <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+            </Link>
+          </div>
+        </section>
 
         {/* ================= 1B. MODERN QUICK-ACTION ADVANTAGES BAR ================= */}
         <section className="w-full max-w-7xl mx-auto mt-5 mb-2">
