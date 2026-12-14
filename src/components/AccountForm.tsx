@@ -1,6 +1,7 @@
 'use client';
 
 import { ClerkProvider, SignIn, SignUp } from '@clerk/nextjs';
+import { usePathname } from 'next/navigation';
 
 interface AccountFormProps {
   mode: 'login' | 'register';
@@ -15,6 +16,10 @@ const appearance = {
 };
 
 export default function AccountForm({ mode }: AccountFormProps) {
+  const pathname = usePathname();
+  const destination = /^\/(sat|ielts|tests|dictionary|questions|guides)(?:\/[a-z-]+)?$/.test(pathname)
+    ? pathname
+    : '/';
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
   if (!publishableKey) {
     return <p role="status" className="text-sm">Email orqali akkaunt ochish hozircha mavjud emas.</p>;
@@ -29,8 +34,8 @@ export default function AccountForm({ mode }: AccountFormProps) {
       </p>
       <ClerkProvider publishableKey={publishableKey}>
         {mode === 'login'
-          ? <SignIn appearance={appearance} routing="hash" forceRedirectUrl="/" />
-          : <SignUp appearance={appearance} routing="hash" forceRedirectUrl="/" />}
+          ? <SignIn appearance={appearance} routing="hash" forceRedirectUrl={destination} />
+          : <SignUp appearance={appearance} routing="hash" forceRedirectUrl={destination} />}
       </ClerkProvider>
     </div>
   );

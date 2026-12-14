@@ -284,7 +284,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
-                <span>YU Academy Admin Command Center</span>
+                <span>YU Academy boshqaruvi</span>
                 <span
                   className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
                     isAuthorized

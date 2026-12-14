@@ -44,7 +44,6 @@ import AuthModal from '@/components/AuthModal';
 import TeacherStudioModal from '@/components/TeacherStudioModal';
 import AiSpeakingPartnerModal from '@/components/AiSpeakingPartnerModal';
 import IeltsGameModal from '@/components/IeltsGameModal';
-import AdminModal from '@/components/AdminModal';
 import DictionaryModal from '@/components/DictionaryModal';
 import DesmosModal from '@/components/DesmosModal';
 import FormulaSheetModal from '@/components/FormulaSheetModal';
@@ -57,7 +56,6 @@ interface NavbarProps {
   onOpenPricing?: () => void;
   onOpenSpeakingAi?: () => void;
   onOpenIeltsGames?: () => void;
-  onOpenAdmin?: () => void;
 }
 
 export default function Navbar({
@@ -68,7 +66,6 @@ export default function Navbar({
   onOpenPricing,
   onOpenSpeakingAi,
   onOpenIeltsGames,
-  onOpenAdmin,
 }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -81,7 +78,6 @@ export default function Navbar({
   const [teacherStudioOpen, setTeacherStudioOpen] = useState(false);
   const [speakingAiOpen, setSpeakingAiOpen] = useState(false);
   const [ieltsGamesOpen, setIeltsGamesOpen] = useState(false);
-  const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [dictModalInternalOpen, setDictModalInternalOpen] = useState(false);
   const [desmosInternalOpen, setDesmosInternalOpen] = useState(false);
   const [formulaInternalOpen, setFormulaInternalOpen] = useState(false);
@@ -177,13 +173,7 @@ export default function Navbar({
     setMobileMenuOpen(false);
   };
 
-  const handleOpenAdminModal = () => {
-    sound.playClick();
-    if (onOpenAdmin) onOpenAdmin();
-    else setAdminModalOpen(true);
-    setToolsDropdownOpen(false);
-    setMobileMenuOpen(false);
-  };
+
 
   const scrollToPricing = () => {
     sound.playClick();
@@ -779,6 +769,9 @@ export default function Navbar({
 
             {/* Mobile Nav Links */}
             <div className="space-y-1">
+              <Link href="/guides" onClick={() => setMobileMenuOpen(false)} className="block rounded-xl px-3 py-2 text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
+                {tx('Qo‘llanmalar', 'Руководства', 'Guides')}
+              </Link>
               <Link
                 href="/"
                 onClick={handleNavClick}
@@ -875,7 +868,6 @@ export default function Navbar({
       <TeacherStudioModal isOpen={teacherStudioOpen} onClose={() => setTeacherStudioOpen(false)} />
       <AiSpeakingPartnerModal isOpen={speakingAiOpen} onClose={() => setSpeakingAiOpen(false)} />
       <IeltsGameModal isOpen={ieltsGamesOpen} onClose={() => setIeltsGamesOpen(false)} />
-      <AdminModal isOpen={adminModalOpen} onClose={() => setAdminModalOpen(false)} />
       <DictionaryModal isOpen={dictModalInternalOpen} onClose={() => setDictModalInternalOpen(false)} />
       <DesmosModal isOpen={desmosInternalOpen} onClose={() => setDesmosInternalOpen(false)} />
       <FormulaSheetModal isOpen={formulaInternalOpen} onClose={() => setFormulaInternalOpen(false)} />

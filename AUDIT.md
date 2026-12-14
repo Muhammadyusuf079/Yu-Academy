@@ -101,3 +101,10 @@
 - Har bir imtihon bo‘limi uchun alohida sarlavha, tavsif va canonical manzil qo‘shildi. Sitemapga lug‘at va ochiq qo‘llanmalar kiritildi. Faqat akkaunt bilan ochiladigan sahifalar cheklov yoqilganda sitemapga kirmaydi.
 - O‘zbek tilidagi to‘rtta qo‘llanma qidiruv tizimlari o‘qiy oladigan HTML sahifalarda berildi. Tasdiqlanmagan ofis koordinatalari va hamkorlik da’volari metadata va schema’dan chiqarildi.
 - Google Search Console URL-prefix tekshiruvi uchun `GOOGLE_SITE_VERIFICATION` sozlamasi qo‘shildi. Domain property ishlatilsa, Google bergan TXT yozuvini domen DNS sozlamasiga kiritish kerak. Tasdiqlangan property ichida `https://yuacademy.uz/sitemap.xml` yuboriladi.
+
+## Light rejimi va sahifalar orasidagi yo‘llar
+
+- Yangi tashrifda light rejimi ochiladi. Foydalanuvchi tanlagan rang rejimi keyingi tashriflarda ham ishlaydi.
+- Bosh sahifa va kirish oynasida imtihon qo‘llanmalariga yo‘llar bor. Kirish muvaffaqiyatli tugasa, tegishli mashq sahifasi qayta ochiladi.
+- Admin havolalari bitta `/admin` sahifasiga olib boradi. Admin paneli qidiruv natijalariga mo‘ljallanmagan.
+- Rasmdagi Google hisob tanlash oynasi Google OAuth xizmatiga tegishli. Jonli Yu Academy loyihasida Clerk resursi va Google OAuth sozlamasi hali mavjud emas.

@@ -42,7 +42,6 @@ import IeltsHubSection from '@/components/IeltsHubSection';
 import AiSpeakingPartnerModal from '@/components/AiSpeakingPartnerModal';
 import IeltsGameModal from '@/components/IeltsGameModal';
 import IeltsGamesHub from '@/components/IeltsGamesHub';
-import AdminModal from '@/components/AdminModal';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
 
@@ -53,7 +52,6 @@ export default function HomePage() {
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [speakingAiOpen, setSpeakingAiOpen] = useState(false);
   const [ieltsGamesOpen, setIeltsGamesOpen] = useState(false);
-  const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const { t, tx } = useLanguage();
 
@@ -156,7 +154,6 @@ export default function HomePage() {
       <FormulaSheetModal isOpen={formulaOpen} onClose={() => setFormulaOpen(false)} />
       <AiSpeakingPartnerModal isOpen={speakingAiOpen} onClose={() => setSpeakingAiOpen(false)} />
       <IeltsGameModal isOpen={ieltsGamesOpen} onClose={() => setIeltsGamesOpen(false)} />
-      <AdminModal isOpen={adminModalOpen} onClose={() => setAdminModalOpen(false)} />
 
       {/* Navbar */}
       <Navbar
@@ -166,7 +163,6 @@ export default function HomePage() {
         onOpenFormula={() => setFormulaOpen(true)}
         onOpenSpeakingAi={() => setSpeakingAiOpen(true)}
         onOpenIeltsGames={() => setIeltsGamesOpen(true)}
-        onOpenAdmin={() => setAdminModalOpen(true)}
         onOpenPricing={() => document.getElementById('yu-pricing-section')?.scrollIntoView({ behavior: 'smooth' })}
       />
 
@@ -657,17 +653,9 @@ export default function HomePage() {
                 >
                   <span>{tx("Lug'at Sahifasi ➔", 'Открыть Словарь ➔', 'Open Dictionary ➔')}</span>
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => {
-                    sound.playClick();
-                    setAdminModalOpen(true);
-                  }}
-                  title={tx('Admin paneli', 'Панель администратора', 'Admin panel')}
-                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer"
-                >
-                  ⚙️
-                </button>
+                <Link href="/guides" className="flex items-center rounded-xl border border-slate-200 px-3 py-2.5 text-xs font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
+                  {tx('Qo‘llanmalar', 'Руководства', 'Guides')}
+                </Link>
               </div>
             </div>
           </div>

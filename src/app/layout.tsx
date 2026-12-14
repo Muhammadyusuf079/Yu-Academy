@@ -7,7 +7,7 @@ import { ThemeProvider } from '@/lib/theme-provider';
 import { LanguageProvider } from '@/lib/i18n';
 
 export const viewport: Viewport = {
-  themeColor: '#0B192C',
+  themeColor: '#f8fafc',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -58,14 +58,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="uz" className="scroll-smooth dark" suppressHydrationWarning>
+    <html lang="uz" className="scroll-smooth light" data-theme="light" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
             __html: `
               try {
                 const savedTheme = localStorage.getItem('yu_academy_theme');
-                if (savedTheme === 'light') {
+                if (savedTheme !== 'dark') {
                   document.documentElement.classList.remove('dark');
                   document.documentElement.classList.add('light');
                   document.documentElement.dataset.theme = 'light';

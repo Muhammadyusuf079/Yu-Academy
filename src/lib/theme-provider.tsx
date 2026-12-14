@@ -11,25 +11,23 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'dark',
+  theme: 'light',
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('dark');
-  const [mounted, setMounted] = useState(false);
+  const [theme, setThemeState] = useState<Theme>('light');
 
   useEffect(() => {
-    // Check saved theme or system preference
+    // Keep the explicitly selected theme across visits.
     const saved = localStorage.getItem('yu_academy_theme') as Theme | null;
     if (saved === 'light' || saved === 'dark') {
       setThemeState(saved);
       applyTheme(saved);
     } else {
-      applyTheme('dark');
+      applyTheme('light');
     }
-    setMounted(true);
   }, []);
 
   const applyTheme = (t: Theme) => {
