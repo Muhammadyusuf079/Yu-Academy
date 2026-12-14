@@ -203,10 +203,10 @@ export default function PricingSection() {
   ];
 
   return (
-    <section id="yu-pricing-section" className="w-full border-y border-slate-200 bg-gradient-to-b from-sky-50/80 to-slate-50 py-14 text-slate-950 dark:border-slate-800 dark:from-slate-950 dark:to-slate-950 dark:text-white sm:py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="yu-pricing-section" className="yu-learning-section">
+      <div className="mx-auto max-w-7xl">
         <div className="mb-8 max-w-2xl">
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+          <h2 className="yu-learning-heading">
             {tx('Yu Academy tariflari', 'Тарифы Yu Academy', 'Yu Academy plans')}
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
@@ -252,7 +252,7 @@ export default function PricingSection() {
                 key={plan.id}
                 style={{ animationDelay: `${index * 45}ms` }}
                 className={`yu-plan-card row-span-4 grid min-w-0 grid-rows-subgrid gap-0 rounded-2xl border px-5 py-5 sm:px-6 ${plan.featured
-                  ? 'border-sky-400 bg-gradient-to-b from-sky-100/70 to-white shadow-sm dark:border-sky-500/70 dark:from-sky-950/70 dark:to-slate-900'
+                  ? 'border-teal-500 bg-gradient-to-b from-teal-50 to-white shadow-sm dark:border-teal-500/70 dark:from-teal-950/70 dark:to-slate-900'
                   : 'border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900'}`}
               >
                 <div className="pb-5">

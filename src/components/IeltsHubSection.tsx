@@ -104,16 +104,16 @@ export default function IeltsHubSection() {
   const currentSkill = skillsData[activeTab];
 
   return (
-    <section id="ielts-hub-section" className="w-full py-20 bg-slate-100/60 dark:bg-slate-900/40 border-y border-slate-200 dark:border-slate-800 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section id="ielts-hub-section" className="yu-learning-section">
+      <div className="max-w-7xl mx-auto">
         
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-6">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold border border-emerald-500/30 mb-4">
             <Award className="w-3.5 h-3.5" />
             <span>{tx('2026 British Council & Cambridge Standarti', 'Стандарт British Council и Cambridge 2026', '2026 British Council & Cambridge Standard')}</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h2 className="yu-learning-heading">
             {tx('IELTS 8.5+ Master Ekotizimi', 'Мастер-экосистема IELTS 8.5+', 'IELTS 8.5+ Master Ecosystem')}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-4 leading-relaxed">
@@ -126,9 +126,10 @@ export default function IeltsHubSection() {
         </div>
 
         {/* 4 Skills Navigation Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-3 p-1.5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm max-w-4xl mx-auto mb-10">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-3 p-1.5 bg-white dark:bg-slate-950/80 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm max-w-4xl mx-auto mb-5">
           <button
-            onClick={() => { sound.playClick(); setActiveTab('listening'); }}
+            aria-pressed={activeTab === 'listening'}
+              onClick={() => { sound.playClick(); setActiveTab('listening'); }}
             className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:py-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'listening'
                 ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/25 scale-[1.02]'
@@ -140,7 +141,8 @@ export default function IeltsHubSection() {
           </button>
 
           <button
-            onClick={() => { sound.playClick(); setActiveTab('reading'); }}
+            aria-pressed={activeTab === 'reading'}
+              onClick={() => { sound.playClick(); setActiveTab('reading'); }}
             className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:py-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'reading'
                 ? 'bg-sky-500 text-white shadow-md shadow-sky-500/25 scale-[1.02]'
@@ -152,7 +154,8 @@ export default function IeltsHubSection() {
           </button>
 
           <button
-            onClick={() => { sound.playClick(); setActiveTab('writing'); }}
+            aria-pressed={activeTab === 'writing'}
+              onClick={() => { sound.playClick(); setActiveTab('writing'); }}
             className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:py-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'writing'
                 ? 'bg-purple-600 text-white shadow-md shadow-purple-600/25 scale-[1.02]'
@@ -164,7 +167,8 @@ export default function IeltsHubSection() {
           </button>
 
           <button
-            onClick={() => { sound.playClick(); setActiveTab('speaking'); }}
+            aria-pressed={activeTab === 'speaking'}
+              onClick={() => { sound.playClick(); setActiveTab('speaking'); }}
             className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 px-2 sm:py-3 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
               activeTab === 'speaking'
                 ? 'bg-amber-500 text-slate-950 font-black shadow-md shadow-amber-500/25 scale-[1.02]'
@@ -177,7 +181,7 @@ export default function IeltsHubSection() {
         </div>
 
         {/* Active Skill Feature Card */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl shadow-slate-200/50 dark:shadow-black/30 max-w-5xl mx-auto transition-all">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-7 shadow-sm max-w-5xl mx-auto transition-all">
           <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-8 border-b border-slate-200 dark:border-slate-800">
             <div>
               <div className="flex items-center gap-2 mb-2">

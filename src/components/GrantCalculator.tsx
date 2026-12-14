@@ -306,13 +306,13 @@ export default function GrantCalculator() {
   };
 
   return (
-    <section id="grant-calculator" className="w-full py-16 sm:py-24 bg-slate-50/80 dark:bg-slate-900/40 relative overflow-hidden transition-colors border-y border-slate-200/80 dark:border-slate-800/80">
+    <section id="grant-calculator" className="yu-learning-section relative overflow-hidden">
       
       {/* Ambient background glowing circles */}
       <div className="absolute top-1/4 -left-40 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 -right-40 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+      <div className="max-w-7xl mx-auto relative">
         
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16">
@@ -321,7 +321,7 @@ export default function GrantCalculator() {
             <span>{tx('Xalqaro Qabul & 100% Full-Ride Grantlar Ekotizimi 2026', 'Поступление и 100% Full-Ride Гранты 2026', 'Global Admissions & 100% Full-Ride Grants 2026')}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight leading-tight">
+          <h2 className="yu-learning-heading">
             {tx('Xalqaro Universitetlar Smart Qabul Kompasi', 'Умный компас международных грантов', 'Smart Global University Grant Compass')}
           </h2>
 
@@ -335,11 +335,11 @@ export default function GrantCalculator() {
         </div>
 
         {/* ================= 1. LIVE AI ADMISSION & GRANT BAROMETER ================= */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl shadow-slate-200/50 dark:shadow-black/40 mb-14 transition-all">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-sm mb-8 transition-all">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 xl:gap-8 items-stretch">
 
             {/* Left Column: Interactive Touch Score Pickers */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-7 min-w-0 space-y-6">
 
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
@@ -355,7 +355,7 @@ export default function GrantCalculator() {
 
               {/* 1. Digital SAT Selector */}
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <Award className="w-4 h-4 text-cyan-500" />
                     <span>{tx('Digital SAT Balli:', 'Балл Digital SAT:', 'Digital SAT Score:')}</span>
@@ -390,7 +390,7 @@ export default function GrantCalculator() {
                 </div>
 
                 {/* Preset Chips */}
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 min-[480px]:grid-cols-4 gap-2">
                   {[
                     { score: 1350, label: '1350 (Yaxshi)' },
                     { score: 1450, label: '1450 (Top 5%)' },
@@ -419,7 +419,7 @@ export default function GrantCalculator() {
 
               {/* 2. IELTS Overall Band Selector */}
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
                     <BookOpen className="w-4 h-4 text-sky-500" />
                     <span>IELTS Overall Band:</span>
@@ -453,7 +453,7 @@ export default function GrantCalculator() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 min-[480px]:grid-cols-4 gap-2">
                   {[
                     { score: 7.0, label: 'Band 7.0' },
                     { score: 7.5, label: 'Band 7.5' },
@@ -482,10 +482,10 @@ export default function GrantCalculator() {
             </div>
 
             {/* Right Column: Live Animated Radial Barometer Card */}
-            <div className="lg:col-span-5 bg-gradient-to-br from-cyan-500/10 via-sky-500/5 to-purple-500/10 dark:from-cyan-950/40 dark:via-slate-900 dark:to-purple-950/30 border border-cyan-500/30 dark:border-cyan-800/50 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl relative overflow-hidden space-y-6">
+            <div className="lg:col-span-5 min-w-0 bg-gradient-to-br from-cyan-500/10 via-sky-500/5 to-purple-500/10 dark:from-cyan-950/40 dark:via-slate-900 dark:to-purple-950/30 border border-cyan-500/30 dark:border-cyan-800/50 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-sm relative space-y-6">
               
               <div className="space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-black uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
                     {tx('Qabul va Grant Ehtimoli:', 'Шансы поступления и гранта:', 'Admission & Grant Odds:')}
                   </span>
@@ -499,7 +499,7 @@ export default function GrantCalculator() {
                 </div>
 
                 {/* Big Animated Percentage Display */}
-                <div className="flex items-center gap-5">
+                <div className="flex flex-wrap items-center gap-4">
                   <div className="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center">
                     <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                       <circle
@@ -585,7 +585,7 @@ export default function GrantCalculator() {
         <div className="space-y-6">
           
           {/* Header & Region Switcher */}
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex flex-col items-start gap-4">
             <div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <Globe className="w-6 h-6 text-cyan-500" />
@@ -607,7 +607,7 @@ export default function GrantCalculator() {
             </div>
 
             {/* Region Filter Pills (Mobile Horizontal Scrollable) */}
-            <div className="flex items-center gap-1.5 p-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-x-auto max-w-full pb-1 md:pb-1 scrollbar-none">
+            <div className="flex max-w-full flex-wrap items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900">
               {[
                 { id: 'all', label: `🌐 ${tx('Barchasi', 'Все', 'All')}` },
                 { id: 'us', label: `🇺🇸 ${tx('AQSH & Ivy League', 'США и Ivy League', 'USA & Ivy League')}` },
@@ -618,13 +618,14 @@ export default function GrantCalculator() {
                 <button
                   key={tab.id}
                   type="button"
+                  aria-pressed={selectedRegion === tab.id}
                   onClick={() => {
                     sound.playClick();
                     setSelectedRegion(tab.id as any);
                   }}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold text-left transition-colors ${
                     selectedRegion === tab.id
-                      ? 'bg-cyan-500 text-slate-950 font-black shadow-sm'
+                      ? 'bg-teal-700 text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >
@@ -662,7 +663,7 @@ export default function GrantCalculator() {
                 >
                   {/* Top Status & Badge */}
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-2xl" role="img" aria-label={uni.country}>
                         {uni.flag}
                       </span>
@@ -697,14 +698,14 @@ export default function GrantCalculator() {
 
                     {/* Requirements vs User Score */}
                     <div className="space-y-1.5 text-xs pt-1">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-slate-500 dark:text-slate-400">{tx('Kerakli SAT:', 'Нужный SAT:', 'Required SAT:')}</span>
                         <span className={`font-mono font-bold ${isSatEligible ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300'}`}>
                           {uni.minSat}+ {isSatEligible ? '✓' : `(-${uni.minSat - satScore})`}
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="text-slate-500 dark:text-slate-400">{tx('Kerakli IELTS:', 'Нужный IELTS:', 'Required IELTS:')}</span>
                         <span className={`font-mono font-bold ${isIeltsEligible ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300'}`}>
                           Band {uni.minIelts}+ {isIeltsEligible ? '✓' : ''}

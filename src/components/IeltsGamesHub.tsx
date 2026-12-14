@@ -37,22 +37,22 @@ export default function IeltsGamesHub() {
   };
 
   return (
-    <section id="ielts-games-hub" className="w-full py-14 sm:py-16">
+    <section id="ielts-games-hub" className="yu-learning-section">
       <IeltsGameModal
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         initialGameId={selectedGameId}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
         {/* Section Header + Filter Pills */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 mb-10">
+        <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-5 mb-6">
           <div>
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 text-xs font-black uppercase tracking-wider mb-3">
               <BrainCircuit className="w-4 h-4" />
               <span>{tx('IELTS Band 8.5–9.0 Akademik Laboratoriyalar (C1–C2)', 'Академические тренажёры IELTS Band 8.5–9.0', 'IELTS Band 8.5–9.0 Academic Skill Labs')}</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h2 className="yu-learning-heading">
               {tx('20 ta Interaktiv IELTS & C2 Trenajyorlar', '20 Интерактивных тренажёров IELTS & C2', '20 Interactive IELTS & C2 Skill Labs')}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
@@ -64,11 +64,12 @@ export default function IeltsGamesHub() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <div className="inline-flex p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-xs">
+          <div className="flex flex-wrap items-center gap-2 xl:shrink-0">
+            <div className="inline-flex flex-wrap gap-1 p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-xs">
               <button
                 type="button"
-                onClick={() => { sound.playClick(); setFilterMode('all'); }}
+                aria-pressed={filterMode === 'all'}
+              onClick={() => { sound.playClick(); setFilterMode('all'); }}
                 className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                   filterMode === 'all'
                     ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-950 shadow-sm'
@@ -79,7 +80,8 @@ export default function IeltsGamesHub() {
               </button>
               <button
                 type="button"
-                onClick={() => { sound.playClick(); setFilterMode('free'); }}
+                aria-pressed={filterMode === 'free'}
+              onClick={() => { sound.playClick(); setFilterMode('free'); }}
                 className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                   filterMode === 'free'
                     ? 'bg-emerald-500 text-white shadow-sm'
@@ -90,7 +92,8 @@ export default function IeltsGamesHub() {
               </button>
               <button
                 type="button"
-                onClick={() => { sound.playClick(); setFilterMode('pro'); }}
+                aria-pressed={filterMode === 'pro'}
+              onClick={() => { sound.playClick(); setFilterMode('pro'); }}
                 className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer inline-flex items-center gap-1 ${
                   filterMode === 'pro'
                     ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black shadow-sm'
@@ -110,7 +113,7 @@ export default function IeltsGamesHub() {
         </div>
 
         {/* Sleek Executive Academic Labs Grid (20/12/8 divide cleanly into 2 & 4 cols with 0 trailing blanks) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {filteredGames.map((game) => {
             const isLocked = isGameLockedByPlan(game);
 
@@ -168,7 +171,7 @@ export default function IeltsGamesHub() {
                 </div>
 
                 {/* Title, Subtitle & Action */}
-                <div className="mt-4 space-y-1.5">
+                <div className="mt-4 flex flex-1 flex-col justify-start gap-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white leading-snug">
                       {game.title}

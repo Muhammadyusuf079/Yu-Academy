@@ -12908,3 +12908,11 @@ html.dark .btn-audience-action:hover {
     transform: none !important;
   }
 }
+
+.yu-learning-section {
+  @apply w-full min-w-0 scroll-mt-24 rounded-[1.75rem] border border-teal-100 bg-gradient-to-br from-white via-teal-50/40 to-sky-50/60 px-4 py-8 shadow-sm dark:border-teal-900/70 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950/60 sm:px-6 sm:py-10 lg:px-8;
+}
+
+.yu-learning-heading {
+  @apply text-balance text-2xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-4xl;
+}

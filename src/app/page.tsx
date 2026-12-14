@@ -322,19 +322,19 @@ export default function HomePage() {
         <section className="w-full max-w-7xl mx-auto mt-6 mb-4 scroll-reveal stagger-2">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Digital SAT 2026 Track Card */}
-            <div className="relative rounded-[28px] p-6 sm:p-8 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border border-cyan-500/30 shadow-xl overflow-hidden flex flex-col justify-between">
+            <div className="relative yu-learning-section border-sky-200 dark:border-sky-900 overflow-hidden flex flex-col justify-between">
               <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none" />
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-xs font-black uppercase tracking-wider">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <span className="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-800 dark:text-cyan-300 border border-cyan-400/30 text-xs font-black uppercase tracking-wider">
                     {tx("🎯 Yo'nalish 1 • Digital SAT 2026", '🎯 Направление 1 • Digital SAT 2026', '🎯 Track 1 • Digital SAT 2026')}
                   </span>
-                  <span className="font-mono text-xs font-bold text-cyan-400">{tx('400 – 1600 Ball', '400 – 1600 баллов', '400 – 1600 Score')}</span>
+                  <span className="font-mono text-xs font-bold text-cyan-800 dark:text-cyan-300">{tx('400 – 1600 Ball', '400 – 1600 баллов', '400 – 1600 Score')}</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-2">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
                   {tx('Digital SAT Bluebook Ekotizimi', 'Экосистема Digital SAT Bluebook', 'Digital SAT Bluebook Ecosystem')}
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
                   {tx(
                     "Faqat SAT uchun ajratilgan: Hard Module 2 Matematika, Reading & Writing, o'rnatilgan Retina Desmos kalkulyatori, College Board formulalari va har bir savolning batafsil yechimi.",
                     'Специально для SAT: математика Hard Module 2, Reading & Writing, встроенный калькулятор Desmos, формулы College Board и подробный разбор каждого вопроса.',
@@ -354,14 +354,14 @@ export default function HomePage() {
                 <Link
                   href="/tests?exam=sat_rw"
                   onClick={() => sound.playClick()}
-                  className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs inline-flex items-center gap-1.5 transition-all"
+                  className="px-5 py-2.5 rounded-xl bg-white hover:bg-teal-50 text-slate-900 border border-slate-200 dark:bg-slate-800 dark:text-white dark:border-slate-700 font-bold text-xs inline-flex items-center gap-1.5 transition-all"
                 >
                   <span>SAT Reading &amp; Writing</span>
                 </Link>
                 <button
                   type="button"
                   onClick={() => { sound.playClick(); setDesmosOpen(true); }}
-                  className="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-400/30 font-bold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-800 dark:text-sky-300 border border-sky-400/30 font-bold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Calculator className="w-3.5 h-3.5" />
                   <span>Desmos</span>
@@ -370,19 +370,19 @@ export default function HomePage() {
             </div>
 
             {/* Cambridge IELTS 2026 Track Card */}
-            <div className="relative rounded-[28px] p-6 sm:p-8 bg-gradient-to-br from-emerald-950 via-teal-900 to-slate-900 text-white border border-emerald-500/35 shadow-xl overflow-hidden flex flex-col justify-between">
+            <div className="relative yu-learning-section overflow-hidden flex flex-col justify-between">
               <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-emerald-400/20 blur-3xl pointer-events-none" />
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-black uppercase tracking-wider">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <span className="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border border-emerald-400/30 text-xs font-black uppercase tracking-wider">
                     {tx("🎓 Yo'nalish 2 • Cambridge IELTS 19–20", '🎓 Направление 2 • Cambridge IELTS 19–20', '🎓 Track 2 • Cambridge IELTS 19–20')}
                   </span>
-                  <span className="font-mono text-xs font-bold text-emerald-400">Band 6.5 – 9.0</span>
+                  <span className="font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300">Band 6.5 – 9.0</span>
                 </div>
-                <h2 className="text-2xl sm:text-3xl font-black tracking-tight mb-2">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
                   {tx("IELTS Tayyorgarlik & O'yinlar Hubi", 'Хаб подготовки к IELTS и Игры', 'IELTS Prep & Games Hub')}
                 </h2>
-                <p className="text-xs sm:text-sm text-emerald-100/80 leading-relaxed mb-6">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6">
                   {tx(
                     "SAT dan to'liq alohida IELTS ekotizimi: Listening audio simulyatsiyasi, Cambridge 19–20 Reading, Writing Task 1/2, AI Speaking hamda 20 ta C1–C2 Akademik Lab modullari.",
                     'Полностью отдельная экосистема IELTS: аудиосимуляция Listening, тексты Cambridge 19–20 Reading, Writing Task 1/2, AI Speaking и 20 модулей C1–C2 Академ-лаб.',
@@ -402,14 +402,14 @@ export default function HomePage() {
                 <Link
                   href="/tests?exam=ielts_reading"
                   onClick={() => sound.playClick()}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs transition-all"
+                  className="px-4 py-2.5 rounded-xl bg-white hover:bg-teal-50 text-slate-900 border border-slate-200 dark:bg-slate-800 dark:text-white dark:border-slate-700 font-bold text-xs transition-all"
                 >
                   IELTS Reading
                 </Link>
                 <Link
                   href="/tests?exam=ielts_listening"
                   onClick={() => sound.playClick()}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold text-xs transition-all"
+                  className="px-4 py-2.5 rounded-xl bg-white hover:bg-teal-50 text-slate-900 border border-slate-200 dark:bg-slate-800 dark:text-white dark:border-slate-700 font-bold text-xs transition-all"
                 >
                   IELTS Listening
                 </Link>
@@ -419,13 +419,13 @@ export default function HomePage() {
         </section>
 
         {/* ================= 3. INTERACTIVE LABS & PLATFORM SUITE ================= */}
-        <section className="w-full max-w-7xl mx-auto mt-6 scroll-reveal stagger-3 space-y-6">
+        <section className="yu-learning-section max-w-7xl mx-auto mt-6 scroll-reveal stagger-3 space-y-6">
           <div className="text-center max-w-3xl mx-auto space-y-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/25 text-xs font-black uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
               <span>{tx('Eksklyuziv Ekotizim 2026', 'Эксклюзивная экосистема 2026', 'Exclusive Toolkit 2026')}</span>
             </span>
-            <h3 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h3 className="yu-learning-heading">
               {tx('Tayyorgarlikni Tezlashtiruvchi Aqlli Vositalar', 'Умные инструменты для максимального результата', 'Smart Interactive Tools Built for Peak Scores')}
             </h3>
             <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -601,7 +601,7 @@ export default function HomePage() {
         </section>
 
         {/* ================= 4. DYNAMIC DAILY CHALLENGE ("KUN SAVOLI") ================= */}
-        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
+        <div className="w-full max-w-7xl mx-auto my-3 scroll-reveal stagger-2">
           <DailyChallenge />
         </div>
 
@@ -611,28 +611,28 @@ export default function HomePage() {
         </div>
 
         {/* ================= 6. SHADOWING STUDIO (200+ ACADEMIC IELTS/SAT DIALOGUES) ================= */}
-        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-4" id="shadowing-studio">
+        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-4">
           <ShadowingStudio onOpenModal={() => setShadowingModalOpen(true)} />
         </div>
 
         {/* ================= 7. IELTS 4 SKILLS HUB & 17 HARD GAMES ARENA ================= */}
-        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
+        <div className="w-full max-w-7xl mx-auto my-3 scroll-reveal stagger-2">
           <IeltsGamesHub />
         </div>
 
-        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
+        <div className="w-full max-w-7xl mx-auto my-3 scroll-reveal stagger-2">
           <IeltsHubSection />
         </div>
 
         {/* ================= 8. 6 POWER MODULES SECTION ================= */}
-        <section className="my-10 w-full max-w-7xl rounded-[1.75rem] border border-slate-200 bg-slate-100/50 py-10 dark:border-slate-800 dark:bg-slate-900/30 sm:py-14">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="my-6 yu-learning-section max-w-7xl">
+          <div className="max-w-7xl mx-auto">
             
-            <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 scroll-reveal stagger-1">
+            <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8 scroll-reveal stagger-1">
               <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
                 {tx('Imkoniyatlar', 'Возможности', 'Capabilities')}
               </span>
-              <h2 className="text-2xl sm:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white tracking-tight mt-3">
+              <h2 className="yu-learning-heading mt-3">
                 {tx('Yuqori Natija Uchun Professional Vositalar', 'Профессиональные инструменты для высокого результата', 'Professional Tools for Peak Scores')}
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-2">
@@ -640,7 +640,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8 scroll-reveal stagger-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 lg:[&>*]:col-span-2 lg:[&>*:nth-last-child(-n+2)]:col-span-3 scroll-reveal stagger-2">
 
               {/* Feature 1: Digital SAT Math */}
               <Link
@@ -779,17 +779,17 @@ export default function HomePage() {
         </section>
 
         {/* ================= 9. PRICING SECTION ================= */}
-        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-2">
+        <div className="w-full max-w-7xl mx-auto my-3 scroll-reveal stagger-2">
           <PricingSection />
         </div>
 
         {/* ================= 10. FAQ SECTION ================= */}
-        <section className="my-10 w-full max-w-7xl rounded-[1.75rem] border border-slate-200 bg-slate-100/50 px-4 py-10 dark:border-slate-800 dark:bg-slate-900/30 sm:px-8 sm:py-14 scroll-reveal stagger-3">
+        <section className="my-6 yu-learning-section max-w-7xl scroll-reveal stagger-3">
           <div className="text-center mb-10">
             <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
               FAQ
             </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight mt-3">
+            <h2 className="yu-learning-heading mt-3">
               {tx('Tez-tez Beriladigan Savollar', 'Часто задаваемые вопросы', 'Frequently Asked Questions')}
             </h2>
           </div>

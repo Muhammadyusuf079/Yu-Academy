@@ -263,8 +263,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
   };
 
   return (
-    <section id="shadowing-studio" className="py-14 sm:py-20 bg-slate-50 dark:bg-slate-950 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <section id="shadowing-studio" className="yu-learning-section">
+      <div className="max-w-7xl mx-auto space-y-8">
 
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto">
@@ -273,7 +273,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
             <span>{tx('2026 Cambridge & College Board Nutq Standarti', 'Стандарт речи Cambridge & College Board 2026', '2026 Cambridge & College Board Speech Standard')}</span>
           </div>
 
-          <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h2 className="yu-learning-heading">
             Shadowing &amp; Accent Studio
           </h2>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
@@ -286,7 +286,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         </div>
 
         {/* Category Pills Navigation (Horizontal Scrollable) */}
-        <div className="flex items-center gap-2 overflow-x-auto px-1.5 py-2 scrollbar-none">
+        <div className="flex flex-wrap items-center gap-2 py-1">
           {SHADOWING_CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id;
             const catLabel =
@@ -310,6 +310,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
             return (
               <button
                 key={cat.id}
+                type="button"
+                aria-pressed={isActive}
                 onClick={() => {
                   sound.playClick();
                   setSelectedCategory(cat.id);
@@ -332,7 +334,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
           {/* LEFT 7 COLS: The Interactive Shadowing Trainer (Exact Replica of User Screenshot) */}
-          <div className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6 transition-all">
+          <div className="lg:col-span-7 min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-6 shadow-sm space-y-6 transition-all">
 
             {/* Top Bar: Category Tag + Progress + Time + Level */}
             <div className="flex items-center justify-between gap-3 flex-wrap pb-4 border-b border-slate-100 dark:border-slate-800 text-xs">
@@ -777,7 +779,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
           </div>
 
           {/* RIGHT 5 COLS: Sticky Phrase Browser List */}
-          <div className="lg:col-span-5 lg:sticky lg:top-20 lg:self-start flex flex-col space-y-3.5">
+          <div className="lg:col-span-5 min-w-0 lg:sticky lg:top-20 lg:self-start flex flex-col space-y-3.5">
 
             {/* Search Input & Total Count Header */}
             <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
