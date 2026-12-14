@@ -28,9 +28,9 @@ import {
   BookA,
 } from 'lucide-react';
 import Navbar from '@/components/Navbar';
+import { YuBookEmblem } from '@/components/YuLogo';
 import Footer from '@/components/Footer';
 import DailyChallenge from '@/components/DailyChallenge';
-import StudyPlan from '@/components/StudyPlan';
 import GrantCalculator from '@/components/GrantCalculator';
 import ShadowingStudio from '@/components/ShadowingStudio';
 import ShadowingModal from '@/components/ShadowingModal';
@@ -53,7 +53,7 @@ export default function HomePage() {
   const [speakingAiOpen, setSpeakingAiOpen] = useState(false);
   const [ieltsGamesOpen, setIeltsGamesOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const { tx } = useLanguage();
+  const { t, tx } = useLanguage();
 
   // Scroll Reveal Observer Effect (Staggered Entrance Animation)
   useEffect(() => {
@@ -168,39 +168,98 @@ export default function HomePage() {
 
       <main className="flex-1 flex flex-col items-center w-full px-3 sm:px-6">
         
-        <section className="mt-6 grid w-full max-w-7xl overflow-hidden rounded-[2rem] border border-teal-800 bg-[#102a2c] text-white shadow-[0_24px_66px_-36px_#0f766e] lg:grid-cols-[1.35fr_0.65fr]">
-          <div className="px-6 py-10 sm:p-12 lg:p-16">
-            <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
-              {tx('Imtihonga har kuni bir qadam yaqin', 'На шаг ближе к экзамену каждый день', 'One step closer to exam day')}
+        {/* ================= 1. YU ACADEMY VIBRANT HERO BANNER (MATCHING USER SCREENSHOT) ================= */}
+        <div className="w-full max-w-7xl mx-auto pt-4 sm:pt-6">
+          <section className="topqir-hero-banner scroll-reveal stagger-1">
+
+            {/* Ambient Glowing 3D Crystal Orbs */}
+            <div className="hero-ambient-orb-1" />
+            <div className="hero-ambient-orb-2" />
+            <div className="hero-ambient-orb-3" />
+
+            {/* Top Pill Badge with Official YU Academy Crest */}
+            <div className="topqir-hero-badge">
+              <span className="w-6 h-6 rounded-lg overflow-hidden bg-white inline-flex items-center justify-center shadow-sm">
+                <YuBookEmblem className="w-full h-full" />
+              </span>
+              <span>{t('hero_badge', 'YU ACADEMY — 2026 DIGITAL SAT & IELTS #1 EKOTIZIMI')}</span>
+            </div>
+
+            {/* Bold Headline with translucent frosted pill word */}
+            <h1 className="topqir-hero-title">
+              {t('hero_title_prefix', '1550+ SAT va 8.5+ IELTS Natijasi —')}{' '}
+              <span className="frosted-pill-word">{t('hero_title_highlight', 'Ilmiy va Adaptiv')}</span>{' '}
+              {t('hero_title_suffix', 'Yondashuv')}
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-teal-100/90">
-              {tx('SAT, IELTS, CEFR va TOEFL uchun sinov testlari, talaffuz mashqlari va o‘zbekcha tayyorgarlik qo‘llanmalari.', 'Пробные тесты SAT, IELTS, CEFR и TOEFL, тренировки произношения и руководства на узбекском.', 'Practice tests for SAT, IELTS, CEFR and TOEFL, pronunciation drills and study guides in Uzbek.')}
+
+            {/* Elegant Subtitle */}
+            <p className="topqir-hero-subtitle">
+              {t(
+                'hero_subtitle',
+                "Rasmiy College Board Bluebook va Cambridge standartlari, o'rnatilgan Desmos grafik kalkulyatori, 6,200+ alohida testlar bazasi, 1,060+ Shadowing studiyasi va 50,500+ so'zlik lug'at."
+              )}
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <a href="#yu-study-plan" className="rounded-xl bg-lime-300 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-lime-200">
-                {tx('Mashq rejam', 'Мой план', 'My study plan')}
-              </a>
-              <Link href="/guides" className="rounded-xl border border-white/30 px-5 py-3 text-sm font-bold hover:bg-white/10">
-                {tx('Qo‘llanmalar', 'Руководства', 'Study guides')}
+
+            {/* Call-to-action & Live Student Counter row (SAT & IELTS Separated) */}
+            <div className="topqir-cta-social-row">
+              <Link
+                href="/sat"
+                onClick={() => sound.playClick()}
+                className="btn-topqir-white-pill"
+              >
+                <span>{t('hero_mock_btn', '🎯 SAT Mock Testlar →')}</span>
+              </Link>
+
+              <Link
+                href="/ielts"
+                onClick={() => sound.playClick()}
+                className="px-6 py-3.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/30 transition-all hover:-translate-y-0.5 inline-flex items-center gap-2"
+              >
+                <span>{t('hero_ielts_btn', '🎓 IELTS Tayyorgarlik →')}</span>
+              </Link>
+
+              {/* Prominent Unmissable Shadowing Studio Hero CTA Button */}
+              <button
+                type="button"
+                className="btn-topqir-shadowing-hero"
+                onClick={() => {
+                  sound.playClick();
+                  setShadowingModalOpen(true);
+                }}
+                title="IELTS Speaking & Nutq Ovozli Trenajyorini Ochish (Alohida Oyna)"
+              >
+                <span>{t('hero_shadowing_btn', '🎙️ Shadowing Studio (1,060+ Rasmiy Gap)')}</span>
+                <span className="bg-white/25 px-2 py-0.5 rounded-full text-[11px] font-black">2026</span>
+              </button>
+
+              <Link
+                href="/dictionary"
+                onClick={() => sound.playClick()}
+                className="px-6 py-3.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm shadow-xl shadow-indigo-600/30 transition-all hover:-translate-y-0.5 inline-flex items-center gap-2"
+                title={tx("50,000+ Rasmiy Lug'at sahifasini ochish", 'Открыть страницу словаря 50,000+', 'Open 50,000+ Dictionary page')}
+              >
+                <span>📖 {tx("Lug'at (50,000+)", 'Словарь (50,000+)', 'Dictionary (50,000+)')}</span>
               </Link>
             </div>
-          </div>
-          <div className="grid content-center gap-3 border-t border-white/15 bg-white/[0.06] p-6 sm:p-10 lg:border-l lg:border-t-0">
-            <Link href="/sat" className="flex items-center justify-between gap-3 rounded-xl border border-white/20 p-4 font-semibold hover:bg-white/10">
-              Digital SAT <ArrowRight aria-hidden="true" className="h-4 w-4 text-lime-300" />
-            </Link>
-            <Link href="/ielts" className="flex items-center justify-between gap-3 rounded-xl border border-white/20 p-4 font-semibold hover:bg-white/10">
-              IELTS Hub <ArrowRight aria-hidden="true" className="h-4 w-4 text-lime-300" />
-            </Link>
-            <button type="button" onClick={() => setShadowingModalOpen(true)} className="flex items-center justify-between gap-3 rounded-xl border border-white/20 p-4 text-left font-semibold hover:bg-white/10">
-              Shadowing <Headphones aria-hidden="true" className="h-4 w-4 text-lime-300" />
-            </button>
-            <Link href="/dictionary" className="flex items-center justify-between gap-3 rounded-xl border border-white/20 p-4 font-semibold hover:bg-white/10">
-              {tx('Lug‘at', 'Словарь', 'Dictionary')} <ArrowRight aria-hidden="true" className="h-4 w-4 text-lime-300" />
-            </Link>
-          </div>
-        </section>
-        <StudyPlan />
+
+            {/* Embedded Bottom 3-Column Stats Row */}
+            <div className="topqir-hero-stats-row">
+              <div className="hero-stat-col">
+                <strong>50,500+</strong>
+                <span>{t('stat_tests', "Alohida sertifikat lug'ati & modullar")}</span>
+              </div>
+              <div className="hero-stat-col">
+                <strong>6,200+</strong>
+                <span>{t('stat_bank', 'Alohida Testlar Bazasi (SAT, IELTS, CEFR, TOEFL)')}</span>
+              </div>
+              <div className="hero-stat-col">
+                <strong>+350 XP</strong>
+                <span>{tx('≤ 3 ta xato bilan test tugatsangiz', 'За ≤ 3 ошибки в тесте', 'For finishing a test with ≤ 3 errors')}</span>
+              </div>
+            </div>
+
+          </section>
+        </div>
 
         {/* ================= 1B. MODERN QUICK-ACTION ADVANTAGES BAR ================= */}
         <section className="w-full max-w-7xl mx-auto mt-5 mb-2">
