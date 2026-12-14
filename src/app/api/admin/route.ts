@@ -17,7 +17,7 @@ function codeDigest(code: string): Buffer {
 
 export async function POST(request: NextRequest) {
   try {
-    const adminCode = process.env.ADMIN_ACCESS_CODE?.trim();
+    const adminCode = process.env.ADMIN_ACCESS_CODE;
     if (!adminCode) {
       return NextResponse.json(
         { success: false, error: 'Admin kirishi sozlanmagan.' },
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     if (!body || typeof body.code !== 'string') {
       return NextResponse.json({ success: false, error: 'Admin kodi talab qilinadi.' }, { status: 400 });
     }
-    const submittedCode = body.code.trim();
+    const submittedCode = body.code;
 
     if (!submittedCode || !timingSafeEqual(codeDigest(submittedCode), codeDigest(adminCode))) {
       return NextResponse.json(

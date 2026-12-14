@@ -130,3 +130,10 @@
 - Egasi so‘raganidek, jonli saytda `REQUIRE_ACCOUNT=true` yoqildi. Shadowing, IELTS Hub, testlar, savollar, lug‘at va o‘quv audiolari akkaunt talab qiladi. Xush kelibsiz sahifasi, tariflar va matnli qo‘llanmalar ochiq.
 - Yangi xush kelibsiz dizayni alohida Git commit’da saqlandi. Dizaynni qaytarish mumkin.
 - Clerk DNS va Google OAuth hali tayyor bo‘lmagani sababli yangi akkauntlar hozir ochilmaydi. Admin paneli alohida kod orqali ochiladi.
+
+## Mashq rejasi va admin paroli
+
+- Bosh sahifadagi yangi kirish bo‘limida SAT, IELTS Hub, Shadowing, lug‘at va tayyorgarlik qo‘llanmalari bevosita ochiladi.
+- «Mashq rejam» bo‘limida to‘rtta imtihon uchun uch qadamli reja bor. Bajarilgan ishlar shu brauzerda har bir imtihon uchun alohida saqlanadi.
+- Admin panelida bitta parol maydoni bor. Server kiritilgan qiymatni Vercel’dagi kod bilan aynan solishtiradi. Email yoki qo‘shimcha bo‘shliq bilan kirib bo‘lmaydi.
+- Ko‘rib chiqish uchun production’da mashqlarga akkauntsiz kirish ochiq qoldirildi.

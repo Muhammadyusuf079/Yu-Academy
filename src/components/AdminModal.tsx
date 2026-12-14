@@ -72,8 +72,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
     payload: Record<string, any>,
     options: { silent?: boolean; codeOverride?: string } = {}
   ) => {
-    const codeToUse =
-      (options.codeOverride ?? adminCode.current).trim();
+    const codeToUse = options.codeOverride ?? adminCode.current;
     if (!codeToUse) return null;
 
     setIsChecking(true);
@@ -349,7 +348,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
               <KeyRound className="w-8 h-8" />
             </div>
             <h4 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white mb-2">
-              Administrator Kodini Kiriting
+              Admin parolini kiriting
             </h4>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
               Ro&apos;yxatdan o&apos;tgan foydalanuvchilar, tarif boshqaruvi va sayt analitikasi oddiy foydalanuvchilar uchun yopiq.
@@ -358,6 +357,9 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
             <form onSubmit={handleUnlockSubmit} className="w-full max-w-sm space-y-3">
               <input
                 type="password"
+                name="password"
+                autoComplete="current-password"
+                aria-label="Admin paroli"
                 value={accessCode}
                 onChange={(e) => setAccessCode(e.target.value)}
                 placeholder="Maxfiy Admin kodini kiriting..."
@@ -367,7 +369,7 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
               />
 
               {authError && (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold">
+                <div role="alert" className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-bold">
                   {authError}
                 </div>
               )}
