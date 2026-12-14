@@ -137,3 +137,8 @@
 - «Mashq rejam» bo‘limida to‘rtta imtihon uchun uch qadamli reja bor. Bajarilgan ishlar shu brauzerda har bir imtihon uchun alohida saqlanadi.
 - Admin panelida bitta parol maydoni bor. Server kiritilgan qiymatni Vercel’dagi kod bilan aynan solishtiradi. Email yoki qo‘shimcha bo‘shliq bilan kirib bo‘lmaydi.
 - Ko‘rib chiqish uchun production’da mashqlarga akkauntsiz kirish ochiq qoldirildi.
+
+## Bosh sahifa va mashq rejasi ko‘rinishi
+
+- Bosh sahifa och rangga mos ixcham blok, original o‘quv fotosurati va bir xil ko‘rinishdagi tezkor havolalar bilan yangilandi.
+- «Mashq rejam» kulrang chiziq o‘rniga uch qismli progress ko‘rsatkichiga ega. Belgilar va avval saqlangan natijalar ishlashda davom etadi.

@@ -51,10 +51,10 @@ export default function StudyPlan() {
   }
 
   return (
-    <section id="yu-study-plan" className="my-10 w-full max-w-7xl scroll-mt-24 rounded-[1.75rem] border border-teal-200 bg-teal-50/60 p-5 dark:border-teal-900 dark:bg-teal-950/30 sm:p-8">
-      <div className="grid gap-7 lg:grid-cols-[0.85fr_1.15fr]">
+    <section id="yu-study-plan" className="my-5 w-full max-w-7xl scroll-mt-24 rounded-[1.5rem] border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:my-7 sm:p-6">
+      <div className="grid gap-5 lg:grid-cols-[minmax(15rem,0.75fr)_1.25fr] lg:items-center">
         <div>
-          <h2 className="text-3xl font-bold tracking-tight">{tx('Mashq rejam', 'Мой план подготовки', 'My study plan')}</h2>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{tx('Mashq rejam', 'Мой план подготовки', 'My study plan')}</h2>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-300">
             {tx('Imtihonni tanlang va bajargan ishlaringizni belgilang. Reja shu brauzerda saqlanadi.', 'Выберите экзамен и отмечайте выполненное. План сохраняется в этом браузере.', 'Pick an exam and tick off each task. Your plan is saved in this browser.')}
           </p>
@@ -66,14 +66,25 @@ export default function StudyPlan() {
             ))}
           </div>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+        <div className="min-w-0 rounded-xl bg-slate-50 p-3 dark:bg-slate-950/50 sm:p-4">
           <div className="mb-4 flex items-center gap-3">
-            <progress value={completed.length} max={tasks.length} aria-label={tx('Bajarilgan mashqlar', 'Выполнено', 'Completed tasks')} className="min-w-0 flex-1 accent-teal-600" />
+            <div
+              role="progressbar"
+              aria-label={tx('Bajarilgan mashqlar', 'Выполнено', 'Completed tasks')}
+              aria-valuemin={0}
+              aria-valuemax={tasks.length}
+              aria-valuenow={completed.length}
+              className="flex min-w-0 flex-1 gap-1.5"
+            >
+              {tasks.map((task, index) => (
+                <span key={task.label} aria-hidden="true" className={`h-1.5 flex-1 rounded-full transition-colors ${index < completed.length ? 'bg-teal-600 dark:bg-teal-400' : 'bg-slate-200 dark:bg-slate-700'}`} />
+              ))}
+            </div>
             <span className="text-sm font-semibold tabular-nums">{completed.length}/{tasks.length}</span>
           </div>
           <ul className="space-y-2">
             {tasks.map((task, index) => (
-              <li key={task.label} className="flex items-center gap-2 rounded-xl border border-slate-200 p-2 dark:border-slate-700">
+              <li key={task.label} className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-2 dark:border-slate-700 dark:bg-slate-900">
                 <button type="button" disabled={!booted} aria-pressed={completed.includes(index)} aria-label={task.label} onClick={() => toggleStep(index)} className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-slate-400 aria-pressed:border-teal-700 aria-pressed:bg-teal-700 aria-pressed:text-white">
                   {completed.includes(index) && <Check aria-hidden="true" className="h-4 w-4" />}
                 </button>
