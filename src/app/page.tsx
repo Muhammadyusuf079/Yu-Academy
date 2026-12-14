@@ -168,42 +168,40 @@ export default function HomePage() {
 
       <main className="flex-1 flex flex-col items-center w-full px-3 sm:px-6">
         
-        <section className="mt-6 grid w-full max-w-7xl overflow-hidden rounded-[1.75rem] border border-teal-200/80 bg-gradient-to-br from-white via-teal-50 to-sky-50 text-slate-950 shadow-sm dark:border-teal-900 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950 dark:text-white lg:grid-cols-[1.05fr_0.95fr]">
-          <div className="self-center px-5 py-7 sm:p-10 lg:p-12">
-            <h1 className="max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl xl:text-6xl">
+        <StudyPlan />
+        <section className="mt-6 grid w-full max-w-7xl overflow-hidden rounded-[2rem] border border-teal-800 bg-[#102a2c] text-white shadow-[0_24px_66px_-36px_#0f766e] lg:grid-cols-[1.35fr_0.65fr]">
+          <div className="px-6 py-10 sm:p-12 lg:p-16">
+            <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
               {tx('Imtihonga har kuni bir qadam yaqin', 'На шаг ближе к экзамену каждый день', 'One step closer to exam day')}
             </h1>
-            <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-teal-100/90">
               {tx('SAT, IELTS, CEFR va TOEFL uchun sinov testlari, talaffuz mashqlari va o‘zbekcha tayyorgarlik qo‘llanmalari.', 'Пробные тесты SAT, IELTS, CEFR и TOEFL, тренировки произношения и руководства на узбекском.', 'Practice tests for SAT, IELTS, CEFR and TOEFL, pronunciation drills and study guides in Uzbek.')}
             </p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <a href="#yu-study-plan" className="rounded-xl bg-teal-800 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-900 dark:bg-teal-300 dark:text-slate-950 dark:hover:bg-teal-200">
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a href="#yu-study-plan" className="rounded-xl bg-lime-300 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-lime-200">
                 {tx('Mashq rejam', 'Мой план', 'My study plan')}
               </a>
-              <Link href="/guides" className="rounded-xl border border-teal-200 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-teal-50 dark:border-teal-900 dark:bg-slate-900 dark:hover:bg-slate-800">
+              <Link href="/guides" className="rounded-xl border border-white/30 px-5 py-3 text-sm font-bold hover:bg-white/10">
                 {tx('Qo‘llanmalar', 'Руководства', 'Study guides')}
               </Link>
             </div>
           </div>
-          <div className="relative mx-4 mb-4 aspect-[16/9] min-h-44 overflow-hidden rounded-[1.25rem] bg-teal-100 dark:bg-teal-900 sm:mx-7 lg:my-5 lg:ml-0 lg:mr-5 lg:aspect-auto">
-            <Image src="/assets/images/study-hero.webp" alt="" fill preload sizes="(max-width: 1023px) 90vw, 570px" className="object-cover object-center" />
-          </div>
-          <div className="grid grid-cols-2 gap-2.5 border-t border-teal-200/70 bg-white/65 p-4 dark:border-teal-900 dark:bg-slate-950/20 sm:grid-cols-4 sm:px-7 lg:col-span-2">
-            <Link href="/sat" className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
-              Digital SAT <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+          <div className="grid content-center gap-3 border-t border-white/15 bg-white/[0.06] p-6 sm:p-10 lg:border-l lg:border-t-0">
+            <Link href="/sat" className="flex items-center justify-between gap-3 rounded-xl border border-white/20 p-4 font-semibold hover:bg-white/10">
+              Digital SAT <ArrowRight aria-hidden="true" className="h-4 w-4 text-lime-300" />
             </Link>
-            <Link href="/ielts" className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
-              IELTS Hub <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+            <Link href="/ielts" className="flex items-center justify-between gap-3 rounded-xl border border-white/20 p-4 font-semibold hover:bg-white/10">
+              IELTS Hub <ArrowRight aria-hidden="true" className="h-4 w-4 text-lime-300" />
             </Link>
-            <button type="button" onClick={() => setShadowingModalOpen(true)} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 text-left font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
-              Shadowing <Headphones aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+            <button type="button" onClick={() => setShadowingModalOpen(true)} className="flex items-center justify-between gap-3 rounded-xl border border-white/20 p-4 text-left font-semibold hover:bg-white/10">
+              Shadowing <Headphones aria-hidden="true" className="h-4 w-4 text-lime-300" />
             </button>
-            <Link href="/dictionary" className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
-              {tx('Lug‘at', 'Словарь', 'Dictionary')} <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+            <Link href="/dictionary" className="flex items-center justify-between gap-3 rounded-xl border border-white/20 p-4 font-semibold hover:bg-white/10">
+              {tx('Lug‘at', 'Словарь', 'Dictionary')} <ArrowRight aria-hidden="true" className="h-4 w-4 text-lime-300" />
             </Link>
           </div>
         </section>
-        <StudyPlan />
+
 
         {/* ================= 1B. MODERN QUICK-ACTION ADVANTAGES BAR ================= */}
         <section className="w-full max-w-7xl mx-auto mt-5 mb-2">
@@ -630,7 +628,7 @@ export default function HomePage() {
         </div>
 
         {/* ================= 8. 6 POWER MODULES SECTION ================= */}
-        <section className="w-full py-16 sm:py-20 bg-slate-100/50 dark:bg-slate-900/30 border-y border-slate-200 dark:border-slate-800/60 transition-colors my-10">
+        <section className="my-10 w-full max-w-7xl rounded-[1.75rem] border border-slate-200 bg-slate-100/50 py-10 dark:border-slate-800 dark:bg-slate-900/30 sm:py-14">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
             <div className="text-center max-w-3xl mx-auto mb-12 sm:mb-16 scroll-reveal stagger-1">
@@ -789,7 +787,7 @@ export default function HomePage() {
         </div>
 
         {/* ================= 10. FAQ SECTION ================= */}
-        <section className="w-full py-16 max-w-4xl mx-auto px-4 sm:px-6 scroll-reveal stagger-3">
+        <section className="my-10 w-full max-w-7xl rounded-[1.75rem] border border-slate-200 bg-slate-100/50 px-4 py-10 dark:border-slate-800 dark:bg-slate-900/30 sm:px-8 sm:py-14 scroll-reveal stagger-3">
           <div className="text-center mb-10">
             <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
               FAQ
@@ -799,7 +797,7 @@ export default function HomePage() {
             </h2>
           </div>
 
-          <div className="space-y-3 sm:space-y-4">
+          <div className="mx-auto max-w-4xl space-y-3 sm:space-y-4">
             {faqs.map((faq, idx) => (
               <div
                 key={idx}
