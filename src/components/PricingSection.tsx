@@ -21,7 +21,6 @@ interface CheckoutPlan {
 export default function PricingSection() {
   const { lang, tx } = useLanguage();
   const { user } = useAuth();
-  const [role, setRole] = useState<'student' | 'teacher'>('student');
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<CheckoutPlan | null>(null);
@@ -171,36 +170,6 @@ export default function PricingSection() {
     },
   ];
 
-  const teacherPlans = [
-    {
-      id: 'teacher_starter',
-      name: tx('Individual Repetitor', 'Частный репетитор', 'Private Tutor'),
-      tagline: tx('Shaxsiy guruhlar bilan ishlovchi repetitor ustozlar uchun', 'Для репетиторов, работающих с мини-группами', 'Built for private tutors managing student cohorts'),
-      priceUSD: period === 'monthly' ? 5 : 48,
-      priceUZS: period === 'monthly' ? tx("64 000 so'm/oy", '64 000 сум/мес', '$5/mo') : tx("615 000 so'm/yil", '615 000 сум/год', '$48/yr'),
-      periodLabel: period === 'monthly' ? tx('/oy', '/мес', '/mo') : tx('/yil', '/год', '/yr'),
-      featured: false,
-      features: [
-        { text: tx("15 nafargacha o'quvchi va 2 ta guruh boshqaruvi", 'До 15 учеников и управление 2 группами', 'Up to 15 students & 2 cohorts') },
-        { text: tx('Ustoz Test Studiyasida mualliflik SAT/IELTS testlari tuzish', 'Создание авторских тестов SAT/IELTS', 'Author custom SAT & IELTS tests in Teacher Studio') },
-        { text: tx("Har bir o'quvchining xatolar statistikasi", 'Статистика ошибок по каждому ученику', 'Per-student mistake diagnostics') },
-        { text: tx("6,200+ testlar bazasidan uyga vazifa to'plami yaratish", 'Генерация домашних заданий из базы 6,200+', 'Assign homework from the 6,200+ test bank') },
-      ],
-    },
-    {
-      id: 'teacher_pro',
-      name: tx("O'quv Markaz Enterprise", 'Учебный центр Enterprise', 'Academy Enterprise'),
-      tagline: tx('Katta filiallar, jonli sinf musobaqalari va rasmiy brending uchun', 'Для филиалов, живых турниров и официального брендинга', 'Built for academies, schools & live competitions'),
-      priceUSD: period === 'monthly' ? 14 : 134,
-      priceUZS: period === 'monthly' ? tx("179 000 so'm/oy", '179 000 сум/мес', '$14/mo') : tx("1 720 000 so'm/yil", '1 720 000 сум/год', '$134/yr'),
-      periodLabel: period === 'monthly' ? tx('/oy', '/мес', '/mo') : tx('/yil', '/год', '/yr'),
-      featured: true,
-      features: [
-        { text: tx("Cheksiz guruhlar va 250+ faol o'quvchilar kabineti", 'Безлимитные группы и до 250+ активных учеников', 'Unlimited cohorts & 250+ student seats') },
-        { text: tx('Oylik avtomatik Diagnostic Mock imtihon va reyting jadvali', 'Ежемесячные диагностические Mock-тесты и рейтинг', 'Monthly diagnostic mocks & cohort leaderboard') },
-      ],
-    },
-  ];
 
   return (
     <section id="yu-pricing-section" className="yu-learning-section">
@@ -215,14 +184,6 @@ export default function PricingSection() {
         </div>
 
         <div className="mb-7 flex flex-wrap gap-3">
-          <div className="flex flex-wrap rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900" role="group" aria-label={tx('Tarif turi', 'Тип тарифа', 'Plan type')}>
-            {(['student', 'teacher'] as const).map((value) => (
-              <button key={value} type="button" aria-pressed={role === value} onClick={() => setRole(value)}
-                className="rounded-lg px-3 py-2 text-sm font-semibold aria-pressed:bg-slate-900 aria-pressed:text-white dark:aria-pressed:bg-slate-100 dark:aria-pressed:text-slate-950">
-                {value === 'student' ? tx('O‘quvchilar', 'Ученики', 'Students') : tx('Ustozlar', 'Преподаватели', 'Teachers')}
-              </button>
-            ))}
-          </div>
           <div className="flex rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-800 dark:bg-slate-900" role="group" aria-label={tx('Obuna muddati', 'Период подписки', 'Billing period')}>
             {(['monthly', 'yearly'] as const).map((value) => (
               <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}
@@ -241,8 +202,8 @@ export default function PricingSection() {
           </p>
         )}
 
-        <div key={role} className={`grid grid-cols-1 gap-4 md:grid-cols-2 ${role === 'student' ? 'xl:grid-cols-4' : 'max-w-3xl'}`}>
-          {(role === 'student' ? studentPlans : teacherPlans).map((plan, index) => {
+        <div key="student" className={`grid grid-cols-1 gap-4 md:grid-cols-2 ${'xl:grid-cols-4'}`}>
+          {studentPlans.map((plan, index) => {
             const isCurrent = Boolean(user?.verified && activePlan === plan.id);
             const isFree = plan.id === 'free';
             const xpPlan = isXpPlan(plan.id) ? plan.id : null;
