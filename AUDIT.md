@@ -108,3 +108,19 @@
 - Bosh sahifa va kirish oynasida imtihon qo‘llanmalariga yo‘llar bor. Kirish muvaffaqiyatli tugasa, tegishli mashq sahifasi qayta ochiladi.
 - Admin havolalari bitta `/admin` sahifasiga olib boradi. Admin paneli qidiruv natijalariga mo‘ljallanmagan.
 - Rasmdagi Google hisob tanlash oynasi Google OAuth xizmatiga tegishli. Jonli Yu Academy loyihasida Clerk resursi va Google OAuth sozlamasi hali mavjud emas.
+
+## Tarif tanlash oynasi va Clerk domeni
+
+- Tarif tanlash oynasida tanlangan tarif, oylik/yillik narx, imkoniyatlar hamda XP va promo-kod orqali faollashtirish ko‘rinadi. To‘lov provayderi hali ulanmagan.
+- Clerk Marketplace resursi `yu-academy-auth` yaratildi va production kalitlari Vercel’ga ulandi. Clerk DNS sozlamalarini kutayotganda kirish oynasi `CLERK_AUTH_PAUSED=true` bilan vaqtincha yopiq qoladi.
+- Ahost DNS zonasida kerakli CNAME yozuvlari:
+
+  | Nom | Qiymat |
+  | --- | --- |
+  | `clerk.yuacademy.uz` | `frontend-api.clerk.services` |
+  | `accounts.yuacademy.uz` | `accounts.clerk.services` |
+  | `clkmail.yuacademy.uz` | `mail.5b5bbgw1tmf3.clerk.services` |
+  | `clk._domainkey.yuacademy.uz` | `dkim1.5b5bbgw1tmf3.clerk.services` |
+  | `clk2._domainkey.yuacademy.uz` | `dkim2.5b5bbgw1tmf3.clerk.services` |
+
+- DNS tasdiqlanib, Clerk sertifikatlari tayyor bo‘lgach, Google Cloud’dagi OAuth veb mijozini Clerk Google ulanishiga sozlash kerak. Kirish jonli saytda tekshirilgach, pauza olib tashlanadi.

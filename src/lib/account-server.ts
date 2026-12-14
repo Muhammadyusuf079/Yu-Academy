@@ -3,7 +3,8 @@ import type { User } from '@clerk/nextjs/server';
 import type { PlatformTelemetryState, TelemetryUser } from './platform-telemetry';
 
 export function isAccountSignInConfigured() {
-  return Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY);
+  return process.env.CLERK_AUTH_PAUSED !== 'true' &&
+    Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY);
 }
 
 export async function getAccountSession() {

@@ -38,7 +38,8 @@ const authenticate = clerkMiddleware(async (auth, request) => {
 });
 
 export function proxy(request: NextRequest, event: NextFetchEvent) {
-  if (process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY) {
+  if (process.env.CLERK_AUTH_PAUSED !== 'true' &&
+      process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY) {
     return authenticate(request, event);
   }
   return process.env.REQUIRE_ACCOUNT === 'true' ? restrictLearning(request) : NextResponse.next();

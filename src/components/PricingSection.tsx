@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Check, ArrowRight, Zap } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Check, ArrowRight, Ticket, X, Zap } from 'lucide-react';
 import { sound } from '@/lib/sound';
 import { applyServerUserOverride, claimPlanWithXP, useGamification } from '@/lib/xp-store';
 import { useAuth } from '@/lib/auth-store';
@@ -9,12 +9,32 @@ import { useLanguage } from '@/lib/i18n';
 import AuthModal from '@/components/AuthModal';
 import { isXpPlan, PLAN_XP_COST, type XpPlan } from '@/lib/plan-xp';
 
+interface CheckoutPlan {
+  id: string;
+  name: string;
+  priceUSD: number;
+  priceUZS: string;
+  periodLabel: string;
+  features: { text: string }[];
+}
+
 export default function PricingSection() {
   const { lang, tx } = useLanguage();
   const { user } = useAuth();
   const [role, setRole] = useState<'student' | 'teacher'>('student');
   const [period, setPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<CheckoutPlan | null>(null);
+  const checkout = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (selectedPlan && checkout.current && !checkout.current.open) checkout.current.showModal();
+  }, [selectedPlan]);
+
+  function openAccount() {
+    checkout.current?.close();
+    setAuthModalOpen(true);
+  }
   const [promoCode, setPromoCode] = useState('');
   const [promoStatus, setPromoStatus] = useState('');
   const [redeeming, setRedeeming] = useState(false);
@@ -52,7 +72,7 @@ export default function PricingSection() {
 
   async function claimWithXp(plan: XpPlan) {
     if (!user?.verified) {
-      setAuthModalOpen(true);
+      openAccount();
       return;
     }
     setClaiming(plan);
@@ -60,7 +80,7 @@ export default function PricingSection() {
     const result = await claimPlanWithXP(plan);
     setClaiming(null);
     if (!result.ok) {
-      if (result.status === 401) setAuthModalOpen(true);
+      if (result.status === 401) openAccount();
       const needed = result.cost != null && result.balance != null ? result.cost - result.balance : null;
       const message = needed !== null
         ? tx(`Yana ${formatXP(needed)} XP kerak.`, `Нужно ещё ${formatXP(needed)} XP.`, `You need ${formatXP(needed)} more XP.`)
@@ -71,18 +91,18 @@ export default function PricingSection() {
     setXpStatus({ plan, message: tx('Tarif faollashtirildi.', 'Тариф активирован.', 'Plan activated.'), ok: true });
   }
 
-  function handleSelectPlan(isFree: boolean) {
+  function handleSelectPlan(plan: CheckoutPlan) {
     sound.playClick();
-    if (!user?.verified) {
-      setAuthModalOpen(true);
+    if (plan.id === 'free') {
+      if (user?.verified) window.location.assign('/tests');
+      else openAccount();
       return;
     }
-    if (isFree) {
-      window.location.assign('/tests');
-      return;
-    }
-    setPromoStatus(tx('Tarifni promo-kod yoki admin orqali faollashtiring.', 'Активируйте тариф промокодом или через администратора.', 'Activate your plan with a promo code or through an administrator.'));
-    document.getElementById('pricing-promo')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+
+    setPromoCode('');
+    setPromoStatus('');
+    setXpStatus(null);
+    setSelectedPlan(plan);
   }
 
   const studentPlans = [
@@ -266,7 +286,7 @@ export default function PricingSection() {
                       {tx('Faol tarif', 'Активный тариф', 'Active plan')}
                     </div>
                   ) : (
-                    <button type="button" onClick={() => handleSelectPlan(isFree)} aria-label={`${plan.name} · ${tx('Tanlash', 'Выбрать', 'Select')}`}
+                    <button type="button" onClick={() => handleSelectPlan(plan)} aria-label={`${plan.name} · ${tx('Tanlash', 'Выбрать', 'Select')}`}
                       className={`pricing-action group flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition-colors ${plan.featured
                         ? 'border-slate-950 bg-slate-950 text-white hover:bg-slate-800 dark:border-sky-300 dark:bg-sky-300 dark:text-slate-950 dark:hover:bg-sky-200'
                         : 'border-slate-300 bg-white hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800'}`}>
@@ -299,15 +319,67 @@ export default function PricingSection() {
         </div>
       </div>
 
-      {user?.verified && (
-        <form id="pricing-promo" onSubmit={redeemPromo} className="mx-4 mt-7 max-w-lg rounded-2xl sm:mx-auto border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-          <label htmlFor="promo-code" className="block text-sm font-bold mb-2">Promo-kod</label>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <input id="promo-code" required maxLength={64} value={promoCode} onChange={(event) => setPromoCode(event.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-transparent px-3 py-2 dark:border-slate-700" />
-            <button type="submit" disabled={redeeming} className="rounded-lg bg-cyan-400 px-4 py-2 font-bold text-slate-950 disabled:opacity-50">{redeeming ? 'Tekshirilmoqda…' : 'Ishlatish'}</button>
+      {selectedPlan && (
+        <dialog
+          ref={checkout}
+          onClose={() => setSelectedPlan(null)}
+          aria-labelledby="yu-checkout-heading"
+          className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-4xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-0 text-slate-950 shadow-2xl backdrop:bg-slate-950/55 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+        >
+          <header className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-4 dark:border-slate-800 sm:px-7">
+            <h3 id="yu-checkout-heading" className="text-lg font-bold">
+              {tx('Tarifni faollashtirish', 'Активация тарифа', 'Activate a plan')}
+            </h3>
+            <button type="button" aria-label={tx('Yopish', 'Закрыть', 'Close')} onClick={() => checkout.current?.close()} className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <X aria-hidden="true" className="h-5 w-5" />
+            </button>
+          </header>
+
+          <div className="grid gap-5 p-5 sm:p-7 md:grid-cols-[1fr_1fr]">
+            <div className="space-y-4">
+              <h4 className="font-bold">{tx('Faollashtirish usuli', 'Способ активации', 'Activation method')}</h4>
+              {isXpPlan(selectedPlan.id) && (() => {
+                const plan = selectedPlan.id;
+                return (
+                  <button type="button" disabled={claiming !== null || activePlan === plan && Boolean(user?.verified)} onClick={() => void claimWithXp(plan)} className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 font-semibold text-amber-950 hover:bg-amber-100 disabled:opacity-50 dark:border-amber-600 dark:bg-amber-950/40 dark:text-amber-200">
+                    <Zap aria-hidden="true" className="h-4 w-4" />
+                    {claiming === plan ? tx('Tekshirilmoqda…', 'Проверяем…', 'Checking…') : `${formatXP(PLAN_XP_COST[plan])} XP`}
+                  </button>
+                );
+              })()}
+              {xpStatus?.plan === selectedPlan.id && <p role="status" className="text-sm">{xpStatus.message}</p>}
+              {user?.verified ? (
+                <form onSubmit={redeemPromo} className="space-y-2 rounded-xl border border-slate-200 p-4 dark:border-slate-700">
+                  <label htmlFor="promo-code" className="flex items-center gap-2 text-sm font-bold">
+                    <Ticket aria-hidden="true" className="h-4 w-4" /> {tx('Promo-kod', 'Промокод', 'Promo code')}
+                  </label>
+                  <input id="promo-code" required maxLength={64} value={promoCode} onChange={(event) => setPromoCode(event.target.value)} className="w-full rounded-lg border border-slate-300 bg-transparent px-3 py-2 dark:border-slate-700" />
+                  <button type="submit" disabled={redeeming} className="rounded-lg bg-sky-300 px-4 py-2 text-sm font-bold text-slate-950 disabled:opacity-50">
+                    {redeeming ? tx('Tekshirilmoqda…', 'Проверяем…', 'Checking…') : tx('Kodni ishlatish', 'Применить код', 'Apply code')}
+                  </button>
+                  {promoStatus && <p role="status" className="text-sm">{promoStatus}</p>}
+                </form>
+              ) : (
+                <button type="button" onClick={openAccount} className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm font-bold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
+                  {tx('Kirish yoki akkaunt ochish', 'Войти или создать аккаунт', 'Sign in or create an account')}
+                </button>
+              )}
+              <p className="text-sm text-slate-600 dark:text-slate-300">
+                {tx('Karta orqali to‘lov hozircha ulanmagan.', 'Оплата картой пока недоступна.', 'Card payments are currently unavailable.')}
+              </p>
+            </div>
+            <aside className="row-start-1 rounded-2xl bg-sky-50 p-5 dark:bg-slate-800 md:col-start-2">
+              <h4 className="text-xl font-bold">{selectedPlan.name}</h4>
+              <p className="mt-2 text-3xl font-bold">${selectedPlan.priceUSD} <span className="text-sm font-normal">{selectedPlan.periodLabel}</span></p>
+              {lang !== 'en' && <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">{selectedPlan.priceUZS}</p>}
+              <ul className="mt-4 space-y-2 border-t border-sky-200 pt-4 text-sm dark:border-slate-700">
+                {selectedPlan.features.map(({ text }) => (
+                  <li key={text} className="flex gap-2"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />{text}</li>
+                ))}
+              </ul>
+            </aside>
           </div>
-          {promoStatus && <p role="status" className="mt-2 text-sm">{promoStatus}</p>}
-        </form>
+        </dialog>
       )}
 
       <AuthModal
