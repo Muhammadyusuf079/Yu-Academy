@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Moon, Sun } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ClipboardCheck, Headphones, LockKeyhole, Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/lib/theme-provider';
 import { useLanguage } from '@/lib/i18n';
 import { YuBookEmblem } from '@/components/YuLogo';
@@ -31,17 +31,45 @@ export default function WelcomePage() {
         </div>
       </header>
       <main>
-        <section className="mx-auto max-w-5xl px-5 py-16 sm:py-24">
-          <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">
-            {tx('Imtihonga Yu Academy bilan tayyorlaning', 'Готовьтесь к экзаменам с Yu Academy', 'Prepare for your exams with Yu Academy')}
-          </h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 dark:text-slate-300">
-            {tx('SAT, IELTS, CEFR va TOEFL mashqlarini boshlash uchun akkaunt oching.', 'Создайте аккаунт, чтобы начать подготовку к SAT, IELTS, CEFR и TOEFL.', 'Create an account to start practising for SAT, IELTS, CEFR and TOEFL.')}
-          </p>
-          <button type="button" onClick={() => setAccountOpen(true)} className="mt-7 rounded-xl bg-slate-950 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-300 dark:text-slate-950 dark:hover:bg-cyan-200">
-            {tx('Akkaunt ochish', 'Создать аккаунт', 'Create an account')}
-          </button>
-          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <section className="mx-auto max-w-7xl px-5 pb-14 pt-8 sm:px-8 sm:pt-14">
+          <div className="grid overflow-hidden rounded-[2rem] border border-teal-800 bg-[#102a2c] text-white shadow-[0_24px_66px_-36px_#0f766e] lg:grid-cols-[1.13fr_0.87fr]">
+            <div className="px-6 py-11 sm:p-12 lg:p-16">
+              <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
+                {tx('Har bir mashq bilan imtihonga yaqinlashing', 'Приближайтесь к экзамену с каждой тренировкой', 'Get exam-ready, one session at a time')}
+              </h1>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-teal-100/90">
+                {tx('SAT, IELTS, CEFR va TOEFL uchun mashq qiling. Testlar, Shadowing va IELTS Hub akkaunt ochgandan keyin ishlaydi.', 'Готовьтесь к SAT, IELTS, CEFR и TOEFL. Тесты, Shadowing и IELTS Hub доступны после регистрации.', 'Practise for SAT, IELTS, CEFR and TOEFL. Tests, Shadowing and IELTS Hub unlock when you create an account.')}
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <button type="button" onClick={() => setAccountOpen(true)} className="rounded-xl bg-lime-300 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-lime-200">
+                  {tx('Akkaunt ochish', 'Создать аккаунт', 'Create an account')}
+                </button>
+                <a href="#yu-pricing-section" className="text-sm font-semibold underline decoration-teal-300/60 underline-offset-4">
+                  {tx('Tariflarni ko‘rish', 'Смотреть тарифы', 'View plans')}
+                </a>
+              </div>
+            </div>
+            <div className="grid content-center border-t border-white/15 bg-white/[0.06] p-6 sm:p-10 lg:border-l lg:border-t-0">
+              <ul className="grid gap-3">
+                {[
+                  { Icon: ClipboardCheck, title: tx('Sinov testlari', 'Пробные тесты', 'Practice tests'), detail: tx('Savollarni ishlang va xatolaringizni ko‘ring.', 'Решайте задания и разбирайте ошибки.', 'Answer questions and review mistakes.') },
+                  { Icon: Headphones, title: 'Shadowing', detail: tx('Tinglang va talaffuzni takrorlang.', 'Слушайте и повторяйте произношение.', 'Listen and repeat to practise pronunciation.') },
+                  { Icon: BookOpen, title: 'IELTS Hub', detail: tx('IELTS bo‘limlari bo‘yicha mashq qiling.', 'Тренируйте разделы IELTS.', 'Practise each IELTS section.') },
+                ].map(({ Icon, title, detail }) => (
+                  <li key={title} className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.07] p-4">
+                    <Icon aria-hidden="true" className="h-5 w-5 shrink-0 text-lime-300" />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold">{title}</p>
+                      <p className="mt-1 text-sm text-teal-100/85">{detail}</p>
+                    </div>
+                    <LockKeyhole aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-200" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <h2 className="mt-9 text-xl font-bold">{tx('Ochiq tayyorgarlik qo‘llanmalari', 'Открытые руководства', 'Public study guides')}</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {['SAT', 'IELTS', 'CEFR', 'TOEFL'].map((exam) => (
               <Link key={exam} href={`/guides/${exam.toLowerCase()}`} className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 font-semibold hover:border-sky-400 dark:border-slate-800 dark:bg-slate-900">
                 {exam}

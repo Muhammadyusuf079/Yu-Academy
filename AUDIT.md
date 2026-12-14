@@ -124,3 +124,9 @@
   | `clk2._domainkey.yuacademy.uz` | `dkim2.5b5bbgw1tmf3.clerk.services` |
 
 - DNS tasdiqlanib, Clerk sertifikatlari tayyor bo‘lgach, Google Cloud’dagi OAuth veb mijozini Clerk Google ulanishiga sozlash kerak. Kirish jonli saytda tekshirilgach, pauza olib tashlanadi.
+
+## Saytga akkaunt bilan kirish
+
+- Egasi so‘raganidek, jonli saytda `REQUIRE_ACCOUNT=true` yoqildi. Shadowing, IELTS Hub, testlar, savollar, lug‘at va o‘quv audiolari akkaunt talab qiladi. Xush kelibsiz sahifasi, tariflar va matnli qo‘llanmalar ochiq.
+- Yangi xush kelibsiz dizayni alohida Git commit’da saqlandi. Dizaynni qaytarish mumkin.
+- Clerk DNS va Google OAuth hali tayyor bo‘lmagani sababli yangi akkauntlar hozir ochilmaydi. Admin paneli alohida kod orqali ochiladi.
