@@ -319,7 +319,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 }}
                 className={`px-3.5 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-teal-600 text-white shadow-md shadow-teal-600/30 ring-2 ring-teal-500/30'
+                    ? 'bg-teal-700 text-white shadow-sm'
                     : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-teal-400 dark:hover:border-teal-600'
                 }`}
               >
@@ -388,7 +388,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     }}
                     className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                       voiceGender === 'female'
-                        ? 'bg-gradient-to-r from-teal-500 to-teal-500 text-white shadow-sm'
+                        ? 'bg-teal-700 text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -404,7 +404,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     }}
                     className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                       voiceGender === 'male'
-                        ? 'bg-gradient-to-r from-teal-600 to-blue-600 text-white shadow-sm'
+                        ? 'bg-teal-700 text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                     }`}
                   >
@@ -482,7 +482,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                   className={`px-8 py-3.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-lg hover:scale-105 active:scale-95 cursor-pointer ${
                     voiceGender === 'female'
                       ? 'bg-teal-700 text-white shadow-sm'
-                      : 'bg-teal-700 text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
                   {isPlaying ? <Pause className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
@@ -514,7 +514,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     }}
                     className={`px-2.5 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                       Math.abs(speechSpeed - s.speed) < 0.05
-                        ? 'bg-teal-700 text-white shadow-sm shadow-teal-600/20'
+                        ? 'bg-teal-700 text-white shadow-sm'
                         : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
                     }`}
                   >
@@ -559,7 +559,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 {!isRecording ? (
                   <button
                     onClick={handleStartShadowingRecording}
-                    className="px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-teal-600/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                    className="px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-colors active:scale-[0.98] cursor-pointer"
                   >
                     <Mic className="w-4 h-4" />
                     <span>{tx('Ovozni Yozishni Boshlash', 'Начать запись голоса', 'Start Recording')}</span>
@@ -567,7 +567,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 ) : (
                   <button
                     onClick={stopRecordingAndAnalyze}
-                    className="px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-teal-600/30 animate-pulse transition-all cursor-pointer"
+                    className="px-6 py-3 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition-colors cursor-pointer"
                   >
                     <MicOff className="w-4 h-4" />
                     <span>⏹️ {tx("Yozishni To'xtatish & Tahlil", 'Остановить и Проанализировать', 'Stop & Analyze')}</span>
@@ -619,7 +619,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
               {/* YU AI PRONUNCIATION & SPEECH RECOGNIZER CARD */}
               {speechAnalysis && (
-                <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-500/40 shadow-xl space-y-4 animate-in fade-in slide-in-from-top-3">
+                <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 animate-in fade-in slide-in-from-top-3">
 
                   {/* Result Header & IELTS Band Badge */}
                   <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-slate-100 dark:border-slate-800">
