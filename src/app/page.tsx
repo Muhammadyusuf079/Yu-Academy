@@ -168,7 +168,6 @@ export default function HomePage() {
 
       <main className="flex-1 flex flex-col items-center w-full px-3 sm:px-6">
         
-        <StudyPlan />
         <section className="mt-6 grid w-full max-w-7xl overflow-hidden rounded-[2rem] border border-teal-800 bg-[#102a2c] text-white shadow-[0_24px_66px_-36px_#0f766e] lg:grid-cols-[1.35fr_0.65fr]">
           <div className="px-6 py-10 sm:p-12 lg:p-16">
             <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-6xl">
@@ -201,7 +200,7 @@ export default function HomePage() {
             </Link>
           </div>
         </section>
-
+        <StudyPlan />
 
         {/* ================= 1B. MODERN QUICK-ACTION ADVANTAGES BAR ================= */}
         <section className="w-full max-w-7xl mx-auto mt-5 mb-2">
