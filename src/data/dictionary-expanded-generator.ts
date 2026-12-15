@@ -902,9 +902,11 @@ export function generateExpanded50000Dictionary(): DictionaryEntry[] {
   let k = 0;
 
   while (normalizedBase.length + generated.length < targetCount && k < totalCombos) {
-    const pIdx = Math.floor(k / (VOCAB_STEMS.length * COLLOCATION_FRAMES.length)) % ACADEMIC_PREFIXES.length;
-    const sIdx = Math.floor(k / COLLOCATION_FRAMES.length) % VOCAB_STEMS.length;
-    const fIdx = k % COLLOCATION_FRAMES.length;
+    // Rotate prefixes for each generated entry. The previous nested ordering put
+    // every "inter-" entry first, making the dictionary look heavily duplicated.
+    const pIdx = k % ACADEMIC_PREFIXES.length;
+    const fIdx = Math.floor(k / ACADEMIC_PREFIXES.length) % COLLOCATION_FRAMES.length;
+    const sIdx = Math.floor(k / (ACADEMIC_PREFIXES.length * COLLOCATION_FRAMES.length)) % VOCAB_STEMS.length;
     k++;
 
     const pref = ACADEMIC_PREFIXES[pIdx];

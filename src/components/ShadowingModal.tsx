@@ -296,14 +296,14 @@ export default function ShadowingModal({
         {/* Modal Header Bar */}
         <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-850 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-teal-700 text-white flex items-center justify-center shadow-sm text-lg">
+            <div className="w-10 h-10 rounded-2xl bg-slate-900 text-white flex items-center justify-center shadow-sm text-lg">
               🎙️
             </div>
             <div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <span>Shadowing &amp; Accent Studio 2026</span>
               </h3>
-              <p className="text-xs text-indigo-600 dark:text-indigo-400 font-bold">
+              <p className="text-xs text-slate-600 dark:text-slate-400 font-bold">
                 {tx('IELTS Speaking Band 8.5–9.0 & SAT Nutq Trenajyori (1,060+ Gap)', 'Тренажёр речи IELTS Band 8.5–9.0 и SAT (1,060+ фраз)', 'IELTS Speaking Band 8.5–9.0 & SAT Speech Studio (1,060+ Phrases)')}
                 {' • '}
                 <span className="font-mono">{tx('Limit:', 'Лимит:', 'Quota:')} {shadowingUsedCount}/{Number.isFinite(quota.maxShadowing) ? quota.maxShadowing : '∞'}</span>
@@ -320,7 +320,7 @@ export default function ShadowingModal({
               className="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-xs font-bold text-slate-700 dark:text-slate-300 transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
               title={tx("1,060+ ta gaplar ro'yxatini ochish", 'Открыть список 1,060+ фраз', 'Open 1,060+ phrases')}
             >
-              <ListFilter className="w-3.5 h-3.5 text-indigo-500" />
+              <ListFilter className="w-3.5 h-3.5 text-slate-500" />
               <span>{showPhraseDrawer ? tx('Mashqqa qaytish', 'К тренировке', 'Back to Studio') : tx("Gaplar Ro'yxati (1,060+)", 'Список фраз (1,060+)', 'Phrase List (1,060+)')}</span>
             </button>
 
@@ -366,7 +366,7 @@ export default function ShadowingModal({
                 }}
                 className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer shrink-0 ${
                   isActive
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/25 ring-2 ring-indigo-500/30'
+                    ? 'bg-slate-600 text-white shadow-md shadow-slate-600/25 ring-2 ring-slate-500/30'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
                 }`}
               >
@@ -385,7 +385,7 @@ export default function ShadowingModal({
             <div className="space-y-3 animate-in fade-in">
               <div className="flex items-center justify-between text-xs text-slate-500 pb-2 border-b border-slate-100 dark:border-slate-800">
                 <span className="font-extrabold text-slate-800 dark:text-slate-200">
-                  {tx('Jami mavjud gaplar:', 'Доступно фраз:', 'Available phrases:')} <b className="text-indigo-600 dark:text-indigo-400 font-mono text-sm">{filteredPhrases.length}</b>
+                  {tx('Jami mavjud gaplar:', 'Доступно фраз:', 'Available phrases:')} <b className="text-slate-600 dark:text-slate-400 font-mono text-sm">{filteredPhrases.length}</b>
                 </span>
                 <span>{tx("O'rganmoqchi bo'lgan gapni tanlang:", 'Выберите фразу для практики:', 'Choose a phrase to practice:')}</span>
               </div>
@@ -397,7 +397,7 @@ export default function ShadowingModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={tx("Gap yoki mavzu bo'yicha qidirish...", 'Поиск по фразе или теме...', 'Search phrases or topics...')}
-                  className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-500 shadow-sm"
                 />
               </div>
 
@@ -413,12 +413,12 @@ export default function ShadowingModal({
                     }}
                     className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
                       activePhrase.id === item.id
-                        ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-500 shadow-md ring-2 ring-indigo-500/20'
+                        ? 'bg-slate-50 dark:bg-slate-950/40 border-slate-500 shadow-md ring-2 ring-slate-500/20'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[11px] mb-1.5">
-                      <span className="font-mono font-black text-indigo-600 dark:text-indigo-400">
+                      <span className="font-mono font-black text-slate-600 dark:text-slate-400">
                         #{item.id} • {item.categoryLabel}
                       </span>
                       <span className="font-bold text-amber-600 text-[10px]">
@@ -438,7 +438,7 @@ export default function ShadowingModal({
               {/* Top Progress & Meta Bar */}
               <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-slate-100 dark:border-slate-800 text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 font-extrabold text-[11px] border border-indigo-200 dark:border-indigo-800/40">
+                  <span className="px-2.5 py-1 rounded-md bg-slate-50 dark:bg-slate-950/60 text-slate-600 dark:text-slate-400 font-extrabold text-[11px] border border-slate-200 dark:border-slate-800/40">
                     {activePhrase.categoryLabel}
                   </span>
                   <span className="font-extrabold text-slate-800 dark:text-slate-200">
@@ -471,7 +471,7 @@ export default function ShadowingModal({
                       }}
                       className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                         voiceGender === 'female'
-                          ? 'bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-sm'
+                          ? 'bg-slate-900 text-white shadow-sm'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                       }`}
                     >
@@ -487,7 +487,7 @@ export default function ShadowingModal({
                       }}
                       className={`px-3 py-1.5 rounded-lg font-bold transition-all cursor-pointer ${
                         voiceGender === 'male'
-                          ? 'bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-sm'
+                          ? 'bg-slate-900 text-white shadow-sm'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
                       }`}
                     >
@@ -511,7 +511,7 @@ export default function ShadowingModal({
                         }}
                         className={`px-2 py-1 rounded-lg font-bold transition-all cursor-pointer text-xs ${
                           selectedAccent === acc
-                            ? 'bg-indigo-600 text-white shadow-sm'
+                            ? 'bg-slate-600 text-white shadow-sm'
                             : 'text-slate-500 hover:text-slate-900'
                         }`}
                       >
@@ -524,13 +524,13 @@ export default function ShadowingModal({
 
               {/* Accent display label */}
               <div className="text-center">
-                <span className="inline-block px-3.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono font-bold text-xs border border-indigo-200 dark:border-indigo-800/50 shadow-sm">
+                <span className="inline-block px-3.5 py-1 rounded-full bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 font-mono font-bold text-xs border border-slate-200 dark:border-slate-800/50 shadow-sm">
                   {getAccentDisplayLabel()}
                 </span>
               </div>
 
               {/* Target Phrase Box (Big Quotes & Interactive Word Clicking) */}
-              <div className="p-6 sm:p-7 rounded-3xl bg-slate-50 dark:bg-slate-850 border-2 border-indigo-100 dark:border-indigo-950/60 text-center relative">
+              <div className="p-6 sm:p-7 rounded-3xl bg-slate-50 dark:bg-slate-850 border-2 border-slate-100 dark:border-slate-950/60 text-center relative">
                 <p className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white leading-relaxed font-sans">
                   &ldquo;
                   {activePhrase.text.split(' ').map((word, wIdx) => {
@@ -541,8 +541,8 @@ export default function ShadowingModal({
                         key={wIdx}
                         onClick={() => speakSingleWord(cleanW)}
                         title="So'zni alohida tinglash (bosing)"
-                        className={`inline-block px-1 py-0.5 rounded-md cursor-pointer transition-all hover:bg-indigo-100 dark:hover:bg-indigo-900/40 hover:text-indigo-600 dark:hover:text-indigo-300 ${
-                          isSpeakingThis ? 'bg-indigo-500 text-white ring-2 ring-indigo-400' : ''
+                        className={`inline-block px-1 py-0.5 rounded-md cursor-pointer transition-all hover:bg-slate-100 dark:hover:bg-slate-900/40 hover:text-slate-600 dark:hover:text-slate-300 ${
+                          isSpeakingThis ? 'bg-slate-500 text-white ring-2 ring-slate-400' : ''
                         }`}
                       >
                         {word}{' '}
@@ -564,8 +564,8 @@ export default function ShadowingModal({
                     onClick={handleTogglePlay}
                     className={`px-8 py-3.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-lg hover:scale-105 active:scale-95 cursor-pointer ${
                       voiceGender === 'female'
-                        ? 'bg-gradient-to-r from-pink-500 via-rose-500 to-pink-600 text-white shadow-pink-500/25'
-                        : 'bg-gradient-to-r from-indigo-600 via-purple-600 to-indigo-700 text-white shadow-indigo-600/30'
+                        ? 'bg-slate-900 text-white shadow-slate-900/20'
+                        : 'bg-slate-900 text-white shadow-slate-900/20'
                     }`}
                   >
                     {isPlaying ? <Pause className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
@@ -597,7 +597,7 @@ export default function ShadowingModal({
                       }}
                       className={`px-2.5 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
                         Math.abs(speechSpeed - s.speed) < 0.05
-                          ? 'bg-indigo-600 text-white shadow-sm'
+                          ? 'bg-slate-600 text-white shadow-sm'
                           : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
                       }`}
                     >
@@ -608,7 +608,7 @@ export default function ShadowingModal({
               </div>
 
               {/* Dashed Recording Box */}
-              <div className="p-5 sm:p-6 rounded-3xl border-2 border-dashed border-indigo-300 dark:border-indigo-800/60 bg-indigo-50/40 dark:bg-slate-850/50 space-y-4">
+              <div className="p-5 sm:p-6 rounded-3xl border-2 border-dashed border-slate-300 dark:border-slate-800/60 bg-slate-50/40 dark:bg-slate-850/50 space-y-4">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <h4 className="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
                     <span>🎙️</span>
@@ -642,7 +642,7 @@ export default function ShadowingModal({
                   {!isRecording ? (
                     <button
                       onClick={handleStartShadowingRecording}
-                      className="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-indigo-600/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                      className="px-6 py-3 rounded-2xl bg-slate-600 hover:bg-slate-500 text-white font-black text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-slate-600/25 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                     >
                       <Mic className="w-4 h-4" />
                       <span>{tx('Ovozni Yozishni Boshlash', 'Начать запись голоса', 'Start Recording')}</span>
@@ -682,7 +682,7 @@ export default function ShadowingModal({
                         {[0.35, 0.65, 1, 0.85, 0.55, 0.9, 0.45, 0.75].map((mult, idx) => (
                           <span
                             key={idx}
-                            className="w-1 rounded-full bg-indigo-500 transition-all duration-75"
+                            className="w-1 rounded-full bg-slate-500 transition-all duration-75"
                             style={{ height: `${Math.max(20, Math.min(100, micLevel * mult))}%` }}
                           />
                         ))}
@@ -759,8 +759,8 @@ export default function ShadowingModal({
                         </span>
                       </div>
 
-                      <div className="p-3 rounded-2xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-500/20">
-                        <span className="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono block">
+                      <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/30 border border-slate-500/20">
+                        <span className="text-xl sm:text-2xl font-black text-slate-600 dark:text-slate-400 font-mono block">
                           {speechAnalysis.fluencyScore}%
                         </span>
                         <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
@@ -847,7 +847,7 @@ export default function ShadowingModal({
             disabled={currentIdxInFiltered >= filteredPhrases.length - 1}
             className={`px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
               currentIdxInFiltered < filteredPhrases.length - 1
-                ? 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md cursor-pointer'
+                ? 'bg-slate-600 hover:bg-slate-500 text-white shadow-md cursor-pointer'
                 : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
             }`}
           >

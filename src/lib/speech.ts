@@ -502,23 +502,10 @@ export function speakTextWithGender(
     return;
   }
 
-  // 1b. If a background batch/single fetch for this exact audio is already in flight, reuse it cleanly
-  const inFlightPromise = ttsInFlight.get(cacheKey);
-  if (inFlightPromise) {
-    inFlightPromise.then((resolvedUrl) => {
-      if (thisSession !== speechSessionId) return;
-      if (resolvedUrl) {
-        playAudioUrlSynchronously(resolvedUrl, speed, thisSession, onEnd, fallbackToBrowserSpeech);
-      } else {
-        const streamUrl = buildTtsUrl(clean, gender, accent);
-        playAudioUrlSynchronously(streamUrl, speed, thisSession, onEnd, fallbackToBrowserSpeech);
-      }
-    });
-    return;
-  }
-
-  // Start background neural prefetch for blob cache if not already queued
-  preloadSpeechAudio(clean, gender, accent);
+  // A preload may already be in flight. Do not await it here: after an async wait,
+  // browsers can reject audio.play() because the original user gesture has expired.
+  // Start playback from the streaming URL synchronously, then let the preload warm cache.
+  if (!ttsInFlight.has(cacheKey)) preloadSpeechAudio(clean, gender, accent);
 
   const fallbackToBrowserSpeech = () => {
     if (thisSession !== speechSessionId) return;
