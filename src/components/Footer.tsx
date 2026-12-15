@@ -30,6 +30,10 @@ export default function Footer() {
               )}
             </p>
 
+            <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              {tx('Asoschilar: Xurramov Muhammadyusuf va Ilkhomjonov Umar', 'Основатели: Xurramov Muhammadyusuf и Ilkhomjonov Umar', 'Founders: Xurramov Muhammadyusuf and Ilkhomjonov Umar')}
+            </p>
+
             {/* GEO Local SEO info */}
             <div className="flex flex-col gap-2 pt-2 text-xs text-slate-500">
               <div className="flex items-center gap-2">

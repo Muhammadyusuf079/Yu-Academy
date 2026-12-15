@@ -18,6 +18,10 @@ export default function SeoSchema() {
         },
         description: homeDescription,
         areaServed: { '@type': 'Country', name: 'Uzbekistan' },
+        founder: [
+          { '@type': 'Person', name: 'Xurramov Muhammadyusuf' },
+          { '@type': 'Person', name: 'Ilkhomjonov Umar' },
+        ],
         knowsAbout: [
           'Digital SAT preparation',
           'IELTS preparation',
