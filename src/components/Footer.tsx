@@ -24,9 +24,9 @@ export default function Footer() {
 
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-sm">
               {tx(
-                "1500+ Digital SAT va 8.5 IELTS natijalariga erishish uchun ultra-zamonaviy ta'lim ekotizimi. Rasmiy College Board Bluebook va Cambridge CD-IELTS simulyatori.",
-                'Ультрасовременная образовательная экосистема для достижения результатов 1500+ Digital SAT и 8.5 IELTS. Официальный симулятор College Board Bluebook и Cambridge CD-IELTS.',
-                'Next-generation educational ecosystem built to achieve 1500+ Digital SAT and Band 8.5 IELTS with official Bluebook and Cambridge simulations.'
+                "O'zbek tilida SAT, IELTS, CEFR va TOEFLga tayyorlanish uchun onlayn mashqlar, imtihon qo'llanmalari va ingliz tili vositalari.",
+                'Онлайн-упражнения, руководства и инструменты для подготовки к SAT, IELTS, CEFR и TOEFL на узбекском языке.',
+                'Online practice, exam guides, and English learning tools for SAT, IELTS, CEFR, and TOEFL preparation.'
               )}
             </p>
 
@@ -36,9 +36,9 @@ export default function Footer() {
                 <MapPin className="w-4 h-4 text-cyan-500 shrink-0" />
                 <span>
                   {tx(
-                    "Bosh ofis: Toshkent shahri, O'zbekiston (Tashkent, UZ)",
-                    'Главный офис: г. Ташкент, Узбекистан (Tashkent, UZ)',
-                    'Headquarters: Tashkent, Uzbekistan (Tashkent, UZ)'
+                    "O'zbekiston o'quvchilari uchun onlayn ta'lim platformasi",
+                    'Онлайн-платформа для учащихся Узбекистана',
+                    'Online learning platform for students in Uzbekistan'
                   )}
                 </span>
               </div>
@@ -46,9 +46,9 @@ export default function Footer() {
                 <Globe className="w-4 h-4 text-sky-500 shrink-0" />
                 <span>
                   {tx(
-                    "Hudud: O'zbekiston & Markaziy Osiyo (Central Asia)",
-                    'Регион: Узбекистан и Центральная Азия',
-                    'Region: Uzbekistan & Central Asia'
+                    "Asosiy til: o'zbekcha",
+                    'Основной язык: узбекский',
+                    'Primary language: Uzbek'
                   )}
                 </span>
               </div>
@@ -126,29 +126,29 @@ export default function Footer() {
           {/* Standards & Security */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-4">
-              {tx('Standartlar & Xavfsizlik', 'Стандарты и безопасность', 'Standards & Security')}
+              {tx('Tayyorgarlik bo‘yicha', 'Подготовка к экзаменам', 'Exam preparation')}
             </h4>
             <div className="space-y-3 text-xs text-slate-500">
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold">
                 <Shield className="w-4 h-4 text-emerald-500" />
-                <span>{tx('College Board 2026 Standarti', 'Стандарт College Board 2026', 'College Board 2026 Standard')}</span>
+                <span>{tx('Digital SAT mashqlari', 'Практика Digital SAT', 'Digital SAT practice')}</span>
               </div>
               <p className="leading-relaxed">
                 {tx(
-                  "Bluebook rasmiy imtihon interfeysi va o'rnatilgan Desmos kalkulyatori.",
-                  'Официальный интерфейс экзамена Bluebook и встроенный калькулятор Desmos.',
-                  'Official Bluebook testing interface with built-in Desmos graphing calculator.'
+                  "SAT Math mashqlari uchun grafik kalkulyator va formulalar varaqasi.",
+                  'Графический калькулятор и лист формул для практики SAT Math.',
+                  'A graphing calculator and formula sheet for SAT Math practice.'
                 )}
               </p>
               <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 font-semibold pt-1">
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>Cambridge IELTS</span>
+                <span>IELTS</span>
               </div>
               <p className="leading-relaxed">
                 {tx(
-                  'Band 8.5 va 9.0 native speaker audio modellari va rasmiy mezonlar.',
-                  'Аудиомодели носителей языка Band 8.5–9.0 и официальные критерии оценки.',
-                  'Band 8.5–9.0 native speaker audio models and official assessment rubrics.'
+                  "IELTS Listening, Reading, Writing va Speaking bo'yicha mashqlar.",
+                  'Упражнения по IELTS Listening, Reading, Writing и Speaking.',
+                  'Practice for IELTS Listening, Reading, Writing, and Speaking.'
                 )}
               </p>
             </div>

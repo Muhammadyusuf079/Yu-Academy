@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { guides } from '@/lib/guides';
 import { pageMetadata } from '@/lib/seo';
+import GuideStructuredData from '@/components/GuideStructuredData';
 
 type GuideProps = { params: Promise<{ slug: string }> };
 
@@ -29,6 +30,7 @@ export default async function GuidePage({ params }: GuideProps) {
         <Link href="/guides" className="underline">Qo‘llanmalar</Link>
       </nav>
       <article>
+        <GuideStructuredData slug={guide.slug} title={guide.title} description={guide.description} />
         <h1 className="mt-6 text-4xl font-bold tracking-tight">{guide.title}</h1>
         <p className="mt-4 text-lg leading-relaxed">{guide.description}</p>
         {guide.sections.map(({ heading, text }) => (

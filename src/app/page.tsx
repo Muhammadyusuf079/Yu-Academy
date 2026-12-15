@@ -170,7 +170,7 @@ export default function HomePage() {
         <section className="mt-6 grid w-full max-w-7xl overflow-hidden rounded-[1.75rem] border border-teal-200/80 bg-gradient-to-br from-white via-teal-50 to-sky-50 text-slate-950 shadow-sm dark:border-teal-900 dark:from-slate-900 dark:via-slate-900 dark:to-teal-950 dark:text-white lg:grid-cols-[1.05fr_0.95fr]">
           <div className="self-center px-5 py-7 sm:p-10 lg:p-12">
             <h1 className="max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-5xl xl:text-6xl">
-              {tx('Imtihonga har kuni bir qadam yaqin', 'На шаг ближе к экзамену каждый день', 'One step closer to exam day')}
+              {tx('SAT, IELTS, CEFR va TOEFL uchun onlayn tayyorgarlik', 'Онлайн-подготовка к SAT, IELTS, CEFR и TOEFL', 'Online SAT, IELTS, CEFR and TOEFL preparation')}
             </h1>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
               {tx('SAT, IELTS, CEFR va TOEFL uchun sinov testlari, talaffuz mashqlari va o‘zbekcha tayyorgarlik qo‘llanmalari.', 'Пробные тесты SAT, IELTS, CEFR и TOEFL, тренировки произношения и руководства на узбекском.', 'Practice tests for SAT, IELTS, CEFR and TOEFL, pronunciation drills and study guides in Uzbek.')}

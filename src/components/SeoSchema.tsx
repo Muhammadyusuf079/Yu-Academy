@@ -10,9 +10,21 @@ export default function SeoSchema() {
         '@id': organization,
         name: siteName,
         url: `${siteUrl}/`,
-        logo: `${siteUrl}/icons/yu-reader-512.png`,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${siteUrl}/icons/yu-reader-512.png`,
+          width: 512,
+          height: 512,
+        },
         description: homeDescription,
         areaServed: { '@type': 'Country', name: 'Uzbekistan' },
+        knowsAbout: [
+          'Digital SAT preparation',
+          'IELTS preparation',
+          'CEFR English exam preparation',
+          'TOEFL preparation',
+          'English language learning for Uzbek speakers',
+        ],
       },
       {
         '@type': 'WebSite',
@@ -20,7 +32,7 @@ export default function SeoSchema() {
         url: `${siteUrl}/`,
         name: siteName,
         publisher: { '@id': organization },
-        inLanguage: 'uz',
+        inLanguage: 'uz-UZ',
       },
     ],
   };
