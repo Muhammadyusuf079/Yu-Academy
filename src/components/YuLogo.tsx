@@ -21,17 +21,17 @@ export function YuBookEmblem({ className = 'w-full h-full' }: YuEmblemProps) {
       <g strokeLinejoin="round" strokeLinecap="round">
         <path
           d="M 164 268 C 176 220 214 198 256 198 C 298 198 336 220 348 268 Z"
-          fill="#0E1E40"
+          fill="#000000"
         />
-        <circle cx="256" cy="144" r="56" fill="#0E1E40" stroke="#FFFFFF" strokeWidth="12" />
+        <circle cx="256" cy="144" r="56" fill="#000000" stroke="#000000" strokeWidth="12" />
         <path
           d="M 256 244 C 216 225 172 222 128 236 L 140 376 C 180 364 220 368 256 390 C 292 368 332 364 372 376 L 384 236 C 340 222 296 225 256 244 Z"
-          fill="#0E1E40"
-          stroke="#FFFFFF"
+          fill="#000000"
+          stroke="#000000"
           strokeWidth="14"
         />
-        <circle cx="136" cy="306" r="24" fill="#0E1E40" stroke="#FFFFFF" strokeWidth="10" />
-        <circle cx="376" cy="306" r="24" fill="#0E1E40" stroke="#FFFFFF" strokeWidth="10" />
+        <circle cx="136" cy="306" r="24" fill="#000000" stroke="#000000" strokeWidth="10" />
+        <circle cx="376" cy="306" r="24" fill="#000000" stroke="#000000" strokeWidth="10" />
       </g>
     </svg>
   );
@@ -65,7 +65,7 @@ export default function YuLogo({
       <div>
         <div className="flex items-center gap-1.5">
           <span
-            className={`${iconDimensions.text} font-extrabold tracking-[0.07em] text-[#0E1E40] dark:text-[#8FB0C3] group-hover:text-[#5B8197] dark:group-hover:text-white transition-colors`}
+            className={`${iconDimensions.text} font-extrabold tracking-[0.07em] text-black dark:text-white group-hover:text-[#5B8197] dark:group-hover:text-white transition-colors`}
             style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
           >
             YU ACADEMY

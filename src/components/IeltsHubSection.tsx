@@ -203,7 +203,7 @@ export default function IeltsHubSection() {
             <Link
               href={currentSkill.examRoute}
               onClick={() => sound.playClick()}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 shadow-lg shadow-emerald-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all shrink-0"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold text-sm text-white bg-teal-700 hover:brightness-110 shadow-lg shadow-emerald-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all shrink-0"
             >
               <span>{activeTab === 'speaking' ? tx("Shadowing Trenajyoriga O'tish", 'Перейти в тренажёр Shadowing', 'Open Shadowing Lab') : tx('Mock Testni Boshlash', 'Начать Mock тест', 'Start Mock Test')}</span>
               <ArrowRight className="w-4 h-4" />

@@ -479,11 +479,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
               <div className="flex justify-center">
                 <button
                   onClick={handleTogglePlay}
-                  className={`px-8 py-3.5 rounded-2xl font-black text-sm sm:text-base flex items-center gap-2.5 transition-all shadow-lg hover:scale-105 active:scale-95 cursor-pointer ${
-                    voiceGender === 'female'
-                      ? 'bg-teal-700 text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
-                  }`}
+                  className="px-8 py-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm sm:text-base flex items-center gap-2.5 transition-colors shadow-sm active:scale-[0.98] cursor-pointer"
                 >
                   {isPlaying ? <Pause className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
                   <span>
@@ -660,8 +656,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
 
                   {/* 3 Metrics + Word-by-Word Green ✓ / Red ✗ Analysis */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-center">
-                    <div className="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/20">
-                      <span className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono block">
+                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                      <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-mono block">
                         {speechAnalysis.similarityScore}%
                       </span>
                       <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
@@ -669,8 +665,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                       </span>
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-500/20">
-                      <span className="text-xl sm:text-2xl font-black text-sky-600 dark:text-sky-400 font-mono block">
+                    <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                      <span className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white font-mono block">
                         {speechAnalysis.intonationScore}%
                       </span>
                       <span className="text-[10px] sm:text-[11px] font-bold text-slate-600 dark:text-slate-400">
@@ -710,14 +706,14 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                           onClick={() => speakSingleWord(w.original)}
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer shadow-sm ${
                             w.isCorrect
-                              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40'
-                              : 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-500/50 hover:bg-teal-100'
+                              ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700'
+                              : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800 hover:bg-rose-100'
                           }`}
                         >
                           {w.isCorrect ? (
                             <Check className="w-3 h-3 text-emerald-600 shrink-0" />
                           ) : (
-                            <span className="text-teal-600 shrink-0">✗</span>
+                            <span className="text-rose-600 dark:text-rose-400 shrink-0">✗</span>
                           )}
                           <span>{w.original}</span>
                           <Volume2 className="w-2.5 h-2.5 opacity-60 ml-0.5" />
@@ -815,7 +811,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                     }}
                     className={`w-full p-4 rounded-2xl border text-left transition-all cursor-pointer relative ${
                       isSelected
-                        ? 'bg-teal-50 dark:bg-teal-950/40 border-teal-500 shadow-sm ring-1 ring-teal-500/20'
+                        ? 'bg-slate-100 dark:bg-slate-800 border-slate-400 dark:border-slate-600 shadow-sm ring-1 ring-slate-400/20'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-850'
                     }`}
                   >

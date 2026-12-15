@@ -210,7 +210,7 @@ export function useShadowingRecorder({
         setTimeout(() => {
           if (isRecordingRef.current && !sttBlockedRef.current) {
             try {
-              rec.lang = 'en-US';
+              rec.lang = accentRef.current === 'en-AU' ? 'en-US' : accentRef.current;
               rec.start();
             } catch {}
           }
@@ -313,12 +313,14 @@ export function useShadowingRecorder({
 
     stopSpeech();
 
+    stopHardwareStreams();
     isRecordingRef.current = true;
 
     // 1. CRITICAL FOR SAFARI & CHROME: Create & start fresh SpeechRecognition SYNCHRONOUSLY inside user click (BEFORE any await!)
     startFreshRecognition();
 
     if (!navigator?.mediaDevices?.getUserMedia) {
+      setMicStatusNote('Bu brauzerda mikrofon yozuvi ishlamaydi. HTTPS manzilda Chrome yoki Safari orqali oching.');
       setIsRecording(true);
       if (recordIntervalRef.current) clearInterval(recordIntervalRef.current);
       recordIntervalRef.current = setInterval(() => {
@@ -374,15 +376,11 @@ export function useShadowingRecorder({
       }, 180);
     } catch (err) {
       console.warn('Microphone access error:', err);
-      if (!recognitionRef.current) {
-        isRecordingRef.current = false;
-        setIsRecording(false);
-        setMicStatusNote(
-          "Mikrofonga ruxsat berilmadi. Brauzer manzil satridagi mikrofon belgisidan ruxsat bering."
-        );
-      } else {
-        setIsRecording(true);
-      }
+      stopHardwareStreams();
+      setIsRecording(false);
+      setMicStatusNote(
+        "Mikrofonga ruxsat berilmadi. Brauzer sozlamalaridan ruxsat bering va qayta urinib ko‘ring."
+      );
     }
   };
 

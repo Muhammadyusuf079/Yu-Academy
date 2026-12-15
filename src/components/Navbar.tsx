@@ -280,7 +280,7 @@ export default function Navbar({
             </div>
             <div className="flex items-center whitespace-nowrap">
               <span
-                className="font-extrabold text-sm sm:text-base tracking-[0.07em] text-[#0E1E40] dark:text-[#96B8CB]"
+                className="font-extrabold text-sm sm:text-base tracking-[0.07em] text-[#0E1E40] dark:text-white"
                 style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}
               >
                 YU ACADEMY
