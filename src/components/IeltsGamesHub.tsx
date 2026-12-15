@@ -1,12 +1,36 @@
 'use client';
 
 import React, { useState } from 'react';
-import { BrainCircuit, Flame, Lock, Crown, Sparkles, ArrowRight } from 'lucide-react';
+import { BrainCircuit, Flame, Lock, Crown } from 'lucide-react';
 import { IELTS_GAMES_CATALOG, IeltsGameMeta } from '@/data/ielts-games-data';
 import IeltsGameModal from '@/components/IeltsGameModal';
 import { useGamification } from '@/lib/xp-store';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
+import { YuBookEmblem } from '@/components/YuLogo';
+
+const GAME_CARD_BACKGROUNDS = [
+  'linear-gradient(135deg, #3B82F6, #1D4ED8)',
+  'linear-gradient(135deg, #EC4899, #DB2777)',
+  'linear-gradient(135deg, #F59E0B, #D97706)',
+  'linear-gradient(135deg, #10B981, #059669)',
+  'linear-gradient(135deg, #6366F1, #4F46E5)',
+  'linear-gradient(135deg, #14B8A6, #0F766E)',
+  'linear-gradient(135deg, #4F46E5, #4338CA)',
+  'linear-gradient(135deg, #0EA5E9, #0284C7)',
+  'linear-gradient(135deg, #10B981, #059669)',
+  'linear-gradient(135deg, #8B5CF6, #7C3AED)',
+  'linear-gradient(135deg, #06B6D4, #0284C7)',
+  'linear-gradient(135deg, #F97316, #EA580C)',
+  'linear-gradient(135deg, #EF4444, #B91C1C)',
+  'linear-gradient(135deg, #6366F1, #4338CA)',
+  'linear-gradient(135deg, #10B981, #047857)',
+  'linear-gradient(135deg, #0891B2, #155E75)',
+  'linear-gradient(135deg, #7C3AED, #5B21B6)',
+  'linear-gradient(135deg, #2563EB, #1E40AF)',
+  'linear-gradient(135deg, #0F766E, #134E4A)',
+  'linear-gradient(135deg, #EA580C, #9A3412)',
+];
 
 export default function IeltsGamesHub() {
   const { tx } = useLanguage();
@@ -113,72 +137,41 @@ export default function IeltsGamesHub() {
         </div>
 
         {/* Sleek Executive Academic Labs Grid (20/12/8 divide cleanly into 2 & 4 cols with 0 trailing blanks) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-5">
           {filteredGames.map((game) => {
             const isLocked = isGameLockedByPlan(game);
+            const gameIndex = IELTS_GAMES_CATALOG.findIndex((item) => item.id === game.id);
+            const statusLabel = isLocked ? (game.isPro ? 'PRO' : 'YOPIQ') : game.badge;
 
             return (
               <button
                 key={game.id}
                 type="button"
                 onClick={() => handleLaunchGame(game)}
-                className={`group relative rounded-2xl p-5 bg-white dark:bg-slate-900 text-left shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-200 flex flex-col justify-between min-h-[172px] cursor-pointer border ${
-                  isLocked
-                    ? 'border-slate-200 dark:border-slate-800 opacity-90 hover:border-amber-400/50'
-                    : game.isPro
-                    ? 'border-amber-500/40 hover:border-amber-400'
-                    : 'border-slate-200 dark:border-slate-800 hover:border-cyan-500/60'
-                }`}
+                className="group relative overflow-hidden rounded-[26px] px-5 pb-6 pt-7 text-center text-white shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-200 flex flex-col items-center min-h-[250px] cursor-pointer border border-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cyan-300"
+                style={{ background: GAME_CARD_BACKGROUNDS[gameIndex % GAME_CARD_BACKGROUNDS.length] }}
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div
-                    style={{ background: game.bgCss }}
-                    className="w-11 h-11 rounded-xl flex items-center justify-center text-xl shadow-md border border-white/15 shrink-0 group-hover:scale-105 transition-transform"
-                  >
-                    <span className="select-none">{game.emoji}</span>
-                  </div>
+                <span className={`absolute -right-1 top-0 rounded-bl-3xl rounded-tr-[25px] px-5 py-2 text-sm font-black shadow-md ${
+                  isLocked || game.isPro
+                    ? 'bg-amber-400 text-slate-950'
+                    : game.badge === '• Jonli'
+                    ? 'bg-rose-600 text-white'
+                    : 'bg-emerald-700 text-white'
+                }`}>
+                  {isLocked && !game.isPro ? <Lock className="mr-1 inline h-3.5 w-3.5" /> : null}
+                  {isLocked && !game.isPro ? tx('YOPIQ', 'ЗАКРЫТО', 'LOCKED') : statusLabel}
+                </span>
 
-                  <div className="flex items-center gap-1.5 flex-wrap justify-end">
-                    {game.leftBadge && (
-                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-black tracking-wide uppercase">
-                        {game.leftBadge}
-                      </span>
-                    )}
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-black tracking-wide inline-flex items-center gap-1 uppercase ${
-                        isLocked
-                          ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30'
-                          : game.isPro
-                          ? 'bg-amber-500 text-slate-950'
-                          : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
-                      }`}
-                    >
-                      {isLocked ? (
-                        <>
-                          <Lock className="w-2.5 h-2.5" />
-                          <span>{hasPro ? 'VIP' : game.isPro ? 'PRO' : 'PLUS+'}</span>
-                        </>
-                      ) : game.isPro ? (
-                        <>
-                          <Sparkles className="w-2.5 h-2.5" />
-                          <span>PRO</span>
-                        </>
-                      ) : (
-                        tx('OCHIQ', 'ОТКРЫТО', 'OPEN')
-                      )}
-                    </span>
-                  </div>
+                <div className="mt-1 flex h-[104px] w-[104px] items-center justify-center rounded-[30px] border-2 border-white/50 bg-white/20 p-4 shadow-xl backdrop-blur-sm transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-2">
+                  <YuBookEmblem className="h-full w-full drop-shadow-md" />
                 </div>
 
-                {/* Title, Subtitle & Action */}
-                <div className="mt-4 flex flex-1 flex-col justify-start gap-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm sm:text-base font-black tracking-tight text-slate-900 dark:text-white leading-snug">
-                      {game.title}
-                    </h3>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-500 group-hover:translate-x-0.5 transition-all shrink-0" />
-                  </div>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                <div className="mt-4 flex flex-1 flex-col items-center gap-1.5">
+                  {game.leftBadge && <span className="text-[10px] font-black uppercase tracking-widest text-white/75">{game.leftBadge}</span>}
+                  <h3 className="text-lg font-black tracking-tight leading-snug drop-shadow-sm">
+                    {game.title}
+                  </h3>
+                  <p className="text-sm text-white/85 leading-relaxed line-clamp-2">
                     {game.subtitle}
                   </p>
                 </div>
