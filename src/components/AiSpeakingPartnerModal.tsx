@@ -36,6 +36,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
   const [currentPromptIdx, setCurrentPromptIdx] = useState(0);
   const [isAiSpeaking, setIsAiSpeaking] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [transcript, setTranscript] = useState('');
   const [micError, setMicError] = useState<string | null>(null);
@@ -58,6 +59,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
   const recognitionRef = useRef<any>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const recordedAudioBlobRef = useRef<Blob | null>(null);
   const userAudioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const recordIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const isListeningRef = useRef<boolean>(false);
@@ -268,6 +270,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     setEvaluation(null);
     setRecordingSeconds(0);
     audioChunksRef.current = [];
+    recordedAudioBlobRef.current = null;
     if (userAudioUrl) {
       try { URL.revokeObjectURL(userAudioUrl); } catch {}
     }
@@ -299,10 +302,12 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
         const nativeMime =
           mediaRecorder.mimeType || audioChunksRef.current[0]?.type || 'audio/mp4';
         const audioBlob = new Blob(audioChunksRef.current, { type: nativeMime });
+        recordedAudioBlobRef.current = audioBlob;
         if (audioBlob.size > 0) {
           const url = URL.createObjectURL(audioBlob);
           setUserAudioUrl(url);
         }
+        mediaRecorder.stream.getTracks().forEach((track) => track.stop());
       };
 
       mediaRecorder.start(150);
@@ -384,7 +389,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     } catch {}
   };
 
-  const stopListeningAndEvaluate = () => {
+  const stopListeningAndEvaluate = async () => {
     sound.playClick();
     isListeningRef.current = false;
     setIsListening(false);
@@ -394,14 +399,17 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       recordIntervalRef.current = null;
     }
 
-    const hadRecordedAudio = audioChunksRef.current.length > 0 || recordingSeconds >= 1;
-
-    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
-      try {
-        mediaRecorderRef.current.stop();
-        mediaRecorderRef.current.stream.getTracks().forEach((t) => t.stop());
-      } catch {}
-    }
+    const recorder = mediaRecorderRef.current;
+    const audioReady = recorder && recorder.state !== 'inactive'
+      ? new Promise<Blob>((resolve) => {
+          recorder.addEventListener('stop', () => {
+            resolve(recordedAudioBlobRef.current || new Blob(audioChunksRef.current, { type: recorder.mimeType || 'audio/webm' }));
+          }, { once: true });
+          try { recorder.stop(); } catch {
+            resolve(new Blob(audioChunksRef.current, { type: recorder.mimeType || 'audio/webm' }));
+          }
+        })
+      : Promise.resolve(recordedAudioBlobRef.current || new Blob(audioChunksRef.current));
 
     if (recognitionRef.current) {
       try {
@@ -409,11 +417,44 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       } catch {}
     }
 
-    // Flush any final SpeechRecognition token before grading
-    setTimeout(() => {
-      const finalSpoken = transcriptRef.current || accumulatedTranscriptRef.current || transcript;
-      gradeResponseText(finalSpoken, hadRecordedAudio);
-    }, 450);
+    // MediaRecorder dispatches its final dataavailable event before stop. Use
+    // cloud transcription as the authoritative transcript; browser recognition
+    // remains a fallback if the provider is temporarily unavailable.
+    setIsTranscribing(true);
+    try {
+      const blob = await audioReady;
+      const hasAudio = blob.size > 0 || recordingSeconds >= 1;
+      let finalSpoken = transcriptRef.current || accumulatedTranscriptRef.current || transcript;
+
+      if (blob.size > 0) {
+        const mime = blob.type || 'audio/webm';
+        const extension = mime.includes('mp4') ? 'm4a' : mime.includes('ogg') ? 'ogg' : mime.includes('wav') ? 'wav' : 'webm';
+        const form = new FormData();
+        form.append('audio', new File([blob], `speaking-answer.${extension}`, { type: mime }));
+        form.append('language', 'en');
+        try {
+          const response = await fetch('/api/speech/transcribe', { method: 'POST', body: form });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result?.error || 'Transcription failed');
+          if (typeof result.text === 'string' && result.text.trim()) {
+            finalSpoken = result.text.trim();
+            transcriptRef.current = finalSpoken;
+            accumulatedTranscriptRef.current = finalSpoken;
+            setTranscript(finalSpoken);
+          }
+        } catch (error) {
+          console.warn('Cloud speech recognition failed; using browser transcript:', error);
+          setMicError(finalSpoken.trim()
+            ? 'Bulutli transkripsiya ishlamadi; brauzer aniqlagan matn asosida davom etildi.'
+            : 'Ovoz yozildi, ammo transkripsiya xizmati javob bermadi. Qayta urinib ko‘ring yoki javobni matn maydoniga kiriting.');
+        }
+      }
+
+      if (finalSpoken.trim() || !hasAudio) gradeResponseText(finalSpoken, hasAudio);
+      else setMicError('Nutq matnga aylantirilmadi. Javobni matn maydoniga kiriting va “Tahlil Qilish” tugmasini bosing.');
+    } finally {
+      setIsTranscribing(false);
+    }
   };
 
   const handlePlayUserAudio = () => {
@@ -709,7 +750,12 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
 
             {/* Controls */}
             <div className="flex flex-wrap items-center gap-3">
-              {!isListening ? (
+              {isTranscribing ? (
+                <button type="button" disabled className="px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-200 dark:bg-slate-800 text-slate-500 flex items-center gap-2 cursor-wait">
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  <span>{tx("Nutq matnga aylantirilmoqda...", "Распознаём речь...", "Transcribing your answer...")}</span>
+                </button>
+              ) : !isListening ? (
                 <button
                   type="button"
                   onClick={startListening}

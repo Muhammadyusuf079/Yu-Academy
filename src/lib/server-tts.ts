@@ -30,6 +30,14 @@ const VOICE_CHAINS: Record<TtsAccent, { female: string[]; male: string[] }> = {
   },
 };
 
+// Gemini's preset voices are used when an OpenRouter key is configured. Edge TTS
+// remains a fallback so speech playback still works during provider outages.
+const GEMINI_VOICES: Record<TtsAccent, Record<TtsGender, string>> = {
+  'en-US': { female: 'Kore', male: 'Puck' },
+  'en-GB': { female: 'Zephyr', male: 'Charon' },
+  'en-AU': { female: 'Aoede', male: 'Fenrir' },
+};
+
 function normalizeAccent(accent?: string): TtsAccent {
   if (accent === 'en-GB') return 'en-GB';
   if (accent === 'en-AU') return 'en-AU';
@@ -83,6 +91,47 @@ async function fetchGoogleFemaleTts(text: string, lang: string): Promise<Buffer>
   return Buffer.from(await res.arrayBuffer());
 }
 
+async function generateOpenRouterTts(
+  text: string,
+  gender: TtsGender,
+  accent: TtsAccent
+): Promise<{ buf: Buffer; voice: string }> {
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) throw new Error('OPENROUTER_API_KEY is not configured');
+
+  const voice = GEMINI_VOICES[accent][gender];
+  const response = await fetch('https://openrouter.ai/api/v1/audio/speech', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'https://yuacademy.uz',
+      'X-Title': 'YU Academy',
+    },
+    body: JSON.stringify({
+      model: 'google/gemini-2.5-pro-tts',
+      input: text,
+      voice,
+      response_format: 'wav',
+      instructions: `Read the supplied English text verbatim in a clear, natural ${accent === 'en-GB' ? 'British' : accent === 'en-AU' ? 'Australian' : 'American'} accent. Keep a calm, professional language-learning pace. Do not add or omit words.`,
+      provider: { only: ['google-vertex/global'] },
+    }),
+    signal: AbortSignal.timeout(25000),
+  });
+
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 500);
+    throw new Error(`OpenRouter TTS ${response.status}: ${detail}`);
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  const buf = Buffer.from(await response.arrayBuffer());
+  if (!contentType.includes('audio') || buf.length < 128) {
+    throw new Error('OpenRouter returned an invalid audio response');
+  }
+  return { buf, voice: `gemini-${voice}` };
+}
+
 export function getCachedSpeechAudio(
   text: string,
   gender: TtsGender,
@@ -116,6 +165,16 @@ export async function synthesizeSpeechAudio(
   if (existing) return existing;
 
   const task = (async () => {
+    if (process.env.OPENROUTER_API_KEY) {
+      try {
+        const entry = await generateOpenRouterTts(cleanText, gender, accent);
+        cacheAudio(cacheKey, entry);
+        return entry;
+      } catch (error) {
+        console.error('OpenRouter TTS failed; trying fallback voices:', error);
+      }
+    }
+
     const pair = VOICE_CHAINS[accent] || VOICE_CHAINS['en-US'];
     const candidates = gender === 'female' ? pair.female : pair.male;
 
