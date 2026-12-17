@@ -14,11 +14,11 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const { buf, voice } = await synthesizeSpeechAudio(text, gender, accent);
+    const { buf, voice, contentType } = await synthesizeSpeechAudio(text, gender, accent);
     return new NextResponse(new Uint8Array(buf), {
       status: 200,
       headers: {
-        'Content-Type': 'audio/mpeg',
+        'Content-Type': contentType,
         'X-TTS-Gender': gender,
         'X-TTS-Voice': voice,
         'Cache-Control': 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',

@@ -22,7 +22,7 @@ let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 let watchdogTimeout: ReturnType<typeof setTimeout> | null = null;
 let globalListenersAttached = false;
 
-const TTS_API_VERSION = 'v3';
+const TTS_API_VERSION = 'v4';
 const MAX_BLOB_CACHE = 600;
 const ttsBlobCache = new Map<string, string>();
 const ttsInFlight = new Map<string, Promise<string | null>>();
@@ -41,14 +41,14 @@ function storeBlobUrl(key: string, objUrl: string): void {
   ttsBlobCache.set(key, objUrl);
 }
 
-function base64ToBlobUrl(b64: string): string | null {
+function base64ToBlobUrl(b64: string, contentType = 'audio/mpeg'): string | null {
   try {
     const bin = atob(b64);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) {
       bytes[i] = bin.charCodeAt(i);
     }
-    const blob = new Blob([bytes], { type: 'audio/mpeg' });
+    const blob = new Blob([bytes], { type: contentType });
     if (blob.size < 128) return null;
     return URL.createObjectURL(blob);
   } catch {
@@ -286,7 +286,8 @@ export function preloadSpeechBatch(
         chunk.forEach((item) => {
           const key = getTtsCacheKey(item, gender, accent);
           const b64 = audioMap[item];
-          const url = b64 ? base64ToBlobUrl(b64) : null;
+          const contentType = data?.audioContentTypes?.[item];
+          const url = b64 ? base64ToBlobUrl(b64, contentType) : null;
           if (url) storeBlobUrl(key, url);
           ttsInFlight.delete(key);
           resolvers.get(key)?.(url);

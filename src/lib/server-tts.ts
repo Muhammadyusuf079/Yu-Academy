@@ -1,8 +1,10 @@
 // Shared server-side Neural TTS generator with 4,000-item LRU cache & request deduplication
 
 const MAX_SERVER_TTS_CACHE = 4000;
-const serverAudioCache = new Map<string, { buf: Buffer; voice: string }>();
-function cacheAudio(key: string, entry: { buf: Buffer; voice: string }) {
+type SpeechAudio = { buf: Buffer; voice: string; contentType: 'audio/wav' | 'audio/mpeg' };
+
+const serverAudioCache = new Map<string, SpeechAudio>();
+function cacheAudio(key: string, entry: SpeechAudio) {
   if (serverAudioCache.size >= MAX_SERVER_TTS_CACHE) {
     const oldest = serverAudioCache.keys().next().value;
     if (oldest !== undefined) serverAudioCache.delete(oldest);
@@ -10,7 +12,7 @@ function cacheAudio(key: string, entry: { buf: Buffer; voice: string }) {
   serverAudioCache.set(key, entry);
 }
 
-const serverInFlight = new Map<string, Promise<{ buf: Buffer; voice: string }>>();
+const serverInFlight = new Map<string, Promise<SpeechAudio>>();
 
 export type TtsGender = 'female' | 'male';
 export type TtsAccent = 'en-US' | 'en-GB' | 'en-AU';
@@ -95,7 +97,7 @@ async function generateOpenRouterTts(
   text: string,
   gender: TtsGender,
   accent: TtsAccent
-): Promise<{ buf: Buffer; voice: string }> {
+): Promise<SpeechAudio> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) throw new Error('OPENROUTER_API_KEY is not configured');
 
@@ -129,27 +131,27 @@ async function generateOpenRouterTts(
   if (!contentType.includes('audio') || buf.length < 128) {
     throw new Error('OpenRouter returned an invalid audio response');
   }
-  return { buf, voice: `gemini-${voice}` };
+  return { buf, voice: `gemini-${voice}`, contentType: 'audio/wav' };
 }
 
 export function getCachedSpeechAudio(
   text: string,
   gender: TtsGender,
   accentInput?: string
-): { buf: Buffer; voice: string } | undefined {
+): SpeechAudio | undefined {
   const cleanText = text.slice(0, 500).trim();
   const accent = normalizeAccent(accentInput);
   return serverAudioCache.get(`${accent}|${gender}|${cleanText}`);
 }
 
 /**
- * Synthesize or return cached MP3 Buffer for consistent gender & accent Neural TTS.
+ * Synthesize or return cached audio for consistent gender & accent Neural TTS.
  */
 export async function synthesizeSpeechAudio(
   text: string,
   gender: TtsGender,
   accentInput?: string
-): Promise<{ buf: Buffer; voice: string }> {
+): Promise<SpeechAudio> {
   const cleanText = text.slice(0, 500).trim();
   const accent = normalizeAccent(accentInput);
   const cacheKey = `${accent}|${gender}|${cleanText}`;
@@ -183,7 +185,7 @@ export async function synthesizeSpeechAudio(
       try {
         const timeout = i === 0 ? 8000 : 4500;
         const buf = await generateEdgeTts(cleanText, voice, timeout);
-        const entry = { buf, voice };
+        const entry: SpeechAudio = { buf, voice, contentType: 'audio/mpeg' };
         cacheAudio(cacheKey, entry);
         return entry;
       } catch (edgeErr) {
@@ -195,7 +197,7 @@ export async function synthesizeSpeechAudio(
     if (gender === 'female') {
       const langCode = accent === 'en-AU' ? 'en-AU' : accent === 'en-GB' ? 'en-GB' : 'en';
       const buf = await fetchGoogleFemaleTts(cleanText, langCode);
-      const entry = { buf, voice: 'google-female' };
+      const entry: SpeechAudio = { buf, voice: 'google-female', contentType: 'audio/mpeg' };
       cacheAudio(cacheKey, entry);
       return entry;
     }

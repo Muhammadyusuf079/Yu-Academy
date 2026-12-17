@@ -25,6 +25,7 @@ export async function POST(request: NextRequest) {
     }
 
     const audioMap: Record<string, string> = Object.create(null);
+    const audioContentTypes: Record<string, string> = Object.create(null);
     let resolvedVoice = '';
 
     // Concurrent worker pool (6 workers) to synthesize all words/phrases fast in one HTTP call
@@ -35,8 +36,9 @@ export async function POST(request: NextRequest) {
         while (cursor < uniqueTexts.length) {
           const item = uniqueTexts[cursor++];
           try {
-            const { buf, voice } = await synthesizeSpeechAudio(item, gender, accent);
+            const { buf, voice, contentType } = await synthesizeSpeechAudio(item, gender, accent);
             audioMap[item] = buf.toString('base64');
+            audioContentTypes[item] = contentType;
             if (!resolvedVoice) resolvedVoice = voice;
           } catch {
             // Skip failed single item without failing the entire batch
@@ -51,6 +53,7 @@ export async function POST(request: NextRequest) {
       accent,
       voice: resolvedVoice,
       audio: audioMap,
+      audioContentTypes,
     });
   } catch (err: any) {
     return NextResponse.json(
