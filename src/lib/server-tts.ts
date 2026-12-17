@@ -1,4 +1,6 @@
 // Shared server-side Neural TTS generator with 4,000-item LRU cache & request deduplication
+import type { TtsAccent } from '@/lib/tts-types';
+export type { TtsAccent } from '@/lib/tts-types';
 
 const MAX_SERVER_TTS_CACHE = 4000;
 type SpeechAudio = { buf: Buffer; voice: string; contentType: 'audio/wav' | 'audio/mpeg' };
@@ -15,8 +17,6 @@ function cacheAudio(key: string, entry: SpeechAudio) {
 const serverInFlight = new Map<string, Promise<SpeechAudio>>();
 
 export type TtsGender = 'female' | 'male';
-export type TtsAccent = 'en-US' | 'en-GB' | 'en-AU';
-
 const VOICE_CHAINS: Record<TtsAccent, { female: string[]; male: string[] }> = {
   'en-US': {
     female: ['en-US-JennyNeural', 'en-US-AriaNeural', 'en-GB-SoniaNeural'],
@@ -30,6 +30,10 @@ const VOICE_CHAINS: Record<TtsAccent, { female: string[]; male: string[] }> = {
     female: ['en-AU-NatashaNeural', 'en-NZ-MollyNeural', 'en-GB-SoniaNeural'],
     male: ['en-AU-WilliamNeural', 'en-NZ-MitchellNeural', 'en-GB-RyanNeural', 'en-US-GuyNeural'],
   },
+  'uz-UZ': {
+    female: ['uz-UZ-MadinaNeural', 'en-US-JennyNeural'],
+    male: ['uz-UZ-SardorNeural', 'en-US-GuyNeural'],
+  },
 };
 
 // Gemini's preset voices are used when an OpenRouter key is configured. Edge TTS
@@ -38,11 +42,13 @@ const GEMINI_VOICES: Record<TtsAccent, Record<TtsGender, string>> = {
   'en-US': { female: 'Kore', male: 'Puck' },
   'en-GB': { female: 'Zephyr', male: 'Charon' },
   'en-AU': { female: 'Aoede', male: 'Fenrir' },
+  'uz-UZ': { female: 'Kore', male: 'Puck' },
 };
 
 function normalizeAccent(accent?: string): TtsAccent {
   if (accent === 'en-GB') return 'en-GB';
   if (accent === 'en-AU') return 'en-AU';
+  if (accent === 'uz-UZ') return 'uz-UZ';
   return 'en-US';
 }
 
@@ -115,7 +121,7 @@ async function generateOpenRouterTts(
       input: text,
       voice,
       response_format: 'wav',
-      instructions: `Read the supplied English text verbatim in a clear, natural ${accent === 'en-GB' ? 'British' : accent === 'en-AU' ? 'Australian' : 'American'} accent. Keep a calm, professional language-learning pace. Do not add or omit words.`,
+      instructions: `Read the supplied English text verbatim in a clear, natural ${accent === 'uz-UZ' ? 'Uzbekistani-accented English' : accent === 'en-GB' ? 'British' : accent === 'en-AU' ? 'Australian' : 'American'} accent. Keep a calm, professional language-learning pace. Do not translate, add, or omit words.`,
       provider: { only: ['google-vertex/global'] },
     }),
     signal: AbortSignal.timeout(25000),
@@ -195,7 +201,7 @@ export async function synthesizeSpeechAudio(
 
     // Strict guard: Google TTS is female only
     if (gender === 'female') {
-      const langCode = accent === 'en-AU' ? 'en-AU' : accent === 'en-GB' ? 'en-GB' : 'en';
+      const langCode = accent === 'uz-UZ' ? 'uz' : accent === 'en-AU' ? 'en-AU' : accent === 'en-GB' ? 'en-GB' : 'en';
       const buf = await fetchGoogleFemaleTts(cleanText, langCode);
       const entry: SpeechAudio = { buf, voice: 'google-female', contentType: 'audio/mpeg' };
       cacheAudio(cacheKey, entry);

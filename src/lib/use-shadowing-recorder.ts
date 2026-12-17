@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { sound } from '@/lib/sound';
 import { stopSpeech, registerAudioElement } from '@/lib/speech';
+import type { TtsAccent } from '@/lib/tts-types';
 import {
   evaluateShadowingAttempt,
   ShadowingEvaluation,
@@ -11,7 +12,7 @@ import {
 
 interface UseShadowingRecorderOptions {
   targetText: string;
-  accent: 'en-US' | 'en-GB' | 'en-AU';
+  accent: TtsAccent;
   onAttemptCompleted?: (score: number) => void;
   onHighAccuracyWin?: (score: number) => void;
 }
@@ -108,6 +109,10 @@ async function analyzeBlobAcoustics(
   }
 }
 
+function getRecognitionLanguage(accent: TtsAccent): string {
+  return accent === 'en-GB' ? 'en-GB' : 'en-US';
+}
+
 export function useShadowingRecorder({
   targetText,
   accent,
@@ -168,7 +173,7 @@ export function useShadowingRecorder({
     const rec = new SpeechRecognition();
     rec.continuous = true;
     rec.interimResults = true;
-    rec.lang = accentRef.current === 'en-AU' ? 'en-US' : accentRef.current;
+    rec.lang = getRecognitionLanguage(accentRef.current);
 
     rec.onresult = (event: any) => {
       let currentSession = '';
@@ -210,7 +215,7 @@ export function useShadowingRecorder({
         setTimeout(() => {
           if (isRecordingRef.current && !sttBlockedRef.current) {
             try {
-              rec.lang = accentRef.current === 'en-AU' ? 'en-US' : accentRef.current;
+              rec.lang = getRecognitionLanguage(accentRef.current);
               rec.start();
             } catch {}
           }

@@ -9,7 +9,7 @@ export async function POST(request: NextRequest) {
     const rawTexts: unknown[] = Array.isArray(body?.texts) ? body.texts : [];
     const gender: TtsGender = body?.gender === 'male' ? 'male' : 'female';
     const accent: TtsAccent =
-      body?.accent === 'en-GB' ? 'en-GB' : body?.accent === 'en-AU' ? 'en-AU' : 'en-US';
+      body?.accent === 'uz-UZ' ? 'uz-UZ' : body?.accent === 'en-GB' ? 'en-GB' : body?.accent === 'en-AU' ? 'en-AU' : 'en-US';
 
     const uniqueTexts = Array.from(
       new Set(

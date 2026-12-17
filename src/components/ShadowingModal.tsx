@@ -27,6 +27,8 @@ import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
 import { speakTextWithGender, stopSpeech, preloadSpeechAudio, preloadSpeechBatch } from '@/lib/speech';
 import { useShadowingRecorder } from '@/lib/use-shadowing-recorder';
+import { TTS_ACCENTS, getTtsAccentLabel } from '@/lib/tts-types';
+import type { TtsAccent } from '@/lib/tts-types';
 import { useGamification, splitByQuotaAcrossCategories } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import {
@@ -58,7 +60,7 @@ export default function ShadowingModal({
 
   // Voice & Playback Controls
   const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
-  const [selectedAccent, setSelectedAccent] = useState<'en-US' | 'en-GB' | 'en-AU'>('en-US');
+  const [selectedAccent, setSelectedAccent] = useState<TtsAccent>('en-US');
   const [speechSpeed, setSpeechSpeed] = useState<number>(1.0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
@@ -179,10 +181,12 @@ export default function ShadowingModal({
     const isMale = voiceGender === 'male';
     if (isMale) {
       if (selectedAccent === 'en-US') return '🇺🇸 American Natural (Guy - Human Neural Male)';
+      if (selectedAccent === 'uz-UZ') return '🇺🇿 Uzbek-accented English (Gemini / Sardor Neural)';
       if (selectedAccent === 'en-AU') return '🇦🇺 Australian Accent (William - Human Neural Male)';
       return '🇬🇧 British Oxford (Ryan - Human BBC RP Male)';
     } else {
       if (selectedAccent === 'en-US') return '🇺🇸 American Expressive (Jenny - Human Neural Female)';
+      if (selectedAccent === 'uz-UZ') return '🇺🇿 Uzbek-accented English (Gemini / Madina Neural)';
       if (selectedAccent === 'en-AU') return '🇦🇺 Australian Native (Natasha - Human Neural Female)';
       return '🇬🇧 British Oxford (Sonia - Human Oxford RP Female)';
     }
@@ -500,7 +504,7 @@ export default function ShadowingModal({
                 <div className="flex items-center gap-1.5 text-xs">
                   <span className="text-xs font-extrabold text-slate-700 dark:text-slate-300">{tx('Aksent:', 'Акцент:', 'Accent:')}</span>
                   <div className="inline-flex p-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
-                    {(['en-US', 'en-GB', 'en-AU'] as const).map((acc) => (
+                    {TTS_ACCENTS.map((acc) => (
                       <button
                         key={acc}
                         onClick={() => {
@@ -515,7 +519,7 @@ export default function ShadowingModal({
                             : 'text-slate-500 hover:text-slate-900'
                         }`}
                       >
-                        {acc === 'en-US' ? '🇺🇸 US' : acc === 'en-GB' ? '🇬🇧 UK' : '🇦🇺 AU'}
+                        {getTtsAccentLabel(acc)}
                       </button>
                     ))}
                   </div>

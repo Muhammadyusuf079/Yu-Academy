@@ -21,6 +21,8 @@ import { useGamification, splitByQuotaAcrossCategories } from '@/lib/xp-store';
 import { speakTextWithGender, stopSpeech, preloadSpeechAudio, registerAudioElement } from '@/lib/speech';
 import { AI_SPEAKING_PROMPTS, AiSpeakingPrompt } from '@/data/ai-speaking-prompts';
 import confetti from 'canvas-confetti';
+import { TTS_ACCENTS, getTtsAccentLabel } from '@/lib/tts-types';
+import type { TtsAccent } from '@/lib/tts-types';
 
 interface AiSpeakingPartnerModalProps {
   isOpen: boolean;
@@ -46,7 +48,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
   const [isPlayingUserAudio, setIsPlayingUserAudio] = useState(false);
 
   const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
-  const [selectedAccent, setSelectedAccent] = useState<'en-US' | 'en-GB' | 'en-AU'>('en-US');
+  const [selectedAccent, setSelectedAccent] = useState<TtsAccent>('en-US');
   const [speechSpeed, setSpeechSpeed] = useState<number>(1.0);
   const [browserVoices, setBrowserVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [evaluation, setEvaluation] = useState<{
@@ -621,7 +623,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 </div>
 
                 <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 text-xs">
-                  {(['en-US', 'en-GB', 'en-AU'] as const).map((acc) => (
+                  {TTS_ACCENTS.map((acc) => (
                     <button
                       key={acc}
                       type="button"
@@ -630,7 +632,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                         selectedAccent === acc ? 'bg-[#0E1E40] text-white dark:bg-[#6F90A2] dark:text-slate-950 shadow-sm' : 'text-slate-500'
                       }`}
                     >
-                      {acc === 'en-US' ? '🇺🇸 US' : acc === 'en-GB' ? '🇬🇧 UK' : '🇦🇺 AU'}
+                      {getTtsAccentLabel(acc)}
                     </button>
                   ))}
                 </div>

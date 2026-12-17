@@ -7,6 +7,8 @@ import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
 import { useGamification } from '@/lib/xp-store';
 import { speakTextWithGender, stopSpeech, preloadSpeechBatch } from '@/lib/speech';
+import { TTS_ACCENTS, getTtsAccentLabel } from '@/lib/tts-types';
+import type { TtsAccent } from '@/lib/tts-types';
 import { DictionaryEntry } from '@/types';
 
 interface DictionaryModalProps {
@@ -23,7 +25,7 @@ export default function DictionaryModal({ isOpen, onClose, inline = false }: Dic
   const [filterLevel, setFilterLevel] = useState<'all' | CefrLevel>('all');
   const [filterBand, setFilterBand] = useState<string>('all');
   const [filterTopic, setFilterTopic] = useState<string>('all');
-  const [voiceAccent, setVoiceAccent] = useState<'en-US' | 'en-GB' | 'en-AU'>('en-US');
+  const [voiceAccent, setVoiceAccent] = useState<TtsAccent>('en-US');
   const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
   const [viewMode, setViewMode] = useState<'list' | 'flashcard'>('list');
   const [listPage, setListPage] = useState<number>(1);
@@ -336,7 +338,7 @@ export default function DictionaryModal({ isOpen, onClose, inline = false }: Dic
 
               {/* Voice Accent Switcher */}
               <div className="flex items-center bg-slate-200/80 dark:bg-slate-800 rounded-lg p-0.5 text-xs">
-                {(['en-US', 'en-GB', 'en-AU'] as const).map((acc) => (
+                {TTS_ACCENTS.map((acc) => (
                   <button
                     key={acc}
                     onClick={() => { sound.playClick(); stopSpeech(); setVoiceAccent(acc); }}
@@ -344,7 +346,7 @@ export default function DictionaryModal({ isOpen, onClose, inline = false }: Dic
                       voiceAccent === acc ? 'bg-cyan-500 text-slate-950' : 'text-slate-500 dark:text-slate-400'
                     }`}
                   >
-                    {acc === 'en-US' ? '🇺🇸 US' : acc === 'en-GB' ? '🇬🇧 UK' : '🇦🇺 AU'}
+                    {getTtsAccentLabel(acc)}
                   </button>
                 ))}
               </div>

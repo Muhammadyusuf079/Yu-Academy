@@ -11,6 +11,7 @@
  *    plays the server Neural Male audio rather than falling back to OS female voices.
  * 3. Instant Synchronous Stop across routes/modals.
  */
+import type { TtsAccent } from '@/lib/tts-types';
 
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let currentAudio: HTMLAudioElement | null = null;
@@ -22,7 +23,7 @@ let heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 let watchdogTimeout: ReturnType<typeof setTimeout> | null = null;
 let globalListenersAttached = false;
 
-const TTS_API_VERSION = 'v4';
+const TTS_API_VERSION = 'v5';
 const MAX_BLOB_CACHE = 600;
 const ttsBlobCache = new Map<string, string>();
 const ttsInFlight = new Map<string, Promise<string | null>>();
@@ -59,7 +60,7 @@ function base64ToBlobUrl(b64: string, contentType = 'audio/mpeg'): string | null
 function getTtsCacheKey(
   text: string,
   gender: 'female' | 'male',
-  accent: 'en-US' | 'en-GB' | 'en-AU'
+  accent: TtsAccent
 ): string {
   return `${TTS_API_VERSION}|${accent}|${gender}|${text.slice(0, 480).trim()}`;
 }
@@ -194,7 +195,7 @@ const KNOWN_FEMALE_TOKENS = [
 function buildTtsUrl(
   text: string,
   gender: 'female' | 'male',
-  accent: 'en-US' | 'en-GB' | 'en-AU'
+  accent: TtsAccent
 ): string {
   return `/api/tts?text=${encodeURIComponent(text.slice(0, 480))}&gender=${encodeURIComponent(gender)}&accent=${encodeURIComponent(accent)}&v=${TTS_API_VERSION}`;
 }
@@ -205,7 +206,7 @@ function buildTtsUrl(
 export function preloadSpeechAudio(
   text?: string,
   gender: 'female' | 'male' = 'female',
-  accent: 'en-US' | 'en-GB' | 'en-AU' = 'en-US'
+  accent: TtsAccent = 'en-US'
 ): void {
   if (typeof window === 'undefined') return;
   if ('speechSynthesis' in window) {
@@ -245,7 +246,7 @@ export function preloadSpeechAudio(
 export function preloadSpeechBatch(
   texts: string[],
   gender: 'female' | 'male' = 'female',
-  accent: 'en-US' | 'en-GB' | 'en-AU' = 'en-US'
+  accent: TtsAccent = 'en-US'
 ): void {
   if (typeof window === 'undefined' || !texts?.length) return;
 
@@ -372,7 +373,7 @@ export function stopSpeech(): void {
 export function selectBestVoice(
   voices: SpeechSynthesisVoice[],
   gender: 'female' | 'male',
-  accent: 'en-US' | 'en-GB' | 'en-AU' = 'en-US'
+  accent: TtsAccent = 'en-US'
 ): { voice: SpeechSynthesisVoice | null; accentMatched: boolean } {
   if (!voices || voices.length === 0) return { voice: null, accentMatched: false };
 
@@ -481,7 +482,7 @@ export function speakTextWithGender(
   browserVoices?: SpeechSynthesisVoice[],
   onEnd?: () => void,
   onError?: () => void,
-  accent: 'en-US' | 'en-GB' | 'en-AU' = 'en-US'
+  accent: TtsAccent = 'en-US'
 ): void {
   if (typeof window === 'undefined') return;
   attachGlobalAudioCleanup();
