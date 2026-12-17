@@ -21,7 +21,7 @@ import { useGamification, splitByQuotaAcrossCategories } from '@/lib/xp-store';
 import { speakTextWithGender, stopSpeech, preloadSpeechAudio, registerAudioElement } from '@/lib/speech';
 import { AI_SPEAKING_PROMPTS, AiSpeakingPrompt } from '@/data/ai-speaking-prompts';
 import confetti from 'canvas-confetti';
-import { TTS_ACCENTS, getTtsAccentLabel } from '@/lib/tts-types';
+import { ENGLISH_TTS_ACCENTS, getTtsAccentLabel } from '@/lib/tts-types';
 import type { TtsAccent } from '@/lib/tts-types';
 
 interface AiSpeakingPartnerModalProps {
@@ -623,7 +623,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 </div>
 
                 <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-xl p-1 text-xs">
-                  {TTS_ACCENTS.map((acc) => (
+                  {ENGLISH_TTS_ACCENTS.map((acc) => (
                     <button
                       key={acc}
                       type="button"

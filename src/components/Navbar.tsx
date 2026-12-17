@@ -217,6 +217,24 @@ export default function Navbar({
     setMobileMenuOpen(false);
   };
 
+  useEffect(() => {
+    const handleVoiceAction = (event: Event) => {
+      const action = (event as CustomEvent<{ action?: string }>).detail?.action;
+      if (action === 'open-tools') {
+        if (window.matchMedia('(max-width: 1023px)').matches) setMobileMenuOpen(true);
+        else setToolsDropdownOpen(true);
+      }
+      else if (action === 'open-mobile-menu') setMobileMenuOpen(true);
+      else if (action === 'open-shadowing') scrollToShadowing();
+      else if (action === 'open-speaking') handleOpenAiSpeaking();
+      else if (action === 'open-dictionary') handleOpenDictionary();
+      else if (action === 'open-desmos') handleOpenDesmos();
+      else if (action === 'open-games') handleOpenIeltsGames();
+    };
+    window.addEventListener('yu-voice-action', handleVoiceAction);
+    return () => window.removeEventListener('yu-voice-action', handleVoiceAction);
+  }, [pathname, onOpenShadowing, onOpenSpeakingAi, onOpenDictionary, onOpenDesmos, onOpenIeltsGames]);
+
   const scrollToGrantCalculator = () => {
     sound.playClick();
     if (pathname !== '/') {

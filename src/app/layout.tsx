@@ -5,6 +5,7 @@ import { homeDescription, homeTitle, pageMetadata, siteName, siteUrl } from '@/l
 import RouteAudioCleanup from '@/components/RouteAudioCleanup';
 import { ThemeProvider } from '@/lib/theme-provider';
 import { LanguageProvider } from '@/lib/i18n';
+import VoiceNavigator from '@/components/VoiceNavigator';
 
 export const viewport: Viewport = {
   themeColor: '#f8fafc',
@@ -89,6 +90,7 @@ export default function RootLayout({
         <ThemeProvider>
           <LanguageProvider>
             <RouteAudioCleanup />
+            <VoiceNavigator />
             {children}
           </LanguageProvider>
         </ThemeProvider>

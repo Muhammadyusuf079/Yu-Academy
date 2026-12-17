@@ -29,6 +29,7 @@ import { speakTextWithGender, stopSpeech, preloadSpeechAudio, preloadSpeechBatch
 import { useShadowingRecorder } from '@/lib/use-shadowing-recorder';
 import { TTS_ACCENTS, getTtsAccentLabel } from '@/lib/tts-types';
 import type { TtsAccent } from '@/lib/tts-types';
+import { translateToUzbek } from '@/lib/translation';
 import { useGamification, splitByQuotaAcrossCategories } from '@/lib/xp-store';
 import confetti from 'canvas-confetti';
 import {
@@ -61,9 +62,13 @@ export default function ShadowingModal({
   // Voice & Playback Controls
   const [voiceGender, setVoiceGender] = useState<'female' | 'male'>('female');
   const [selectedAccent, setSelectedAccent] = useState<TtsAccent>('en-US');
+  const [uzbekTranslation, setUzbekTranslation] = useState('');
+  const [translationLoading, setTranslationLoading] = useState(false);
+  const [translationError, setTranslationError] = useState('');
   const [speechSpeed, setSpeechSpeed] = useState<number>(1.0);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [speakingWord, setSpeakingWord] = useState<string | null>(null);
+  const playbackTokenRef = useRef(0);
 
   // Balanced per-plan phrase pool across all 8 Shadowing categories (200 Free | 400 Plus | 700 Pro | 1,060 Full Premium)
   const planAllowedPhrases = useMemo(() => {
@@ -97,6 +102,22 @@ export default function ShadowingModal({
     );
   }, [filteredPhrases, activePhraseId]);
 
+  useEffect(() => {
+    if (!isOpen || selectedAccent !== 'uz-UZ') {
+      setUzbekTranslation('');
+      setTranslationError('');
+      return;
+    }
+    let cancelled = false;
+    setTranslationLoading(true);
+    setTranslationError('');
+    translateToUzbek(activePhrase.text)
+      .then((translation) => { if (!cancelled) setUzbekTranslation(translation); })
+      .catch((error) => { if (!cancelled) setTranslationError(error.message || 'Tarjima qilib bo‘lmadi.'); })
+      .finally(() => { if (!cancelled) setTranslationLoading(false); });
+    return () => { cancelled = true; };
+  }, [isOpen, selectedAccent, activePhrase.text]);
+
   const currentIdxInFiltered = useMemo(() => {
     return filteredPhrases.findIndex((p) => p.id === activePhrase.id);
   }, [filteredPhrases, activePhrase]);
@@ -115,7 +136,7 @@ export default function ShadowingModal({
     handlePlayUserAudio,
     resetPhraseRecording,
   } = useShadowingRecorder({
-    targetText: activePhrase.text,
+    targetText: selectedAccent === 'uz-UZ' && uzbekTranslation ? uzbekTranslation : activePhrase.text,
     accent: selectedAccent,
     onAttemptCompleted: (score) => {
       savePracticeResult('shadowing', {
@@ -164,7 +185,7 @@ export default function ShadowingModal({
   // Preload Studio Neural Audio (full phrase + ALL clickable words) for 0ms instant click playback
   useEffect(() => {
     if (!isOpen || !activePhrase?.text) return;
-    preloadSpeechAudio(activePhrase.text, voiceGender, selectedAccent);
+    if (selectedAccent !== 'uz-UZ') preloadSpeechAudio(activePhrase.text, voiceGender, selectedAccent);
     const wordsToPreload = Array.from(
       new Set(
         activePhrase.text
@@ -173,7 +194,7 @@ export default function ShadowingModal({
           .filter(Boolean)
       )
     );
-    preloadSpeechBatch([activePhrase.text, ...wordsToPreload], voiceGender, selectedAccent);
+    if (selectedAccent !== 'uz-UZ') preloadSpeechBatch([activePhrase.text, ...wordsToPreload], voiceGender, selectedAccent);
   }, [isOpen, activePhrase.id, activePhrase.text, selectedAccent, voiceGender]);
 
   // Voice Accent Label
@@ -181,12 +202,12 @@ export default function ShadowingModal({
     const isMale = voiceGender === 'male';
     if (isMale) {
       if (selectedAccent === 'en-US') return '🇺🇸 American Natural (Guy - Human Neural Male)';
-      if (selectedAccent === 'uz-UZ') return '🇺🇿 Uzbek-accented English (Gemini / Sardor Neural)';
+      if (selectedAccent === 'uz-UZ') return '🇺🇿 O‘zbekcha tarjima (Sardor ovozi)';
       if (selectedAccent === 'en-AU') return '🇦🇺 Australian Accent (William - Human Neural Male)';
       return '🇬🇧 British Oxford (Ryan - Human BBC RP Male)';
     } else {
       if (selectedAccent === 'en-US') return '🇺🇸 American Expressive (Jenny - Human Neural Female)';
-      if (selectedAccent === 'uz-UZ') return '🇺🇿 Uzbek-accented English (Gemini / Madina Neural)';
+      if (selectedAccent === 'uz-UZ') return '🇺🇿 O‘zbekcha tarjima (Madina ovozi)';
       if (selectedAccent === 'en-AU') return '🇦🇺 Australian Native (Natasha - Human Neural Female)';
       return '🇬🇧 British Oxford (Sonia - Human Oxford RP Female)';
     }
@@ -211,16 +232,30 @@ export default function ShadowingModal({
   };
 
   // Play Native Phrase with selected gender and speed
-  const handleTogglePlay = () => {
+  const handleTogglePlay = async () => {
     sound.playClick();
     if (isPlaying) {
+      playbackTokenRef.current++;
       stopSpeech();
       setIsPlaying(false);
     } else {
       if (!ensureShadowingQuota()) return;
+      const playbackToken = ++playbackTokenRef.current;
       setIsPlaying(true);
+      let textToRead = activePhrase.text;
+      if (selectedAccent === 'uz-UZ') {
+        try {
+          textToRead = uzbekTranslation || await translateToUzbek(activePhrase.text);
+          setUzbekTranslation(textToRead);
+        } catch (error) {
+          setTranslationError(error instanceof Error ? error.message : 'Tarjima qilib bo‘lmadi.');
+          setIsPlaying(false);
+          return;
+        }
+      }
+      if (playbackToken !== playbackTokenRef.current) return;
       speakTextWithGender(
-        activePhrase.text,
+        textToRead,
         voiceGender,
         speechSpeed,
         undefined,
@@ -232,6 +267,10 @@ export default function ShadowingModal({
   };
 
   const handleStartShadowingRecording = () => {
+    if (selectedAccent === 'uz-UZ' && !uzbekTranslation) {
+      setTranslationError('Avval o‘zbekcha tarjima tayyor bo‘lishini kuting.');
+      return;
+    }
     if (!ensureShadowingQuota()) return;
     startRecording();
   };
@@ -243,8 +282,14 @@ export default function ShadowingModal({
     sound.playClick();
     setIsPlaying(false);
     setSpeakingWord(cleaned);
-    speakTextWithGender(
-      cleaned,
+    const readWord = async () => {
+      let textToRead = cleaned;
+      if (selectedAccent === 'uz-UZ') {
+        try { textToRead = await translateToUzbek(cleaned); }
+        catch { setSpeakingWord(null); return; }
+      }
+      speakTextWithGender(
+      textToRead,
       voiceGender,
       0.92,
       undefined,
@@ -252,6 +297,8 @@ export default function ShadowingModal({
       () => setSpeakingWord(null),
       selectedAccent
     );
+    };
+    void readWord();
   };
 
   // Navigate to previous / next phrase
@@ -511,6 +558,7 @@ export default function ShadowingModal({
                           sound.playClick();
                           stopSpeech();
                           setIsPlaying(false);
+                          playbackTokenRef.current++;
                           setSelectedAccent(acc);
                         }}
                         className={`px-2 py-1 rounded-lg font-bold transition-all cursor-pointer text-xs ${
@@ -519,7 +567,7 @@ export default function ShadowingModal({
                             : 'text-slate-500 hover:text-slate-900'
                         }`}
                       >
-                        {getTtsAccentLabel(acc)}
+                        {acc === 'uz-UZ' ? '🇺🇿 UZ Tarjima' : getTtsAccentLabel(acc)}
                       </button>
                     ))}
                   </div>
@@ -556,8 +604,15 @@ export default function ShadowingModal({
                   &rdquo;
                 </p>
 
+                {selectedAccent === 'uz-UZ' && (
+                  <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-left dark:border-emerald-900 dark:bg-emerald-950/30" aria-live="polite">
+                    <div className="mb-1 text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">🇺🇿 O‘zbekcha tarjima</div>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{translationLoading ? 'Tarjima tayyorlanmoqda…' : uzbekTranslation || translationError || 'Tarjima yuklanmoqda…'}</p>
+                  </div>
+                )}
+
                 <span className="text-[11px] font-medium text-slate-400 mt-2 block">
-                  👆 {tx("Har bir so'z ustiga bosing — uning alohida toza talaffuzini eshitasiz", 'Нажмите на любое слово — услышите его чистое произношение', 'Click any word to hear its exact studio pronunciation')}
+                  👆 {selectedAccent === 'uz-UZ' ? 'O‘zbekcha tarjimani tinglash uchun pastdagi tugmani bosing.' : tx("Har bir so'z ustiga bosing — uning alohida toza talaffuzini eshitasiz", 'Нажмите на любое слово — услышите его чистое произношение', 'Click any word to hear its exact studio pronunciation')}
                 </span>
               </div>
 
@@ -576,7 +631,7 @@ export default function ShadowingModal({
                     <span>
                       {isPlaying
                         ? tx("To'xtatish", 'Остановить', 'Stop')
-                        : `${tx('Tinglash', 'Слушать', 'Listen')} ( ${voiceGender === 'female' ? tx('👩 Haqiqiy Qiz Ovozi', '👩 Женский голос', '👩 Female Voice') : tx('👨 Erkak Spiker', '👨 Мужской голос', '👨 Male Voice')} )`}
+                        : selectedAccent === 'uz-UZ' ? '🇺🇿 Tarjimani o‘zbekcha tinglash' : `${tx('Tinglash', 'Слушать', 'Listen')} ( ${voiceGender === 'female' ? tx('👩 Haqiqiy Qiz Ovozi', '👩 Женский голос', '👩 Female Voice') : tx('👨 Erkak Spiker', '👨 Мужской голос', '👨 Male Voice')} )`}
                     </span>
                   </button>
                 </div>

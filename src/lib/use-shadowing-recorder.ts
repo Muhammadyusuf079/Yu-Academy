@@ -110,6 +110,7 @@ async function analyzeBlobAcoustics(
 }
 
 function getRecognitionLanguage(accent: TtsAccent): string {
+  if (accent === 'uz-UZ') return 'uz-UZ';
   return accent === 'en-GB' ? 'en-GB' : 'en-US';
 }
 

@@ -121,7 +121,7 @@ async function generateOpenRouterTts(
       input: text,
       voice,
       response_format: 'wav',
-      instructions: `Read the supplied English text verbatim in a clear, natural ${accent === 'uz-UZ' ? 'Uzbekistani-accented English' : accent === 'en-GB' ? 'British' : accent === 'en-AU' ? 'Australian' : 'American'} accent. Keep a calm, professional language-learning pace. Do not translate, add, or omit words.`,
+      instructions: `Read the supplied ${accent === 'uz-UZ' ? 'Uzbek text' : 'English text'} verbatim in a clear, natural ${accent === 'uz-UZ' ? 'Uzbek' : accent === 'en-GB' ? 'British' : accent === 'en-AU' ? 'Australian' : 'American'} voice. Keep a calm, professional language-learning pace. Do not translate, add, or omit words.`,
       provider: { only: ['google-vertex/global'] },
     }),
     signal: AbortSignal.timeout(25000),
@@ -173,7 +173,9 @@ export async function synthesizeSpeechAudio(
   if (existing) return existing;
 
   const task = (async () => {
-    if (process.env.OPENROUTER_API_KEY) {
+    // Uzbek mode receives already-translated Uzbek text and uses native Uzbek
+    // neural voices so it is spoken naturally rather than with an English voice.
+    if (process.env.OPENROUTER_API_KEY && accent !== 'uz-UZ') {
       try {
         const entry = await generateOpenRouterTts(cleanText, gender, accent);
         cacheAudio(cacheKey, entry);

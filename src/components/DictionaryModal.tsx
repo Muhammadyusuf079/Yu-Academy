@@ -7,7 +7,7 @@ import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
 import { useGamification } from '@/lib/xp-store';
 import { speakTextWithGender, stopSpeech, preloadSpeechBatch } from '@/lib/speech';
-import { TTS_ACCENTS, getTtsAccentLabel } from '@/lib/tts-types';
+import { ENGLISH_TTS_ACCENTS, getTtsAccentLabel } from '@/lib/tts-types';
 import type { TtsAccent } from '@/lib/tts-types';
 import { DictionaryEntry } from '@/types';
 
@@ -338,7 +338,7 @@ export default function DictionaryModal({ isOpen, onClose, inline = false }: Dic
 
               {/* Voice Accent Switcher */}
               <div className="flex items-center bg-slate-200/80 dark:bg-slate-800 rounded-lg p-0.5 text-xs">
-                {TTS_ACCENTS.map((acc) => (
+                {ENGLISH_TTS_ACCENTS.map((acc) => (
                   <button
                     key={acc}
                     onClick={() => { sound.playClick(); stopSpeech(); setVoiceAccent(acc); }}
