@@ -37,6 +37,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
   const [isAiSpeaking, setIsAiSpeaking] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [isEvaluating, setIsEvaluating] = useState(false);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
   const [transcript, setTranscript] = useState('');
   const [micError, setMicError] = useState<string | null>(null);
@@ -327,12 +328,9 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
     }
   };
 
-  const gradeResponseText = (spoken: string, hasAudio: boolean) => {
+  const gradeResponseText = async (spoken: string, hasAudio: boolean) => {
     const cleanSpoken = spoken.trim();
-    const userWords = cleanSpoken.toLowerCase().split(/\s+/).filter(Boolean);
-    const wordCount = userWords.length;
-
-    if (wordCount === 0 && !hasAudio) {
+    if (!cleanSpoken && !hasAudio) {
       sound.playError();
       setEvaluation({
         bandScore: 0,
@@ -346,8 +344,8 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       return;
     }
 
-    if (wordCount === 0 && hasAudio) {
-      setMicError("Ovozingiz yozib olindi (tinglab ko'rishingiz mumkin), lekin brauzer diktofoni matnga aylantira olmadi. Ovoz tahlili uchun matn maydoniga qisqa javobingizni yozib 'Tahlil Qilish' ni bosing.");
+    if (!cleanSpoken && hasAudio) {
+      setMicError("Ovoz yozib olindi, ammo nutq matnga aylantirilmadi. Matn maydoniga javobni kiriting va qayta tahlil qiling.");
       return;
     }
 
@@ -355,38 +353,31 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
       return;
     }
 
-    const matchedVocab = prompt.suggestedVocab.filter((v) =>
-      cleanSpoken.toLowerCase().includes(v.toLowerCase())
-    );
-
-    let score = 5.0;
-    if (wordCount >= 12) score += 0.5;
-    if (wordCount >= 25) score += 0.5;
-    if (wordCount >= 45) score += 0.5;
-    if (wordCount >= 70) score += 0.5;
-    if (matchedVocab.length >= 1) score += 0.5;
-    if (matchedVocab.length >= 2) score += 0.5;
-    if (matchedVocab.length >= 3) score += 0.5;
-    score = Math.min(9.0, Math.max(4.5, score));
-
-    setEvaluation({
-      bandScore: Number(score.toFixed(1)),
-      fluency: wordCount > 35 ? "Ravonlik a'lo darajada (Band 8+)" : "Nutq davomiyligini biroz oshirish tavsiya etiladi",
-      lexical: matchedVocab.length > 0
-        ? `Leksik boylik: "${matchedVocab.join(', ')}" akademik so'zlaridan unumli foydalanildi`
-        : "Band 8+ lug'at birliklarini ko'proq kiritish tavsiya qilinadi",
-      grammar: "Gap tuzilishi tushunarli va mantiqiy bog'langan",
-      suggestions: [
-        `Taklif qilingan akademik iboralarni nutqqa qo'shing: ${prompt.suggestedVocab.slice(0, 3).join(', ')}`,
-        "Pauzalardan qochish uchun 'In addition to that...', 'Furthermore...' kabi connectorlardan foydalaning.",
-      ],
-    });
-
-    addXP(40, `IELTS Speaking (${prompt.part}) mashqi uchun`);
-    sound.playSuccess();
+    setIsEvaluating(true);
+    setMicError(null);
     try {
-      confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } });
-    } catch {}
+      const response = await fetch('/api/speech/evaluate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          transcript: cleanSpoken,
+          prompt: prompt.examinerPrompt,
+          part: prompt.part,
+          suggestedVocab: prompt.suggestedVocab,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result?.error || 'AI evaluation failed');
+      setEvaluation(result);
+      addXP(40, `IELTS Speaking (${prompt.part}) mashqi uchun`);
+      sound.playSuccess();
+      try { confetti({ particleCount: 75, spread: 65, origin: { y: 0.6 } }); } catch {}
+    } catch (error) {
+      console.error('Speaking AI evaluation failed:', error);
+      setMicError('AI tahlil hozircha ishlamadi. Matningiz saqlandi — birozdan keyin “Tahlil Qilish”ni qayta bosing.');
+    } finally {
+      setIsEvaluating(false);
+    }
   };
 
   const stopListeningAndEvaluate = async () => {
@@ -750,10 +741,12 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
 
             {/* Controls */}
             <div className="flex flex-wrap items-center gap-3">
-              {isTranscribing ? (
+              {isTranscribing || isEvaluating ? (
                 <button type="button" disabled className="px-6 py-3 rounded-2xl font-bold text-xs sm:text-sm bg-slate-200 dark:bg-slate-800 text-slate-500 flex items-center gap-2 cursor-wait">
                   <RefreshCw className="w-4 h-4 animate-spin" />
-                  <span>{tx("Nutq matnga aylantirilmoqda...", "Распознаём речь...", "Transcribing your answer...")}</span>
+                  <span>{isTranscribing
+                    ? tx("Nutq matnga aylantirilmoqda...", "Распознаём речь...", "Transcribing your answer...")
+                    : tx("AI javobni tahlil qilmoqda...", "ИИ анализирует ответ...", "AI is evaluating your answer...")}</span>
                 </button>
               ) : !isListening ? (
                 <button
@@ -786,7 +779,7 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 </button>
               )}
 
-              {transcript.trim() && !isListening && (
+              {transcript.trim() && !isListening && !isTranscribing && !isEvaluating && (
                 <button
                   type="button"
                   onClick={() => gradeResponseText(transcript, Boolean(userAudioUrl))}
@@ -806,16 +799,20 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
                 <div className="flex items-center gap-2">
                   <Award className="w-6 h-6 text-emerald-500" />
                   <span className="font-bold text-slate-900 dark:text-white text-base">
-                    {tx("Cambridge AI Baholash Natijasi", "Результат оценки Cambridge AI", "Cambridge AI Evaluation Report")}
+                    {tx("AI Speaking mashq tahlili", "Анализ практики Speaking", "AI Speaking Practice Analysis")}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">{tx("Taxminiy Band:", "Предварительный Band:", "Estimated Band:")}</span>
+                  <span className="text-xs text-slate-500 dark:text-slate-400 font-bold">{tx("Taxminiy matn bahosi:", "Оценка по тексту:", "Estimated transcript score:")}</span>
                   <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
                     {evaluation.bandScore} / 9.0
                   </span>
                 </div>
               </div>
+
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                {tx("Bu mashq uchun AI taxmini; rasmiy IELTS natijasi emas. Talaffuz va intonatsiya transkriptdan baholanmaydi.", "Это оценка ИИ для практики, а не официальный балл IELTS. Произношение и интонация по транскрипту не оцениваются.", "Practice estimate only, not an official IELTS score. Pronunciation and intonation are not assessed from a transcript.")}
+              </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                 <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
