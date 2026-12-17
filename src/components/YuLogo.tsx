@@ -6,33 +6,32 @@ interface YuEmblemProps {
   className?: string;
 }
 
-/**
- * Inline vector brand mark matching the official YU Academy Navy Reader-with-Book emblem.
- */
+/** Compact YU monogram and open-book mark used across the YU Academy brand. */
 export function YuBookEmblem({ className = 'w-full h-full' }: YuEmblemProps) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 512 512"
       className={className}
-      aria-label="YU Academy Logo"
+      role="img"
+      aria-label="YU Academy"
     >
-      <rect x="8" y="8" width="496" height="496" rx="112" fill="#FFFFFF" />
-      <g strokeLinejoin="round" strokeLinecap="round">
-        <path
-          d="M 164 268 C 176 220 214 198 256 198 C 298 198 336 220 348 268 Z"
-          fill="#000000"
-        />
-        <circle cx="256" cy="144" r="56" fill="#000000" stroke="#000000" strokeWidth="12" />
-        <path
-          d="M 256 244 C 216 225 172 222 128 236 L 140 376 C 180 364 220 368 256 390 C 292 368 332 364 372 376 L 384 236 C 340 222 296 225 256 244 Z"
-          fill="#000000"
-          stroke="#000000"
-          strokeWidth="14"
-        />
-        <circle cx="136" cy="306" r="24" fill="#000000" stroke="#000000" strokeWidth="10" />
-        <circle cx="376" cy="306" r="24" fill="#000000" stroke="#000000" strokeWidth="10" />
-      </g>
+      <rect x="16" y="16" width="480" height="480" rx="132" fill="#0E1E40" />
+      <text
+        x="256"
+        y="274"
+        textAnchor="middle"
+        fill="#F8FAFC"
+        fontFamily="Georgia, 'Times New Roman', serif"
+        fontSize="174"
+        fontWeight="700"
+        letterSpacing="-14"
+      >
+        YU
+      </text>
+      <path d="M88 326c60-25 116-20 168 9v89c-52-28-108-32-168-9v-89Z" fill="#F8FAFC" />
+      <path d="M256 335c52-29 108-34 168-9v89c-60-23-116-19-168 9v-89Z" fill="#77D8C3" />
+      <path d="M256 337v86" fill="none" stroke="#F2C66D" strokeLinecap="round" strokeWidth="12" />
     </svg>
   );
 }
