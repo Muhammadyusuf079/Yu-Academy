@@ -2,6 +2,10 @@ import { homeDescription, siteName, siteUrl } from '@/lib/seo';
 
 export default function SeoSchema() {
   const organization = `${siteUrl}/#organization`;
+  const founders = [
+    { id: `${siteUrl}/about#xurramov-muhammadyusuf`, name: 'Xurramov Muhammadyusuf' },
+    { id: `${siteUrl}/about#ilkhomjonov-umar`, name: 'Ilkhomjonov Umar' },
+  ];
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -18,10 +22,7 @@ export default function SeoSchema() {
         },
         description: homeDescription,
         areaServed: { '@type': 'Country', name: 'Uzbekistan' },
-        founder: [
-          { '@type': 'Person', name: 'Xurramov Muhammadyusuf' },
-          { '@type': 'Person', name: 'Ilkhomjonov Umar' },
-        ],
+        founder: founders.map(({ id }) => ({ '@id': id })),
         knowsAbout: [
           'Digital SAT preparation',
           'IELTS preparation',
@@ -38,6 +39,12 @@ export default function SeoSchema() {
         publisher: { '@id': organization },
         inLanguage: 'uz-UZ',
       },
+      ...founders.map(({ id, name }) => ({
+        '@type': 'Person',
+        '@id': id,
+        name,
+        worksFor: { '@id': organization },
+      })),
     ],
   };
 

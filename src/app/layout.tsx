@@ -23,14 +23,14 @@ export const metadata: Metadata = {
     : undefined,
   icons: {
     icon: [
-      { url: '/icons/yu-reader.svg?v=7', type: 'image/svg+xml' },
-      { url: '/icons/yu-reader-32.png?v=7', sizes: '32x32', type: 'image/png' },
-      { url: '/icons/yu-reader-192.png?v=7', sizes: '192x192', type: 'image/png' },
-      { url: '/favicon.ico?v=7', sizes: 'any' },
+      { url: '/icons/favicon-96x96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icons/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icons/yu-reader-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/favicon.ico', sizes: 'any' },
     ],
-    shortcut: ['/icons/yu-reader.svg?v=7'],
+    shortcut: ['/icons/favicon-96x96.png'],
     apple: [
-      { url: '/icons/yu-reader-apple.png?v=7', sizes: '180x180' },
+      { url: '/icons/yu-reader-apple.png', sizes: '180x180' },
     ],
   },
   manifest: '/manifest.json?v=7',
@@ -83,11 +83,6 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-        <link
-          rel="icon"
-          type="image/svg+xml"
-          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='%23ffffff'/%3E%3Ccircle cx='32' cy='18' r='7' fill='%230E1E40'/%3E%3Cpath d='M20 33c2-6 7-8 12-8s10 2 12 8z' fill='%230E1E40'/%3E%3Cpath d='M32 30c-5-2-10-3-16-1l2 18c5-2 10-1 14 2 4-3 9-4 14-2l2-18c-6-2-11-1-16 1z' fill='%230E1E40' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='17' cy='38' r='3' fill='%230E1E40' stroke='%23ffffff' stroke-width='1.5'/%3E%3Ccircle cx='47' cy='38' r='3' fill='%230E1E40' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E"
-        />
         <SeoSchema />
       </head>
       <body className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased font-sans selection:bg-cyan-500/30 selection:text-cyan-800 dark:selection:text-cyan-200 transition-colors duration-200">

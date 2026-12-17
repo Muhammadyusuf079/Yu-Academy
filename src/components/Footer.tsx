@@ -33,6 +33,9 @@ export default function Footer() {
             <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
               {tx('Asoschilar: Xurramov Muhammadyusuf va Ilkhomjonov Umar', 'Основатели: Xurramov Muhammadyusuf и Ilkhomjonov Umar', 'Founders: Xurramov Muhammadyusuf and Ilkhomjonov Umar')}
             </p>
+            <Link href="/about" className="inline-block text-sm font-semibold text-cyan-700 underline underline-offset-4 hover:text-cyan-600 dark:text-cyan-300 dark:hover:text-cyan-200">
+              {tx('YU Academy haqida', 'О YU Academy', 'About YU Academy')}
+            </Link>
 
             {/* GEO Local SEO info */}
             <div className="flex flex-col gap-2 pt-2 text-xs text-slate-500">
