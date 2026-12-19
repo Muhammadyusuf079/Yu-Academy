@@ -103,9 +103,9 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <a href="#shadowing-studio" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
+                <Link href="/shadowing" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">
                   {tx('IELTS Shadowing Studio (Erkak & Ayol)', 'Студия Shadowing (Муж. и Жен.)', 'IELTS Shadowing Studio (Male & Female)')}
-                </a>
+                </Link>
               </li>
               <li>
                 <a href="#ielts-hub-section" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors">

@@ -31,22 +31,17 @@ import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import DailyChallenge from '@/components/DailyChallenge';
 import GrantCalculator from '@/components/GrantCalculator';
-import ShadowingStudio from '@/components/ShadowingStudio';
-import ShadowingModal from '@/components/ShadowingModal';
 import PricingSection from '@/components/PricingSection';
 import DictionaryModal from '@/components/DictionaryModal';
 import DesmosModal from '@/components/DesmosModal';
 import FormulaSheetModal from '@/components/FormulaSheetModal';
-import IeltsHubSection from '@/components/IeltsHubSection';
 import AiSpeakingPartnerModal from '@/components/AiSpeakingPartnerModal';
 import IeltsGameModal from '@/components/IeltsGameModal';
-import IeltsGamesHub from '@/components/IeltsGamesHub';
 import { sound } from '@/lib/sound';
 import { useLanguage } from '@/lib/i18n';
 
 export default function HomePage() {
   const [dictOpen, setDictOpen] = useState(false);
-  const [shadowingModalOpen, setShadowingModalOpen] = useState(false);
   const [desmosOpen, setDesmosOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [speakingAiOpen, setSpeakingAiOpen] = useState(false);
@@ -147,7 +142,6 @@ export default function HomePage() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col relative overflow-x-clip transition-colors duration-200">
       
       {/* Modals */}
-      <ShadowingModal isOpen={shadowingModalOpen} onClose={() => setShadowingModalOpen(false)} />
       <DictionaryModal isOpen={dictOpen} onClose={() => setDictOpen(false)} />
       <DesmosModal isOpen={desmosOpen} onClose={() => setDesmosOpen(false)} />
       <FormulaSheetModal isOpen={formulaOpen} onClose={() => setFormulaOpen(false)} />
@@ -157,7 +151,6 @@ export default function HomePage() {
       {/* Navbar */}
       <Navbar
         onOpenDictionary={() => setDictOpen(true)}
-        onOpenShadowing={() => setShadowingModalOpen(true)}
         onOpenDesmos={() => setDesmosOpen(true)}
         onOpenFormula={() => setFormulaOpen(true)}
         onOpenSpeakingAi={() => setSpeakingAiOpen(true)}
@@ -175,70 +168,18 @@ export default function HomePage() {
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:text-base">
               {tx('SAT, IELTS, CEFR va TOEFL uchun sinov testlari, talaffuz mashqlari va o‘zbekcha tayyorgarlik qo‘llanmalari.', 'Пробные тесты SAT, IELTS, CEFR и TOEFL, тренировки произношения и руководства на узбекском.', 'Practice tests for SAT, IELTS, CEFR and TOEFL, pronunciation drills and study guides in Uzbek.')}
             </p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <Link href="/guides" className="rounded-xl border border-teal-200 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-teal-50 dark:border-teal-900 dark:bg-slate-900 dark:hover:bg-slate-800">
-                {tx('Qo‘llanmalar', 'Руководства', 'Study guides')}
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/tests?catalog=1" className="inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-5 py-3 text-sm font-bold text-white shadow-md shadow-teal-900/15 transition hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 dark:bg-teal-500 dark:text-slate-950 dark:hover:bg-teal-400">
+                {tx('Bepul testlarni ko‘rish', 'Открыть бесплатные тесты', 'Explore free tests')}
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
+              </Link>
+              <Link href="/guides" className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-teal-500 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                {tx('Tayyorgarlik qo‘llanmalari', 'Руководства по подготовке', 'Study guides')}
               </Link>
             </div>
           </div>
           <div className="relative mx-4 mb-4 aspect-[16/9] min-h-44 overflow-hidden rounded-[1.25rem] bg-teal-100 dark:bg-teal-900 sm:mx-7 lg:my-5 lg:ml-0 lg:mr-5 lg:aspect-auto">
             <Image src="/assets/images/study-hero.webp" alt="" fill preload sizes="(max-width: 1023px) 90vw, 570px" className="object-cover object-center" />
-          </div>
-          <div className="grid grid-cols-2 gap-2.5 border-t border-teal-200/70 bg-white/65 p-4 dark:border-teal-900 dark:bg-slate-950/20 sm:grid-cols-4 sm:px-7 lg:col-span-2">
-            <Link href="/sat" className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
-              Digital SAT <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
-            </Link>
-            <Link href="/ielts" className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
-              IELTS Hub <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
-            </Link>
-            <button type="button" onClick={() => setShadowingModalOpen(true)} className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 text-left font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
-              Shadowing <Headphones aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
-            </button>
-            <Link href="/dictionary" className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-teal-200/80 bg-white px-3 py-3 text-sm dark:border-teal-900 dark:bg-slate-900 font-semibold hover:border-teal-400 hover:bg-teal-50 dark:hover:bg-slate-800">
-              {tx('Lug‘at', 'Словарь', 'Dictionary')} <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
-            </Link>
-          </div>
-        </section>
-
-        {/* ================= 1B. MODERN QUICK-ACTION ADVANTAGES BAR ================= */}
-        <section className="w-full max-w-7xl mx-auto mt-5 mb-2">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            {[
-              { title: 'SAT Math Hard', sub: 'Module 2 Extreme', emoji: '📐', href: '/tests?exam=sat_math', accent: 'hover:border-cyan-500' },
-              { title: 'SAT RW Hard', sub: 'Craft & Logic', emoji: '📖', href: '/tests?exam=sat_rw', accent: 'hover:border-indigo-500' },
-              { title: 'IELTS Reading', sub: 'Cambridge 17–20', emoji: '🎓', href: '/tests?exam=ielts_reading', accent: 'hover:border-emerald-500' },
-              { title: 'IELTS Listening', sub: tx('Audio Tuzoqlar', 'Аудио-ловушки', 'Audio Traps'), emoji: '🎧', href: '/tests?exam=ielts_listening', accent: 'hover:border-teal-500' },
-              { title: 'Desmos Studio', sub: tx('Retina Kalkulyator', 'График-калькулятор', 'Graphing Engine'), emoji: '🧮', onClick: () => setDesmosOpen(true), accent: 'hover:border-sky-500' },
-              { title: tx('20 IELTS Lab', '20 Модулей IELTS', '20 IELTS Labs'), sub: 'C1–C2 Academic', emoji: '🧪', href: '/ielts#ielts-games-hub', accent: 'hover:border-rose-500' },
-            ].map((item) =>
-              item.href ? (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  onClick={() => sound.playClick()}
-                  className={`p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${item.accent} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3`}
-                >
-                  <span className="text-2xl shrink-0">{item.emoji}</span>
-                  <div className="min-w-0">
-                    <div className="text-xs font-black text-slate-900 dark:text-white truncate">{item.title}</div>
-                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">{item.sub}</div>
-                  </div>
-                </Link>
-              ) : (
-                <button
-                  key={item.title}
-                  type="button"
-                  onClick={() => { sound.playClick(); item.onClick?.(); }}
-                  className={`p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 ${item.accent} shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex items-center gap-3 text-left cursor-pointer`}
-                >
-                  <span className="text-2xl shrink-0">{item.emoji}</span>
-                  <div className="min-w-0">
-                    <div className="text-xs font-black text-slate-900 dark:text-white truncate">{item.title}</div>
-                    <div className="text-[10.5px] text-slate-500 dark:text-slate-400 truncate">{item.sub}</div>
-                  </div>
-                </button>
-              )
-            )}
           </div>
         </section>
 
@@ -610,19 +551,21 @@ export default function HomePage() {
           <GrantCalculator />
         </div>
 
-        {/* ================= 6. SHADOWING STUDIO (200+ ACADEMIC IELTS/SAT DIALOGUES) ================= */}
-        <div className="w-full max-w-7xl mx-auto scroll-reveal stagger-4">
-          <ShadowingStudio onOpenModal={() => setShadowingModalOpen(true)} />
-        </div>
-
-        {/* ================= 7. IELTS 4 SKILLS HUB & 17 HARD GAMES ARENA ================= */}
-        <div className="w-full max-w-7xl mx-auto my-3 scroll-reveal stagger-2">
-          <IeltsGamesHub />
-        </div>
-
-        <div className="w-full max-w-7xl mx-auto my-3 scroll-reveal stagger-2">
-          <IeltsHubSection />
-        </div>
+        {/* Full practice studios live on dedicated pages; keep the homepage focused. */}
+        <section className="my-6 grid w-full max-w-7xl gap-4 lg:grid-cols-2 scroll-reveal stagger-2">
+          <Link href="/shadowing" className="group rounded-3xl border border-teal-200 bg-gradient-to-br from-white to-teal-50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-teal-400 hover:shadow-md dark:border-teal-900 dark:from-slate-900 dark:to-teal-950">
+            <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-white dark:bg-teal-400 dark:text-slate-950"><Headphones className="h-5 w-5" /></div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{tx('Shadowing va talaffuz mashqi', 'Shadowing и тренировка произношения', 'Shadowing and pronunciation practice')}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tx('Akademik gaplarni tinglang, o‘zbekcha tarjimasini ko‘ring va ovozingizni alohida studiyada mashq qiling.', 'Слушайте академические фразы, смотрите перевод на узбекский и тренируйте речь в отдельной студии.', 'Listen to academic phrases, view Uzbek translations, and practise speaking in the dedicated studio.')}</p>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-teal-800 group-hover:gap-2 dark:text-teal-300">{tx('Studiyani ochish', 'Открыть студию', 'Open studio')} <ArrowRight className="h-4 w-4" /></span>
+          </Link>
+          <Link href="/ielts" className="group rounded-3xl border border-emerald-200 bg-gradient-to-br from-white to-emerald-50 p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md dark:border-emerald-900 dark:from-slate-900 dark:to-emerald-950">
+            <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-700 text-white dark:bg-emerald-400 dark:text-slate-950"><Award className="h-5 w-5" /></div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">{tx('IELTS mashqlari va speaking', 'IELTS: упражнения и Speaking', 'IELTS practice and speaking')}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{tx('Listening, Reading, Writing, Speaking va akademik trenajyorlarni IELTS Hub sahifasida oching.', 'Откройте Listening, Reading, Writing, Speaking и академические тренажёры в IELTS Hub.', 'Explore Listening, Reading, Writing, Speaking, and academic labs on the IELTS Hub page.')}</p>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-bold text-emerald-800 group-hover:gap-2 dark:text-emerald-300">{tx('IELTS Hubni ochish', 'Открыть IELTS Hub', 'Open IELTS Hub')} <ArrowRight className="h-4 w-4" /></span>
+          </Link>
+        </section>
 
         {/* ================= 8. 6 POWER MODULES SECTION ================= */}
         <section className="my-6 yu-learning-section max-w-7xl">

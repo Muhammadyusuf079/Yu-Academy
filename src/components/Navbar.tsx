@@ -205,8 +205,8 @@ export default function Navbar({
     if (onOpenShadowing) {
       onOpenShadowing();
     } else {
-      if (pathname !== '/') {
-        router.push('/#shadowing-studio');
+      if (pathname !== '/shadowing') {
+        router.push('/shadowing');
         return;
       }
       const el = document.getElementById('shadowing-studio');
@@ -501,26 +501,36 @@ export default function Navbar({
               )}
             </div>
 
+            <Link
+              href="/#yu-pricing-section"
+              onClick={handleNavClick}
+              className="hidden xl:inline-flex items-center rounded-full px-2.5 py-1.5 text-xs font-bold text-teal-800 transition hover:bg-teal-50 dark:text-teal-300 dark:hover:bg-slate-800"
+            >
+              {tx('Tariflar', 'Тарифы', 'Plans')}
+            </Link>
+
           </nav>
 
           {/* Right Controls Group (with hairline divider so nav never collides with XP pill) */}
           <div className="flex items-center gap-2 shrink-0 pl-1 lg:border-l lg:border-slate-200/80 dark:lg:border-slate-800 lg:pl-4">
             
             {/* Compact Streak & XP Pill */}
-            <button
-              onClick={() => {
-                sound.playClick();
-                setStreakModalOpen(true);
-              }}
-              title={`Faol seriya: ${streak} kun • ${xp.toLocaleString()} XP`}
-              className="header-streak-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-amber-500/35 bg-amber-500/10 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0"
-            >
-              <span className="font-extrabold">🔥{streak}</span>
-              <span className="text-amber-400/70">•</span>
-              <span className="text-cyan-600 dark:text-cyan-400 font-mono font-bold">
-                ⚡{xp.toLocaleString()}
-              </span>
-            </button>
+            {user && (
+              <button
+                onClick={() => {
+                  sound.playClick();
+                  setStreakModalOpen(true);
+                }}
+                title={`Faol seriya: ${streak} kun • ${xp.toLocaleString()} XP`}
+                className="header-streak-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full border border-amber-500/35 bg-amber-500/10 text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0"
+              >
+                <span className="font-extrabold">🔥{streak}</span>
+                <span className="text-amber-400/70">•</span>
+                <span className="text-cyan-600 dark:text-cyan-400 font-mono font-bold">
+                  ⚡{xp.toLocaleString()}
+                </span>
+              </button>
+            )}
 
             {/* Direct 1-click Dark / Light Mode Toggle */}
             <button
@@ -689,7 +699,7 @@ export default function Navbar({
               <div className="hidden sm:flex items-center gap-1.5 shrink-0 pr-1.5">
                 <button
                   onClick={() => handleOpenAuth('register')}
-                  className="capsule-btn-outline px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-750 hover:border-slate-300 dark:hover:border-slate-600 shadow-sm transition-all cursor-pointer whitespace-nowrap"
+                  className="px-3 sm:px-3.5 py-1.5 rounded-full border border-teal-700 bg-teal-700 text-xs font-bold text-white shadow-sm transition-all hover:border-teal-800 hover:bg-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 cursor-pointer whitespace-nowrap dark:border-teal-400 dark:bg-teal-400 dark:text-slate-950 dark:hover:border-teal-300 dark:hover:bg-teal-300"
                 >
                   {t('btn_register', "Ro'yxatdan o'tish")}
                 </button>
@@ -778,7 +788,7 @@ export default function Navbar({
               <div>
                 <button
                   onClick={() => handleOpenAuth('register')}
-                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-white flex items-center justify-center gap-1.5 border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl font-bold text-xs bg-teal-700 hover:bg-teal-800 dark:bg-teal-400 dark:hover:bg-teal-300 text-white dark:text-slate-950 flex items-center justify-center gap-1.5 border border-teal-700 dark:border-teal-400 cursor-pointer"
                 >
                   {t('btn_register', "Ro'yxatdan o'tish")}
                 </button>

@@ -39,6 +39,12 @@ export default function VoiceNavigator() {
   const [listening, setListening] = useState(false);
   const [notice, setNotice] = useState('');
 
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => setNotice(''), 4500);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+
   useEffect(() => () => {
     try { recognitionRef.current?.stop(); } catch {}
   }, []);
@@ -126,12 +132,12 @@ export default function VoiceNavigator() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-[100] flex max-w-[min(92vw,360px)] flex-col items-end gap-2">
-      {notice && <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" aria-live="polite">{notice}</div>}
-      <button type="button" onClick={toggleListening} aria-label={listening ? 'Ovozli boshqaruvni to‘xtatish' : 'Ovozli boshqaruvni boshlash'} title={listening ? 'Ovozli boshqaruvni to‘xtatish' : 'Ovozli boshqaruv'} className={`flex items-center gap-2 rounded-full px-4 py-3 text-sm font-extrabold text-white shadow-xl transition-colors ${listening ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800'}`}>
+    <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 z-[100] flex max-w-[min(92vw,360px)] flex-col items-end gap-2">
+      {notice && <div className="max-w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-lg dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100" aria-live="polite">{notice}</div>}
+      <button type="button" onClick={toggleListening} aria-label={listening ? 'Ovozli boshqaruvni to‘xtatish' : 'Ovozli boshqaruvni boshlash'} title={listening ? 'Ovozli boshqaruvni to‘xtatish' : 'Ovozli boshqaruv'} className={`flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg transition duration-200 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${listening ? 'bg-rose-600 hover:bg-rose-700' : 'bg-teal-700 hover:bg-teal-800 dark:bg-teal-500 dark:text-slate-950'}`}>
         {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
-        <span>{listening ? 'Tinglayapman' : 'Ovozli boshqaruv'}</span>
-        {listening && <Volume2 className="h-4 w-4 animate-pulse" />}
+        <span className="sr-only">{listening ? 'Tinglayapman' : 'Ovozli boshqaruv'}</span>
+        {listening && <Volume2 className="absolute h-4 w-4 translate-x-3 -translate-y-3 animate-pulse rounded-full bg-white text-rose-600 dark:bg-slate-900" />}
       </button>
     </div>
   );
