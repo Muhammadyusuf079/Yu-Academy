@@ -103,7 +103,7 @@ export default function ShadowingModal({
   }, [filteredPhrases, activePhraseId]);
 
   useEffect(() => {
-    if (!isOpen || selectedAccent !== 'uz-UZ') {
+    if (!isOpen) {
       setUzbekTranslation('');
       setTranslationError('');
       return;
@@ -116,7 +116,7 @@ export default function ShadowingModal({
       .catch((error) => { if (!cancelled) setTranslationError(error.message || 'Tarjima qilib bo‘lmadi.'); })
       .finally(() => { if (!cancelled) setTranslationLoading(false); });
     return () => { cancelled = true; };
-  }, [isOpen, selectedAccent, activePhrase.text]);
+  }, [isOpen, activePhrase.text]);
 
   const currentIdxInFiltered = useMemo(() => {
     return filteredPhrases.findIndex((p) => p.id === activePhrase.id);
@@ -273,6 +273,22 @@ export default function ShadowingModal({
     }
     if (!ensureShadowingQuota()) return;
     startRecording();
+  };
+
+  const handlePlayUzbekTranslation = () => {
+    if (isPlaying) {
+      playbackTokenRef.current++;
+      stopSpeech();
+      setIsPlaying(false);
+      return;
+    }
+    if (!uzbekTranslation) return;
+    sound.playClick();
+    const token = ++playbackTokenRef.current;
+    setIsPlaying(true);
+    speakTextWithGender(uzbekTranslation, voiceGender, speechSpeed, undefined,
+      () => { if (playbackTokenRef.current === token) setIsPlaying(false); },
+      () => { if (playbackTokenRef.current === token) setIsPlaying(false); }, 'uz-UZ');
   };
 
   // Speak single word on click (preserving capitalization like "I")
@@ -604,12 +620,13 @@ export default function ShadowingModal({
                   &rdquo;
                 </p>
 
-                {selectedAccent === 'uz-UZ' && (
-                  <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-left dark:border-emerald-900 dark:bg-emerald-950/30" aria-live="polite">
+                <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-left dark:border-emerald-900 dark:bg-emerald-950/30" aria-live="polite">
                     <div className="mb-1 text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">🇺🇿 O‘zbekcha tarjima</div>
-                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{translationLoading ? 'Tarjima tayyorlanmoqda…' : uzbekTranslation || translationError || 'Tarjima yuklanmoqda…'}</p>
-                  </div>
-                )}
+                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{translationLoading ? 'Tarjima tayyorlanmoqda…' : uzbekTranslation || translationError || 'Tarjima hozircha mavjud emas.'}</p>
+                    <button type="button" onClick={handlePlayUzbekTranslation} disabled={!uzbekTranslation && !isPlaying} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white disabled:opacity-50">
+                      {isPlaying ? 'Ovozli o‘qishni to‘xtatish' : 'Tarjimani o‘zbekcha tinglash'}
+                    </button>
+                </div>
 
                 <span className="text-[11px] font-medium text-slate-400 mt-2 block">
                   👆 {selectedAccent === 'uz-UZ' ? 'O‘zbekcha tarjimani tinglash uchun pastdagi tugmani bosing.' : tx("Har bir so'z ustiga bosing — uning alohida toza talaffuzini eshitasiz", 'Нажмите на любое слово — услышите его чистое произношение', 'Click any word to hear its exact studio pronunciation')}

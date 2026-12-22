@@ -31,8 +31,9 @@ const VOICE_CHAINS: Record<TtsAccent, { female: string[]; male: string[] }> = {
     male: ['en-AU-WilliamNeural', 'en-NZ-MitchellNeural', 'en-GB-RyanNeural', 'en-US-GuyNeural'],
   },
   'uz-UZ': {
-    female: ['uz-UZ-MadinaNeural', 'en-US-JennyNeural'],
-    male: ['uz-UZ-SardorNeural', 'en-US-GuyNeural'],
+    // Never fall back to an English voice for Uzbek text: it mispronounces Uzbek Latin spelling.
+    female: ['uz-UZ-MadinaNeural'],
+    male: ['uz-UZ-SardorNeural'],
   },
 };
 

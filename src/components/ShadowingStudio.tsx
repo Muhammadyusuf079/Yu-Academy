@@ -97,12 +97,8 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
   }, [filteredPhrases, activePhraseId]);
 
   useEffect(() => {
-    if (selectedAccent !== 'uz-UZ') {
-      setUzbekTranslation('');
-      setTranslationError('');
-      return;
-    }
     let cancelled = false;
+    setUzbekTranslation('');
     setTranslationLoading(true);
     setTranslationError('');
     translateToUzbek(activePhrase.text)
@@ -110,7 +106,7 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
       .catch((error) => { if (!cancelled) setTranslationError(error.message || 'Tarjima qilib bo‘lmadi.'); })
       .finally(() => { if (!cancelled) setTranslationLoading(false); });
     return () => { cancelled = true; };
-  }, [selectedAccent, activePhrase.text]);
+  }, [activePhrase.text]);
 
   const currentIdxInFiltered = useMemo(() => {
     return filteredPhrases.findIndex((p) => p.id === activePhrase.id);
@@ -253,6 +249,28 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
     }
     if (!ensureShadowingQuota()) return;
     startRecording();
+  };
+
+  const handlePlayUzbekTranslation = () => {
+    if (isPlaying) {
+      playbackTokenRef.current++;
+      stopSpeech();
+      setIsPlaying(false);
+      return;
+    }
+    if (!uzbekTranslation) return;
+    sound.playClick();
+    const playbackToken = ++playbackTokenRef.current;
+    setIsPlaying(true);
+    speakTextWithGender(
+      uzbekTranslation,
+      voiceGender,
+      speechSpeed,
+      undefined,
+      () => { if (playbackTokenRef.current === playbackToken) setIsPlaying(false); },
+      () => { if (playbackTokenRef.current === playbackToken) setIsPlaying(false); },
+      'uz-UZ'
+    );
   };
 
   // Speak single word on click (preserving original casing like "I" for natural Studio Neural voice)
@@ -521,12 +539,14 @@ export default function ShadowingStudio({ onOpenModal }: ShadowingStudioProps = 
                 &rdquo;
               </p>
 
-              {selectedAccent === 'uz-UZ' && (
-                <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-left dark:border-emerald-900 dark:bg-emerald-950/30" aria-live="polite">
-                  <div className="mb-1 text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">🇺🇿 O‘zbekcha tarjima</div>
-                  <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{translationLoading ? 'Tarjima tayyorlanmoqda…' : uzbekTranslation || translationError || 'Tarjima yuklanmoqda…'}</p>
-                </div>
-              )}
+              <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-4 py-3 text-left dark:border-emerald-900 dark:bg-emerald-950/30" aria-live="polite">
+                <div className="mb-1 text-xs font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">🇺🇿 O‘zbekcha tarjima</div>
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">{translationLoading ? 'Tarjima tayyorlanmoqda…' : uzbekTranslation || translationError || 'Tarjima hozircha mavjud emas.'}</p>
+                <button type="button" onClick={handlePlayUzbekTranslation} disabled={!uzbekTranslation && !isPlaying} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-emerald-500 dark:text-slate-950 dark:hover:bg-emerald-400">
+                  {isPlaying ? <Pause className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                  {isPlaying ? 'Ovozli o‘qishni to‘xtatish' : 'Tarjimani o‘zbekcha tinglash'}
+                </button>
+              </div>
 
               <span className="text-[11px] font-medium text-slate-400 mt-2 block">
                 👆 {selectedAccent === 'uz-UZ' ? 'O‘zbekcha tarjimani tinglash uchun pastdagi tugmani bosing.' : tx("Har bir so'z ustiga bosing — uning alohida toza talaffuzini eshitasiz", 'Нажмите на любое слово — услышите его чистое произношение', 'Click any word to hear its isolated studio pronunciation')}

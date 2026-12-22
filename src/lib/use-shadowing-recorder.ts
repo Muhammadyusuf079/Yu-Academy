@@ -423,8 +423,30 @@ export function useShadowingRecorder({
         .join(' ')
         .trim() || transcriptRef.current;
 
+      let finalTranscript = spoken;
+      if (!finalTranscript && lastBlobRef.current && lastBlobRef.current.size > 1000) {
+        try {
+          const form = new FormData();
+          const mime = lastBlobRef.current.type || 'audio/webm';
+          const extension = mime.includes('mp4') ? 'm4a' : mime.includes('wav') ? 'wav' : 'webm';
+          form.append('audio', lastBlobRef.current, `shadowing.${extension}`);
+          form.append('language', accentRef.current === 'uz-UZ' ? 'uz' : 'en');
+          const response = await fetch('/api/speech/transcribe', { method: 'POST', body: form });
+          const payload = await response.json().catch(() => ({}));
+          if (response.ok && typeof payload.text === 'string') {
+            finalTranscript = payload.text.trim();
+            transcriptRef.current = finalTranscript;
+            setUserTranscript(finalTranscript);
+          } else if (payload.error) {
+            setMicStatusNote(`Ovozni matnga aylantirib bo‘lmadi: ${payload.error}`);
+          }
+        } catch {
+          setMicStatusNote('Ovozni matnga aylantirish vaqtincha ishlamadi. Qayta yozib ko‘ring.');
+        }
+      }
+
       const acoustic = await analyzeBlobAcoustics(lastBlobRef.current, durationSec);
-      const result = evaluateShadowingAttempt(targetTextRef.current, spoken, acoustic);
+      const result = evaluateShadowingAttempt(targetTextRef.current, finalTranscript, acoustic);
       setSpeechAnalysis(result);
 
       if (!result.silenceDetected) onAttemptCompleted?.(result.similarityScore);

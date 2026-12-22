@@ -519,10 +519,15 @@ export function speakTextWithGender(
           : browserVoices || liveVoices;
 
       const { voice: matchedVoice } = selectBestVoice(allVoices, gender, accent);
-      if (matchedVoice) {
+      // Uzbek text must never be sent to an English browser voice: that reads Latin
+      // Uzbek spelling with English phonetics. The server TTS route has native voices.
+      const safeVoice = accent === 'uz-UZ' && matchedVoice && !matchedVoice.lang.toLowerCase().startsWith('uz')
+        ? null
+        : matchedVoice;
+      if (safeVoice) {
         const utterance = new SpeechSynthesisUtterance(clean);
-        utterance.voice = matchedVoice;
-        utterance.lang = matchedVoice.lang || accent;
+        utterance.voice = safeVoice;
+        utterance.lang = safeVoice.lang || accent;
         utterance.rate = Math.max(0.5, Math.min(1.5, speed || 1.0));
         utterance.pitch = gender === 'female' ? 1.06 : 0.9;
         utterance.volume = 1.0;

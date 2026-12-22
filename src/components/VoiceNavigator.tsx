@@ -36,6 +36,10 @@ export default function VoiceNavigator() {
   const router = useRouter();
   const pathname = usePathname();
   const recognitionRef = useRef<any>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const fallbackRef = useRef(false);
   const [listening, setListening] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -92,6 +96,11 @@ export default function VoiceNavigator() {
 
   const toggleListening = () => {
     if (listening) {
+      if (fallbackRef.current && recorderRef.current?.state === 'recording') {
+        setNotice('Ovoz matnga aylantirilmoqda…');
+        recorderRef.current.stop();
+        return;
+      }
       try { recognitionRef.current?.stop(); } catch {}
       recognitionRef.current = null;
       setListening(false);
@@ -101,7 +110,7 @@ export default function VoiceNavigator() {
 
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      setNotice('Bu brauzer ovozli buyruqlarni qo‘llamaydi. Chrome’da ochib ko‘ring.');
+      startRecordedCommand();
       return;
     }
 
@@ -114,8 +123,13 @@ export default function VoiceNavigator() {
       if (result?.isFinal) runCommand(result[0]?.transcript || '');
     };
     recognition.onerror = (event: any) => {
-      const error = event.error === 'not-allowed' ? 'Mikrofon ruxsatini bering.' : 'Ovoz aniqlanmadi. Qayta urinib ko‘ring.';
-      setNotice(error);
+      if (['language-not-supported', 'service-not-allowed', 'network'].includes(event.error)) {
+        try { recognition.stop(); } catch {}
+        startRecordedCommand();
+      } else {
+        const error = event.error === 'not-allowed' ? 'Mikrofon ruxsatini bering.' : 'Ovoz aniqlanmadi. Qayta urinib ko‘ring.';
+        setNotice(error);
+      }
     };
     recognition.onend = () => {
       if (recognitionRef.current === recognition) setListening(false);
@@ -128,6 +142,47 @@ export default function VoiceNavigator() {
     } catch {
       setListening(false);
       setNotice('Mikrofonni ishga tushirib bo‘lmadi. Ruxsatlarni tekshiring.');
+    }
+  };
+
+  const startRecordedCommand = async () => {
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setNotice('Ovozli buyruq uchun Chrome yoki Edge’da, HTTPS manzilda oching.');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      chunksRef.current = [];
+      fallbackRef.current = true;
+      const recorder = new MediaRecorder(stream);
+      recorderRef.current = recorder;
+      recorder.ondataavailable = (event) => { if (event.data.size) chunksRef.current.push(event.data); };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        fallbackRef.current = false;
+        setListening(false);
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
+        if (!blob.size) { setNotice('Ovoz yozilmadi. Mikrofonni tekshirib qayta urinib ko‘ring.'); return; }
+        try {
+          const form = new FormData();
+          form.append('audio', blob, 'voice-command.webm');
+          form.append('language', 'uz');
+          const response = await fetch('/api/speech/transcribe', { method: 'POST', body: form });
+          const payload = await response.json().catch(() => ({}));
+          if (!response.ok || !payload.text) throw new Error(payload.error || 'Ovozni aniqlab bo‘lmadi.');
+          runCommand(payload.text);
+        } catch (error) {
+          setNotice(error instanceof Error ? error.message : 'Ovozli buyruq bajarilmadi.');
+        }
+      };
+      recorder.start();
+      setListening(true);
+      setNotice('O‘zbekcha buyruqni ayting, tugmani yana bosib yuboring.');
+    } catch {
+      setListening(false);
+      setNotice('Mikrofon ruxsati berilmadi. Brauzer sozlamalaridan mikrofonni yoqing.');
     }
   };
 
