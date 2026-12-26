@@ -364,7 +364,8 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
                 value={accessCode}
                 onChange={(e) => setAccessCode(e.target.value)}
                 placeholder="Maxfiy Admin kodini kiriting..."
-                className="admin-code-input w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                style={{ WebkitTextSecurity: 'disc' }}
+                className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 autoFocus
                 required
               />
