@@ -22,6 +22,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'A transcript is required.' }, { status: 400 });
     }
 
+    const wordCount = transcript.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
+    if (wordCount < 8) {
+      return NextResponse.json({ error: 'Javob kamida 8 ta so‘zdan iborat bo‘lsin.' }, { status: 400 });
+    }
+
     const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
       method: 'POST',
       headers: {
