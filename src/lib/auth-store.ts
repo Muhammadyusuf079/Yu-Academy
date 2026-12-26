@@ -112,26 +112,19 @@ export function useAuth() {
   }, []);
 
   const logout = async () => {
-    // Do not gate server sign-out on the client profile: the user can click
-    // Sign Out while the initial /api/account request is still in flight.
-    try {
-      const res = await fetch('/api/account', {
-        method: 'DELETE',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}',
-      });
-      if (!res.ok) throw new Error('Sign out failed');
-    } catch {
-      sound.playError();
-      accountError = 'Akkauntdan chiqib bo‘lmadi. Qayta urinib ko‘ring.';
-      notifyAuth();
-      return;
+    if (verifiedUser) {
+      try {
+        const res = await fetch('/api/account', { method: 'DELETE' });
+        if (!res.ok) throw new Error('Sign out failed');
+      } catch {
+        sound.playError();
+        return;
+      }
     }
     verifiedUser = null;
     clearProfile();
     notifyAuth();
-    window.location.replace('/welcome');
+    window.location.replace('/');
   };
 
   return { user, isLoaded, canSignIn, signInError, isStudent: user?.role === 'student', isTeacher: user?.role === 'teacher', logout };
