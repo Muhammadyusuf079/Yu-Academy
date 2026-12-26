@@ -9,30 +9,12 @@ interface YuEmblemProps {
 /** Compact YU monogram and open-book mark used across the YU Academy brand. */
 export function YuBookEmblem({ className = 'w-full h-full' }: YuEmblemProps) {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 512 512"
-      className={className}
-      role="img"
-      aria-label="YU Academy"
-    >
-      <rect x="16" y="16" width="480" height="480" rx="132" fill="#0E1E40" />
-      <text
-        x="256"
-        y="274"
-        textAnchor="middle"
-        fill="#F8FAFC"
-        fontFamily="Georgia, 'Times New Roman', serif"
-        fontSize="174"
-        fontWeight="700"
-        letterSpacing="-14"
-      >
-        YU
-      </text>
-      <path d="M88 326c60-25 116-20 168 9v89c-52-28-108-32-168-9v-89Z" fill="#F8FAFC" />
-      <path d="M256 335c52-29 108-34 168-9v89c-60-23-116-19-168 9v-89Z" fill="#77D8C3" />
-      <path d="M256 337v86" fill="none" stroke="#F2C66D" strokeLinecap="round" strokeWidth="12" />
-    </svg>
+    <img
+      src="/brand/yu-academy-mark.png"
+      className={`${className} object-contain`}
+      alt="YU Academy"
+      draggable={false}
+    />
   );
 }
 
