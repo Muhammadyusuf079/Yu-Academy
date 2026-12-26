@@ -356,13 +356,15 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
 
             <form onSubmit={handleUnlockSubmit} autoComplete="off" className="w-full max-w-sm space-y-3">
               <input
-                type="password"
+                type="text"
                 name="admin-access-code"
                 autoComplete="off"
+                spellCheck={false}
                 aria-label="Admin paroli"
                 value={accessCode}
                 onChange={(e) => setAccessCode(e.target.value)}
                 placeholder="Maxfiy Admin kodini kiriting..."
+                style={{ WebkitTextSecurity: 'disc' }}
                 className="w-full px-4 py-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-sm font-mono text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-cyan-500"
                 autoFocus
                 required

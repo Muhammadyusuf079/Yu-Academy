@@ -5,27 +5,28 @@ import Link from 'next/link';
 import { ArrowUpRight, BookOpen, ClipboardCheck, Headphones, LockKeyhole, Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/lib/theme-provider';
 import { useLanguage } from '@/lib/i18n';
-import { YuBookEmblem } from '@/components/YuLogo';
+import YuLogo from '@/components/YuLogo';
 import AuthModal from '@/components/AuthModal';
 import PricingSection from '@/components/PricingSection';
 
 export default function WelcomePage() {
   const [accountOpen, setAccountOpen] = useState(false);
+  const [accountMode, setAccountMode] = useState<'register' | 'login'>('register');
   const { tx } = useLanguage();
   const { theme, toggleTheme } = useTheme();
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-slate-100">
       <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
-        <div className="flex items-center gap-2.5 font-bold">
-          <YuBookEmblem className="h-8 w-8" />
-          <span>Yu Academy</span>
-        </div>
+        <YuLogo size="sm" showBadge={false} showSubtitle={false} />
         <div className="flex items-center gap-2">
           <button type="button" onClick={toggleTheme} aria-label={tx('Rang rejimini almashtirish', 'Сменить тему', 'Toggle theme')} className="rounded-xl border border-slate-300 p-2 dark:border-slate-700">
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
-          <button type="button" onClick={() => setAccountOpen(true)} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-900">
+          <button type="button" onClick={() => { setAccountMode('login'); setAccountOpen(true); }} className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-900">
+            {tx('Kirish', 'Войти', 'Sign in')}
+          </button>
+          <button type="button" onClick={() => { setAccountMode('register'); setAccountOpen(true); }} className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700">
             {tx('Ro‘yxatdan o‘tish', 'Регистрация', 'Sign up')}
           </button>
         </div>
@@ -41,8 +42,11 @@ export default function WelcomePage() {
                 {tx('SAT, IELTS, CEFR va TOEFL uchun mashq qiling. Testlar, Shadowing va IELTS Hub akkaunt ochgandan keyin ishlaydi.', 'Готовьтесь к SAT, IELTS, CEFR и TOEFL. Тесты, Shadowing и IELTS Hub доступны после регистрации.', 'Practise for SAT, IELTS, CEFR and TOEFL. Tests, Shadowing and IELTS Hub unlock when you create an account.')}
               </p>
               <div className="mt-7 flex flex-wrap items-center gap-4">
-                <button type="button" onClick={() => setAccountOpen(true)} className="rounded-xl bg-lime-300 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-lime-200">
+                <button type="button" onClick={() => { setAccountMode('register'); setAccountOpen(true); }} className="rounded-xl bg-lime-300 px-6 py-3 text-sm font-bold text-slate-950 hover:bg-lime-200">
                   {tx('Akkaunt ochish', 'Создать аккаунт', 'Create an account')}
+                </button>
+                <button type="button" onClick={() => { setAccountMode('login'); setAccountOpen(true); }} className="rounded-xl border border-white/25 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">
+                  {tx('Akkauntim bor — kirish', 'У меня уже есть аккаунт', 'I already have an account')}
                 </button>
                 <a href="#yu-pricing-section" className="text-sm font-semibold underline decoration-teal-300/60 underline-offset-4">
                   {tx('Tariflarni ko‘rish', 'Смотреть тарифы', 'View plans')}
@@ -86,7 +90,7 @@ export default function WelcomePage() {
           {tx('Admin paneli', 'Админ-панель', 'Admin panel')}
         </Link>
       </footer>
-      <AuthModal isOpen={accountOpen} onClose={() => setAccountOpen(false)} />
+      <AuthModal isOpen={accountOpen} onClose={() => setAccountOpen(false)} defaultTab={accountMode} />
     </div>
   );
 }

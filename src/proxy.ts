@@ -1,8 +1,19 @@
 import { clerkMiddleware } from '@clerk/nextjs/server';
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
 
-const learningPages = new Set(['/tests', '/dictionary', '/sat', '/ielts', '/questions']);
-const learningApi = /^\/api\/(?:tests|dictionary|tts|ai-tutor)(?:\/|$)/;
+const learningPages = new Set([
+  '/',
+  '/about',
+  '/admin',
+  '/dictionary',
+  '/guides',
+  '/ielts',
+  '/questions',
+  '/sat',
+  '/shadowing',
+  '/tests',
+]);
+const learningApi = /^\/api\/(?!account(?:\/|$)|health(?:\/|$))/;
 
 function isLearningResource(pathname: string) {
   return learningApi.test(pathname) || pathname.startsWith('/audio/');
@@ -16,7 +27,7 @@ function restrictLearning(request: NextRequest) {
       headers: { 'Cache-Control': 'private, no-store' },
     });
   }
-  if (pathname === '/' || learningPages.has(pathname)) {
+  if (learningPages.has(pathname) || pathname.startsWith('/guides/')) {
     const target = request.nextUrl.clone();
     target.pathname = '/welcome';
     target.search = '';
@@ -30,7 +41,7 @@ function restrictLearning(request: NextRequest) {
 const authenticate = clerkMiddleware(async (auth, request) => {
   const pathname = request.nextUrl.pathname;
   if (process.env.REQUIRE_ACCOUNT === 'true' &&
-      (pathname === '/' || learningPages.has(pathname) || isLearningResource(pathname))) {
+      (learningPages.has(pathname) || pathname.startsWith('/guides/') || isLearningResource(pathname))) {
     const session = await auth();
     if (!session.userId) return restrictLearning(request);
   }
@@ -46,5 +57,5 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ['/', '/tests', '/dictionary', '/sat', '/ielts', '/questions', '/api/:path*', '/audio/:path*', '/sign-in', '/sign-in/:path*'],
+  matcher: ['/', '/about', '/admin', '/dictionary', '/guides/:path*', '/ielts', '/questions', '/sat', '/shadowing', '/tests', '/api/:path*', '/audio/:path*', '/sign-in', '/sign-in/:path*'],
 };
