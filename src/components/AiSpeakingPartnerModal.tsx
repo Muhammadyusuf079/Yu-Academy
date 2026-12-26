@@ -332,11 +332,6 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
 
   const gradeResponseText = async (spoken: string, hasAudio: boolean) => {
     const cleanSpoken = spoken.trim();
-    const wordCount = cleanSpoken.match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)?.length ?? 0;
-    if (wordCount > 0 && wordCount < 8) {
-      setMicError(`Javob kamida 8 ta so‘zdan iborat bo‘lsin. Hozir ${wordCount} ta so‘z yozilgan.`);
-      return;
-    }
     if (!cleanSpoken && !hasAudio) {
       sound.playError();
       setEvaluation({
@@ -739,9 +734,6 @@ export default function AiSpeakingPartnerModal({ isOpen, onClose }: AiSpeakingPa
               )}
               className="w-full p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm text-slate-800 dark:text-slate-200 leading-relaxed font-sans focus:outline-none focus:border-cyan-500"
             />
-            <p className="-mt-2 text-xs text-slate-500 dark:text-slate-400">
-              {tx('Kamida 8 ta so‘z yozing yoki ayting.', 'Напишите или произнесите не менее 8 слов.', 'Write or say at least 8 words.')}
-            </p>
 
             {micError && (
               <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs font-semibold text-amber-700 dark:text-amber-300">
