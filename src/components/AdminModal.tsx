@@ -354,11 +354,11 @@ export default function AdminModal({ isOpen, onClose }: AdminModalProps) {
               Ro&apos;yxatdan o&apos;tgan foydalanuvchilar, tarif boshqaruvi va sayt analitikasi oddiy foydalanuvchilar uchun yopiq.
             </p>
 
-            <form onSubmit={handleUnlockSubmit} className="w-full max-w-sm space-y-3">
+            <form onSubmit={handleUnlockSubmit} autoComplete="off" className="w-full max-w-sm space-y-3">
               <input
                 type="password"
-                name="password"
-                autoComplete="current-password"
+                name="admin-access-code"
+                autoComplete="off"
                 aria-label="Admin paroli"
                 value={accessCode}
                 onChange={(e) => setAccessCode(e.target.value)}
