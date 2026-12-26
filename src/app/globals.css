@@ -3806,6 +3806,10 @@ body.dark-theme .offline-canvas-area {
   transform: translateY(-1px);
 }
 
+.admin-code-input {
+  -webkit-text-security: disc;
+}
+
 /* Prestigious Navy & Steel-Blue Hero Banner (Matched to YU Academy Official Logo) */
 .topqir-hero-banner {
   background: radial-gradient(circle at 86% 18%, rgba(111, 144, 162, 0.34) 0%, transparent 48%),
